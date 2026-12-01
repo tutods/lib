@@ -3,7 +3,7 @@
   "private": true,
   "license": "MIT",
   "description": "Monorepo to store my packages.",
-  "packageManager": "pnpm@12.21.0",
+  "packageManager": "pnpm@12.25.1",
   "repository": {
     "url": "https://github.com/tutods/lib",
     "type": "git"
@@ -23,7 +23,7 @@
     "@biomejs/biome": "^2.6.9",
     "@commitlint/cli": "^21.2.4",
     "@commitlint/config-conventional": "^21.2.4",
-    "@nx/js": "24.0.7",
+    "@nx/js": "24.1.0",
     "@swc-node/register": "~1.12.1",
     "@swc/core": "~1.16.22",
     "@swc/helpers": "~0.5.24",
@@ -31,9 +31,9 @@
     "@tutods/renovate-config": "workspace:*",
     "@types/node": "26.6.11",
     "@types/react": "^19.3.3",
-    "knip": "^6.47.0",
+    "knip": "^6.49.0",
     "lefthook": "^2.2.4",
-    "nx": "24.0.7",
+    "nx": "24.1.0",
     "react": "^19.3.1",
     "typescript": "~7.0.2"
   }
