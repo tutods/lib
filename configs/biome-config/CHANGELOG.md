@@ -1,3 +1,9 @@
+## 0.15.7 (2026-12-01)
+
+### 🏡 Chore
+
+- **deps:** Update all non-major dependencies ([#863](https://github.com/tutods/lib/pull/863))
+
 ## 0.15.6 (2026-11-24)
 
 This was a version bump only for @tutods/biome-config to align it with other projects, there were no code changes.

@@ -1,3 +1,13 @@
+## 0.9.14 (2026-12-01)
+
+### 🏡 Chore
+
+- **deps:** Update all non-major dependencies ([#863](https://github.com/tutods/lib/pull/863))
+
+### 🧱 Updated Dependencies
+
+- Updated @tutods/typescript-config to 0.7.6
+
 ## 0.9.13 (2026-11-24)
 
 ### 🏡 Chore
