@@ -1,3 +1,9 @@
+## 0.15.8 (2026-12-08)
+
+### 🏡 Chore
+
+- **deps:** Update all non-major dependencies ([#867](https://github.com/tutods/lib/pull/867))
+
 ## 0.15.7 (2026-12-01)
 
 ### 🏡 Chore
