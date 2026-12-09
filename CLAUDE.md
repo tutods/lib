@@ -35,6 +35,5 @@ Nothing client-specific, project-specific or private goes into a plugin: this re
 
 ### AI tooling
 
-Claude Code plugins for this repo (typescript-lsp, developer-essentials) are
-committed in `.claude/settings.json`. Personal overrides go in
+Claude Code plugins for this repo are committed in `.claude/settings.json`. Personal overrides go in
 `.claude/settings.local.json` (gitignored).

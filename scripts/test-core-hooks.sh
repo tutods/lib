@@ -35,7 +35,10 @@ run secrets-guard.sh 'cd app && doppler secrets download --no-file' deny
 run secrets-guard.sh 'doppler run -- printenv API_KEY' deny
 run secrets-guard.sh 'doppler run -- env' deny
 run secrets-guard.sh 'doppler secrets --only-names' allow
-run secrets-guard.sh 'doppler secrets set API_KEY' allow
+run secrets-guard.sh 'doppler secrets set API_KEY' deny
+run secrets-guard.sh 'doppler secrets delete API_KEY -y' deny
+run secrets-guard.sh 'doppler secrets set API_KEY --silent' allow
+run secrets-guard.sh 'doppler secrets upload dev.env --silent' allow
 run secrets-guard.sh 'doppler run -- pnpm dev' allow
 run secrets-guard.sh 'doppler run -- env FOO=1 node app.js' allow
 

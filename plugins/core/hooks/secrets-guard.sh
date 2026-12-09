@@ -28,11 +28,13 @@ if printf '%s' "$cmd" | grep -Eq '(^|[;&|(])[[:space:]]*doppler[[:space:]]+run[[
   deny "This prints Doppler secret values. Run the command that needs them, not an environment dump."
 fi
 
-# `set`, `upload` and `delete` stay allowed; every other form of `doppler secrets` prints values.
+# `set`, `upload` and `delete` print the secrets table too, unless `--silent`.
 while IFS= read -r segment; do
   printf '%s' "$segment" | grep -Eq '^[[:space:]]*doppler[[:space:]]+secrets([[:space:]]|$)' || continue
-  printf '%s' "$segment" | grep -Eq '[[:space:]](set|upload|delete|--only-names)([[:space:]]|$)' && continue
-  deny "This prints secret values. Use 'doppler secrets --only-names' to check that a key exists."
+  printf '%s' "$segment" | grep -Eq '[[:space:]]--only-names([[:space:]]|$)' && continue
+  printf '%s' "$segment" | grep -Eq '[[:space:]](set|upload|delete)([[:space:]]|$)' &&
+    printf '%s' "$segment" | grep -Eq '[[:space:]]--silent([[:space:]]|$)' && continue
+  deny "This prints secret values. Use 'doppler secrets --only-names' to check that a key exists, or add --silent to set, upload and delete."
 done < <(printf '%s\n' "$cmd" | tr ';&|()' '\n')
 
 if printf '%s' "$cmd" | grep -Eq '(^|[;&|(])[[:space:]]*git[[:space:]]+add[[:space:]]'; then
