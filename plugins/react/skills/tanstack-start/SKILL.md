@@ -1,0 +1,37 @@
+---
+
+name: tanstack-start
+description: Route file, loader, server function and execution boundary rules for TanStack Start apps only. Use when editing routes, loaders, search params or createServerFn code in a project that depends on @tanstack/react-start. Do not apply it to plain React apps or other frameworks.
+license: MIT
+---
+
+# TanStack Start
+
+Applies only when the project depends on `@tanstack/react-start`.
+
+## Routes
+
+- Route folders hold route files only. UI, skeletons and data come from features.
+- A route file owns the route declaration, loader and search wiring, `head`, error and not-found components, and thin page composition.
+- `export const Route` is the one inline export. The page component stays private to the file.
+- Every route with a `loader` has a `pendingComponent`.
+
+## Loaders
+
+- Loaders run on the server and the client. No `process.env` or secrets in them.
+- `loaderDeps` lists every search value the loader reads.
+- Missing records throw `notFound()`.
+
+## Server code
+
+- No `"use client"` or `"use server"` directives.
+- Server functions live in the feature's request folder, never inside a route or component file.
+- `GET` for reads, `POST` for writes.
+- Attach a schema with `.validator()` before `.handler()`.
+- Thrown errors are serialized to the client, so a thrown error carries nothing private.
+
+## References
+
+- Read [routes.md](references/routes.md) when adding or restructuring a route.
+- Read [loaders.md](references/loaders.md) when writing a loader or handling search params.
+- Read [server-functions.md](references/server-functions.md) when writing server functions or server-only or client-only code.

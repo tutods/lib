@@ -1,0 +1,28 @@
+# Styling
+
+Skip the library sections the repo does not use.
+
+## Tokens
+
+- Add a token instead of writing a literal colour.
+- Define each colour token for every theme and check contrast in each: 4.5:1 for text, 3:1 for interface graphics.
+- A surface is `--<name>` and the content on it `--<name>-foreground`.
+
+## Tailwind CSS
+
+- Merge classes with the repo's `cn()` helper. Never interpolate class strings, which hides them from Tailwind's scanner.
+- Conditional classes use the object form, including a choice between two sets:
+
+```tsx
+cn('rounded-md border px-3', { 'object-contain': fitted, 'object-cover': !fitted }, className);
+```
+
+- No ternary inside `cn()`, and no bare `className={condition && 'x'}`.
+- Arbitrary values are fine for layout, never for colour. Opacity modifiers on a token are fine once contrast holds.
+- Never name a theme token with a core size key such as `--container-sm` or `--container-lg`: it overrides `max-w-sm` and `w-lg` across the app. Use semantic names.
+- In Tailwind v4, tokens that change per theme map through `@theme inline`.
+
+## shadcn
+
+- Use an existing primitive before adding one.
+- Limit edits in the vendored folder to classes, tokens and added variants, so a re-vendor can be re-applied by diff.

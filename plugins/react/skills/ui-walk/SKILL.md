@@ -1,0 +1,48 @@
+---
+
+name: ui-walk
+description: Walks changed UI in a real browser, desktop first and then mobile and tablet, and loops findings through a separate fixer until clean. Use after a user interface change, before calling it done, or when asked to walk or visually check a page. Requires a browser automation tool that can set the viewport, take screenshots and read console and network activity.
+license: MIT
+---
+
+# UI walk
+
+Walk the changed routes, fix, walk again. The walker looks and never edits. The fixer edits and never judges its own work. Each is a fresh subagent where the harness has them, and snapshots stay with the walker. Without subagents, do the walk and the fixes as separate phases and re-walk after every fix.
+
+This run never commits, pushes or opens a pull request.
+
+## Repo facts
+
+Read them from the repo's `AGENTS.md` or `CLAUDE.md`:
+
+- browser tool
+- base branch
+- dev server command and base URLs
+- how to switch themes, if the app has more than one
+- check commands (type check, lint, tests)
+- how to sign in, if routes need it
+
+Ask the user for a missing fact. Without a suitable browser tool, report that and stop.
+
+## Steps
+
+1. **Routes.** Use the routes the user named. Otherwise take `git diff --name-only <base>...HEAD` plus `git status --short` and map each touched UI file to the routes that render it. A shared component maps to one route per kind of page that renders it. No UI file touched: report "nothing to walk" and stop. More than three routes: show the list and wait for a go.
+2. **Server.** Probe the base URLs. If one does not answer, ask whether to start the dev server or stop. Stop any server you started when the run ends.
+3. **Desktop pass.** Run the loop at width 1440, in each theme.
+4. **Narrow pass.** Run the loop at 320 in each theme and at 768 in the default theme. Each re-walk after a fix also covers 1440.
+5. **Checks.** Run the repo's check commands for what the fixes touched.
+6. **Taste.** Ask the user about each `taste` finding: fix it, or dismiss it with a reason. A fix gets one more fixer, a walk at the finding's width and 1440, and the checks again.
+7. **Report.** Routes, widths and themes walked, each finding with its fix and files, open findings with the reason, dismissed items, follow-ups, skipped states, and check results.
+
+## The loop
+
+1. Walk, giving the walker the base URLs, routes, widths with themes, base branch, theme switch and a temporary screenshot directory. Pass the absolute path of this skill's [walk.md](references/walk.md) too. In Claude Code, dispatch the plugin's `ui-walker` agent. Elsewhere, use a read-only subagent that follows that file.
+2. `VERDICT: blocked`: report it and stop. For a sign-in block, the user signs in and the pass restarts.
+3. No finding besides `taste`: the pass is done.
+4. Dispatch one fixer with every finding except `taste`. It reads the repo rules for the files it edits, fixes the root cause in the smallest diff, and returns files changed, other screens the change reaches, and findings left alone with the reason. A fix that needs a design decision or changes behaviour users rely on is left for the user.
+5. Walk again with a fresh walker: same routes, widths and themes, plus the earlier findings to confirm and the other screens reached.
+6. Repeat from 2. After three fix rounds, or once a finding survives two, report the open findings and ask whether to continue.
+
+Follow-ups are defects the change did not cause. List each once in the report and never send them to the fixer.
+
+Post round summaries elsewhere, such as on a pull request, only if the repo's instructions say so.
