@@ -49,7 +49,7 @@ There is no `test` or `typecheck` script. Type errors surface via `pnpm build` (
 - **Component layout**: one folder per component with sub-files, or a single file for simple ones.
   `packages/components/src/components/<kebab-name>/index.tsx` + `types.ts`, or `<name>.tsx` alone. Re-export from `src/components/index.ts` (and it flows to `src/index.ts` via `export *`). A component that isn't re-exported is not published — always wire the export chain.
 - **Named exports only** (`export { Show }`) — no default exports in package source.
-- **Every public component gets full JSDoc**: description, `@param` per prop, at least one `@example` block. Props type named `Props<T>` locally, documented per-field. Match `show.tsx` as the reference.
+- **Every public component gets full JSDoc**: a description and at least one `@example` block on the component, and each prop documented on its field of the local `Props<T>` type (no `@param` repeating them). Match `show.tsx` as the reference.
 - **Generic, dependency-free components** — this library must work "in any scenario": no CSS frameworks, no runtime deps unless unavoidable (anything added becomes a consumer's dependency — flag it first).
 - New published packages: copy `packages/components` shape (`publishConfig.access: public`, `files: ["dist"]`, ESM `exports` map with `types` first, `repository.directory` set).
 - Config packages in `configs/` are plain JSON + `package.json` — no build step.
