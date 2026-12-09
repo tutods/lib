@@ -10,7 +10,7 @@ license: MIT
 ## Commits
 
 - Conventional Commits: `type(scope): subject`. Small commits, one concern each.
-- The type can drive the shipped version (`feat` minor, `fix` patch). A mislabeled commit publishes a wrong version, so pick the type from the effect on consumers, not from the size of the diff.
+- The type can drive the shipped version (`feat` minor, `fix` patch; some release tools bump less on `0.x` versions). A mislabeled commit publishes a wrong version, so pick the type from the effect on consumers, not from the size of the diff.
 - Commit with an explicit pathspec: `git commit -m "..." -- <file>`. A bare `git commit` sweeps in work someone staged for another change.
 - Body in the imperative: "this will fix X", not "this can help to fix X". No throat-clearing.
 - Never commit secrets or `.env` files. See the `security` skill.
