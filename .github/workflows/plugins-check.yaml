@@ -6,7 +6,7 @@ on:
       - ".claude-plugin/**"
       - "plugins/**"
       - "scripts/*plugin*"
-      - "scripts/test-core-hooks.sh"
+      - "scripts/test-*-hooks.sh"
       - ".github/workflows/plugins-check.yaml"
 
 concurrency:
@@ -30,7 +30,10 @@ jobs:
         uses: ./.github/actions/node-setup-and-install
 
       - name: 🧪 Hook checks
-        run: bash scripts/test-core-hooks.sh
+        run: |
+          for test in scripts/test-*-hooks.sh; do
+            bash "$test"
+          done
 
       - name: 🔢 plugin.json versions match package.json
         run: node scripts/sync-plugin-versions.mjs --check

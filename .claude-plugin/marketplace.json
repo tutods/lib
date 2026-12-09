@@ -8,7 +8,22 @@
     {
       "name": "core",
       "source": "./plugins/core",
-      "description": "Repo-agnostic conventions: git, code style, definition of done, security, review loop, and safety hooks"
+      "description": "Repo-agnostic conventions: git, code style, definition of done, security, and safety hooks"
+    },
+    {
+      "name": "nestjs",
+      "source": "./plugins/nestjs",
+      "description": "NestJS and Prisma backend conventions"
+    },
+    {
+      "name": "payload",
+      "source": "./plugins/payload",
+      "description": "Payload CMS conventions and a guard that keeps CMS writes local"
+    },
+    {
+      "name": "tooling",
+      "source": "./plugins/tooling",
+      "description": "Adopting the @tutods Biome, TypeScript and Renovate presets, and the nx release flow"
     }
   ]
 }
