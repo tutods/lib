@@ -21,6 +21,11 @@
       "description": "Payload CMS conventions and a guard that keeps CMS writes local"
     },
     {
+      "name": "react",
+      "source": "./plugins/react",
+      "description": "React and TypeScript conventions, TanStack Start rules, and a UI walk agent"
+    },
+    {
       "name": "tooling",
       "source": "./plugins/tooling",
       "description": "Adopting the @tutods Biome, TypeScript and Renovate presets, and the nx release flow"

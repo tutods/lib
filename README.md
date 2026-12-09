@@ -123,6 +123,8 @@ The repo is also a Claude Code plugin marketplace named `tutods`.
 /plugin install core@tutods
 ```
 
+Plugins: `core` (every repo), `react`, `nestjs`, `payload`, `tooling`. Install the ones that match the repo.
+
 Skills install into other agents (Codex, OpenCode, Antigravity) with `npx skills add TutoDS/lib`. Agents and hooks are Claude Code only.
 
 ## 👥 Contributing
