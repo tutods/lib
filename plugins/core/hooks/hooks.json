@@ -32,6 +32,16 @@
             "timeout": 5
           }
         ]
+      },
+      {
+        "matcher": "Bash|mcp__.*merge_pull_request.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -n \"${CORE_MERGE_GATE_BRANCHES:-}\" ] || exit 0; python3 -I \"${CLAUDE_PLUGIN_ROOT}/hooks/merge-gate.py\" || exit 2",
+            "timeout": 60
+          }
+        ]
       }
     ]
   }
