@@ -25,6 +25,7 @@
   },
   "release": {
     "projectsRelationship": "independent",
+    "projects": ["packages/*", "configs/*", "plugins/*"],
     "git": {
       "commit": true,
       "tag": false,
@@ -44,7 +45,8 @@
       }
     },
     "version": {
-      "conventionalCommits": true
+      "conventionalCommits": true,
+      "fallbackCurrentVersionResolver": "disk"
     },
     "changelog": {
       "workspaceChangelog": false,

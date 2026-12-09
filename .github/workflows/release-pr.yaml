@@ -7,6 +7,7 @@ on:
     paths:
       - "packages/**"
       - "configs/**"
+      - "plugins/**"
   workflow_dispatch: {}
 
 concurrency:
@@ -87,6 +88,13 @@ jobs:
             echo "::notice::No version changes detected — no releasable commits since last tags. Skipping."
           else
             echo "has_changes=true" >> "$GITHUB_OUTPUT"
+
+            # plugin.json carries the version consumers see; fold it into the release commit.
+            node scripts/sync-plugin-versions.mjs
+            if ! git diff --quiet -- plugins; then
+              git add plugins
+              git commit --amend --no-edit
+            fi
 
             # Build version changes summary from the NX output (ANSI-stripped).
             VERSION_CHANGES=$(grep 'New version' /tmp/version-output.txt | while read -r line; do
