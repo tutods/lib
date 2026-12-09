@@ -1,0 +1,30 @@
+---
+
+name: git-conventions
+description: Commit, push, branch and PR rules for any repo. Use before creating a commit, writing a commit message, pushing, opening or merging a pull request, or when a commit type decides a release version.
+license: MIT
+---
+
+# Git conventions
+
+## Commits
+
+- Conventional Commits: `type(scope): subject`. Small commits, one concern each.
+- The type can drive the shipped version (`feat` minor, `fix` patch). A mislabeled commit publishes a wrong version, so pick the type from the effect on consumers, not from the size of the diff.
+- Commit with an explicit pathspec: `git commit -m "..." -- <file>`. A bare `git commit` sweeps in work someone staged for another change.
+- Body in the imperative: "this will fix X", not "this can help to fix X". No throat-clearing.
+- Never commit secrets or `.env` files. See the `security` skill.
+
+## Acting
+
+- Commit or push only when asked. A request to write code is not a request to commit it.
+- Never push to a protected branch, never force push, never skip hooks.
+- A PR with conflicts is not delivered: rebase or merge the base first.
+- Never merge a PR without asking and getting a yes for that merge. A "go", an approval, a passing review or green CI is not a yes.
+- A release commit that a workflow creates is never pushed by hand.
+
+## Pull requests
+
+- Title follows Conventional Commits and matches the main commit.
+- Body says what changed and why, then how it was verified. Name the checks that ran.
+- Link the issue it closes.

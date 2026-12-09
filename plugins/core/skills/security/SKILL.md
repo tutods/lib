@@ -1,0 +1,33 @@
+---
+
+name: security
+description: Secrets and irreversible-command handling for any repo. Use when a task touches credentials, tokens, .env files or environment variables, runs destructive or remote shell commands, or runs a network or security command that an AI wrote.
+license: MIT
+---
+
+# Security
+
+## Secrets
+
+- Secrets come from whatever the repo uses: a secret manager, a gitignored `.env`, or the shell environment. The repo's `AGENTS.md` or `CLAUDE.md` names which one. Follow it, and never swap one for another.
+- Never commit a secret. Never print a value: not in a reply, a log, a test fixture, a generated script or a commit message.
+- Read one variable by name. Never dump the environment (`env`, `printenv`, `set`).
+- To check that a key exists, test for presence and print nothing.
+- Scrub generated scripts for plaintext secrets before showing them.
+- `.env` files stay out of git. `.env.example` with empty values is fine.
+
+## Irreversible commands
+
+Ask before `rm -rf`, `git reset --hard`, `git clean`, a whole-tree `git checkout`, `git push --force`, and `DROP` or `TRUNCATE`. The `core` hooks prompt for these. Look at the target first.
+
+## Remote access
+
+Ask before every `ssh`, `scp`, `rsync` or remote command on a server, read-only ones included. A deploy approval does not cover it.
+
+## Production
+
+Never deploy to production, dispatch a deploy workflow, promote a build or write to a production bucket. Prove a production gate from its config. A production run is the user's to do.
+
+## AI-written commands
+
+Read a network or security command an AI wrote before running it with `sudo`. Verify flags, targets and what it deletes or opens.

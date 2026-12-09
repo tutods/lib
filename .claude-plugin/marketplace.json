@@ -1,0 +1,14 @@
+{
+  "name": "tutods",
+  "owner": { "name": "TutoDS" },
+  "metadata": {
+    "description": "Shared skills, agents and hooks for TutoDS repositories"
+  },
+  "plugins": [
+    {
+      "name": "core",
+      "source": "./plugins/core",
+      "description": "Repo-agnostic conventions: git, code style, definition of done, security, review loop, and safety hooks"
+    }
+  ]
+}
