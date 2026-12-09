@@ -8,15 +8,15 @@ It also hosts the `tutods` Claude Code plugin marketplace (`plugins/`): shared s
 
 ## Stack
 
-| Piece       | Version / tool                                                                | Notes                                                       |
-| ----------- | ----------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| Workspace   | Nx 23 + pnpm 11 (`pnpm-workspace.yaml`: `packages/*`, `configs/*`)            | Nx runs/caches builds; pnpm is the only package manager     |
-| Bundler     | Rslib (`@rslib/core`) per package                                             | ESM only, `dts: true` — no CJS output                       |
-| Language    | TypeScript 7.x (native TS compiler — bleeding edge)                           |                                                             |
-| UI          | React 19 as **peerDependency** (`>=19.2.7`)                                   | Never move React to `dependencies`                          |
-| Lint/format | Biome (config from `@tutods/biome-config`, workspace package)                 | 2 spaces, single quotes — Biome enforces, don't hand-format |
-| Hooks       | lefthook (`.lefthook.yml`): pre-commit Biome on staged, commit-msg commitlint |                                                             |
-| Releases    | `nx release` — independent versioning, conventional commits drive bumps       |                                                             |
+| Piece       | Version / tool                                                                  | Notes                                                       |
+| ----------- | ------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| Workspace   | Nx 23 + pnpm 11 (`pnpm-workspace.yaml`: `packages/*`, `configs/*`, `plugins/*`) | Nx runs/caches builds; pnpm is the only package manager     |
+| Bundler     | Rslib (`@rslib/core`) per package                                               | ESM only, `dts: true` — no CJS output                       |
+| Language    | TypeScript 7.x (native TS compiler — bleeding edge)                             |                                                             |
+| UI          | React 19 as **peerDependency** (`>=19.2.7`)                                     | Never move React to `dependencies`                          |
+| Lint/format | Biome (config from `@tutods/biome-config`, workspace package)                   | 2 spaces, single quotes — Biome enforces, don't hand-format |
+| Hooks       | lefthook (`.lefthook.yml`): pre-commit Biome on staged, commit-msg commitlint   |                                                             |
+| Releases    | `nx release` — independent versioning, conventional commits drive bumps         |                                                             |
 
 Layout:
 
@@ -82,7 +82,7 @@ There is no `test` or `typecheck` script. Type errors surface via `pnpm build` (
 1. Push/merge to `main` → `release-pr.yaml` runs `nx release --skip-publish`, computes bumps from Conventional Commits, force-pushes `release/next`, opens/updates a release PR.
 2. Merging that PR (head `release/next`) → `release.yaml` publishes to npm via **OIDC Trusted Publishing** (no stored token) with provenance and sets `latest` dist-tags. Manual retry: `workflow_dispatch` on Release.
 
-Consequences: commit types drive shipped versions (`nx.json` → `release.conventionalCommits`: `feat` = minor; `fix`/`docs`/`chore`/`ci` = patch; `test` = no bump) — a mislabeled commit publishes a wrong version. Tags look like `components@0.9.4`, created only by the release workflow. The OIDC/npm auth steps (manual `.npmrc` write, combined setup-node) were hard-won fixes — don't "clean them up".
+Consequences: commit types drive shipped versions (`nx.json` → `release.conventionalCommits`: `feat` = minor, or patch on a `0.x` version; `fix`/`docs`/`chore`/`ci` = patch; `test` = no bump) — a mislabeled commit publishes a wrong version. Tags look like `components@0.9.4`, created only by the release workflow. The OIDC/npm auth steps (manual `.npmrc` write, combined setup-node) were hard-won fixes — don't "clean them up".
 
 Plugins ride the same pipeline without touching npm: `nx.json` `release.projects` lists `plugins/*` (Nx skips `private: true` projects unless they are listed), the version bump lands in `plugins/<name>/package.json`, and `release-pr.yaml` runs `scripts/sync-plugin-versions.mjs` and amends the release commit so `plugin.json` carries the same version. The publish and dist-tag loops glob only `packages/*` and `configs/*`, so a plugin is never published; the tag and GitHub Release loops also glob `plugins/*` because the tag is the version anchor for the next release. Changes under `nx.json` or the lockfile can make every project look affected, which patch-bumps all of them once.
 
