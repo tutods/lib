@@ -44,7 +44,7 @@
   },
   "devDependencies": {
     "@rsbuild/plugin-react": "^2.1.1",
-    "@rslib/core": "^1.1.1",
+    "@rslib/core": "^1.1.2",
     "@tutods/typescript-config": "^0.7.6"
   },
   "peerDependencies": {
