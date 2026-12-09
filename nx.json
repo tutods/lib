@@ -50,7 +50,8 @@
     },
     "changelog": {
       "workspaceChangelog": false,
-      "projectChangelogs": true
+      "projectChangelogs": true,
+      "automaticFromRef": true
     },
     "publish": {
       "installIgnoreScripts": true
