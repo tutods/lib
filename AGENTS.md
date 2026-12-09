@@ -4,6 +4,8 @@
 
 Personal open-source monorepo for publishable npm packages under the `@tutods` scope. Currently ships `@tutods/components` (generic React components) plus shared configs (`biome-config`, `typescript-config`, `renovate-config`). Consumers are external projects — everything in `packages/` is public API; breaking changes matter.
 
+It also hosts the `tutods` Claude Code plugin marketplace (`plugins/`): shared skills, agents and hooks that the sibling repos enable instead of keeping their own copies. Skills are portable through `npx skills add TutoDS/lib`; agents and hooks are Claude Code only.
+
 ## Stack
 
 | Piece       | Version / tool                                                                | Notes                                                       |
@@ -21,6 +23,8 @@ Layout:
 ```
 packages/components/   @tutods/components — published package
 configs/               @tutods/{biome,typescript,renovate}-config — published configs
+plugins/<name>/        Claude Code plugin (skills/, agents/, hooks/, .claude-plugin/plugin.json) — never on npm
+.claude-plugin/        marketplace.json for the `tutods` marketplace
 ```
 
 ## Commands
@@ -36,6 +40,8 @@ Run from repo root with pnpm (never npm/yarn — `packageManager` pins pnpm):
 | `pnpm --filter @tutods/components dev` | Rslib watch mode for the components package                                          |
 | `pnpm release`                         | `nx release` — only when explicitly asked; it creates a version commit (no tag/push) |
 
+Plugin checks: `claude plugin validate . --strict` (marketplace) and `claude plugin validate ./plugins/<name> --strict` per plugin, `bash scripts/test-core-hooks.sh` for the hook scripts, `node scripts/sync-plugin-versions.mjs --check` for version drift, `npx skills add . --list` to see what other agents can install.
+
 There is no `test` or `typecheck` script. Type errors surface via `pnpm build` (Rslib emits d.ts). If you need a standalone type check, run `pnpm exec tsc --noEmit -p packages/components/tsconfig.json`.
 
 ## Conventions
@@ -47,6 +53,9 @@ There is no `test` or `typecheck` script. Type errors surface via `pnpm build` (
 - **Generic, dependency-free components** — this library must work "in any scenario": no CSS frameworks, no runtime deps unless unavoidable (anything added becomes a consumer's dependency — flag it first).
 - New published packages: copy `packages/components` shape (`publishConfig.access: public`, `files: ["dist"]`, ESM `exports` map with `types` first, `repository.directory` set).
 - Config packages in `configs/` are plain JSON + `package.json` — no build step.
+- **Plugins** (`plugins/<name>/`): one folder per plugin with `.claude-plugin/plugin.json`, `skills/<skill>/SKILL.md`, optional `agents/` and `hooks/`, and a private `package.json` named `@tutods/plugin-<name>` that anchors the version. Register each plugin in `.claude-plugin/marketplace.json`; `npx skills` finds its skills from that entry.
+- **Skills stay portable**: `SKILL.md` frontmatter uses only agentskills.io fields (`name` matching the folder, `description`, optional `license`, `metadata`, `compatibility`). Claude-only fields, agents and hooks live outside the skill so Codex, OpenCode and Antigravity can install it.
+- **Public repo, generic content only**: no client, project, domain or brand detail from the consumer repos goes into a plugin.
 
 ## Definition of Done
 
@@ -55,6 +64,7 @@ There is no `test` or `typecheck` script. Type errors surface via `pnpm build` (
 - [ ] New/changed components exported through `src/components/index.ts`
 - [ ] JSDoc + `@example` present on any new public component
 - [ ] React stayed in `peerDependencies`; no new runtime deps without flagging
+- [ ] Plugin changes: `claude plugin validate` passes for the marketplace and each changed plugin
 - [ ] `git status` shows only intended files
 
 ## Gotchas
@@ -73,6 +83,8 @@ There is no `test` or `typecheck` script. Type errors surface via `pnpm build` (
 2. Merging that PR (head `release/next`) → `release.yaml` publishes to npm via **OIDC Trusted Publishing** (no stored token) with provenance and sets `latest` dist-tags. Manual retry: `workflow_dispatch` on Release.
 
 Consequences: commit types drive shipped versions (`nx.json` → `release.conventionalCommits`: `feat` = minor; `fix`/`docs`/`chore`/`ci` = patch; `test` = no bump) — a mislabeled commit publishes a wrong version. Tags look like `components@0.9.4`, created only by the release workflow. The OIDC/npm auth steps (manual `.npmrc` write, combined setup-node) were hard-won fixes — don't "clean them up".
+
+Plugins ride the same pipeline without touching npm: `nx.json` `release.projects` lists `plugins/*` (Nx skips `private: true` projects unless they are listed), the version bump lands in `plugins/<name>/package.json`, and `release-pr.yaml` runs `scripts/sync-plugin-versions.mjs` and amends the release commit so `plugin.json` carries the same version. The publish and dist-tag loops glob only `packages/*` and `configs/*`, so a plugin is never published; the tag and GitHub Release loops also glob `plugins/*` because the tag is the version anchor for the next release. Changes under `nx.json` or the lockfile can make every project look affected, which patch-bumps all of them once.
 
 ## Docs
 
