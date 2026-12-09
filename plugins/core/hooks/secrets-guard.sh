@@ -24,6 +24,17 @@ if printf '%s' "$cmd" | grep -Eq '(^|[;&|(])[[:space:]]*(env|printenv|set|export
   deny "Dumping the environment prints every secret. Read one variable by name instead."
 fi
 
+if printf '%s' "$cmd" | grep -Eq '(^|[;&|(])[[:space:]]*doppler[[:space:]]+run[[:space:]][^;&|]*--[[:space:]]+(printenv([[:space:]]|$|[;&|)])|env[[:space:]]*($|[;&|)]))'; then
+  deny "This prints Doppler secret values. Run the command that needs them, not an environment dump."
+fi
+
+# `set`, `upload` and `delete` stay allowed; every other form of `doppler secrets` prints values.
+while IFS= read -r segment; do
+  printf '%s' "$segment" | grep -Eq '^[[:space:]]*doppler[[:space:]]+secrets([[:space:]]|$)' || continue
+  printf '%s' "$segment" | grep -Eq '[[:space:]](set|upload|delete|--only-names)([[:space:]]|$)' && continue
+  deny "This prints secret values. Use 'doppler secrets --only-names' to check that a key exists."
+done < <(printf '%s\n' "$cmd" | tr ';&|()' '\n')
+
 if printf '%s' "$cmd" | grep -Eq '(^|[;&|(])[[:space:]]*git[[:space:]]+add[[:space:]]'; then
   for tok in $cmd; do
     tok=${tok//[\"\']/}

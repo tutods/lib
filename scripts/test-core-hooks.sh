@@ -29,6 +29,15 @@ run secrets-guard.sh 'git add .env' deny
 run secrets-guard.sh 'git add src/.env.local' deny
 run secrets-guard.sh 'git add .env.example' allow
 run secrets-guard.sh 'git add src/index.ts' allow
+run secrets-guard.sh 'doppler secrets' deny
+run secrets-guard.sh 'doppler secrets get API_KEY --plain' deny
+run secrets-guard.sh 'cd app && doppler secrets download --no-file' deny
+run secrets-guard.sh 'doppler run -- printenv API_KEY' deny
+run secrets-guard.sh 'doppler run -- env' deny
+run secrets-guard.sh 'doppler secrets --only-names' allow
+run secrets-guard.sh 'doppler secrets set API_KEY' allow
+run secrets-guard.sh 'doppler run -- pnpm dev' allow
+run secrets-guard.sh 'doppler run -- env FOO=1 node app.js' allow
 
 run pnpm-only.sh 'git status' allow
 run pnpm-only.sh 'pnpm install' allow

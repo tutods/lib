@@ -81,4 +81,19 @@ DATABASE_URI=postgres://db.example.invalid/app run Bash 'pnpm payload migrate' d
 DATABASE_URI=postgres://localhost/app run Bash 'pnpm payload migrate' allow
 DATABASE_URI=postgres://db:5432/app PAYLOAD_LOCAL_HOSTS='localhost db' run Bash 'payload migrate' allow
 
+mkdir "$tmp/project/migrations"
+touch "$tmp/project/migrations/20260101_000000_old.ts"
+
+migration() {
+  local file=$1 want=$2 out got=allow
+  out=$(jq -cn --arg f "$file" '{tool_input: {file_path: $f}}' | "$hooks/new-migration-guard.sh")
+  [ -z "$out" ] || got=$(printf '%s' "$out" | jq -r '.hookSpecificOutput.permissionDecision')
+  [ "$got" = "$want" ] || { echo "FAIL migration '$file' expected $want, got $got"; fail=1; }
+}
+
+migration "$tmp/project/migrations/20260102_000000_new.ts" deny
+migration "$tmp/project/migrations/20260101_000000_old.ts" allow
+migration "$tmp/project/migrations/index.ts" allow
+migration "$tmp/project/src/20260102_000000_new.ts" allow
+
 exit "$fail"
