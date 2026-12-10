@@ -39,16 +39,20 @@ is_local_url() {
 }
 
 check_cli() {
-  local cmd subcommand flags prefix segment target var
+  local cmd subcommand flags prefix script wrapped segment target var
   cmd=$(printf '%s' "$input" | jq -r '.tool_input.command // ""' 2>/dev/null) || exit 0
 
   subcommand='(migrate(:(down|fresh|refresh|reset))?|jobs:run|jobs:handle-schedules|run)'
   flags='(--filter|-F|-C|--dir|--config|-c|-p|--project)[[:space:]]+[^[:space:]]+|-[^[:space:]]+'
   prefix="^[[:space:]]*((([A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*|npx|pnpm|yarn|bun|bunx|npm|doppler|dotenv|cross-env|exec|dlx|run|$flags)[[:space:]]+))*"
+  script='migrate(:(down|fresh|refresh|reset))?'
+  # A secrets wrapper takes any flags, so look for the write anywhere after it.
+  wrapped="^[[:space:]]*([A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*(doppler|dotenv|infisical|op)[[:space:]](.*[[:space:]\"'/])?(payload[[:space:]]+(($flags)[[:space:]]+)*${subcommand}|(pnpm|yarn|bun|npm[[:space:]]+run)[[:space:]]+((run|$flags)[[:space:]]+)*${script})([[:space:]\"']|\$)"
   segment=$(printf '%s\n' "$cmd" | tr ';&|()' '\n\n\n\n\n' |
     grep -E -m1 \
+      -e "$wrapped" \
       -e "${prefix}([^[:space:]]*/)?payload[[:space:]]+(($flags)[[:space:]]+)*${subcommand}([[:space:]]|\$)" \
-      -e "^[[:space:]]*([A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+|(doppler|dotenv)[[:space:]]+(run[[:space:]]+)?(--[[:space:]]+)?)*(pnpm|yarn|bun|npm[[:space:]]+run)[[:space:]]+((run|$flags)[[:space:]]+)*migrate(:(down|fresh|refresh|reset))?([[:space:]]|\$)")
+      -e "^[[:space:]]*([A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*(pnpm|yarn|bun|npm[[:space:]]+run)[[:space:]]+((run|$flags)[[:space:]]+)*${script}([[:space:]]|\$)")
   [ -n "$segment" ] || exit 0
 
   # A secrets wrapper overrides whatever this process can see.
@@ -105,7 +109,7 @@ check_mcp() {
             | .value.mcpServers) ]
         | .[] | objects | to_entries[]
         | select((.key | gsub("[^a-zA-Z0-9_-]"; "_")) == $s)
-        | "defined", ([.value.url, .value.args[]?] | .[] | strings | select(test("^https?://"; "i")))
+        | "defined", (.value.url | strings), (.value.args[]? | strings | select(test("://|\\$\\{")))
       ' "$file" 2>/dev/null || exit 1
     done
   ) || decide deny "An MCP config file cannot be read, so the target of $tool is unknown."
