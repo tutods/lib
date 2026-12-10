@@ -17,6 +17,10 @@ cat >"$tmp/.claude.json" <<'JSON'
   "proxy": {"command": "npx", "args": ["mcp-remote", "https://cms.example.invalid/api/mcp"]},
   "other": {"url": "https://api.example.invalid/mcp"},
   "stdio": {"command": "npx"},
+  "socket": {"url": "wss://cms.example.invalid/api/mcp"},
+  "placeholder": {"url": "${CMS_URL}/api/mcp"},
+  "localport": {"url": "http://localhost:${PORT}/api/mcp"},
+  "bridge": {"command": "npx", "args": ["mcp-remote", "${CMS_URL}/api/mcp", "--header", "Authorization: Bearer ${KEY}"]},
   "my server.v2": {"url": "https://cms.example.invalid/api/mcp"}
 }}
 JSON
@@ -47,6 +51,10 @@ run mcp__slashes__deletePosts '' deny
 run mcp__proxy__createPosts '' deny
 run mcp__shadow__createPosts '' deny
 run mcp__my_server_v2__createPosts '' deny
+run mcp__socket__createPosts '' deny
+run mcp__placeholder__createPosts '' deny
+run mcp__bridge__createPosts '' deny
+run mcp__localport__createPosts '' allow
 run mcp__unknown__createPosts '' ask
 run mcp__other__createIssue '' allow
 run mcp__stdio__createIssue '' allow
@@ -71,6 +79,14 @@ run Bash 'pnpm --filter cms migrate' ask
 run Bash 'cd apps/cms && npx payload run seed.ts' ask
 run Bash 'doppler run -- payload migrate' ask
 run Bash 'DATABASE_URI=$PROD_URI payload migrate' ask
+run Bash 'doppler run -c prd -- pnpm migrate' ask
+run Bash 'doppler run --config prd -- pnpm --filter cms migrate' ask
+run Bash 'doppler run --only-secrets DATABASE_URI -- payload migrate' ask
+run Bash 'doppler run -p app -c prd -- npx payload migrate:fresh' ask
+run Bash 'doppler run --command "pnpm migrate"' ask
+run Bash 'op run --env-file .env.prod -- payload migrate' ask
+run Bash 'doppler run -c prd -- pnpm build' allow
+run Bash 'doppler run -c prd -- payload migrate:status' allow
 run Bash 'DATABASE_URI=postgres://u:p@localhost:5432/app payload migrate' allow
 run Bash 'DATABASE_URL="postgresql://u:p@127.0.0.1/app" pnpm payload migrate:down' allow
 run Bash 'DATABASE_URI=file:./dev.db payload migrate' allow
