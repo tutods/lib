@@ -1,0 +1,58 @@
+# MCP server
+
+Rules for exposing Payload to AI clients with `@payloadcms/plugin-mcp`. The plugin behaviour below was read in 3.95.0. Recheck it against the installed version.
+
+## Identity and permissions
+
+- A key acts as its owner. Built-in tools pass the owner with `overrideAccess: false`. A custom tool has to do that itself.
+- Collection operations are off on a new key. Checkboxes for custom tools, resources and prompts are **on**. Set their `defaultValue: false` through `overrideApiKeyCollection`, and `DEFAULT false` on the migrated column, otherwise existing Postgres keys gain every new tool.
+- If the keys UI offers a select-all, keep delete out of it.
+- Expose the fewest collections and operations that work. Users and end-user submissions stay unexposed without a recorded decision.
+
+## Writes
+
+Enforce these in a hook or access function for `req.payloadAPI === 'MCP'`, not in the tool description.
+
+- On draft collections, save drafts and refuse publishing.
+- A collection without drafts writes live. Keep it read-only unless live writes are intended.
+- Require an `id` on update and delete, so `where` bulk operations are refused.
+- Force `overrideLock: false`. The built-in update tool defaults it to `true`.
+- Drop client `createdAt` and `updatedAt`.
+- Limit delete to documents that were never published.
+- Built-in tools report a refused or failed call as text without `isError`. Read the text before assuming a write happened.
+
+## Batches
+
+- Every call in a JSON-RPC batch shares one `req`. Overlapping writes share the transaction the first one opened, so one failure can roll back a sibling, or leave it committing nothing without an error.
+- Refuse batches that contain a delete.
+- Give each custom write tool its own request with `createLocalReq`, and set `payloadAPI` to `'MCP'` on it so the write rules still apply.
+
+## Upload tool
+
+- Check the owner's create access with `executeAccess` before downloading or decoding anything.
+- Decide the type from the bytes. Cap pixels from the header before decoding.
+- Enforce your own byte limit: the Local API skips `upload.limits.fileSize`.
+- Run uploads one at a time and cap how many may wait.
+- Pass the file, never `filename` and `url` in `data`: without a file, Payload fetches that URL itself.
+- Fetching a client URL: https only, a public IP on the address actually connected to, no redirects, a timeout and a size cap. See the `web-security` skill from the `core` plugin.
+- Failures set `isError: true` and never echo addresses, response bodies or internal errors.
+
+## Redaction
+
+- Strip linked user data from responses at any depth with `overrideResponse` on every collection and global that can reach users.
+- A `where` or `sort` on a linked field can still probe the value. Redaction hides the value, not the match.
+
+## Keys and upgrades
+
+- Never rename the `payload-mcp-api-keys` slug. Both MCP auth and the exclusion from REST and GraphQL key auth depend on it.
+- Delete a user's keys with the user. Revoke a leaked key at once.
+- Tool input schemas are compiled with the TypeScript JS API. A `Schema conversion failed` warning means create and update lose their document fields. After upgrading the plugin, TypeScript or zod, compare `tools/list`.
+
+## Client side
+
+The plugin's hook checks Payload CLI writes and MCP tools named `create*`, `update*`, `delete*` or `upload*`, and refuses a server whose `/api/mcp` URL is not local. It asks when the server is defined in no config scope. It guards accidents only: access rules and key permissions are the real limit.
+
+- `PAYLOAD_LOCAL_HOSTS` names extra local hosts such as a compose service.
+- `PAYLOAD_MCP_PREFIX` narrows the check to one server's tool names, for example `mcp__cms__`.
+- `PAYLOAD_MCP_LOCAL=1` switches the MCP check off. It is for a launcher whose servers are all local, set on that one command. Never set it in a shell profile or any settings file, and never to write to production.
+- Local-scope MCP config stores the key in plaintext. The user adds it in their own terminal, never an agent session, and never in a committed `.mcp.json`.

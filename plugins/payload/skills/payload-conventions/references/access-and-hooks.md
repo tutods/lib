@@ -25,3 +25,14 @@
 - Avoid network calls inside the transaction unless the save depends on the answer.
 - A failed write returns a clear editor-facing error with no internal detail.
 - Cleanup that must hold for every delete path goes in `beforeDelete` or `afterDelete`, not in the admin UI.
+- Nested Local API calls inside a hook pass `req`, so they join the transaction. A hook that writes its own collection sets a `context` flag and returns early on it.
+
+## Auth and admin
+
+- First-user registration stays open while the users collection is empty. Create the first admin server-side from the environment, close the route with a hook, remove the seed credentials, then make the CMS public.
+- Any admin user can take over another's document lock. A lock is not access control.
+- Draft preview uses a signed, short-lived token for one document, minted on click, with access still enforced. The response is `no-store` and `noindex`, with a strict referrer policy and no analytics.
+- `cors` and `csrf` list only real origins, including the one the admin is served from. A missing port gives 401 on admin writes.
+- The app secret is long and random.
+- Machine ingest authenticates with a dedicated secret header compared in constant time, separate from user auth.
+- `telemetry` and Gravatar avatars (`admin.avatar`, which sends an email hash) are on by default. Turn them off unless wanted.
