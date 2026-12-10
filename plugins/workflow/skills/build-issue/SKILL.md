@@ -49,8 +49,9 @@ An interrupted run is started again the same way: each step first checks whether
 
 ## Part worktrees
 
-- Create one from the work branch per part, on branch `<branch>--<part>`: `wt switch --create <branch>--<part> --base <branch> --no-cd` when `command -v wt` finds it, `git worktree add -b <branch>--<part> <path> <branch>` otherwise.
-- The implementer works only inside its worktree, commits there with an explicit pathspec after the checks for its files pass, and merges the work branch tip into its own before reporting. This replaces the per-part commit of step 6.
+- Create one from the work branch per part, on branch `<branch>--<part>`: `wt switch --create <branch>--<part> --base <branch> --no-cd --format json` when `command -v wt` finds it, reading `path` from the output, `git worktree add -b <branch>--<part> <path> <branch>` otherwise, with a path next to the repo rather than under `/tmp`. A hook that needs approval goes to the user: never add `-y`.
+- The brief gives the worktree's absolute path. Every read, edit and command stays under it, and the report ends with `git -C <path> branch --show-current`.
+- The implementer commits there with an explicit pathspec after the checks for its files pass, and merges the work branch tip into its own before reporting. This replaces the per-part commit of step 6.
 - Merge each returned part into the work branch, then run the gate once for the batch. A conflict goes to a fresh `general-purpose` agent on `sonnet`.
 - Remove each merged part before the next batch: `wt remove --foreground --no-delete-branch <part branch>` when `wt` is there, `git worktree remove <path>` otherwise, then `git branch -d <part branch>`. Never add `--force` or `-D`: a removal that refuses is left in place and reported.
 
