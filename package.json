@@ -31,7 +31,7 @@
     "@tutods/renovate-config": "workspace:*",
     "@types/node": "26.6.11",
     "@types/react": "^19.3.3",
-    "knip": "^6.54.0",
+    "knip": "^6.55.0",
     "lefthook": "^2.3.2",
     "nx": "24.1.1",
     "react": "^19.3.1",
