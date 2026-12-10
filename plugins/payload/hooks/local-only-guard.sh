@@ -2,7 +2,7 @@
 # PreToolUse(Bash, MCP writes): Payload MCP and CLI writes reach only a local CMS or database. Guards accidents, not intent.
 # PAYLOAD_LOCAL_HOSTS: comma or space separated hosts treated as local (default "localhost 127.0.0.1 ::1").
 # PAYLOAD_MCP_PREFIX: only MCP tool names starting with this are checked, e.g. "mcp__cms__" (default "mcp__").
-# PAYLOAD_MCP_LOCAL=1: set by a launcher whose MCP servers (--mcp-config) are local but invisible to this hook.
+# PAYLOAD_MCP_LOCAL=1: skips the MCP check only. For a launcher with local --mcp-config servers, or a machine that manages production content.
 # ponytail: sees no remote CMS behind a path other than /api/mcp, no curl, no wrapper scripts or containers.
 # No `set -e`: an unreadable tool call exits 0 (allow); an unreadable MCP config denies the write.
 set -uo pipefail

@@ -54,5 +54,6 @@ The plugin's hook checks Payload CLI writes and MCP tools named `create*`, `upda
 
 - `PAYLOAD_LOCAL_HOSTS` names extra local hosts such as a compose service.
 - `PAYLOAD_MCP_PREFIX` narrows the check to one server's tool names, for example `mcp__cms__`.
-- `PAYLOAD_MCP_LOCAL=1` switches the MCP check off. It is for a launcher whose servers are all local, set on that one command. Never set it in a shell profile or any settings file, and never to write to production.
+- `PAYLOAD_MCP_LOCAL=1` switches the MCP check off and leaves the CLI and database checks on. A launcher whose servers are all local sets it on that one command.
+- To manage production content, set it in the gitignored `.claude/settings.local.json` of that machine, never in a shell profile or a committed file. Add the production server in local scope under a name of its own, write to it only when the user asks for that change, and rely on the server's write rules and key permissions.
 - Local-scope MCP config stores the key in plaintext. The user adds it in their own terminal, never an agent session, and never in a committed `.mcp.json`.

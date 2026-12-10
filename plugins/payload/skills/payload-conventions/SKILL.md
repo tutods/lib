@@ -62,7 +62,8 @@ Detail: [references/mcp.md](references/mcp.md)
 - Never hand-edit generated files: types, import map, the `(payload)` app routes, migrations.
 - After a field change: `payload migrate:create <name>`, `payload generate:types`, commit both.
 - After adding or moving an admin component: `payload generate:importmap`.
-- Run migrations and write operations against a local database only. The plugin's hook enforces this for the CLI and MCP. `PAYLOAD_LOCAL_HOSTS` names extra local hosts such as a compose service, never a remote server. `PAYLOAD_MCP_LOCAL=1` and `PAYLOAD_MCP_PREFIX` are for local setups and are never a way to write to production ([details](references/mcp.md#client-side)).
+- Run migrations and CLI writes against a local database only. The plugin's hook enforces this and has no opt-out for it. `PAYLOAD_LOCAL_HOSTS` names extra local hosts such as a compose service, never a remote server.
+- The hook also blocks MCP writes to a remote CMS. Managing production content over MCP is a per-machine opt-in ([details](references/mcp.md#client-side)).
 
 Detail: [references/codegen-and-migrations.md](references/codegen-and-migrations.md)
 
