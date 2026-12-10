@@ -275,18 +275,6 @@ importers:
 
   plugins/workflow: {}
 
-  plugins/core: {}
-
-  plugins/nestjs: {}
-
-  plugins/payload: {}
-
-  plugins/react: {}
-
-  plugins/tooling: {}
-
-  plugins/workflow: {}
-
 packages:
 
   '@babel/code-frame@7.29.17':
