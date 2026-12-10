@@ -11,6 +11,20 @@ permissions:
   contents: write
 
 jobs:
+  build:
+    name: 📦 Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 🔻 Checkout repo
+        uses: actions/checkout@v7
+
+      - name: 🏃 Setup project
+        uses: ./.github/actions/node-setup-and-install
+
+      - name: 📦 Build packages
+        run: pnpm build
+
   lint:
     name: 💅 Biome
     runs-on: ubuntu-latest
