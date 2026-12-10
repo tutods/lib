@@ -1,7 +1,8 @@
 name: Release
 
 on:
-  pull_request_target:
+  # Not pull_request_target: GitHub blocks it by default on public repositories.
+  pull_request:
     types: [ closed ]
     branches: [ main ]
   workflow_dispatch:
@@ -20,7 +21,7 @@ env:
 jobs:
   # ─── BUILD AND PUBLISH ────────────────────────────────────────────────────────
   # First job — runs when the release/next PR is merged into main.
-  # Uses pull_request_target so the trigger is based on the branch name
+  # Uses the closed pull_request event so the trigger is based on the branch name
   # (head.ref == 'release/next'), not a commit message — works correctly for
   # regular merge commits, squash merges, and rebase merges alike.
   #
@@ -48,6 +49,7 @@ jobs:
       - name: 📥 Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          ref: ${{ github.event.pull_request.base.ref || github.ref }}
           fetch-depth: 1
 
       - name: 💾 Cache git objects
@@ -162,6 +164,7 @@ jobs:
       - name: 📥 Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          ref: ${{ github.event.pull_request.base.ref || github.ref }}
           fetch-depth: 0
 
       - name: 💾 Cache git objects
@@ -218,6 +221,7 @@ jobs:
       - name: 📥 Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          ref: ${{ github.event.pull_request.base.ref || github.ref }}
           fetch-depth: 1
 
       # gh is pre-installed on ubuntu-latest — no setup step needed.
