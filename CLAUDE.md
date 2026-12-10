@@ -37,3 +37,17 @@ Nothing client-specific, project-specific or private goes into a plugin: this re
 
 Claude Code plugins for this repo are committed in `.claude/settings.json`. Personal overrides go in
 `.claude/settings.local.json` (gitignored).
+
+## Agent skills
+
+### Issue tracker
+
+Issues live in GitHub Issues on `tutods/lib`, through the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Default triage roles, with `wontfix` mapped to the existing `won't-fix` label. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one root `GLOSSARY.md` plus `docs/adr/`, both created lazily. See `docs/agents/domain.md`.
