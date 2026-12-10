@@ -16,7 +16,7 @@ license: MIT
 
 ## Public API
 
-Anything a consumer imports gets full JSDoc: a description, `@param` per parameter, and at least one `@example`. A UI component documents each prop on its `Props` field instead of with `@param`. This beats the zero-comment default, because the docs are the contract.
+Anything a consumer imports gets JSDoc: a description and, for components and non-obvious functions, an `@example`. Add `@param` only when there is more than one parameter and the signature does not explain the contract. A UI component documents each prop on its `Props` field. This beats the zero-comment default, because the docs are the contract.
 
 ## Ternaries
 

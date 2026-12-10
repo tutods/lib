@@ -38,6 +38,8 @@ function SummaryCard({ compact = false, title }: Props) {}
 
 ## Function
 
+`@param` only when there is more than one parameter and the names do not explain the contract.
+
 ```ts
 /**
  * Joins a base URL and a path with exactly one slash.

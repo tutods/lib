@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # PreToolUse(Bash, MCP writes): Payload MCP and CLI writes reach only a local CMS or database. Guards accidents, not intent.
-# PAYLOAD_LOCAL_HOSTS: comma or space separated hosts treated as local (default "localhost 127.0.0.1").
+# PAYLOAD_LOCAL_HOSTS: comma or space separated hosts treated as local (default "localhost 127.0.0.1 ::1").
 # PAYLOAD_MCP_PREFIX: only MCP tool names starting with this are checked, e.g. "mcp__cms__" (default "mcp__").
 # PAYLOAD_MCP_LOCAL=1: set by a launcher whose MCP servers (--mcp-config) are local but invisible to this hook.
 # ponytail: sees no remote CMS behind a path other than /api/mcp, no curl, no wrapper scripts or containers.
@@ -17,7 +17,7 @@ decide() {
   exit 0
 }
 
-hosts=${PAYLOAD_LOCAL_HOSTS:-localhost 127.0.0.1}
+hosts=${PAYLOAD_LOCAL_HOSTS:-localhost 127.0.0.1 ::1}
 hosts=${hosts//,/ }
 
 is_local_url() {

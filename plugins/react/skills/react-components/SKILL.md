@@ -40,7 +40,7 @@ The repo's own `AGENTS.md`, `CLAUDE.md` and linter config win over these rules.
 
 ## Public API
 
-- Every exported symbol has a multiline JSDoc block. Public functions add `@param` per parameter and an `@example`. Components document each prop on the `Props` field and add an `@example`.
+- Every exported symbol has a multiline JSDoc block. Add `@param` only when there is more than one parameter and the signature does not explain the contract. Components document each prop on the `Props` field and add an `@example`.
 
 ## References
 

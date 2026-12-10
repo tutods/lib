@@ -9,7 +9,7 @@ license: MIT
 
 ## Done means checked
 
-- Done is typecheck, lint and tests passing. Name which ran, with the command.
+- Done is typecheck, lint and the repo's tests passing. Name which ran, with the command. A repo without a test stack stays without one unless the user asks.
 - "Should work" is not a result. An untested theory is labeled as one.
 - A check that could not run is listed as not run, with the reason. It is never counted as a pass.
 - The repo's own `AGENTS.md` or `CLAUDE.md` names its commands. Use those.

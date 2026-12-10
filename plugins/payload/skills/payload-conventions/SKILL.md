@@ -52,7 +52,7 @@ Detail: [references/uploads.md](references/uploads.md)
 - Never hand-edit generated files: types, import map, the `(payload)` app routes, migrations.
 - After a field change: `payload migrate:create <name>`, `payload generate:types`, commit both.
 - After adding or moving an admin component: `payload generate:importmap`.
-- Run migrations and write operations against a local database only.
+- Run migrations and write operations against a local database only. The plugin's hook enforces this for the CLI and MCP and has no production opt-out. `PAYLOAD_LOCAL_HOSTS` names extra local hosts such as a compose service, never a remote server.
 
 Detail: [references/codegen-and-migrations.md](references/codegen-and-migrations.md)
 

@@ -26,4 +26,4 @@ function Layout({ children }: { children: ReactNode }) {
 
 ## Code splitting
 
-When the router already splits by route, add no `React.lazy` around individual feature components.
+When the router already splits by route, add no `React.lazy` around individual feature components. The exception is a heavy component that few visits need, such as an editor or a chart library.

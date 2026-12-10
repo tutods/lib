@@ -42,6 +42,8 @@ Run from repo root with pnpm (never npm/yarn — `packageManager` pins pnpm):
 
 Plugin checks: `claude plugin validate . --strict` (marketplace) and `claude plugin validate ./plugins/<name> --strict` per plugin, `bash scripts/test-core-hooks.sh` for the hook scripts, `node scripts/sync-plugin-versions.mjs --check` for version drift, `npx skills add . --list` to see what other agents can install.
 
+Evals run locally only, never in CI. When a skill with cases under `plugins/<name>/evals/` changes: `claude plugin eval ./plugins/<name> --trust-plugin --no-publish --threshold 0.8 --model sonnet --judge-model haiku`. It uses your Claude login.
+
 There is no `test` or `typecheck` script. Type errors surface via `pnpm build` (Rslib emits d.ts). If you need a standalone type check, run `pnpm exec tsc --noEmit -p packages/components/tsconfig.json`.
 
 ## Conventions

@@ -74,6 +74,7 @@ run Bash 'DATABASE_URI=$PROD_URI payload migrate' ask
 run Bash 'DATABASE_URI=postgres://u:p@localhost:5432/app payload migrate' allow
 run Bash 'DATABASE_URL="postgresql://u:p@127.0.0.1/app" pnpm payload migrate:down' allow
 run Bash 'DATABASE_URI=file:./dev.db payload migrate' allow
+run Bash 'DATABASE_URI=postgres://u:p@[::1]:5432/app payload migrate' allow
 run Bash 'DATABASE_URI=postgres://u:p@db.example.invalid/app payload migrate' deny
 run Bash 'export DATABASE_URI=mongodb+srv://u:p@db.example.invalid/app; payload run seed.ts' deny
 run Bash 'DATABASE_URI=postgres://localhost/app?host=db.example.invalid payload migrate' deny

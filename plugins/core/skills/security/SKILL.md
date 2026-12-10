@@ -13,6 +13,7 @@ license: MIT
 - Never commit a secret. Never print a value: not in a reply, a log, a test fixture, a generated script or a commit message.
 - Read one variable by name. Never dump the environment (`env`, `printenv`, `set`).
 - To check that a key exists, test for presence and print nothing.
+- Secret manager write commands can echo values. With Doppler, add `--silent` to `secrets set`, `upload` and `delete`, and list keys with `--only-names`.
 - Scrub generated scripts for plaintext secrets before showing them.
 - `.env` files stay out of git. `.env.example` with empty values is fine.
 

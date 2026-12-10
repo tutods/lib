@@ -25,4 +25,4 @@ cn('rounded-md border px-3', { 'object-contain': fitted, 'object-cover': !fitted
 ## shadcn
 
 - Use an existing primitive before adding one.
-- Limit edits in the vendored folder to classes, tokens and added variants, so a re-vendor can be re-applied by diff.
+- Limit edits in the vendored folder to classes, tokens, added variants and translating built-in accessible names, so a re-vendor can be re-applied by diff. Never change props or behaviour there, and never re-add a component with `--overwrite`.

@@ -11,7 +11,7 @@
 
 - Validate editor-facing rules with field `validate`. Request bodies and environment variables still need their own schema.
 - Only top-level fields can use `admin.position: 'sidebar'`.
-- Server-computed fields are `readOnly` in the admin and written by a hook.
+- Server-computed fields deny field `create` and `update` access and are written by a hook. `admin.readOnly` only affects the admin UI: REST and Local API calls can still write the field.
 - Duplicate copies values. Reset publish dates, ownership links and other one-off values for the copy.
 - Removing a field drops its column in the next migration. To keep stored values, leave the field `hidden`, deny field access and set `admin.disabled`.
 

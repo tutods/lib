@@ -14,6 +14,7 @@ export { getItemById };
 - Mutations answer failures with a safe public message. Diagnostics stay on the server.
 - Start serializes thrown errors into the response. Log a transport or SDK error on the server instead of attaching it as `cause`.
 - For a non-500 status such as 429, call `setResponseStatus` (and `setResponseHeader` for `Retry-After`) from `@tanstack/react-start/server` before throwing.
+- Public anonymous forms are the exception: answer a throttled or bot submission exactly like an accepted one.
 
 ## Execution boundaries
 
