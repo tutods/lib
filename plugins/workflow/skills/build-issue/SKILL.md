@@ -1,0 +1,62 @@
+---
+name: build-issue
+description: Builds one GitHub issue or written spec end to end, claiming it, running fresh agents on a model ladder in temporary worktrees, committing part by part, opening a draft pull request and then running the review-loop skill. Runs only when the user asks for it by invoking build-issue with an issue number or a spec file, never on its own initiative. Needs git, the GitHub CLI and subagents.
+license: MIT
+---
+
+# Build an issue
+
+You conduct: an investigator maps the work, implementer agents build it part by part, the review loop judges it. Every dispatch is a fresh agent with an explicit model. Briefs point at the spec, notes and commits instead of copying them. You hold the plan, read diffs, merge and write the record. You write no feature code yourself, however small the part.
+
+The user's request for this run is the request to claim the issue, to commit and push to the work branch and to open its pull request. Never merge a PR, never push to the base branch or the default branch, never force push. The only branches and worktrees you delete are the part ones this run created.
+
+## Input
+
+An issue number or a spec file path. Missing both: report that and stop. One spec per run and one PR per spec.
+
+## Repo facts
+
+Follow "Repo facts" in the `core:review-loop` skill for the base branch and the gate command. Then read the repo's `## Planning` section, from `AGENTS.md` or else `CLAUDE.md`. Every line is optional, and without one that step is skipped:
+
+```markdown
+## Planning
+
+- Branch: `feature/<issue>-<kebab>`, `fix/<issue>-<kebab>` for bugs
+- Board: project 1 of `my-org`, field `Status`, set `In Progress` on claim
+- Triage label: `ready-for-agent`, removed on claim
+```
+
+## Steps
+
+An interrupted run is started again the same way: each step first checks whether its result is already there (the claim, the branch, a part's commit or worktree, the PR, the plan comment) and skips what is done.
+
+1. **Spec.** Read it (`gh issue view <n> --json state,title,body,assignees` for an issue). A closed issue, an open blocker, an assignee who is not the running user, or a spec that is only a list of other tickets stops the run with the reason.
+2. **Branch.** On the base or default branch, `git fetch origin <base>` and create a branch from `origin/<base>`, named per the repo's rules. Uncommitted changes: ask first.
+3. **Plan.** Dispatch one investigator on `sonnet` that leaves the repo untouched. It reads the spec, the repo rules, the domain glossary and decision records, and the code the spec reaches. It returns the design with `file:line`, the parts as vertical slices in dependency order with their files, the risks, and each acceptance criterion with the command or walk that proves it. For a bug it reproduces the root cause before any design. Notes the implementers will need go in a file outside the repo. A design decision the spec leaves open goes to the user, and the run waits.
+4. **Claim.** For an issue: `gh issue edit <n> --add-assignee @me`, then the board status and triage label from `## Planning`. A claim step that fails is reported and does not stop the run.
+5. **Build.** A batch is the parts that wait on nothing unfinished and share no file, dispatched in one message. Each part goes to a fresh `general-purpose` agent on the lowest rung that fits:
+   - `haiku`: mechanical edits, files copied from an existing pattern, docs.
+   - `sonnet`: ordinary logic.
+   - `opus`: access control, auth, secrets, untrusted input, migrations and any part the plan marks as a risk. These never start lower.
+
+   The brief names the part, its files as the only ones to touch, the plan lines it depends on and the notes file. It tells the agent to read the repo rules for those files and to return the files changed, the checks it ran and anything left undone. Where the repo has a test setup, it also tells the agent to build the part with the `tdd` skill, at the seams the plan names. A repo without one gets no new test dependencies.
+
+   A batch of one part is built in the current tree. A larger batch gets a worktree per part, see below.
+6. **Commit each batch.** Read each diff. Run the gate once for the batch, then one Conventional Commit per part with an explicit pathspec. A red gate or a diff that misses its part goes to a fresh agent one rung up with the failure. A part that fails on `opus` goes to the user.
+7. **PR.** `git push -u origin <branch>`, then `gh pr create --draft --base <base>` with the body per the repo's PR rules, linking the issue. Post the plan as the first PR comment.
+8. **Review.** Run the `core:review-loop` skill from its step 2 on this branch.
+9. **Report.** The PR link, ready or draft, the commits, the review loop's final comment, what never ran and what is left for the user. Work found on the way that the spec never asked for is drafted as follow-up issues per the `issue-rules` skill, created only after the user's yes.
+
+## Part worktrees
+
+- Create one from the work branch per part, on branch `<branch>--<part>`: `wt switch --create <branch>--<part> --base <branch> --no-cd` when `command -v wt` finds it, `git worktree add -b <branch>--<part> <path> <branch>` otherwise.
+- The implementer works only inside its worktree, commits there with an explicit pathspec after the checks for its files pass, and merges the work branch tip into its own before reporting. This replaces the per-part commit of step 6.
+- Merge each returned part into the work branch, then run the gate once for the batch. A conflict goes to a fresh `general-purpose` agent on `sonnet`.
+- Remove each merged part before the next batch: `wt remove --foreground --no-delete-branch <part branch>` when `wt` is there, `git worktree remove <path>` otherwise, then `git branch -d <part branch>`. Never add `--force` or `-D`: a removal that refuses is left in place and reported.
+
+## Limits
+
+- Files outside the plan are never touched: list them and ask.
+- A step that fails twice the same way stops the run with the full error.
+- Every stop reports the branch and any worktree the run leaves behind.
+- A provider or tool error is not a failed attempt and does not move a part up the ladder.

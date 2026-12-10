@@ -1,0 +1,9 @@
+{
+  "name": "workflow",
+  "version": "0.1.0",
+  "description": "Issue rules, building an issue to a ready pull request and review records, on top of mattpocock-skills",
+  "author": { "name": "TutoDS" },
+  "repository": "https://github.com/tutods/lib",
+  "license": "MIT",
+  "dependencies": ["core", "mattpocock-skills@mattpocock"]
+}
