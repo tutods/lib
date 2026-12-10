@@ -1,6 +1,6 @@
 {
   "name": "core",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Repo-agnostic conventions: git, code style, definition of done, security, and safety hooks",
   "author": { "name": "TutoDS" },
   "repository": "https://github.com/tutods/lib",

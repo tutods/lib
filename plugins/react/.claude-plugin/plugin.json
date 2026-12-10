@@ -1,6 +1,6 @@
 {
   "name": "react",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "React 19 and TypeScript conventions: components, UI quality, data and errors, TanStack Start, and a browser UI walk",
   "author": { "name": "TutoDS" },
   "repository": "https://github.com/tutods/lib",

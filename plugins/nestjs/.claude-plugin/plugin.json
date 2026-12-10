@@ -1,6 +1,6 @@
 {
   "name": "nestjs",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "NestJS and Prisma backend conventions: modules, authorization, data integrity, HTTP boundary, logging and schema",
   "author": { "name": "TutoDS" },
   "repository": "https://github.com/tutods/lib",
