@@ -1,3 +1,13 @@
+## 0.1.4 (2026-12-10)
+
+### 🩹 Fixes
+
+- **payload:** catch wrapped migrations and non-http MCP server URLs ([#888](https://github.com/tutods/lib/pull/888))
+
+### ❤️ Thank You
+
+- Daniel Sousa
+
 ## 0.1.3 (2026-12-10)
 
 ### 🩹 Fixes
