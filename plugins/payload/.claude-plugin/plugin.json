@@ -1,6 +1,6 @@
 {
   "name": "payload",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Payload CMS 3 conventions for collections, access, hooks, migrations and codegen, plus a guard against writes to a non-local CMS or database",
   "author": { "name": "TutoDS" },
   "repository": "https://github.com/tutods/lib",

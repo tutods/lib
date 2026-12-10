@@ -1,3 +1,13 @@
+## 0.1.2 (2026-12-10)
+
+### 🚀 Features
+
+- **payload:** add MCP server design and CMS pitfalls ([#882](https://github.com/tutods/lib/pull/882))
+
+### ❤️ Thank You
+
+- Daniel Sousa
+
 ## 0.1.1 (2026-12-10)
 
 ### 🚀 Features

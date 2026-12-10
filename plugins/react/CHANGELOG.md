@@ -1,3 +1,7 @@
+## 0.1.3 (2026-12-10)
+
+This was a version bump only for @tutods/plugin-react to align it with other projects, there were no code changes.
+
 ## 0.1.2 (2026-12-10)
 
 ### 🚀 Features

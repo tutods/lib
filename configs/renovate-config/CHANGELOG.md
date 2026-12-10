@@ -1,3 +1,7 @@
+## 0.0.16 (2026-12-10)
+
+This was a version bump only for @tutods/renovate-config to align it with other projects, there were no code changes.
+
 ## 0.0.15 (2026-12-08)
 
 This was a version bump only for @tutods/renovate-config to align it with other projects, there were no code changes.
