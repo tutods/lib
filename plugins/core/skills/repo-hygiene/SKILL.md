@@ -13,6 +13,7 @@ license: MIT
 - A config change is not done while a contradicting rule lives. Find and remove the rule that blocks the new behavior instead of adding a second rule beside it.
 - Check the official docs for fast-moving libraries before relying on memory.
 - Do not hand-bump a version a bot (Renovate, Dependabot) owns unless asked.
+- Run the package manager's audit when dependencies change. An accepted advisory is recorded with the reason, the owner and what triggers a second look.
 
 ## Reverts
 

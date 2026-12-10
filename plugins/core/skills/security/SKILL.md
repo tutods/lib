@@ -15,6 +15,7 @@ license: MIT
 - To check that a key exists, test for presence and print nothing.
 - Secret manager write commands can echo values. With Doppler, add `--silent` to `secrets set`, `upload` and `delete`, and list keys with `--only-names`.
 - Scrub generated scripts for plaintext secrets before showing them.
+- A local-scope MCP server config stores its keys in plaintext. The user adds those servers, never an agent session.
 - `.env` files stay out of git. `.env.example` with empty values is fine.
 
 ## Irreversible commands

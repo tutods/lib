@@ -9,6 +9,7 @@ export { getItemById };
 ```
 
 - Never read `data` without a validator.
+- Start adds its CSRF check for server functions only when the app has no `src/start.ts`. A custom start file adds `createCsrfMiddleware` itself. Requests without `Sec-Fetch-Site` are checked by `Origin` or `Referer`, so when the server sees `http://` behind a TLS-terminating proxy, set its `origin` option to the public origin.
 - One server function per file, exported through the feature like any other symbol.
 - No `try` and `catch` that only re-throws.
 - Mutations answer failures with a safe public message. Diagnostics stay on the server.
