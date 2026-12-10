@@ -1,0 +1,53 @@
+# JSDoc
+
+## When
+
+- Every export: components, hooks, helpers, constants, enums, types.
+- A private helper only when it has complex logic or an important constraint.
+- Vendored code is exempt.
+
+## Format
+
+- Always multiline, even for one sentence, with an empty line before the block.
+- One to three sentences of purpose.
+- The block sits on the definition, not on the export statement.
+- No types in tags, no `@author`, no `@since`, no restating the name or signature.
+- Cross-reference with `{@link TypeName}`.
+
+## Component
+
+```tsx
+type Props = {
+  /**
+   * Hides the description for tight layouts.
+   *
+   * @default false
+   */
+  compact?: boolean;
+  title: string;
+};
+
+/**
+ * Summary card for a single entry.
+ *
+ * @example
+ * <SummaryCard title="Storage" compact />
+ */
+function SummaryCard({ compact = false, title }: Props) {}
+```
+
+## Function
+
+`@param` only when there is more than one parameter and the names do not explain the contract.
+
+```ts
+/**
+ * Joins a base URL and a path with exactly one slash.
+ *
+ * @param base - Origin, with or without a trailing slash.
+ * @param path - Path, with or without a leading slash.
+ * @example
+ * joinUrl('https://example.com/', '/docs');
+ */
+function joinUrl(base: string, path: string): string {}
+```

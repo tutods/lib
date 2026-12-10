@@ -1,0 +1,52 @@
+name: Plugins Check
+
+on:
+  pull_request:
+    paths:
+      - ".claude-plugin/**"
+      - "plugins/**"
+      - "scripts/*plugin*"
+      - "scripts/test-*-hooks.sh"
+      - ".github/workflows/plugins-check.yaml"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: 🔌 Validate plugins
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: 📥 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: 🔧 Setup Node and install dependencies
+        uses: ./.github/actions/node-setup-and-install
+
+      - name: 🧪 Hook checks
+        run: |
+          for test in scripts/test-*-hooks.sh; do
+            bash "$test"
+          done
+
+      - name: 🔢 plugin.json versions match package.json
+        run: node scripts/sync-plugin-versions.mjs --check
+
+      - name: 🤖 Install Claude Code
+        run: npm install --global @anthropic-ai/claude-code
+
+      - name: ✅ Validate marketplace and plugins
+        run: |
+          claude plugin validate . --strict
+          for plugin in plugins/*/; do
+            claude plugin validate "$plugin" --strict
+          done
+
+      - name: 📋 Skills discoverable by npx skills
+        run: npx --yes skills add . --list

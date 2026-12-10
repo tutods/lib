@@ -1,0 +1,33 @@
+# Functions
+
+## Declarations
+
+- A `const` holding the result of a factory call is fine. A named function literal in a `const` is not.
+- Exported non-component functions get an explicit return type when inference does not make the contract obvious.
+- No one-line wrappers that add no meaning.
+
+## Control flow
+
+- Early returns over nesting.
+- A ternary picks between two plain values. A branch that builds an object or calls a function is an `if` with an early return.
+- One `??` per expression, with a plain fallback (literal, variable or property read).
+- Prefer `const`. A `let` assigned inside an `if` becomes a small function that returns the value.
+- No conditional spread for optional keys: build the object, then add the key in an `if`.
+- Blank line between sibling blocks, and before a `return` that follows other statements.
+
+## Iteration
+
+- Array methods instead of `for...of`, `break` and `continue`: `map`, `filter`, `find`, `some`, `every`, `flatMap`, `reduce`.
+- Independent async work: `await Promise.all(items.map(async item => save(item)))`.
+- Ordered async work chains through `reduce` over a promise.
+- Never pass an async callback to `forEach`.
+
+## Async
+
+- `async` and `await` over `.then()` chains. `.catch(() => fallback)` with a plain fallback may stay inline.
+- A promise started from sync code is marked `void` and catches its own errors.
+
+## React callbacks
+
+- Type `useCallback` through its generic: `useCallback<(id: string) => void>(id => {}, [])`.
+- In React 19 a ref callback that returns a cleanup is never called with `null`.

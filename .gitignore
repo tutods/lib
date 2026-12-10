@@ -532,6 +532,7 @@ tmp
 
 .claude/worktrees
 .claude/settings.local.json
+plugins/*/evals/results/
 .nx/polygraph
 .nx/self-healing
 .nx/migrate-runs

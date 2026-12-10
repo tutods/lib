@@ -1,0 +1,19 @@
+# Routes
+
+```tsx
+export const Route = createFileRoute('/users/$userId')({
+  loader: async ({ params }) => getUserById({ data: { id: params.userId } }),
+  pendingComponent: UserSkeleton,
+  notFoundComponent: UserNotFound,
+  errorComponent: UserError,
+  component: UserPage,
+});
+```
+
+- `Route` comes first in the file.
+- A skeleton lives with its feature and matches the loaded layout.
+- Log caught errors in `onCatch` or the router's `defaultOnCatch`, not in the error component.
+- Start splits route components automatically. Do not add `createLazyFileRoute` files.
+- Route filenames match URL segments. Code identifiers stay in the codebase's language.
+- For a dynamic segment with sub-pages, use a folder, not underscore-escaped flat files. Give a `$param/` folder that has an `index.tsx` a `route.tsx` with `component: Outlet`, and add shared markup there only when the pages share a layout.
+- The router `Register` augmentation is the one place for `interface`.

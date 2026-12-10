@@ -1,6 +1,7 @@
 packages:
   - "packages/*"
   - "configs/*"
+  - "plugins/*"
 
 minimumReleaseAge: 0
 

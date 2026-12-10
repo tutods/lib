@@ -69,7 +69,7 @@ This monorepo uses **fully automated releases** powered by:
 **Triggers:**
 
 - Push to `main` branch
-- Changes in `packages/**` or `configs/**`
+- Changes in `packages/**`, `configs/**` or `plugins/**`
 
 **What it does:**
 
@@ -190,6 +190,7 @@ The release PR includes:
 - `configs/*/package.json` - Bumped versions
 - `packages/*/CHANGELOG.md` - Generated changelogs
 - `configs/*/CHANGELOG.md` - Generated changelogs
+- `plugins/*/package.json`, `plugins/*/.claude-plugin/plugin.json` and `plugins/*/CHANGELOG.md` - Plugin versions (plugins are tagged, never published to npm)
 
 **Review checklist:**
 
@@ -220,7 +221,7 @@ After merging the release PR:
 
 ## 🔢 Version Bumping Rules
 
-NX Release uses **Conventional Commits** to determine version increments:
+NX Release uses **Conventional Commits** to determine version increments. The table is for `1.x` and later; on a `0.x` version a minor type bumps patch.
 
 | Commit Type | Bump      | Example       |
 | ----------- | --------- | ------------- |

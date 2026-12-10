@@ -1,0 +1,34 @@
+{
+  "name": "tutods",
+  "owner": { "name": "TutoDS" },
+  "metadata": {
+    "description": "Shared skills, agents and hooks for TutoDS repositories"
+  },
+  "plugins": [
+    {
+      "name": "core",
+      "source": "./plugins/core",
+      "description": "Repo-agnostic conventions: git, code style, definition of done, security, and safety hooks"
+    },
+    {
+      "name": "nestjs",
+      "source": "./plugins/nestjs",
+      "description": "NestJS and Prisma backend conventions"
+    },
+    {
+      "name": "payload",
+      "source": "./plugins/payload",
+      "description": "Payload CMS conventions and a guard that keeps CMS writes local"
+    },
+    {
+      "name": "react",
+      "source": "./plugins/react",
+      "description": "React and TypeScript conventions, TanStack Start rules, and a UI walk agent"
+    },
+    {
+      "name": "tooling",
+      "source": "./plugins/tooling",
+      "description": "Adopting the @tutods Biome, TypeScript and Renovate presets, and the nx release flow"
+    }
+  ]
+}

@@ -316,7 +316,7 @@ This project uses **automated releases** powered by:
 
 Any commit to `main` that matches these types triggers a version bump:
 
-- `feat` - Minor version bump (0.x.0 → 0.x+1.0)
+- `feat` - Minor version bump from `1.x`; patch bump on a `0.x` version
 - `fix` - Patch version bump (0.0.x → 0.0.x+1)
 - `docs`, `refactor`, `chore`, `ci`, `style` - Patch version bump
 

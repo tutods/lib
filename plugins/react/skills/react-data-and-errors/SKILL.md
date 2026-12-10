@@ -1,0 +1,53 @@
+---
+
+name: react-data-and-errors
+description: Data fetching, URL state, forms, error handling, client security and performance rules for React apps, with labelled sections for TanStack Query, TanStack Form and TanStack Router. Use when loading or mutating server data, building a form, handling errors, or fixing re-render and load performance.
+license: MIT
+---
+
+# React data and errors
+
+## Data
+
+- No `useEffect` for fetching server data. Use the framework loader or the data library.
+- Request code and response-shape handling live outside components, in functions with no React import.
+- Independent requests run together with `Promise.all`.
+- Server data is never duplicated into local state, except a draft the user is editing.
+- Validate untrusted responses at the boundary.
+- Every data view has loading, empty and error states.
+
+## Forms
+
+- One form library per app. Never add a second.
+- Each form validates against a schema, shared with the server where both are in the repo.
+- The server validates again. Client validation is only feedback.
+
+## Errors
+
+- Throw a typed error with a stable `code` and `status`, never a bare `new Error`.
+- Keep the original as `cause` on the server.
+- Catch only where you add context, map to a public response or clean up. No empty `catch`.
+- Never show stack traces or internals to the user.
+- One failure produces one notification.
+
+## Security
+
+- No `dangerouslySetInnerHTML` without a sanitizer.
+- Session tokens stay in `HttpOnly` cookies, never in web storage or a store.
+- Hiding a control is not authorization. The server checks every action.
+- No secret reaches the client bundle.
+
+## Performance
+
+- Fix re-renders by moving state down, then by passing `children`, and only then with `memo`, `useMemo` or `useCallback` for a re-render you measured.
+- Expensive initial state uses `useState(() => build())`.
+
+## References
+
+- Read [data-fetching.md](references/data-fetching.md) when loading or mutating data.
+- Read [url-state.md](references/url-state.md) when state lives in the URL, such as filters, sorting and pages.
+- Read [forms.md](references/forms.md) when building or changing a form, and for TanStack Form.
+- Read [errors.md](references/errors.md) when defining, throwing or displaying errors.
+- Read [security.md](references/security.md) when rendering user content, gating UI by role or exposing configuration.
+- Read [performance.md](references/performance.md) when a view is slow or re-renders too much, or when adding images.
+- Read [tanstack-query.md](references/tanstack-query.md) only if the repo uses TanStack Query.

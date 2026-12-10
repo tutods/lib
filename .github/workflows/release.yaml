@@ -180,9 +180,10 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
 
-          for pkg_json in packages/*/package.json configs/*/package.json; do
+          # Plugins are private (never on npm) but still need tags as the nx release version anchor.
+          for pkg_json in packages/*/package.json configs/*/package.json plugins/*/package.json; do
             private=$(jq -r '.private // false' "$pkg_json")
-            [ "$private" = "false" ] || continue
+            [ "$private" = "false" ] || [[ "$pkg_json" == plugins/* ]] || continue
 
             name=$(jq -r '.name' "$pkg_json")
             version=$(jq -r '.version' "$pkg_json")
@@ -229,9 +230,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
         run: |
-          for pkg_json in packages/*/package.json configs/*/package.json; do
+          for pkg_json in packages/*/package.json configs/*/package.json plugins/*/package.json; do
             private=$(jq -r '.private // false' "$pkg_json")
-            [ "$private" = "false" ] || continue
+            [ "$private" = "false" ] || [[ "$pkg_json" == plugins/* ]] || continue
 
             name=$(jq -r '.name' "$pkg_json")
             version=$(jq -r '.version' "$pkg_json")

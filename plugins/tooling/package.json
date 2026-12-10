@@ -1,0 +1,12 @@
+{
+  "name": "@tutods/plugin-tooling",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Version anchor for the tooling plugin; plugin.json is synced from this file",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+ssh://git@github.com/tutods/lib.git",
+    "directory": "plugins/tooling"
+  }
+}

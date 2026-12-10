@@ -20,7 +20,7 @@ This guide covers the steps to add a new publishable package to this monorepo �
 | `configs/<name>/`  | Shareable configurations (Biome, TypeScript, Renovate, etc.) |
 | `packages/<name>/` | Runtime libraries (React components, hooks, utilities, etc.) |
 
-Both are automatically discovered by pnpm and NX — no manual workspace registration needed. `pnpm-workspace.yaml` already includes `configs/*` and `packages/*`.
+Both are automatically discovered by pnpm and NX — no manual workspace registration needed. `pnpm-workspace.yaml` already includes `configs/*` and `packages/*`. Agent plugins live in `plugins/<name>/` and follow the plugin section of `AGENTS.md`, not this guide.
 
 Within a package, follow the existing convention:
 
@@ -79,7 +79,7 @@ Write your config files, source code, or whatever the package exports. For a con
 
 ## Step 4 — Create the Baseline Git Tag
 
-**This is the step that trips people up.** NX resolves the "current version" of each package from git tags matching the pattern `{projectName}@{version}`. Without a tag, NX silently skips the package during `nx release`.
+NX resolves the "current version" of each package from git tags matching the pattern `{projectName}@{version}`. Without a tag, it falls back to the version in `package.json` (`fallbackCurrentVersionResolver: "disk"` in `nx.json`) and reads the package's whole history. A baseline tag is optional, and limits the first changelog to commits after it.
 
 After pushing your initial commit to `main`, create the baseline tag:
 
@@ -111,9 +111,9 @@ git push origin @tutods/my-config@0.0.1
    ```
 
 3. The workflow runs `nx release --skip-publish`, which:
-   - Sees `feat(my-config): ...` → resolves `minor` bump
-   - Anchors from the tag to determine the current version (`0.0.1`)
-   - Bumps to `0.1.0`, generates a `CHANGELOG.md`
+   - Sees `feat(my-config): ...` → on a `0.x` version this resolves a `patch` bump
+   - Anchors from the tag, or from `package.json`, to determine the current version (`0.0.1`)
+   - Bumps to `0.0.2`, generates a `CHANGELOG.md`
    - Pushes to `release/next` and opens a PR
 
 4. Merge the release PR → `release.yaml` publishes to npm via OIDC trusted publishing.
@@ -145,8 +145,8 @@ release.yaml ──► npm publish (OIDC) + git tags + GitHub Releases
 
 | Problem                                                   | Cause                                                                         | Fix                                                                                                 |
 | --------------------------------------------------------- | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| NX skips the package during `nx release`                  | No git tag exists for the package                                             | Create the baseline tag (Step 4)                                                                    |
+| NX skips the package during `nx release`                  | The folder matches no glob in `release.projects` in `nx.json`                 | Put it under `packages/` or `configs/`                                                              |
 | `npm publish` fails with 404                              | npm Trusted Publishing not configured for the new package scope               | Add the GitHub repo to [npm's Trusted Publishers](https://www.npmjs.com/settings/tutods/publishers) |
 | `pnpm install` fails in CI with `ERR_PNPM_IGNORED_BUILDS` | New transitive dependencies need build script approval                        | Run `pnpm approve-builds` locally or set `allowBuilds` in `pnpm-workspace.yaml`                     |
 | `private: false` but package still won't publish          | Missing `publishConfig.access: "public"` for scoped packages                  | Add the field (Step 2)                                                                              |
-| Version goes `0.0.1` → `0.0.1` (no bump)                  | Commit type is `chore`, `docs`, `style`, or `test` — these don't bump version | Use `feat` for a minor bump or `fix` for a patch                                                    |
+| Version goes `0.0.1` → `0.0.1` (no bump)                  | Commit type is `chore`, `docs`, `style`, or `test` — these don't bump version | Use `feat` or `fix`                                                                                 |

@@ -1,0 +1,78 @@
+---
+
+name: review-loop
+description: Takes a feature branch from written code to ready for a human, with a draft pull request, review rounds by fresh agents, committed and pushed fixes, an optional UI walk, a merge of the base branch and a closing review, all recorded as PR comments. Runs only when the user asks for it, by invoking review-loop or implement-spec, never on its own initiative. Needs git, the GitHub CLI and subagents.
+license: MIT
+---
+
+# Review loop
+
+You conduct: `core:reviewer` agents find, implementer agents fix, a `core:closing-reviewer` judges. Every dispatch is a fresh agent. You hold verdicts and write the record.
+
+The user's request for this run is the request to commit and push to the feature branch, and to open its pull request. Nothing more: never merge a PR, never push to the base branch or the default branch, never force push, never skip hooks. Mark the PR ready for review only when the run ends `ready`.
+
+**Every finding is settled before the run ends `ready`.** Settled means fixed in a commit that a later round reviewed, or dismissed with a written reason in a PR comment. A reason holds only when the fix would contradict a repo rule, the issue or spec, or a decision of the user, answers given in this run included. "Harmless" and "out of time" are not reasons. This covers `minor` and `nit` the same as `blocker` and `major`.
+
+## Repo facts
+
+Read the `## Review` section of the repo's `AGENTS.md`, or of `CLAUDE.md` when `AGENTS.md` has none. This is its whole shape:
+
+```markdown
+## Review
+
+- Base: `develop`
+- Gate: `pnpm typecheck && pnpm lint && pnpm test`
+- CI: `pnpm run ci`
+- UI paths: `src/components/**`, `src/routes/**`
+
+| Paths       | Skills                     | Required |
+| ----------- | -------------------------- | -------- |
+| `**`        | `ponytail:ponytail-review` | no       |
+| `src/db/**` | `my-plugin:sql-review`     | yes      |
+```
+
+| Key      | Meaning                                            | When absent                      |
+| -------- | -------------------------------------------------- | -------------------------------- |
+| Base     | branch the PR targets                              | the repo's default branch        |
+| Gate     | typecheck, lint and tests, run before every commit | inferred, see below              |
+| CI       | the full pipeline, run by the closing review       | the closing review runs the gate |
+| UI paths | a diff reaching them gets a UI walk (step 4)       | no UI walk                       |
+| table    | extra sub-reviewers: paths pick the skills to load | the default roster alone         |
+
+`Paths` are git glob pathspecs, comma separated; `**` matches every diff. `Required` is `yes` or `no`. A missing optional skill is reported as skipped. A missing required skill makes the round `incomplete`.
+
+With no section, or none naming a `Gate`: infer the commands from the `package.json` scripts (typecheck, lint, test, and a `ci` script if there is one), state what you inferred and wait for the user's yes before step 1. With nothing to infer, ask for the commands.
+
+## Steps
+
+1. **Branch.** Stop on the base branch or the default branch. Run `git fetch origin <base>`. An empty `git diff origin/<base>...HEAD` stops with "nothing to review". Uncommitted changes: show `git status --short` and ask whether they belong to this branch.
+2. **PR.** `gh pr view --json number,isDraft,baseRefName`. With none, push the branch and open one with `gh pr create --draft --base <base>`, its body per the repo's PR rules, linking the issue it closes when there is one. An existing PR with another base: ask which base is right. A change to a file that steers the checks (`AGENTS.md`, `CLAUDE.md`, `.github/`, linter, type checker or hook config, `.claude/settings.json`) gets a justification in the PR body.
+3. **Specialist rounds.** Run the loop below until a round is clean.
+4. **UI walk.** Only when `UI paths` is declared and `git diff --name-only origin/<base>...HEAD -- ':(glob)<pattern>'` lists a file. Otherwise record `UI walk not needed`. Run the `react:ui-walk` skill; when it is not installed, record `UI walk skipped: react:ui-walk not installed`, go on without stopping and list it under `Never ran`. Tell the walk to post each of its rounds as a PR comment before it dispatches a fixer. It asks the user questions, so this step is attended. When its fixers changed a file, run the gate, commit and push that as one round commit, and run step 3 until a round is clean. A walk that stops with findings open ends the run `stopped: UI walk open`; one that is blocked or cut short ends it `stopped: UI walk not run`. Redo the walk when a later commit of yours changes a file of this PR under the UI paths; files brought in by the base merge alone do not count.
+5. **Merge the base.** `git fetch origin <base>`, then `git merge origin/<base> -m "chore: merge <base> into <branch>"`. Conflicts go to a fresh `general-purpose` agent on `sonnet`. Run the gate, then push. A merge that changed files the diff also changes runs step 3 until a round is clean.
+6. **Closing round.** Dispatch `core:closing-reviewer` with the PR number, base, gate and CI commands. Post its report as a round comment before anything else. `VERDICT: ready` goes to step 7. Otherwise every finding line goes through one fix round (steps 4 and 5 of the loop), then specialist rounds until one is clean, then step 4 again if the fix reached UI paths, step 5 again and a second closing round. A finding no change to the branch can settle (it needs production or a check by hand) goes to the user; record their answer as its dismissal reason and pass criterion and reason to the second closing round. A second `not ready` ends the run `stopped: closing not ready`.
+7. **Final comment.** Post it per [formats.md](references/formats.md). A `ready` run then runs `gh pr ready <n>`; a failure there is reported as pending. On any `stopped` ending the PR stays a draft. Report to the user the PR link, the ending and what is left for them: the merge, the `Never ran` list and the follow-ups.
+
+## The loop
+
+1. Dispatch `core:reviewer` with the round number, base, gate command, the table rows and the absolute path of this skill's [roster.md](references/roster.md). From round 2, add the earlier findings with the paths each fix touched and every dismissed finding with its reason.
+2. **Post the round** as a PR comment per [formats.md](references/formats.md), with each finding's problem and fix unchanged. It is on the PR before any implementer is dispatched and before any file changes: check with `gh pr view <n> --json comments --jq '.comments[-1].body'`. The fix is reported in the next round's comment, never in this one.
+3. `VERDICT: clean`: the loop is done. `incomplete` over a required skill that is not installed stops the run, naming the skill. Any other `incomplete` gets one fresh reviewer for the same round; incomplete again stops the run.
+4. **Fix.** Every finding goes to an implementer. Group findings by package or top-level folder and dispatch one fresh `general-purpose` agent per group in one message, on `sonnet`, or `opus` when the group holds a `blocker` or a finding spanning several files. It reads the repo rules for the files it edits, fixes the root cause in the smallest diff, and returns the files changed plus each finding it dismissed with a written reason. A fix that needs a design decision, weakens security or changes behaviour the user relies on is put to the user, and the run waits.
+5. **Commit.** Run the gate. Then one Conventional Commit for the round with an explicit pathspec of the returned files, and `git push`. A red gate goes once to a fresh implementer with the output; red twice stops the run. Never turn a gate green by weakening the check.
+6. Repeat from 1. A fix is done only when a fresh round has reviewed it.
+
+**Budget.** Five fix rounds and two closing rounds per run. Every fix round counts, whichever step sent the run back. Walk rounds, the commit of walk fixes and the base merge do not. When a sixth fix round is needed, stop: report the open findings and ask whether to continue.
+
+## Ending `ready`
+
+Check each against the PR, not from memory:
+
+- the last specialist round is `clean` and the last closing round is `ready`;
+- `git rev-parse HEAD` equals `gh pr view <n> --json headRefOid`, and no commit follows the closing round;
+- no walk redo is pending;
+- every finding of every round is under **Fixed** or **Dismissed** in a later comment, or in the walk's own report.
+
+Anything else ends `stopped: <reason>`. Every ending from step 3 on posts the final comment first.
+
+A repo can require this comment before an agent merges: see the header of the plugin's `hooks/merge-gate.py`. Set `CORE_MERGE_GATE_BRANCHES` in `.claude/settings.json`, for example `{"env": {"CORE_MERGE_GATE_BRANCHES": "main"}}`.

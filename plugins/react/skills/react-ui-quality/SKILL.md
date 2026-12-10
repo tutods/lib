@@ -1,0 +1,48 @@
+---
+
+name: react-ui-quality
+description: Accessibility (WCAG 2.2 AA), responsive layout, styling and internationalization rules for React interfaces, with a labelled Tailwind CSS and shadcn section. Use when building or reviewing markup, forms, layouts, styles, user-facing text, or date, number and currency formatting.
+license: MIT
+---
+
+# React UI quality
+
+The target is WCAG 2.2 AA.
+
+## Accessibility
+
+- `<button>` acts, `<a>` navigates. No `onClick` on a `div`, no button that only navigates, no link that only acts.
+- One `<h1>` per page and no skipped heading levels.
+- Each landmark (`header`, `nav`, `main`, `footer`) appears once, set by the layout.
+- Every control is keyboard reachable in DOM order with visible focus. No positive `tabIndex`.
+- Every form field has a `<label>`. Errors are linked with `aria-describedby`.
+- Every `<img>` has `alt`, empty when decorative.
+- An icon-only control carries its name on the control.
+- Animation respects `prefers-reduced-motion`.
+
+## Responsive
+
+- Write the narrow layout first and add breakpoints upward.
+- No horizontal page scroll at 320px. Wide content scrolls inside its own container.
+- Touch targets are at least 44px on small screens.
+- Inputs use at least 16px type.
+
+## Styling
+
+- Colours come from design tokens, never literal values at the call site.
+- Inline styles only for values computed at runtime.
+- Never build class names by concatenation or template literal.
+- A component's incoming `className` is merged last.
+
+## Text and formatting
+
+- With i18n in the repo, no user-facing string literal in components, hooks or toasts.
+- Dates, numbers and currency go through shared formatters that take the active UI locale.
+- Never construct an `Intl` formatter in a component body.
+
+## References
+
+- Read [accessibility.md](references/accessibility.md) when building forms, overlays, lists, cards, tables or live updates.
+- Read [responsive.md](references/responsive.md) when changing a layout.
+- Read [styling.md](references/styling.md) when writing class names or CSS, and for Tailwind or shadcn.
+- Read [i18n.md](references/i18n.md) when adding text, error messages or formatted values.
