@@ -1,6 +1,6 @@
 {
   "name": "@tutods/plugin-payload",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "private": true,
   "description": "Version anchor for the payload plugin; plugin.json is synced from this file",
   "license": "MIT",

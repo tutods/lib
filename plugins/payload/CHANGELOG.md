@@ -1,3 +1,13 @@
+## 0.1.3 (2026-12-10)
+
+### 🩹 Fixes
+
+- **payload:** allow a per-machine opt-in for production MCP writes ([#885](https://github.com/tutods/lib/pull/885))
+
+### ❤️ Thank You
+
+- Daniel Sousa
+
 ## 0.1.2 (2026-12-10)
 
 ### 🚀 Features
