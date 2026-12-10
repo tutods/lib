@@ -125,6 +125,19 @@ The repo is also a Claude Code plugin marketplace named `tutods`.
 
 Plugins: `core` (every repo), `react`, `nestjs`, `payload`, `tooling`. Install the ones that match the repo.
 
+To share them with everyone who clones a repo, commit this in its `.claude/settings.json`:
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "tutods": { "source": { "source": "github", "repo": "TutoDS/lib" } }
+  },
+  "enabledPlugins": { "core@tutods": true }
+}
+```
+
+The setting enables a plugin but does not download it, so each clone still runs `claude plugin install core@tutods --scope project` once.
+
 Skills install into other agents (Codex, OpenCode, Antigravity) with `npx skills add TutoDS/lib`. Agents and hooks are Claude Code only.
 
 ## 👥 Contributing
