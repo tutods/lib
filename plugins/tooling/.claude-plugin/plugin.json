@@ -1,6 +1,6 @@
 {
   "name": "tooling",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Adopting the @tutods Biome, TypeScript and Renovate presets, and the nx release flow",
   "author": { "name": "TutoDS" },
   "repository": "https://github.com/tutods/lib",

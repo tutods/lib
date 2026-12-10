@@ -1,3 +1,7 @@
+## 0.7.8 (2026-12-10)
+
+This was a version bump only for @tutods/typescript-config to align it with other projects, there were no code changes.
+
 ## 0.7.7 (2026-12-08)
 
 This was a version bump only for @tutods/typescript-config to align it with other projects, there were no code changes.
