@@ -1,0 +1,20 @@
+---
+name: issue-rules
+description: Rules for what goes inside a GitHub issue, spec or ticket. Use whenever writing, filing or editing an issue, including while running the to-spec, to-tickets or triage skills, and when work turns up a problem that deserves its own issue.
+license: MIT
+---
+
+# Issue rules
+
+`to-spec` and `to-tickets` give the process and the shape. These rules govern the content and win where they differ. The repo's own issue rules and templates win over both.
+
+- **Title** names the symptom or the outcome, not the fix, in about 70 characters: "Every feed item links to a 404", not "Fix feed links".
+- **Acceptance criteria** are each a command or an observable behaviour with its expected result. "Works correctly", "no regressions" and "or equivalent" are not criteria. Not knowing the check yet means the issue needs more investigation first.
+- **Behaviour, not locations.** `file:line` belongs only in a dated comment that backs a claim about the code.
+- **Owner** is the assignee field. No Owner section in the body.
+- **Parents and blockers** use native sub-issues and `blocked_by`, never a checklist of issues in a body.
+- **Blocked** means blocked outside the repo: a credential, an external account, a hosting choice or a human answer. The comment names what unblocks it and the command that fails. Waiting on unmerged work is a `blocked_by` edge.
+- **Adjacent problems** get their own issue while the current work carries on. A fix the current task cannot be correct without goes in, and the PR body says why.
+- **A confirmed vulnerability never goes in a public issue**, PR or comment. Tell the user and use the repo's private channel, such as a GitHub security advisory.
+
+Where the repo has a project board, a new issue goes on it with the fields the repo's `## Planning` section names.

@@ -4,6 +4,7 @@
   "metadata": {
     "description": "Shared skills, agents and hooks for TutoDS repositories"
   },
+  "allowCrossMarketplaceDependenciesOn": ["mattpocock"],
   "plugins": [
     {
       "name": "core",
@@ -29,6 +30,11 @@
       "name": "tooling",
       "source": "./plugins/tooling",
       "description": "Adopting the @tutods Biome, TypeScript and Renovate presets, and the nx release flow"
+    },
+    {
+      "name": "workflow",
+      "source": "./plugins/workflow",
+      "description": "Issue rules, building an issue to a ready pull request and review records, on top of mattpocock-skills"
     }
   ]
 }

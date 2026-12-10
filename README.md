@@ -123,7 +123,9 @@ The repo is also a Claude Code plugin marketplace named `tutods`.
 /plugin install core@tutods
 ```
 
-Plugins: `core` (every repo), `react`, `nestjs`, `payload`, `tooling`. Install the ones that match the repo.
+Plugins: `core` (every repo), `react`, `nestjs`, `payload`, `tooling`, `workflow`. Install the ones that match the repo.
+
+`workflow` (issue rules, `build-issue`, PR review records) builds on [Matt Pocock's skills](https://github.com/mattpocock/skills) and installs `core` with it. Add that marketplace too with `/plugin marketplace add mattpocock/skills` before installing, and in a committed `.claude/settings.json` list it under `extraKnownMarketplaces` as `"mattpocock": { "source": { "source": "github", "repo": "mattpocock/skills" } }`.
 
 To share them with everyone who clones a repo, commit this in its `.claude/settings.json`:
 
@@ -138,7 +140,7 @@ To share them with everyone who clones a repo, commit this in its `.claude/setti
 
 The setting enables a plugin but does not download it, so each clone still runs `claude plugin install core@tutods --scope project` once.
 
-Skills install into other agents (Codex, OpenCode, Antigravity) with `npx skills add TutoDS/lib`. Agents and hooks are Claude Code only.
+Skills install into other agents (Codex, OpenCode, Antigravity) with `npx skills add TutoDS/lib`, plus `npx skills add mattpocock/skills` for the skills `workflow` builds on. Agents and hooks are Claude Code only.
 
 ## 👥 Contributing
 

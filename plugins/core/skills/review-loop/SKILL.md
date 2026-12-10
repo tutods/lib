@@ -1,7 +1,7 @@
 ---
 
 name: review-loop
-description: Takes a feature branch from written code to ready for a human, with a draft pull request, review rounds by fresh agents, committed and pushed fixes, an optional UI walk, a merge of the base branch and a closing review, all recorded as PR comments. Runs only when the user asks for it, by invoking review-loop or implement-spec, never on its own initiative. Needs git, the GitHub CLI and subagents.
+description: Takes a feature branch from written code to ready for a human, with a draft pull request, review rounds by fresh agents, committed and pushed fixes, an optional UI walk, a merge of the base branch and a closing review, all recorded as PR comments. Runs only when the user asks for it, by invoking review-loop or build-issue, never on its own initiative. Needs git, the GitHub CLI and subagents.
 license: MIT
 ---
 
