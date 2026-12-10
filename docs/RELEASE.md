@@ -58,7 +58,7 @@ This monorepo uses **fully automated releases** powered by:
 │ release.yaml            │
 │ Publishes to npm        │
 │ Creates git tags        │
-│ Creates GitHub releases │
+│ Creates GitHub release  │
 └─────────────────────────┘
 ```
 
@@ -97,14 +97,14 @@ This monorepo uses **fully automated releases** powered by:
 1. Builds all packages
 2. Publishes to npm registry
 3. Creates git tags: `@tutods/package@version`
-4. Creates GitHub releases with changelogs
+4. Creates one GitHub release for the run
 5. Sets `latest` dist-tag on npm
 
 **Jobs:**
 
 - `build-and-publish` - Build and publish packages
 - `tag` - Create and push git tags (only after successful publish)
-- `github-releases` - Create GitHub releases (only after tags)
+- `github-releases` - Create the GitHub release (only after tags)
 
 ## 🚀 Triggering a Release
 
@@ -211,7 +211,7 @@ After merging the release PR:
 - `release.yaml` workflow runs
 - Packages are published to npm
 - Git tags are created
-- GitHub releases are created
+- One GitHub release is created
 
 **Timeline:**
 
@@ -292,10 +292,11 @@ git show @tutods/components@0.8.3
 
 ### GitHub Releases
 
-Each tag has a corresponding GitHub release:
+Each release run has one GitHub release, created by `scripts/create-github-release.sh`:
 
-- **Release title**: `@tutods/components@0.8.3`
-- **Release notes**: Changelog entry for that version
+- **Release title**: the date of the release commit
+- **Release tag**: `release-<date>-<short sha>`, which never matches the version tags Nx reads
+- **Release notes**: one section per bumped package, from its changelog
 - **Assets**: None (packages published to npm)
 
 ## 🔄 Rollback Procedure

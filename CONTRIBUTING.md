@@ -310,7 +310,7 @@ This project uses **automated releases** powered by:
 3. **Review and merge** the Release PR
 4. **Packages are published** to npm automatically
 5. **Git tags** are created (`@tutods/package@version`)
-6. **GitHub releases** are created with changelogs
+6. **One GitHub release** per run is created, with a changelog section per bumped package
 
 ### Triggering a Release
 

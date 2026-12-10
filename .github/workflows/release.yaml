@@ -203,14 +203,11 @@ jobs:
           git push origin --tags
 
   # ─── GITHUB RELEASES ──────────────────────────────────────────────────────────
-  # Creates one GitHub Release per package using the CHANGELOG.md section for
-  # the current version as release notes.
-  #
-  # Runs on ubuntu-latest — only needs gh CLI and the repo checkout, no fe-runner.
-  # Safe to re-run after a partial failure: skips releases that already exist.
+  # Creates one GitHub Release per release run, see scripts/create-github-release.sh.
+  # Safe to re-run: an existing release is skipped.
   # Skipped automatically if tag was skipped or failed.
   github-releases:
-    name: Create GitHub Releases
+    name: Create GitHub Release
     needs: tag
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -222,50 +219,10 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ github.event.pull_request.base.ref || github.ref }}
-          fetch-depth: 1
+          # The script finds the release commit by message and diffs it against its parent.
+          fetch-depth: 0
 
-      # gh is pre-installed on ubuntu-latest — no setup step needed.
-
-      # Creates a GitHub Release per package, using the CHANGELOG.md section for
-      # the current version as the release notes. Skipped for packages whose
-      # release already exists (safe to re-run after a partial failure).
-      - name: 🎉 Create GitHub Releases
+      - name: 🎉 Create GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-        run: |
-          for pkg_json in packages/*/package.json configs/*/package.json plugins/*/package.json; do
-            private=$(jq -r '.private // false' "$pkg_json")
-            [ "$private" = "false" ] || [[ "$pkg_json" == plugins/* ]] || continue
-
-            name=$(jq -r '.name' "$pkg_json")
-            version=$(jq -r '.version' "$pkg_json")
-            tag="${name}@${version}"
-            pkg_dir=$(dirname "$pkg_json")
-
-            if gh release view "$tag" --repo "$REPO" >/dev/null 2>&1; then
-              echo "GitHub Release already exists for $tag — skipping"
-              continue
-            fi
-
-            # Extract the changelog section for this version: everything between
-            # "## {version}" and the next "## " header.
-            changelog_file="${pkg_dir}/CHANGELOG.md"
-            notes=""
-            if [ -f "$changelog_file" ]; then
-              notes=$(awk -v ver="${version}" \
-                'substr($0, 1, length("## " ver)) == ("## " ver) { flag=1; next }
-                 /^## / { if (flag) exit }
-                 flag { print }' \
-                "$changelog_file")
-            fi
-
-            printf '%s\n' "${notes:-"No changelog available."}" > /tmp/release-notes.txt
-
-            gh release create "$tag" \
-              --repo "$REPO" \
-              --title "$tag" \
-              --notes-file /tmp/release-notes.txt
-
-            echo "Created GitHub Release: $tag"
-          done
+        run: bash scripts/create-github-release.sh
