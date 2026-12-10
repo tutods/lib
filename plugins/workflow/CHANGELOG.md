@@ -1,0 +1,23 @@
+## 0.2.0 (2026-12-10)
+
+### 🚀 Features
+
+- ⚠️  add the workflow plugin ([#875](https://github.com/tutods/lib/pull/875))
+
+### ⚠️  Breaking Changes
+
+- add the workflow plugin  ([#875](https://github.com/tutods/lib/pull/875))
+  core:implement-spec is gone. Install workflow@tutods and use workflow:build-issue."
+  M	.claude-plugin/marketplace.json
+  M	README.md
+  D	plugins/core/skills/implement-spec/SKILL.md
+  M	plugins/core/skills/review-loop/SKILL.md
+  A	plugins/workflow/.claude-plugin/plugin.json
+  A	plugins/workflow/package.json
+  A	plugins/workflow/skills/build-issue/SKILL.md
+  A	plugins/workflow/skills/issue-rules/SKILL.md
+  A	plugins/workflow/skills/pr-review/SKILL.md
+
+### ❤️ Thank You
+
+- Daniel Sousa

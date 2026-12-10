@@ -1,6 +1,6 @@
 {
   "name": "@tutods/plugin-workflow",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Version anchor for the workflow plugin; plugin.json is synced from this file",
   "license": "MIT",
