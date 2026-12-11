@@ -1,3 +1,13 @@
+## 0.2.3 (2026-12-11)
+
+### 🩹 Fixes
+
+- **plugins:** close gaps found while adopting the plugins in a repo ([#896](https://github.com/tutods/lib/pull/896))
+
+### ❤️ Thank You
+
+- Daniel Sousa
+
 ## 0.2.2 (2026-12-10)
 
 This was a version bump only for @tutods/plugin-core to align it with other projects, there were no code changes.
