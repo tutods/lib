@@ -1,0 +1,3 @@
+`$a ?? $b ?? $c` as $match where {
+  register_diagnostic(span=$match, message="Use one ?? per expression. Move the second fallback into an if with an early return.", severity="warn")
+}

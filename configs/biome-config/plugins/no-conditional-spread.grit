@@ -1,0 +1,7 @@
+JsSpread(argument=JsParenthesizedExpression(expression=$expression)) as $match where {
+  $expression <: or {
+    JsConditionalExpression(),
+    `$condition && $value`
+  },
+  register_diagnostic(span=$match, message="No conditional spread. Build the value first, then add to it inside an if.", severity="warn")
+}
