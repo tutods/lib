@@ -1,3 +1,13 @@
+## 0.15.10 (2026-12-11)
+
+### 🚀 Features
+
+- **biome-config:** add opt-in strict GritQL rules ([#890](https://github.com/tutods/lib/pull/890))
+
+### ❤️ Thank You
+
+- Daniel Sousa
+
 ## 0.15.9 (2026-12-10)
 
 This was a version bump only for @tutods/biome-config to align it with other projects, there were no code changes.
