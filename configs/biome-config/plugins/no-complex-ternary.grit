@@ -1,0 +1,9 @@
+JsConditionalExpression(consequent=$consequent, alternate=$alternate) as $match where {
+  or {
+    $consequent <: JsCallExpression(),
+    $alternate <: JsCallExpression(),
+    and { $consequent <: JsObjectExpression(), $consequent <: not `{}` },
+    and { $alternate <: JsObjectExpression(), $alternate <: not `{}` }
+  },
+  register_diagnostic(span=$match, message="A ternary picks between two plain values. Use an if with an early return to call a function or build an object.", severity="warn")
+}

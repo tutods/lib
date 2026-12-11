@@ -34,7 +34,7 @@ Built with **monorepo support** in mind, every config uses glob patterns that wo
 
 ### What you will find
 
-Seven composable configurations. Extend only what you need:
+Composable configurations. Extend only what you need:
 
 | Config              | Description                                                                                                                                                                                                                                                                     |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -45,6 +45,7 @@ Seven composable configurations. Extend only what you need:
 | **`nestjs.json`**   | NestJS — enables unsafe parameter decorators, disables a11y rules, turns off rules that conflict with NestJS patterns. Auto-enables test domain rules (Jest).                                                                                                                   |
 | **`solidjs.json`**  | SolidJS — uses the `solid` domain. Includes SolidStart entry point overrides.                                                                                                                                                                                                   |
 | **`sanity.json`**   | Sanity CMS — uses the `react` domain. Includes overrides for `sanity.config.*`, `sanity.cli.*`, schema and studio directories (default exports allowed).                                                                                                                        |
+| **`strict.json`**   | Opt-in code style rules written as [GritQL plugins](https://biomejs.dev/linter/plugins/). See [Strict rules](#strict-rules).                                                                                                                                                    |
 
 ## ✨ Features
 
@@ -191,6 +192,25 @@ Just the base — no framework, no UI rules.
 | `@tutods/biome-config/nestjs`   | `nestjs.json`   | NestJS backends            |
 | `@tutods/biome-config/solidjs`  | `solidjs.json`  | SolidJS, SolidStart        |
 | `@tutods/biome-config/sanity`   | `sanity.json`   | Sanity CMS projects        |
+| `@tutods/biome-config/strict`   | `strict.json`   | Extra code style warnings  |
+
+### Strict rules
+
+```json
+{
+  "extends": ["@tutods/biome-config", "@tutods/biome-config/strict"]
+}
+```
+
+All rules report warnings:
+
+| Plugin                  | Flags                                                      |
+| ----------------------- | ---------------------------------------------------------- |
+| `no-chained-nullish`    | `a ?? b ?? c`                                              |
+| `no-conditional-spread` | `...(condition ? a : b)` and `...(condition && a)`         |
+| `no-complex-ternary`    | A ternary branch that calls a function or builds an object |
+
+Biome cannot turn off a single inherited plugin from your config. Silence one line with `// biome-ignore lint/plugin: <reason>`, or drop `strict` from `extends`.
 
 ## 🏗️ Monorepo Support
 

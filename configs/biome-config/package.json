@@ -29,6 +29,7 @@
   ],
   "files": [
     "*.json",
+    "plugins/*.grit",
     "README.md",
     "LICENSE",
     "CHANGELOG.md"
@@ -41,7 +42,8 @@
     "./tailwind": "./tailwind.json",
     "./nestjs": "./nestjs.json",
     "./solidjs": "./solidjs.json",
-    "./sanity": "./sanity.json"
+    "./sanity": "./sanity.json",
+    "./strict": "./strict.json"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.10"
