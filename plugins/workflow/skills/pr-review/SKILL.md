@@ -6,7 +6,7 @@ license: MIT
 
 # PR review
 
-1. **Review.** Run the `code-review` skill with the PR's base branch as the fixed point.
+1. **Review.** Run the `mattpocock-skills:code-review` skill with the PR's base branch as the fixed point.
 2. **Verify.** Read the code behind each finding and drop the ones that do not hold, with the reason. Fix only when asked.
 3. **Record.** Every review of an open PR ends in one comment on it: `gh pr comment <n> --body-file <file>`, the file outside the repo. It lists each verified finding with `file:line`, what was fixed and in which commit, what was dismissed and why, and the checks that ran. A clean review still posts, naming what came back clean. On a PR the user did not author, show the comment and ask before posting.
 

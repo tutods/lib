@@ -7,6 +7,8 @@ license: MIT
 
 # React UI quality
 
+The repo's own `AGENTS.md`, `CLAUDE.md` and linter config win over these rules.
+
 The target is WCAG 2.2 AA.
 
 ## Accessibility
