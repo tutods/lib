@@ -2,6 +2,10 @@ JsConditionalExpression(consequent=$consequent, alternate=$alternate) as $match 
   or {
     $consequent <: JsCallExpression(),
     $alternate <: JsCallExpression(),
+    $consequent <: JsNewExpression(),
+    $alternate <: JsNewExpression(),
+    $consequent <: JsAwaitExpression(),
+    $alternate <: JsAwaitExpression(),
     and { $consequent <: JsObjectExpression(), $consequent <: not `{}` },
     and { $alternate <: JsObjectExpression(), $alternate <: not `{}` }
   },
