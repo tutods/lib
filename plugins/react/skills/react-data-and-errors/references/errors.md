@@ -6,7 +6,7 @@ A base `AppError` carries `code` (stable, machine-readable) and `status`. Throw 
 
 ## Catching
 
-- Catch `unknown` and narrow with `instanceof AppError`.
+- Catch `unknown`. Inside one process narrow with `instanceof AppError`. Across a server function or HTTP boundary a class instance does not survive serialisation, so narrow on the stable `code` the response carries.
 - Re-throw an `AppError` unchanged and wrap only raw errors:
 
 ```ts

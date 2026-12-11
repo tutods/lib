@@ -140,6 +140,12 @@ To share them with everyone who clones a repo, commit this in its `.claude/setti
 
 The setting enables a plugin but does not download it, so each clone still runs `claude plugin install core@tutods --scope project` once.
 
+The hooks of `core` and `payload` read their input with `jq`. Without it every call passes unchecked, so install it first (`brew install jq`).
+
+`claude plugin install --scope project` also rewrites the committed `.claude/settings.json`: it reorders keys and drops fields it does not know, such as a `sha` on a marketplace. Run `git diff .claude/settings.json` afterwards and revert the unrelated hunks. To pin a marketplace, add `"ref": "<full commit sha>"` to its `source` (Claude Code 2.1.324 or later); `sha` is ignored.
+
+Project scope binds to the checkout path, so a separate worktree needs its own install. A headless `claude -p` run in a checkout where nobody ran the install prints `enabled in project settings but isn't installed` for each plugin. That is not an error of the plugin.
+
 Skills install into other agents (Codex, OpenCode, Antigravity) with `npx skills add TutoDS/lib`, plus `npx skills add mattpocock/skills` for the skills `workflow` builds on. Agents and hooks are Claude Code only.
 
 ## 👥 Contributing

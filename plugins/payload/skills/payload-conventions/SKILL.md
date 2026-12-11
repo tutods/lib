@@ -7,7 +7,7 @@ license: MIT
 
 # Payload conventions
 
-These rules sit on top of the upstream `payload` skill. Install it separately for API reference: `npx skills add payloadcms/skills`. Where the two differ on generated types, commit and verify them as described here.
+These rules sit on top of the upstream `payload` skill. Install it separately for API reference: `npx skills add payloadcms/skills`. Where the two differ on generated types, commit and verify them as described here. The repo's own `AGENTS.md` and `CLAUDE.md` win over these rules, except the local-only checks of the plugin's hooks.
 
 ## Before changing code
 

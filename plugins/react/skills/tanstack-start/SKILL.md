@@ -7,7 +7,7 @@ license: MIT
 
 # TanStack Start
 
-Applies only when the project depends on `@tanstack/react-start`.
+Applies only when the project depends on `@tanstack/react-start`. The repo's own `AGENTS.md`, `CLAUDE.md` and linter config win over these rules.
 
 ## Routes
 

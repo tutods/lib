@@ -71,6 +71,8 @@ elif recursive_rm_outside_tmp; then
   what="recursive rm outside /tmp"
 elif printf '%s' "$cmd" | grep -Eq '(^|[[:space:];&|])find[[:space:]].*(-delete|-exec[[:space:]]+rm)'; then
   what="find with -delete or -exec rm"
+elif printf '%s' "$cmd" | grep -Eq 'docker([[:space:]]+|-)compose[[:space:]]([^;&|]*[[:space:]])?down[[:space:]]([^;&|]*[[:space:]])?(-[a-zA-Z]*v[a-zA-Z]*|--volumes)([[:space:]]|$)|docker[[:space:]]+(volume[[:space:]]+(rm|prune)|system[[:space:]]+prune([[:space:]]+[^;&|]*)?[[:space:]]--volumes)'; then
+  what="docker compose down -v or volume removal (deletes local data)"
 elif printf '%s' "$cmd" | grep -Eiq '(^|[^a-z])(drop|truncate)[[:space:]]+(table|database|schema)[[:space:]]'; then
   what="DROP/TRUNCATE"
 fi

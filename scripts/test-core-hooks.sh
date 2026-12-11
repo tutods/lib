@@ -20,6 +20,14 @@ run destructive-guard.sh 'rm -rf node_modules' ask
 run destructive-guard.sh 'rm -rf /tmp/x' allow
 run destructive-guard.sh 'ssh host ls' ask
 run destructive-guard.sh 'git status' allow
+run destructive-guard.sh 'docker compose down -v' ask
+run destructive-guard.sh 'docker compose -f ops/c.yml down --remove-orphans --volumes' ask
+run destructive-guard.sh 'docker-compose down -v' ask
+run destructive-guard.sh 'docker volume rm db_data' ask
+run destructive-guard.sh 'docker system prune -af --volumes' ask
+run destructive-guard.sh 'docker compose down' allow
+run destructive-guard.sh 'docker compose up -d' allow
+run destructive-guard.sh 'docker compose logs -v' allow
 
 run secrets-guard.sh 'env' deny
 run secrets-guard.sh 'printenv' deny

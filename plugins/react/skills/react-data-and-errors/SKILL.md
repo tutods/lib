@@ -7,6 +7,8 @@ license: MIT
 
 # React data and errors
 
+The repo's own `AGENTS.md`, `CLAUDE.md` and linter config win over these rules.
+
 ## Data
 
 - No `useEffect` for fetching server data. Use the framework loader or the data library.
