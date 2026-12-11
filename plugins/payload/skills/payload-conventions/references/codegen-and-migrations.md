@@ -16,7 +16,8 @@
 
 - Commit the `.ts` file, the `.json` snapshot and `migrations/index.ts` together with the collection change.
 - A field without a migration compiles and then fails at runtime on every read of that collection.
-- Never write a migration from scratch. Edit a generated one only to fix generator statement order or to add data steps around the DDL so rows survive, and run it on a throwaway database.
+- Generate migrations; do not write one from scratch. The plugin's hook denies creating a new migration file. A repo that writes them by hand on purpose sets `PAYLOAD_HAND_MIGRATIONS=1` in the `env` of its committed `.claude/settings.json`. Two reasons hold up: `migrate:create` asks about renames through a prompt that needs a real terminal, so an agent cannot answer it, and a generated file can bundle unrelated changes that would have to be cut out by hand. A migration written by hand needs its `.json` snapshot too, because the next `migrate:create` diffs against the latest snapshot and would bundle the missing change into its own file.
+- Edit a generated migration only to fix generator statement order or to add data steps around the DDL so rows survive, and run it on a throwaway database.
 - Check `down` before relying on it: removing an enum value fails while rows still use it.
 - When a migration drops stored values, archive them first, and keep `down` from overwriting later edits.
 - Dev `push` leaves a `batch: -1` row in `payload-migrations`. `migrate` then asks for confirmation and exits 0 without it, so an unattended deploy skips migrations and looks successful. Never push to a database that migrations deploy to.

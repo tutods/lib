@@ -112,5 +112,7 @@ migration "$tmp/project/migrations/20260102_000000_new.ts" deny
 migration "$tmp/project/migrations/20260101_000000_old.ts" allow
 migration "$tmp/project/migrations/index.ts" allow
 migration "$tmp/project/src/20260102_000000_new.ts" allow
+PAYLOAD_HAND_MIGRATIONS=1 migration "$tmp/project/migrations/20260102_000000_new.ts" allow
+PAYLOAD_HAND_MIGRATIONS=0 migration "$tmp/project/migrations/20260102_000000_new.ts" deny
 
 exit "$fail"

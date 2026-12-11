@@ -50,7 +50,7 @@ Enforce these in a hook or access function for `req.payloadAPI === 'MCP'`, not i
 
 ## Client side
 
-The plugin's hook checks Payload CLI writes and MCP tools named `create*`, `update*`, `delete*` or `upload*`, and refuses a server whose `/api/mcp` URL is not local. It asks when the server is defined in no config scope. It guards accidents only: access rules and key permissions are the real limit.
+The plugin's hook checks Payload CLI writes and MCP tools named `create*`, `update*`, `delete*` or `upload*` followed by a capital letter (`createPosts`, not `create_pull_request`, so other vendors' snake_case tools are never touched), and refuses a server whose `/api/mcp` URL is not local. It asks when the server is defined in no config scope. It guards accidents only: access rules and key permissions are the real limit.
 
 - `PAYLOAD_LOCAL_HOSTS` names extra local hosts such as a compose service.
 - `PAYLOAD_MCP_PREFIX` narrows the check to one server's tool names, for example `mcp__cms__`.
