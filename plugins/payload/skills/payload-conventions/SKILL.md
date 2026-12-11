@@ -59,7 +59,7 @@ Detail: [references/mcp.md](references/mcp.md)
 ## Schema and codegen
 
 - Set `push: false` on the database adapter. Every schema change ships with a generated migration in the same commit.
-- Never hand-edit generated files: types, import map, the `(payload)` app routes, migrations.
+- Never hand-edit generated files: types, import map, the `(payload)` app routes. Generate migrations too; `PAYLOAD_HAND_MIGRATIONS=1` allows writing one by hand ([when that is justified](references/codegen-and-migrations.md#migrations)).
 - After a field change: `payload migrate:create <name>`, `payload generate:types`, commit both.
 - After adding or moving an admin component: `payload generate:importmap`.
 - Run migrations and CLI writes against a local database only. The plugin's hook enforces this and has no opt-out for it. `PAYLOAD_LOCAL_HOSTS` names extra local hosts such as a compose service, never a remote server.
