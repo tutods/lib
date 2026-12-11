@@ -1,3 +1,17 @@
+## 0.1.5 (2026-12-11)
+
+### 🚀 Features
+
+- **payload:** let a repo opt in to hand-written migrations ([#894](https://github.com/tutods/lib/pull/894))
+
+### 🩹 Fixes
+
+- **plugins:** close gaps found while adopting the plugins in a repo ([#896](https://github.com/tutods/lib/pull/896))
+
+### ❤️ Thank You
+
+- Daniel Sousa
+
 ## 0.1.4 (2026-12-10)
 
 ### 🩹 Fixes
