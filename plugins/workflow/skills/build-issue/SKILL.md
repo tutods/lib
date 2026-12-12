@@ -1,6 +1,6 @@
 ---
 name: build-issue
-description: Builds one GitHub issue or written spec end to end, claiming it, running fresh agents on a model ladder in temporary worktrees, committing part by part, opening a draft pull request and then running the review-loop skill. Runs only when the user asks for it by invoking build-issue with an issue number or a spec file, never on its own initiative. Needs git, the GitHub CLI and subagents.
+description: Builds one GitHub issue or written spec end to end, claiming it, running fresh agents on a model ladder in temporary worktrees, committing part by part, opening a draft pull request, running the review-loop skill, then asking for the merge and cleaning up after it. Runs only when the user asks for it by invoking build-issue with an issue number or a spec file, never on its own initiative. Needs git, the GitHub CLI and subagents.
 license: MIT
 ---
 
@@ -8,7 +8,7 @@ license: MIT
 
 You conduct: an investigator maps the work, implementer agents build it part by part, the review loop judges it. Every dispatch is a fresh agent with an explicit model. Briefs point at the spec, notes and commits instead of copying them. You hold the plan, read diffs, merge and write the record. You write no feature code yourself, however small the part.
 
-The user's request for this run is the request to claim the issue, to commit and push to the work branch and to open its pull request. Never merge a PR, never push to the base branch or the default branch, never force push. The only branches and worktrees you delete are the part ones this run created.
+The user's request for this run is the request to claim the issue, to commit and push to the work branch and to open its pull request. Never merge a PR without the user's yes to that merge in step 10, never push to the base branch or the default branch, never force push. You delete only what this run created, and only after the user's yes in step 11.
 
 ## Input
 
@@ -24,7 +24,11 @@ Follow "Repo facts" in the `core:review-loop` skill for the base branch and the 
 - Branch: `feature/<issue>-<kebab>`, `fix/<issue>-<kebab>` for bugs
 - Board: project 1 of `my-org`, field `Status`, set `In Progress` on claim
 - Triage label: `ready-for-agent`, removed on claim
+- Review status: `In Review`, set when the review loop ends
+- Merge: `gh pr merge <n> --merge`
 ```
+
+The review loop's `## Review` section decides which sub-reviews run: a `ponytail:ponytail-review` row for the simplicity review, a row for a security review, and `UI paths` for the UI walk. This skill adds none of them.
 
 ## Steps
 
@@ -47,6 +51,8 @@ An interrupted run is started again the same way: each step first checks whether
 7. **PR.** `git push -u origin <branch>`, then `gh pr create --draft --base <base>` with the body per the repo's PR rules, linking the issue. Post the plan as the first PR comment.
 8. **Review.** Run the `core:review-loop` skill from its step 2 on this branch.
 9. **Report.** The PR link, ready or draft, the commits, the review loop's final comment, what never ran and what is left for the user. Work found on the way that the spec never asked for is drafted as follow-up issues per the `issue-rules` skill, created only after the user's yes.
+10. **Board and merge.** When the review loop ended `ready`, set the board status from `## Planning` and comment the result on the issue. Then check the PR: CI green, mergeable, every acceptance criterion from the plan proven with its command or walk named, and nothing left under "never ran" that the spec needs. Everything holds: ask the user for the merge in a question of its own, naming the PR and the merge command. Only an explicit yes runs the `Merge` command from `## Planning` (default `gh pr merge <n> --merge`), as a plain command so a merge gate can read it. Something does not hold, or the loop stopped: report what, ask no merge question. A user who merges it themselves says so; confirm with `gh pr view <n> --json state`.
+11. **Cleanup.** Only after the PR is merged. List exactly what would go and ask once: the work branch on origin and locally (only when `git branch --merged origin/<base>` lists it, with `git branch -d`), the worktrees this run created and any part worktree left behind, dev servers this run started, and notes or screenshot files this run wrote outside the repo. A yes removes those and nothing else. Anything that refuses to go (unmerged commits, a dirty worktree) is left in place and reported. Never `--force` or `-D`. Then pull the base branch in the user's main checkout only if it is clean and on the base branch.
 
 ## Part worktrees
 
@@ -60,5 +66,5 @@ An interrupted run is started again the same way: each step first checks whether
 
 - Files outside the plan are never touched: list them and ask.
 - A step that fails twice the same way stops the run with the full error.
-- Every stop reports the branch and any worktree the run leaves behind.
+- Every stop reports the branch and any worktree the run leaves behind. A merge question is asked once per run and a yes covers that merge only, never the cleanup.
 - A provider or tool error is not a failed attempt and does not move a part up the ladder.
