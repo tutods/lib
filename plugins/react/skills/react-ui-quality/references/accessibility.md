@@ -9,6 +9,7 @@
 - A skip link to the main content is visible on focus.
 - A link styled as a button stays a link. Check that a component library does not add `role="button"` to it.
 - Never wrap a card in a link when the card holds other links or buttons. Stretch one link over the card and raise the others above it.
+- Links that repeat on a page, such as "Read more" on each card, get a name that says where they go: the title as visible text, or an `aria-label` that starts with the visible words.
 
 ## Focus
 

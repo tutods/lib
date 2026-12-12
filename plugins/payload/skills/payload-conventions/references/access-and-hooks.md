@@ -17,6 +17,7 @@
 - Autosave arrives with `req.query.autosave`. It creates an empty draft on "Create new" and changes `updatedAt` on every tick, so optimistic concurrency checks must expect that.
 - `updatedAt` moves on every save. Keep a separate field for an editorial "last updated" date.
 - Publishing rules belong in a `beforeChange` hook or access function, so scheduled jobs and API calls obey them like the admin does.
+- A rule that limits a role to drafts must also cover restoring a version: `restoreVersion` is its own operation in `beforeOperation`, separate from `update`.
 
 ## Hooks
 
