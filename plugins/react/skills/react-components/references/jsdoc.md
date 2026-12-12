@@ -24,6 +24,7 @@ type Props = {
    * @default false
    */
   compact?: boolean;
+  /** Heading of the card. */
   title: string;
 };
 

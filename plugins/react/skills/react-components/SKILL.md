@@ -1,7 +1,7 @@
 ---
 
 name: react-components
-description: Conventions for React 19 and TypeScript code covering component shape, state placement, effects, exports, imports, file naming, folder structure, JSDoc, functions and types. Use when writing, editing, moving or reviewing .tsx or .ts files in a React app or component library.
+description: Conventions for React 19 and TypeScript code covering component shape, state placement, effects, exports, imports, file naming, folder structure, JSDoc, functions and types. Use when writing, editing, moving or reviewing React components, hooks and their props in a React app or component library. Not for server-only or CMS config code.
 license: MIT
 ---
 

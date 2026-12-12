@@ -13,7 +13,7 @@ This run never commits, pushes or opens a pull request.
 
 ## Repo facts
 
-Read them from the repo's `AGENTS.md` or `CLAUDE.md`:
+Read them from the repo's `AGENTS.md` or `CLAUDE.md`, from a `## UI walk` section when it has one:
 
 - browser tool
 - base branch
@@ -39,7 +39,7 @@ Ask the user for a missing fact. Without a suitable browser tool, report that an
 1. Walk, giving the walker the base URLs, routes, widths with themes, base branch, theme switch and a temporary screenshot directory. Pass the absolute path of this skill's [walk.md](references/walk.md) too. In Claude Code, dispatch the plugin's `ui-walker` agent. Elsewhere, use a read-only subagent that follows that file.
 2. `VERDICT: blocked`: report it and stop. For a sign-in block, the user signs in and the pass restarts.
 3. No finding besides `taste`: the pass is done.
-4. Dispatch one fixer with every finding except `taste`. It reads the repo rules for the files it edits, fixes the root cause in the smallest diff, and returns files changed, other screens the change reaches, and findings left alone with the reason. A fix that needs a design decision or changes behaviour users rely on is left for the user.
+4. Dispatch one fixer on `sonnet`, or on `opus` when a finding spans several files or touches access, auth or secrets, with every finding except `taste`. It reads the repo rules for the files it edits, fixes the root cause in the smallest diff, and returns files changed, other screens the change reaches, and findings left alone with the reason. A fix that needs a design decision or changes behaviour users rely on is left for the user.
 5. Walk again with a fresh walker: same routes, widths and themes, plus the earlier findings to confirm and the other screens reached.
 6. Repeat from 2. After three fix rounds, or once a finding survives two, report the open findings and ask whether to continue.
 

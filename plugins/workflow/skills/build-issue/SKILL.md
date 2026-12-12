@@ -39,6 +39,8 @@ An interrupted run is started again the same way: each step first checks whether
    - `sonnet`: ordinary logic.
    - `opus`: access control, auth, secrets, untrusted input, migrations and any part the plan marks as a risk. These never start lower.
 
+   A stop list in the repo's `AGENTS.md` or `CLAUDE.md` (for example a migration, a new dependency, a CI or secret change, repeated failed checks) ranks above this ladder: a part that meets one goes to the user instead of an agent.
+
    The brief names the part, its files as the only ones to touch, the plan lines it depends on and the notes file. It tells the agent to read the repo rules for those files and to return the files changed, the checks it ran and anything left undone.
    A batch of one part is built in the current tree. A larger batch gets a worktree per part, see below.
 6. **Commit each batch.** Read each diff. Run the gate once for the batch, then one Conventional Commit per part with an explicit pathspec. A red gate or a diff that misses its part goes to a fresh agent one rung up with the failure. A part that fails on `opus` goes to the user.
