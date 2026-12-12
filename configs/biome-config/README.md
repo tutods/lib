@@ -202,7 +202,7 @@ Just the base — no framework, no UI rules.
 }
 ```
 
-All rules report warnings:
+All rules report warnings and skip `components/ui` folders (vendored shadcn code):
 
 | Plugin                  | Flags                                                      |
 | ----------------------- | ---------------------------------------------------------- |

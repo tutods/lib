@@ -56,6 +56,45 @@ run pnpm-only.sh 'npm install react' deny
 run pnpm-only.sh 'yarn add react' deny
 run pnpm-only.sh 'npm run build' allow
 
+tools=$(mktemp -d)
+for t in bash jq grep cat; do ln -s "$(command -v "$t")" "$tools/$t"; done
+printf '#!/bin/sh\n' >"$tools/fake"
+chmod +x "$tools/fake"
+
+# wt_case <none|wt|orca> <tool> <command> <allow|deny>
+wt_case() {
+  local mode=$1 tool=$2 cmd=$3 want=$4 bin out handle=
+  bin=$(mktemp -d)
+  [ "$mode" = none ] || ln -s "$tools/fake" "$bin/wt"
+  [ "$mode" != orca ] || handle=t
+  out=$(jq -cn --arg t "$tool" --arg c "$cmd" '{tool_name: $t, tool_input: {command: $c}}' |
+    env -u ORCA_CLI_COMMAND ORCA_TERMINAL_HANDLE="$handle" PATH="$bin:$tools" "$hooks/worktree-guard.sh")
+  rm -r "$bin"
+  if [ "$want" = allow ]; then
+    [ -z "$out" ] || { echo "FAIL worktree-guard $mode: '$tool $cmd' expected allow, got $out"; fail=1; }
+  else
+    printf '%s' "$out" | grep -q '"permissionDecision":"deny"' || { echo "FAIL worktree-guard $mode: '$tool $cmd' expected deny, got '$out'"; fail=1; }
+  fi
+}
+
+wt_case none Bash 'git worktree add ../x' allow
+wt_case none EnterWorktree '' allow
+wt_case wt Bash 'git worktree add ../x -b x' deny
+wt_case wt Bash 'git -C repo worktree remove ../x' deny
+wt_case wt Bash 'git worktree list' allow
+wt_case wt Bash 'wt switch --create feat' allow
+wt_case wt EnterWorktree '' deny
+wt_case orca Bash 'git worktree add ../x' deny
+wt_case orca Bash 'wt switch --create feat' deny
+wt_case orca Bash 'wt switch -c feat' deny
+wt_case orca Bash 'wt switch feat --create' deny
+wt_case orca Bash 'wt switch feature-config' allow
+wt_case orca Bash 'wt remove' deny
+wt_case orca Bash 'wt list' allow
+wt_case orca Bash 'orca worktree create --name feat' allow
+wt_case orca EnterWorktree '' deny
+rm -r "$tools"
+
 digest=$(CLAUDE_PLUGIN_ROOT="$hooks/.." "$hooks/session-digest.sh")
 [ "${#digest}" -le 2500 ] || { echo "FAIL digest over 2500 chars: ${#digest}"; fail=1; }
 
