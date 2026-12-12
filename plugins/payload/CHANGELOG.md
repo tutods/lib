@@ -1,3 +1,17 @@
+## 0.1.7 (2026-12-12)
+
+### 🩹 Fixes
+
+- **payload:** close wrapper and address gaps in the local-only guard ([#909](https://github.com/tutods/lib/pull/909))
+
+### 📖 Documentation
+
+- **plugins:** add server routes and a few missing rules ([#911](https://github.com/tutods/lib/pull/911))
+
+### ❤️ Thank You
+
+- Daniel Sousa
+
 ## 0.1.6 (2026-12-12)
 
 ### 📖 Documentation

@@ -1,3 +1,13 @@
+## 0.2.7 (2026-12-12)
+
+### 📖 Documentation
+
+- **plugins:** add server routes and a few missing rules ([#911](https://github.com/tutods/lib/pull/911))
+
+### ❤️ Thank You
+
+- Daniel Sousa
+
 ## 0.2.6 (2026-12-12)
 
 ### 🩹 Fixes
