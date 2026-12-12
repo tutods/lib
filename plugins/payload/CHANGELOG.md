@@ -1,3 +1,13 @@
+## 0.1.6 (2026-12-12)
+
+### 📖 Documentation
+
+- **plugins:** fix skill wording found in a second adoption ([#900](https://github.com/tutods/lib/pull/900))
+
+### ❤️ Thank You
+
+- Daniel Sousa
+
 ## 0.1.5 (2026-12-11)
 
 ### 🚀 Features
