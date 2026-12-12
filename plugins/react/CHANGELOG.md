@@ -1,3 +1,17 @@
+## 0.1.6 (2026-12-12)
+
+### 🚀 Features
+
+- **react:** ban imports between features ([#912](https://github.com/tutods/lib/pull/912))
+
+### 📖 Documentation
+
+- **plugins:** add server routes and a few missing rules ([#911](https://github.com/tutods/lib/pull/911))
+
+### ❤️ Thank You
+
+- Daniel Sousa
+
 ## 0.1.5 (2026-12-12)
 
 ### 📖 Documentation
