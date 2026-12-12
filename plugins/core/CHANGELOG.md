@@ -1,3 +1,14 @@
+## 0.2.6 (2026-12-12)
+
+### 🩹 Fixes
+
+- **core:** ignore quoted text in the package manager guard ([#908](https://github.com/tutods/lib/pull/908))
+- **biome-config:** skip components/ui in strict rules ([#906](https://github.com/tutods/lib/pull/906))
+
+### ❤️ Thank You
+
+- Daniel Sousa
+
 ## 0.2.5 (2026-12-12)
 
 ### 📖 Documentation

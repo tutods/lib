@@ -1,3 +1,13 @@
+## 0.15.11 (2026-12-12)
+
+### 🩹 Fixes
+
+- **biome-config:** skip components/ui in strict rules ([#906](https://github.com/tutods/lib/pull/906))
+
+### ❤️ Thank You
+
+- Daniel Sousa
+
 ## 0.15.10 (2026-12-11)
 
 ### 🚀 Features
