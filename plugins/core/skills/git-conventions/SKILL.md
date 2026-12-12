@@ -27,4 +27,5 @@ license: MIT
 
 - Title follows Conventional Commits and matches the main commit.
 - Body says what changed and why, then how it was verified. Name the checks that ran.
+- When the repo has a pull request template (`.github/pull_request_template.md`), the body keeps its headings in order and fills every one. A section that does not apply is deleted when the template says so, and says "none" otherwise. A body written from scratch is not a substitute.
 - Link the issue it closes.
