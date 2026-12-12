@@ -55,6 +55,11 @@ run pnpm-only.sh 'pnpm install' allow
 run pnpm-only.sh 'npm install react' deny
 run pnpm-only.sh 'yarn add react' deny
 run pnpm-only.sh 'npm run build' allow
+run pnpm-only.sh "git commit -m 'docs: x; npm install steps'" allow
+run pnpm-only.sh "rg 'a; yarn add b' docs" allow
+run pnpm-only.sh 'grep -n "x | npm install y" README.md' allow
+run pnpm-only.sh "echo 'hi' && npm install react" deny
+run pnpm-only.sh 'yarn add "left-pad"' deny
 
 tools=$(mktemp -d)
 for t in bash jq grep cat; do ln -s "$(command -v "$t")" "$tools/$t"; done

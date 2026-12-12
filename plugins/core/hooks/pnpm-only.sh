@@ -5,6 +5,9 @@ set -uo pipefail
 
 cmd=$(jq -r '.tool_input.command // ""' 2>/dev/null) || exit 0
 
+# Quoted text is data (a commit message, a search pattern), not a command. ponytail: `sh -c 'npm install'` passes, since the quoted body is blanked too.
+cmd=$(printf '%s' "$cmd" | sed -E "s/'[^']*'//g; s/\"[^\"]*\"//g") || exit 0
+
 printf '%s' "$cmd" | grep -Eq '(^|[;&|(])[[:space:]]*(npm|yarn)([[:space:]]+(install|i|ci|add|remove|uninstall|update|upgrade|link|dedupe))?[[:space:]]*($|[;&|)]|[[:space:]]+(install|i|ci|add|remove|uninstall|update|upgrade|link|dedupe)([[:space:]]|$))' || exit 0
 
 root=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
