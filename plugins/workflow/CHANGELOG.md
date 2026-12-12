@@ -1,3 +1,13 @@
+## 0.2.4 (2026-12-12)
+
+### 🚀 Features
+
+- **workflow:** ask for the merge and clean up in build-issue ([#902](https://github.com/tutods/lib/pull/902))
+
+### ❤️ Thank You
+
+- Daniel Sousa
+
 ## 0.2.3 (2026-12-12)
 
 ### 📖 Documentation
