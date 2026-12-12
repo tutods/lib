@@ -1,0 +1,92 @@
+# Plugins
+
+The `tutods` Claude Code marketplace. Install steps are in the [root README](../README.md#agent-plugins). This page shows how the plugins work together on one piece of work, from a spec to a merged pull request.
+
+## The flow
+
+You start it with the `workflow:build-issue` skill and an issue number or a spec file. Every other step runs by itself, and every step that is yours to decide stops and asks.
+
+```mermaid
+flowchart TD
+    A([You start build-issue]) --> B[Read the spec]
+    B --> C[Branch from the base]
+    C --> D["Plan: an investigator maps the work"]
+    D --> E[Claim the issue, set the board status]
+    E --> F[Build part by part with fresh agents]
+    F --> G[One commit per part after the gate]
+    G --> H[Draft PR with the plan as first comment]
+    H --> I
+
+    subgraph I["core:review-loop"]
+        direction TB
+        R1["Review round by core:reviewer"] --> R2{Findings?}
+        R2 -- yes --> R3[Fix by fresh agents, gate, commit, push]
+        R3 --> R1
+        R2 -- no --> R4[UI walk when the diff reaches UI paths]
+        R4 --> R5[Merge the base branch]
+        R5 --> R6["Closing review by core:closing-reviewer"]
+        R6 --> R7{Ready?}
+    end
+
+    R7 -- no --> S(["Stop: you decide"])
+    R7 -- yes --> J[Board status and result on the issue]
+    J --> K{"CI green, mergeable, every criterion proven?"}
+    K -- no --> S
+    K -- yes --> L[/Ask you for the merge/]
+    L -- yes --> M["Merge with the repo's command"]
+    L -- no --> S
+    M --> N[/Ask once to clean up/]
+    N -- yes --> O[Delete branch, worktrees, servers, temp files]
+    N -- no --> P([Done])
+    O --> P
+```
+
+## What each step does
+
+| Step | Who | Notes |
+| --- | --- | --- |
+| Plan | one investigator, `sonnet` | Design with `file:line`, parts as vertical slices, risks, and the command or walk that proves each acceptance criterion. A design decision the spec leaves open goes to you. |
+| Build | fresh agents on a model ladder | `haiku` for mechanical edits, `sonnet` for ordinary logic, `opus` for access control, auth, secrets, untrusted input and migrations. A stop list in the repo's instructions ranks above the ladder. |
+| Review rounds | `core:reviewer` | Repeats until a round is clean. Each round is a PR comment. The sub-reviews come from the repo's `## Review` table, for example `ponytail:ponytail-review` for simplicity and a security review row. |
+| UI walk | `react:ui-walk` and `react:ui-walker` | Only when the diff reaches the repo's `UI paths`. Walks desktop, then mobile and tablet, in a real browser. |
+| Closing review | `core:closing-reviewer` | Judges the whole PR against the spec. A second `not ready` ends the run. |
+| Merge | you | Asked once, and only when everything above holds. A yes covers that merge only. |
+| Cleanup | you | Lists what the run created and asks once. Never uses force. |
+
+A run that stops reports the branch and any worktree it leaves behind.
+
+## What a repo provides
+
+The plugins carry no repo detail. A repo tells them how it works in its `AGENTS.md` or `CLAUDE.md`, with three optional sections:
+
+| Section | Read by | Holds |
+| --- | --- | --- |
+| `## Planning` | `build-issue` | Branch naming, board and status, triage label, review status, merge command |
+| `## Review` | `review-loop` | Base branch, gate and CI commands, UI paths, the sub-review table |
+| `## UI walk` | `ui-walk` | Browser tool, dev server and base URLs, theme switch, sign-in |
+
+The repo's own instructions win over a plugin's conventions. A repo that disagrees with a rule says so there, in one line.
+
+## Guards that run on every call
+
+| Plugin | Guard | What it does |
+| --- | --- | --- |
+| `core` | `destructive-guard` | Asks before force push, `reset --hard`, recursive delete, `DROP`, `docker compose down -v`, and remote access such as `ssh` |
+| `core` | `secrets-guard` | Denies environment dumps and committing `.env` files |
+| `core` | `pnpm-only` | Denies `npm` and `yarn` dependency commands where `package.json` pins pnpm in `packageManager` |
+| `core` | `merge-gate` | Off by default. With `CORE_MERGE_GATE_BRANCHES` set, an agent merges into those branches only after a `## Review loop: ready` comment on the head commit |
+| `payload` | `local-only-guard` | Payload CLI and database writes reach a local database only, and CMS writes over MCP reach a local CMS unless `PAYLOAD_MCP_LOCAL=1` is set on that machine |
+| `payload` | `new-migration-guard` | Denies a hand-written migration file unless `PAYLOAD_HAND_MIGRATIONS=1` is set |
+
+The hooks read their input with `jq`, so install it first.
+
+## The plugins
+
+| Plugin | For |
+| --- | --- |
+| `core` | Every repo: git, code style, definition of done, security, the review loop and the guards above |
+| `workflow` | Issue rules, `build-issue` and PR review records, on top of `mattpocock-skills` |
+| `react` | React and TypeScript, TanStack Start, the UI walk |
+| `payload` | Payload CMS conventions and the guards above |
+| `nestjs` | NestJS and Prisma backends |
+| `tooling` | Adopting the `@tutods` Biome, TypeScript and Renovate presets, and the nx release flow |
