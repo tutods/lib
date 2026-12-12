@@ -1,3 +1,13 @@
+## 0.2.4 (2026-12-12)
+
+### 🩹 Fixes
+
+- **core:** follow the repo's pull request template ([#898](https://github.com/tutods/lib/pull/898))
+
+### ❤️ Thank You
+
+- Daniel Sousa
+
 ## 0.2.3 (2026-12-11)
 
 ### 🩹 Fixes
