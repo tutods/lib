@@ -34,7 +34,7 @@ Enforce these in a hook or access function for `req.payloadAPI === 'MCP'`, not i
 - Enforce your own byte limit: the Local API skips `upload.limits.fileSize`.
 - Run uploads one at a time and cap how many may wait.
 - Pass the file, never `filename` and `url` in `data`: without a file, Payload fetches that URL itself.
-- Fetching a client URL: https only, a public IP on the address actually connected to, no redirects, a timeout and a size cap. See the `web-security` skill from the `core` plugin.
+- Fetching a client URL: https only, a public IP on the address actually connected to, no redirects, a timeout and a size cap. The `web-security` skill of the `core` plugin has the detail, when that plugin is installed.
 - Failures set `isError: true` and never echo addresses, response bodies or internal errors.
 
 ## Redaction

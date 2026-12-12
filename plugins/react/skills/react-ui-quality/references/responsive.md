@@ -6,4 +6,4 @@
 - A horizontal scroller shows that it scrolls.
 - A control that looks small reaches 44px of hit area with a pseudo-element.
 - Anchor targets and focused controls clear sticky or fixed bars, using `scroll-padding`.
-- Check changed layouts at 320px, 640px and 1024px.
+- Check changed layouts at 320px, 768px and 1440px, the widths the `ui-walk` skill uses, plus the repo's own breakpoints.

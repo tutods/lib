@@ -20,7 +20,7 @@ Base URLs, routes, widths with their themes, base branch, theme switch and a scr
 Run every check for every route, width and theme. Test earlier findings first. Give other screens the fix reaches the render and overflow checks.
 
 1. **Render**: loads, nothing overlaps, clips or sits unstyled, spacing and type match the surroundings.
-2. **Overflow**: no horizontal scroll, no control off screen. Measure 44px touch targets at 320.
+2. **Overflow**: no horizontal scroll, no control off screen. Measure 44px touch targets at 320 and at 768. At 200% text size nothing clips or overlaps.
 3. **States**: loading, empty, error, not found, hover, focus, and every overlay opened and closed. List an unreachable state as skipped.
 4. **Keyboard and accessibility**: every action reachable by Tab, focus visible and in layout order, Escape closes overlays and focus returns, one `h1`, headings in order, landmarks present, controls and images named.
 5. **Copy**: no placeholder text, no untranslated string, and any language rule the repo states.
