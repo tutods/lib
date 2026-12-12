@@ -34,6 +34,16 @@
         ]
       },
       {
+        "matcher": "Bash|EnterWorktree",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/worktree-guard.sh\"",
+            "timeout": 5
+          }
+        ]
+      },
+      {
         "matcher": "Bash|mcp__.*merge_pull_request.*",
         "hooks": [
           {
