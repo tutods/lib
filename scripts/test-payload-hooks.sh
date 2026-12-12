@@ -20,6 +20,8 @@ cat >"$tmp/.claude.json" <<'JSON'
   "socket": {"url": "wss://cms.example.invalid/api/mcp"},
   "placeholder": {"url": "${CMS_URL}/api/mcp"},
   "localport": {"url": "http://localhost:${PORT}/api/mcp"},
+  "defaulted": {"url": "${CMS_URL:-http://localhost:3000}/api/mcp"},
+  "defaultedarg": {"command": "npx", "args": ["mcp-remote", "${CMS_URL:-http://localhost:3000}/api/mcp"]},
   "bridge": {"command": "npx", "args": ["mcp-remote", "${CMS_URL}/api/mcp", "--header", "Authorization: Bearer ${KEY}"]},
   "my server.v2": {"url": "https://cms.example.invalid/api/mcp"}
 }}
@@ -55,6 +57,8 @@ run mcp__socket__createPosts '' deny
 run mcp__placeholder__createPosts '' deny
 run mcp__bridge__createPosts '' deny
 run mcp__localport__createPosts '' allow
+run mcp__defaulted__createPosts '' deny
+run mcp__defaultedarg__createPosts '' deny
 run mcp__unknown__createPosts '' ask
 run mcp__other__createIssue '' allow
 run mcp__stdio__createIssue '' allow
@@ -94,6 +98,21 @@ run Bash 'DATABASE_URI=postgres://u:p@[::1]:5432/app payload migrate' allow
 run Bash 'DATABASE_URI=postgres://u:p@db.example.invalid/app payload migrate' deny
 run Bash 'export DATABASE_URI=mongodb+srv://u:p@db.example.invalid/app; payload run seed.ts' deny
 run Bash 'DATABASE_URI=postgres://localhost/app?host=db.example.invalid payload migrate' deny
+run Bash 'DATABASE_URI=postgres://localhost/app?hostaddr=203.0.113.9 payload migrate' deny
+run Bash 'DATABASE_URI=postgres://localhost/app?sslmode=disable payload migrate' allow
+run Bash 'DATABASE_URI=postgres://u:p@db.example.invalid/app env payload migrate' deny
+run Bash 'env DATABASE_URI=postgres://u:p@db.example.invalid/app payload migrate' deny
+run Bash 'DATABASE_URI=postgres://u:p@db.example.invalid/app time payload migrate' deny
+run Bash 'DATABASE_URI=postgres://u:p@db.example.invalid/app nohup payload migrate' deny
+run Bash 'DATABASE_URI=postgres://u:p@db.example.invalid/app sudo payload migrate' deny
+run Bash 'DATABASE_URI=postgres://u:p@db.example.invalid/app xargs payload migrate' deny
+run Bash 'DATABASE_URI=postgres://u:p@db.example.invalid/app bash -c "payload migrate"' deny
+run Bash "DATABASE_URI=postgres://u:p@db.example.invalid/app sh -c 'pnpm payload migrate'" deny
+run Bash $'DATABASE_URI=postgres://u:p@db.example.invalid/app payload \\\n  migrate' deny
+run Bash 'DATABASE_URI="postgres://u:p@db.example.invalid/app" payload migrate' deny
+run Bash 'env DATABASE_URI=postgres://localhost/app payload migrate' allow
+run Bash 'bash -c "DATABASE_URI=postgres://localhost/app payload migrate"' allow
+run Bash 'sudo systemctl restart nginx' allow
 DATABASE_URI=postgres://db.example.invalid/app run Bash 'pnpm payload migrate' deny
 DATABASE_URI=postgres://localhost/app run Bash 'pnpm payload migrate' allow
 DATABASE_URI=postgres://db:5432/app PAYLOAD_LOCAL_HOSTS='localhost db' run Bash 'payload migrate' allow

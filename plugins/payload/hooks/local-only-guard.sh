@@ -23,8 +23,10 @@ hosts=${hosts//,/ }
 is_local_url() {
   local url=$1 authority host allowed
   case "$url" in file:*) return 0 ;; esac
-  # A backslash or a host= parameter makes the real target differ from the authority.
-  case "$url" in *\\* | *[?\&]host=*) return 1 ;; esac
+  # A backslash or a host= or hostaddr= parameter makes the real target differ from the authority. So does an address that
+  # does not start with its scheme, such as `${CMS_URL:-http://localhost}/api/mcp`: the variable's value wins at runtime.
+  [[ "$url" =~ ^[A-Za-z][A-Za-z0-9+.-]*:// ]] || return 1
+  case "$url" in *\\* | *[?\&]host=* | *[?\&]hostaddr=*) return 1 ;; esac
   authority=${url#*://}
   authority=${authority%%[/?#]*}
   host=${authority##*@}
@@ -39,16 +41,19 @@ is_local_url() {
 }
 
 check_cli() {
-  local cmd subcommand flags prefix script wrapped segment target var
+  local cmd flat subcommand flags prefix script wrapped segment target var
   cmd=$(printf '%s' "$input" | jq -r '.tool_input.command // ""' 2>/dev/null) || exit 0
+  # A continued line is one command, and the body of `sh -c "..."` is read like any other.
+  flat=${cmd//$'\\\n'/ }
+  flat=${flat//[\"\']/}
 
   subcommand='(migrate(:(down|fresh|refresh|reset))?|jobs:run|jobs:handle-schedules|run)'
   flags='(--filter|-F|-C|--dir|--config|-c|-p|--project)[[:space:]]+[^[:space:]]+|-[^[:space:]]+'
-  prefix="^[[:space:]]*((([A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*|npx|pnpm|yarn|bun|bunx|npm|doppler|dotenv|cross-env|exec|dlx|run|$flags)[[:space:]]+))*"
+  prefix="^[[:space:]]*((([A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*|npx|pnpm|yarn|bun|bunx|npm|doppler|dotenv|cross-env|exec|dlx|run|env|time|nohup|nice|sudo|command|xargs|sh|bash|zsh|$flags)[[:space:]]+))*"
   script='migrate(:(down|fresh|refresh|reset))?'
   # A secrets wrapper takes any flags, so look for the write anywhere after it.
   wrapped="^[[:space:]]*([A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*(doppler|dotenv|infisical|op)[[:space:]](.*[[:space:]\"'/])?(payload[[:space:]]+(($flags)[[:space:]]+)*${subcommand}|(pnpm|yarn|bun|npm[[:space:]]+run)[[:space:]]+((run|$flags)[[:space:]]+)*${script})([[:space:]\"']|\$)"
-  segment=$(printf '%s\n' "$cmd" | tr ';&|()' '\n\n\n\n\n' |
+  segment=$(printf '%s\n' "$flat" | tr ';&|()' '\n\n\n\n\n' |
     grep -E -m1 \
       -e "$wrapped" \
       -e "${prefix}([^[:space:]]*/)?payload[[:space:]]+(($flags)[[:space:]]+)*${subcommand}([[:space:]]|\$)" \
