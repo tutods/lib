@@ -1,6 +1,6 @@
 # Plugins
 
-The `tutods` Claude Code marketplace. Install steps are in the [root README](../README.md#agent-plugins). This page shows how the plugins work together on one piece of work, from a spec to a merged pull request.
+The `tutods` Claude Code marketplace. Install steps are in the [root README](../README.md#agent-plugins). This page shows how the plugins work together on one piece of work, from a spec to a merged pull request. Plugins are never published to npm. Each plugin's private `package.json` only holds its version for `nx release`, which syncs it into `.claude-plugin/plugin.json`; consumers load the plugins from GitHub.
 
 ## The flow
 
@@ -8,37 +8,65 @@ You start it with the `workflow:build-issue` skill and an issue number or a spec
 
 ```mermaid
 flowchart TD
-    A([You start build-issue]) --> B[Read the spec]
-    B --> C[Branch from the base]
-    C --> D["Plan: an investigator maps the work"]
-    D --> E[Claim the issue, set the board status]
-    E --> F[Build part by part with fresh agents]
-    F --> G[One commit per part after the gate]
-    G --> H[Draft PR with the plan as first comment]
-    H --> I
-
-    subgraph I["core:review-loop"]
-        direction TB
-        R1["Review round by core:reviewer"] --> R2{Findings?}
-        R2 -- yes --> R3[Fix by fresh agents, gate, commit, push]
-        R3 --> R1
-        R2 -- no --> R4[UI walk when the diff reaches UI paths]
-        R4 --> R5[Merge the base branch]
-        R5 --> R6["Closing review by core:closing-reviewer"]
-        R6 --> R7{Ready?}
-    end
-
-    R7 -- no --> S(["Stop: you decide"])
-    R7 -- yes --> J[Board status and result on the issue]
+    A(["You run build-issue"]) --> B{"Spec open, unblocked, not taken?"}
+    B -- no --> S(["Stop: the run reports why and what it leaves behind"])
+    B -- yes --> C["Branch from origin/base"]
+    C --> D["Plan: one investigator maps the work"]
+    D --> E["Claim the issue, set the board status"]
+    E --> F["Build part by part with fresh agents"]
+    F --> G["Gate once per batch, one commit per part"]
+    G --> H["Draft PR with the plan as first comment"]
+    H --> I[["core:review-loop"]]
+    I -- ready --> J["Board status and result on the issue"]
+    I -- stopped --> S
     J --> K{"CI green, mergeable, every criterion proven?"}
     K -- no --> S
-    K -- yes --> L[/Ask you for the merge/]
-    L -- yes --> M["Merge with the repo's command"]
+    K -- yes --> L[/"You approve the merge"/]
     L -- no --> S
-    M --> N[/Ask once to clean up/]
-    N -- yes --> O[Delete branch, worktrees, servers, temp files]
-    N -- no --> P([Done])
+    L -- yes --> M["Merge with the repo's command"]
+    M --> N[/"You approve the cleanup"/]
+    N -- yes --> O["Delete branch, worktrees, servers, temp files"]
+    N -- no --> P(["Done"])
     O --> P
+
+    classDef you stroke:#d97706,stroke-width:2px
+    classDef stop stroke:#dc2626,stroke-width:2px
+    class L,N you
+    class S stop
+```
+
+Amber boxes are yours to decide, the red box is where a run ends without a merge. An open design decision in the plan also stops and asks you before the build starts.
+
+The review loop is one box above. This is what runs inside it:
+
+```mermaid
+flowchart TD
+    A["Open or reuse the draft PR"] --> R1
+
+    subgraph SP["Specialist rounds, five fix rounds in total"]
+        R1["Round by core:reviewer, posted as a PR comment"] --> R2{"Findings?"}
+        R2 -- yes --> R3["Fresh agents fix, gate, one commit, push"]
+        R3 --> R1
+    end
+
+    R2 -- no --> W{"Diff reaches the UI paths?"}
+    W -- no --> M
+    W -- yes --> W1["react:ui-walk"]
+    W1 -- "fixes committed" --> R1
+    W1 -- clean --> M["Merge the base branch"]
+    W1 -- "findings open or walk not run" --> S
+    M -- "touched files the PR also changes" --> R1
+    M --> C1["Closing review by core:closing-reviewer"]
+    C1 --> V1{"Verdict"}
+    V1 -- ready --> F["Final comment, then gh pr ready"]
+    V1 -- "not ready" --> X["One fix round, then rounds, walk and base merge again"]
+    X --> C2["Second closing review"]
+    C2 --> V2{"Verdict"}
+    V2 -- ready --> F
+    V2 -- "not ready" --> S(["Stop: final comment posted, PR stays a draft"])
+
+    classDef stop stroke:#dc2626,stroke-width:2px
+    class S stop
 ```
 
 ## What each step does
