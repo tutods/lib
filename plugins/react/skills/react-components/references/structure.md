@@ -12,12 +12,13 @@ shared and lib -> app-wide components, hooks and providers -> features -> routes
 
 - One folder per feature, owning its requests, components, hooks, schemas, constants and types. Create a subfolder only when it has a file.
 - Routes are thin. UI and data access come from features.
+- A feature never imports another feature. Compose features in the route, or promote what both need.
 - Shared data (types, enums, constants, schemas) stays apart from functions. A utility folder is pure: no domain code, no React.
 - Enforce the layer bans with lint rules where the linter can express them.
 
 ## Promotion
 
-Everything starts inside its feature. It moves up only when a second feature imports it.
+Everything starts inside its feature. It moves up only when a second feature needs it.
 
 ## Splitting
 
