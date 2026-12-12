@@ -13,6 +13,7 @@ license: MIT
 - Never commit a secret. Never print a value: not in a reply, a log, a test fixture, a generated script or a commit message.
 - Read one variable by name. Never dump the environment (`env`, `printenv`, `set`).
 - To check that a key exists, test for presence and print nothing.
+- A secret read from the environment has no fallback value in code. A missing one fails at startup.
 - Secret manager write commands can echo values. With Doppler, add `--silent` to `secrets set`, `upload` and `delete`, and list keys with `--only-names`.
 - Scrub generated scripts for plaintext secrets before showing them.
 - A local-scope MCP server config stores its keys in plaintext. The user adds those servers, never an agent session.

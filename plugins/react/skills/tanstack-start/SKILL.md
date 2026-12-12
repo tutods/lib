@@ -35,3 +35,4 @@ Applies only when the project depends on `@tanstack/react-start`. The repo's own
 - Read [routes.md](references/routes.md) when adding or restructuring a route.
 - Read [loaders.md](references/loaders.md) when writing a loader or handling search params.
 - Read [server-functions.md](references/server-functions.md) when writing server functions or server-only or client-only code.
+- Read [server-routes.md](references/server-routes.md) when writing an HTTP endpoint for outside callers, such as a webhook.
