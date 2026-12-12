@@ -204,6 +204,16 @@
   },
   "overrides": [
     {
+      "includes": ["**/routes/**/$*"],
+      "linter": {
+        "rules": {
+          "style": {
+            "useFilenamingConvention": "off"
+          }
+        }
+      }
+    },
+    {
       "includes": [
         "**/*.config.ts",
         "**/*.config.*.ts",
