@@ -140,6 +140,18 @@ To share them with everyone who clones a repo, commit this in its `.claude/setti
 
 The setting enables a plugin but does not download it, so each clone still runs `claude plugin install core@tutods --scope project` once.
 
+### Keeping plugins updated
+
+A third-party marketplace does not auto-update by default, so a release here reaches an installed plugin only when you run `claude plugin marketplace update tutods` and `claude plugin update <name>@tutods --scope project`. To update on its own, set `autoUpdate` on the marketplace entry in the committed settings:
+
+```json
+"tutods": { "source": { "source": "github", "repo": "TutoDS/lib" }, "autoUpdate": true }
+```
+
+After the first message of an interactive session, Claude Code waits a random delay of up to ten minutes, refreshes the marketplace and updates the installed plugins. The new version loads after `/reload-plugins` or on the next launch. It updates installed plugins only, so a fresh clone still runs the install once.
+
+Every session then takes whatever this repo releases, guards included. A repo that wants to control when a release arrives pins the marketplace with `ref` instead and leaves `autoUpdate` off, since a pinned commit never changes.
+
 The hooks of `core` and `payload` read their input with `jq`. Without it every call passes unchecked, so install it first (`brew install jq`).
 
 `claude plugin install --scope project` also rewrites the committed `.claude/settings.json`: it reorders keys and drops fields it does not know, such as a `sha` on a marketplace. Run `git diff .claude/settings.json` afterwards and revert the unrelated hunks. To pin a marketplace, add `"ref": "<full commit sha>"` to its `source` (Claude Code 2.1.324 or later); `sha` is ignored.
