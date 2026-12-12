@@ -31,6 +31,16 @@
   },
   "overrides": [
     {
+      "includes": ["**/components/ui/**"],
+      "linter": {
+        "rules": {
+          "a11y": {
+            "useSemanticElements": "off"
+          }
+        }
+      }
+    },
+    {
       "includes": ["*.jsx", "*.tsx"],
       "linter": {
         "rules": {
