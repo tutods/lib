@@ -1,6 +1,6 @@
 {
   "name": "@tutods/plugin-core",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "private": true,
   "description": "Version anchor for the core plugin; plugin.json is synced from this file",
   "license": "MIT",
