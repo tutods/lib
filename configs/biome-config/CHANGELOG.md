@@ -1,3 +1,14 @@
+## 0.15.12 (2026-12-12)
+
+### 🩹 Fixes
+
+- **biome-config:** allow TanStack route param filenames ([#915](https://github.com/tutods/lib/pull/915))
+- **biome-config:** skip useSemanticElements in components/ui ([#913](https://github.com/tutods/lib/pull/913))
+
+### ❤️ Thank You
+
+- Daniel Sousa
+
 ## 0.15.11 (2026-12-12)
 
 ### 🩹 Fixes
