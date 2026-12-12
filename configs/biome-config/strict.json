@@ -1,8 +1,20 @@
 {
   "$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
   "plugins": [
-    { "path": "./plugins/no-chained-nullish.grit", "resolutionKind": "config" },
-    { "path": "./plugins/no-conditional-spread.grit", "resolutionKind": "config" },
-    { "path": "./plugins/no-complex-ternary.grit", "resolutionKind": "config" }
+    {
+      "path": "./plugins/no-chained-nullish.grit",
+      "resolutionKind": "config",
+      "includes": ["**", "!**/components/ui/**"]
+    },
+    {
+      "path": "./plugins/no-conditional-spread.grit",
+      "resolutionKind": "config",
+      "includes": ["**", "!**/components/ui/**"]
+    },
+    {
+      "path": "./plugins/no-complex-ternary.grit",
+      "resolutionKind": "config",
+      "includes": ["**", "!**/components/ui/**"]
+    }
   ]
 }
