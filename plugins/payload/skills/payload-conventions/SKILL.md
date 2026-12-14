@@ -19,8 +19,18 @@ These rules sit on top of the upstream `payload` skill. Install it separately fo
 - Promote a field builder, hook or helper to a shared folder when a second collection imports it, not before.
 - Several collections with the same shape get one factory that builds drafts, access, hooks and fields.
 - Check whether a layout change moves data: unnamed tabs, rows and collapsibles do not, named tabs and groups do and need a migration.
+- The entry file is named after the slug: `collections/<slug>/<slug>.ts`. Admin components are named exports referenced as `path#Name`, never default exports.
 
-Detail: [references/collections-and-fields.md](references/collections-and-fields.md)
+Detail: [references/collections-and-fields.md](references/collections-and-fields.md), [references/structure.md](references/structure.md)
+
+## Admin UI
+
+- Custom admin UI uses Tailwind without preflight, with one `@source` line per folder that holds classes.
+- Pin the scale to pixels under one scope class, because Payload's root font size is 13px. Put the class on every portal content element too.
+- A single-theme admin sets `admin.theme` and ships no second palette.
+- A custom `Nav` builds its groups with `getNavGroups`. A dashboard `defaultLayout` keeps the `collections` widget. A widget queries with `overrideAccess: false`.
+
+Detail: [references/admin-ui.md](references/admin-ui.md)
 
 ## Access control
 
