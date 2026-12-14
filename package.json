@@ -20,7 +20,7 @@
     "lint:ci": "biome ci --no-errors-on-unmatched ."
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.10",
+    "@biomejs/biome": "^2.6.11",
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
     "@nx/js": "24.1.1",
@@ -29,7 +29,7 @@
     "@swc/helpers": "~0.5.24",
     "@tutods/biome-config": "workspace:*",
     "@tutods/renovate-config": "workspace:*",
-    "@types/node": "26.6.11",
+    "@types/node": "26.6.12",
     "@types/react": "^19.3.3",
     "knip": "^6.55.0",
     "lefthook": "^2.3.2",
