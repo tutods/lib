@@ -38,7 +38,7 @@
 
 - A custom `Nav` builds its groups with `getNavGroups(permissions, visibleEntities, config, i18n)` from `@payloadcms/ui/shared`, so `admin.group` stays the single source and read permissions filter the entries. Take `visibleEntities` from `getVisibleEntities({ req })`, or `admin.hidden` does not apply.
 - `getNavGroups` is marked `@internal` in Payload. Check it after every Payload upgrade. A hand-built section map is the alternative, as long as it applies the same permission and visibility filter.
-- A custom `Nav` replaces the default one, so it drops `beforeNav`, `beforeNavLinks`, `afterNav`, `afterNavLinks` and the logout control unless it renders them.
+- A custom `Nav` replaces the default one, so it drops `beforeNav`, `beforeNavLinks`, `afterNav`, `afterNavLinks`, `settingsMenu` and the logout control unless it renders them.
 - Wrap the nav with `NavWrapper` and `NavHamburger` from `@payloadcms/next/client`. Both are internal, so check the nav after every Payload upgrade.
 - Hiding a link is not access control. A custom view or endpoint still checks the session.
 
