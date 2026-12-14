@@ -22,6 +22,7 @@ Layout:
 
 ```
 packages/components/   @tutods/components — published package
+packages/payload-admin-ui/   @tutods/payload-admin-ui — Tailwind base + client components for the Payload admin
 configs/               @tutods/{biome,typescript,renovate}-config — published configs
 plugins/<name>/        Claude Code plugin (skills/, agents/, hooks/, .claude-plugin/plugin.json) — never on npm
 .claude-plugin/        marketplace.json for the `tutods` marketplace
@@ -52,7 +53,7 @@ There is no `test` or `typecheck` script. Type errors surface via `pnpm build` (
   `packages/components/src/components/<kebab-name>/index.tsx` + `types.ts`, or `<name>.tsx` alone. Re-export from `src/components/index.ts` (and it flows to `src/index.ts` via `export *`). A component that isn't re-exported is not published — always wire the export chain.
 - **Named exports only** (`export { Show }`) — no default exports in package source.
 - **Every public component gets full JSDoc**: a description and at least one `@example` block on the component, and each prop documented on its field of the local `Props<T>` type (no `@param` repeating them). Match `show.tsx` as the reference.
-- **Generic, dependency-free components** — this library must work "in any scenario": no CSS frameworks, no runtime deps unless unavoidable (anything added becomes a consumer's dependency — flag it first).
+- **Generic, dependency-free components** — this library must work "in any scenario": no CSS frameworks, no runtime deps unless unavoidable (anything added becomes a consumer's dependency — flag it first). `@tutods/payload-admin-ui` is the exception by design: it targets the Payload admin and peers on `payload`, `@payloadcms/ui`, `next` and `tailwindcss`. It ships no palette, font or brand.
 - New published packages: copy `packages/components` shape (`publishConfig.access: public`, `files: ["dist"]`, ESM `exports` map with `types` first, `repository.directory` set).
 - Config packages in `configs/` are plain JSON + `package.json` — no build step.
 - **Plugins** (`plugins/<name>/`): one folder per plugin with `.claude-plugin/plugin.json`, `skills/<skill>/SKILL.md`, optional `agents/` and `hooks/`, and a private `package.json` named `@tutods/plugin-<name>` that anchors the version. Register each plugin in `.claude-plugin/marketplace.json`; `npx skills` finds its skills from that entry.

@@ -45,6 +45,7 @@ To learn more about each package, read the `README.md` file inside each package 
 - [**TypeScript Config**](./configs/typescript-config/README.md) - TypeScript configurations for different project types with sensible defaults and strict type checking
 - [**Renovate Config**](./configs/renovate-config/README.md) - Shared Renovate preset with automerge policies, security scanning, and digest pinning
 - [**Components**](./packages/components/README.md) - Small React helper components for conditional rendering and composition
+- [**Payload Admin UI**](./packages/payload-admin-ui/README.md) - Tailwind base and client components for custom UI inside the Payload CMS admin
 - [**Adding Packages Guide**](./docs/ADDING_PACKAGES.md) — How to add a new publishable package to the monorepo
 
 ## 🛠 Development

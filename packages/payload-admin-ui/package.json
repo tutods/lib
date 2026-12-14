@@ -1,0 +1,68 @@
+{
+  "name": "@tutods/payload-admin-ui",
+  "version": "0.0.1",
+  "private": false,
+  "description": "Tailwind base and small client components for custom UI inside the Payload CMS admin",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "author": {
+    "name": "Daniel Sousa @TutoDS",
+    "url": "https://github.com/tutods"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+ssh://git@github.com/tutods/lib.git",
+    "directory": "packages/payload-admin-ui"
+  },
+  "homepage": "https://github.com/tutods/lib/blob/main/packages/payload-admin-ui/README.md",
+  "type": "module",
+  "keywords": [
+    "payload",
+    "payloadcms",
+    "admin",
+    "tailwindcss",
+    "shadcn",
+    "react"
+  ],
+  "files": [
+    "dist",
+    "base.css"
+  ],
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    },
+    "./base.css": "./base.css"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "module": "./dist/index.js",
+  "sideEffects": [
+    "*.css"
+  ],
+  "scripts": {
+    "dev": "rslib build --watch",
+    "build": "rslib build"
+  },
+  "devDependencies": {
+    "@payloadcms/ui": "^3.94.2",
+    "@rsbuild/plugin-react": "^2.1.1",
+    "@rslib/core": "^1.1.2",
+    "@tutods/typescript-config": "^0.7.8",
+    "next": "^16.4.6",
+    "payload": "^3.94.2"
+  },
+  "peerDependencies": {
+    "@payloadcms/ui": ">=3.90.0",
+    "next": ">=15.2.9",
+    "payload": ">=3.90.0",
+    "react": ">=19.2.0",
+    "react-dom": ">=19.2.0",
+    "tailwindcss": ">=4.1.0"
+  }
+}

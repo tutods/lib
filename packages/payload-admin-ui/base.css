@@ -1,0 +1,147 @@
+/*
+ * Tailwind base for custom UI inside the Payload admin. Preflight is left out on purpose: Payload keeps its own
+ * element styles, and only markup under an `.admin-ui` root gets the reset below.
+ *
+ * The consumer stylesheet imports this file first, then adds its own `@source` lines and design tokens on `:root`.
+ */
+@layer theme, base, components, utilities;
+
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+
+/* Utilities are global: `.table` would set `display: table` on Payload's list wrapper and break its scroll on phones. */
+@source not inline("table");
+
+@layer base {
+  .admin-ui {
+    /* Payload sets a 13px root font size, so the rem-based Tailwind scale is pinned to pixels here. */
+    --spacing: 4px;
+    --text-xs: 12px;
+    --text-sm: 14px;
+    --text-base: 16px;
+    --text-lg: 18px;
+    --text-xl: 20px;
+    --text-2xl: 24px;
+
+    font-family: var(--font-body);
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--foreground);
+    /* Titles and URLs can be one long word; `anywhere` also lets flex items shrink below it on phones. */
+    overflow-wrap: anywhere;
+  }
+
+  .admin-ui *,
+  .admin-ui ::before,
+  .admin-ui ::after {
+    box-sizing: border-box;
+    border: 0 solid var(--border);
+    margin: 0;
+    padding: 0;
+  }
+
+  .admin-ui :is(button, input, textarea) {
+    font: inherit;
+    color: inherit;
+    background-color: transparent;
+    letter-spacing: inherit;
+  }
+
+  .admin-ui :is(button, [role="button"]) {
+    cursor: pointer;
+  }
+
+  .admin-ui textarea {
+    resize: none;
+  }
+
+  .admin-ui :is(h1, h2, h3, h4, p) {
+    font-size: inherit;
+    font-weight: inherit;
+    line-height: inherit;
+  }
+
+  .admin-ui :is(ul, ol) {
+    list-style: none;
+  }
+
+  .admin-ui a {
+    color: inherit;
+    text-decoration: inherit;
+  }
+
+  .admin-ui svg {
+    display: block;
+    vertical-align: middle;
+  }
+}
+
+/* Below 40rem a control keeps its size but gets a 44px hit area from an invisible centred ::after; stacked menu rows grow instead. */
+@layer components {
+  @media (width < 40rem) {
+    :is(
+      .admin-ui :is([data-slot="button"], [data-slot="input-group-button"]),
+      .admin-ui :is(button, a):is([data-slot$="-trigger"], [data-slot$="-close"]),
+      .admin-ui [data-slot="card-action"] a,
+      .admin-ui[data-slot="button"]
+    ) {
+      position: relative;
+
+      &::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: max(100%, 44px);
+        height: max(100%, 44px);
+        translate: -50% -50%;
+      }
+    }
+
+    .admin-ui [data-slot^="dropdown-menu-"]:is([data-slot$="-item"], [data-slot$="-sub-trigger"]) {
+      min-height: 44px;
+    }
+  }
+}
+
+/*
+ * Custom Nav. The rules below are unlayered, so they beat Payload's `@layer payload-default`.
+ * The sidebar is exactly the viewport tall and never scrolls as a whole: the custom Nav scrolls its own middle list,
+ * so a pinned footer stays visible. dvh keeps that footer above mobile browser toolbars.
+ */
+.nav {
+  --nav-padding-block-end: 16px;
+  height: 100dvh;
+}
+
+.nav__scroll {
+  overflow-y: hidden;
+}
+
+/*
+ * Below 1024px the nav is a drawer over the page instead of Payload's grid column, which pushed the page aside.
+ * NavOpenSync closes it on navigation, outside press and Escape.
+ */
+@media (max-width: 1023px) {
+  .template-default.template-default--nav-hydrated {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .template-default .nav {
+    position: fixed;
+    z-index: calc(var(--z-modal) + 2);
+    background: var(--background);
+  }
+
+  .template-default .nav:not(.nav--nav-open) {
+    visibility: hidden;
+  }
+
+  /* Payload's own page scrim, shown under the drawer so an outside press closes it without reaching the page. */
+  .template-default--nav-open .template-default__wrap::before {
+    z-index: calc(var(--z-modal) + 1);
+    visibility: visible;
+    opacity: 1;
+    background-color: var(--theme-overlay);
+  }
+}
