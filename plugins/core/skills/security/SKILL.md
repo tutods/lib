@@ -27,6 +27,9 @@ license: MIT
 - Decide per variable what an unset value does: refuse to boot, warn that a feature is degraded, or stay quiet. The test is whether the system is wrong without it or only worse.
 - Only variables with the bundler's public prefix reach the client. They are baked in at build time, so a change needs a rebuild, and a secret never takes that prefix.
 - A value reaches a container only when the service definition lists it, and a running process only after a restart.
+- In NestJS the parsed object is the validated config provider.
+
+Detail: [references/environment.md](references/environment.md) when adding a variable, a flag or a config module.
 
 ## Irreversible commands
 
