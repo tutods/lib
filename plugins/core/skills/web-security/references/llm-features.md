@@ -20,6 +20,8 @@ Validate the type from the bytes, accept inline data only (no URL or provider fi
 
 - Per-user rate limit, body limit and context limit, plus a switch that turns the feature off.
 - First-byte, idle and total timeouts on a stream.
+- Cap tool-loop iterations per request, because a per-call limit multiplies across iterations.
+- The client gets a fixed code and message for a provider failure, never the provider's own error or raw event.
 - Log error codes, request ids and token counts. Never the prompt, the content or the provider's message text.
 
 ## Records
