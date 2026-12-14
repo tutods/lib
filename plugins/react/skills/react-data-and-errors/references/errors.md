@@ -6,7 +6,7 @@ A base `AppError` carries `code` (stable, machine-readable) and `status`. Throw 
 
 ## Catching
 
-- Catch `unknown`. Inside one process narrow with `instanceof AppError`. Across a server function or HTTP boundary a class instance does not survive serialisation, so narrow on the stable `code` the response carries.
+- Catch `unknown`. Inside one process narrow with `instanceof AppError` or a typed guard such as `isAppError(error, code)`. Across a server function or HTTP boundary a class instance does not survive serialisation, so narrow on the stable `code` the response carries.
 - Re-throw an `AppError` unchanged and wrap only raw errors:
 
 ```ts
@@ -25,5 +25,7 @@ function toUpstreamError(error: unknown, message: string): AppError {
 ## Reporting
 
 - Log `code`, `status` and the cause's stack. Never log credentials, request bodies or the whole error object.
-- Check what your transport serializes: a `cause` sent to the client can leak internal URLs and responses.
+- Nothing internal reaches the client: no stack, SMTP or SDK response, internal URL or secret. Log it server-side and throw a clean error.
+- Never attach a `cause` to an error that can reach the client. A transport that serializes own properties sends it, and it can leak internal URLs and responses. Keep `cause` only on errors that stay on the server.
+- The message a visitor sees is a safe sentence in the site's language. Callers branch on `code`, never on `message`.
 - If an HTTP client interceptor already toasts failures, a mutation adds no toast of its own unless the request opts out.

@@ -20,6 +20,7 @@ The repo's own `AGENTS.md`, `CLAUDE.md` and linter config win over these rules.
 - Server data is never copied into `useState`, context or a store.
 - The left side of a JSX `&&` is a boolean, never a number or string.
 - Never nest ternaries. A non-trivial branch becomes a named component with early returns.
+- Import `lucide-react` icons by their `Icon`-suffixed names. A folder that holds one file is flattened.
 
 ## Modules
 

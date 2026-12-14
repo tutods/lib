@@ -27,7 +27,7 @@ The repo's own `AGENTS.md`, `CLAUDE.md` and linter config win over these rules.
 ## Errors
 
 - Throw a typed error with a stable `code` and `status`, never a bare `new Error`.
-- Keep the original as `cause` on the server.
+- Keep the original as `cause` on the server. Never attach a `cause` to an error that can reach the client.
 - Catch only where you add context, map to a public response or clean up. No empty `catch`.
 - Never show stack traces or internals to the user.
 - One failure produces one notification.

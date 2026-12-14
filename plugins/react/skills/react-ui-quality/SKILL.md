@@ -27,7 +27,7 @@ The target is WCAG 2.2 AA.
 - Write the narrow layout first and add breakpoints upward.
 - No horizontal page scroll at 320px. Wide content scrolls inside its own container.
 - Touch targets are at least 44px on small screens.
-- Inputs use at least 16px type.
+- Inputs use at least 16px type. No text renders below 12px.
 
 ## Styling
 

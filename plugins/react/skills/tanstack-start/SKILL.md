@@ -28,6 +28,7 @@ Applies only when the project depends on `@tanstack/react-start`. The repo's own
 - Server functions live in the feature's request folder, never inside a route or component file.
 - `GET` for reads, `POST` for writes.
 - Attach a schema with `.validator()` before `.handler()`.
+- Keep the default `strict` option on `createServerFn`. Never set `strict: { output: false }`.
 - Thrown errors are serialized to the client, so a thrown error carries nothing private.
 
 ## References

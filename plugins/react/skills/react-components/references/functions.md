@@ -9,7 +9,7 @@
 ## Control flow
 
 - Early returns over nesting.
-- A ternary picks between two plain values. A branch that builds an object or calls a function is an `if` with an early return.
+- A ternary picks between two plain values. A branch that builds an object or calls a function is an `if` with an early return. Never nest ternaries, and never put one inside `cn()`, which takes the object form (see the styling reference).
 - One `??` per expression, with a plain fallback (literal, variable or property read).
 - Prefer `const`. A `let` assigned inside an `if` becomes a small function that returns the value.
 - No conditional spread for optional keys: build the object, then add the key in an `if`.
@@ -17,7 +17,8 @@
 
 ## Iteration
 
-- Array methods instead of `for...of`, `break` and `continue`: `map`, `filter`, `find`, `some`, `every`, `flatMap`, `reduce`.
+- Array methods instead of `for`, `for...of`, `for...in`, `while`, `break` and `continue`: `map`, `filter`, `find`, `some`, `every`, `flatMap`, `reduce`, or `Object.entries` with one of them.
+- A poll-until-done or pagination loop is a small recursive function.
 - Independent async work: `await Promise.all(items.map(async item => save(item)))`.
 - Ordered async work chains through `reduce` over a promise.
 - Never pass an async callback to `forEach`.
@@ -26,6 +27,7 @@
 
 - `async` and `await` over `.then()` chains. `.catch(() => fallback)` with a plain fallback may stay inline.
 - A promise started from sync code is marked `void` and catches its own errors.
+- Omit the `catch` binding (`catch {`) when it is unused. A used one is `catch (error)`.
 
 ## React callbacks
 
