@@ -46,9 +46,9 @@
     "./strict": "./strict.json"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.10"
+    "@biomejs/biome": "^2.6.11"
   },
   "peerDependencies": {
-    "@biomejs/biome": ">=2.6.10"
+    "@biomejs/biome": ">=2.6.11"
   }
 }
