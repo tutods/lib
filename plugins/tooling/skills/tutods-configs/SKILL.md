@@ -21,7 +21,11 @@ Install `@tutods/biome-config` and `@biomejs/biome` as dev dependencies, then ex
 }
 ```
 
-Variants: `react`, `nextjs`, `tailwind`, `nestjs`, `solidjs`, `sanity`. Biome owns formatting, so never hand-format.
+Variants: `react`, `nextjs`, `tailwind`, `nestjs`, `solidjs`, `sanity`, `strict`, `react-strict` (no effects, named React imports), `components` (`prefer-show`, for repos that use `@tutods/components`) and `payload` (generated-file overrides). Biome owns formatting, so never hand-format.
+
+- A Biome `overrides` block replaces a rule's inherited options instead of merging them. A rule that must hold everywhere ships as a preset Grit plugin, which overrides do not affect.
+- Biome cannot switch off one inherited plugin. Silence a line with `// biome-ignore lint/plugin: <reason>`, or drop the variant from `extends`.
+- A rule a tool can check gets a check: a Biome rule in the preset first, then a repo script when Biome has none. Only a rule a reader must judge stays a review item.
 
 ## TypeScript
 
