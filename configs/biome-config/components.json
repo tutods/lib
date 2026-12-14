@@ -1,0 +1,10 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
+  "plugins": [
+    {
+      "path": "./plugins/prefer-show.grit",
+      "resolutionKind": "config",
+      "includes": ["**", "!**/components/ui/**"]
+    }
+  ]
+}
