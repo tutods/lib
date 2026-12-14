@@ -1,3 +1,13 @@
+## 0.1.10 (2026-12-14)
+
+### 🚀 Features
+
+- **react:** fill gaps in the UI, component and Start rules ([#925](https://github.com/tutods/lib/pull/925))
+
+### ❤️ Thank You
+
+- Daniel Sousa
+
 ## 0.1.9 (2026-12-14)
 
 ### 🚀 Features
