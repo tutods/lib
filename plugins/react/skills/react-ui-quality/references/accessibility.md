@@ -31,6 +31,8 @@
 ## Icons
 
 - Decorative icons are `aria-hidden`.
+- Size an icon with a class, not a `size` prop. A brand logo draws in `currentColor`, never the brand's own colour.
+- Alt text describes what the image shows, not its styling and not the word "image".
 
 ## Checks
 
