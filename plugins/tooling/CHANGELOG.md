@@ -1,3 +1,13 @@
+## 0.1.6 (2026-12-14)
+
+### 🚀 Features
+
+- **tooling:** document Biome plugin variants and override behaviour ([#927](https://github.com/tutods/lib/pull/927))
+
+### ❤️ Thank You
+
+- Daniel Sousa
+
 ## 0.1.5 (2026-12-14)
 
 ### 🚀 Features
