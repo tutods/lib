@@ -16,19 +16,18 @@ These rules sit on top of the upstream `payload` skill. Install it separately fo
 ## Collections and fields
 
 - One collection or global config per file. Its own hooks, components and endpoints live beside it.
-- Promote a field builder, hook or helper to a shared folder when a second collection imports it, not before.
+- Promote shared code on its second consumer, not before.
 - Several collections with the same shape get one factory that builds drafts, access, hooks and fields.
 - Check whether a layout change moves data: unnamed tabs, rows and collapsibles do not, named tabs and groups do and need a migration.
-- The entry file is named after the slug: `collections/<slug>/<slug>.ts`. Admin components are named exports referenced as `path#Name`, never default exports.
+- Entry file `collections/<slug>/<slug>.ts`. Admin components are named exports referenced as `path#Name`.
 
 Detail: [references/collections-and-fields.md](references/collections-and-fields.md), [references/structure.md](references/structure.md)
 
 ## Admin UI
 
-- Custom admin UI uses Tailwind without preflight, with one `@source` line per folder that holds classes.
-- Pin the scale to pixels under one scope class, because Payload's root font size is 13px. Put the class on every portal content element too.
+- Custom admin UI uses Tailwind without preflight and pins the scale to pixels under one scope class.
 - A single-theme admin sets `admin.theme` and ships no second palette.
-- A custom `Nav` builds its groups with `getNavGroups`. A dashboard `defaultLayout` keeps the `collections` widget. A widget queries with `overrideAccess: false`.
+- `getNavGroups` and `admin.dashboard` are internal or experimental, so recheck them on every upgrade. A widget passes `req` with `overrideAccess: false`.
 
 Detail: [references/admin-ui.md](references/admin-ui.md)
 
@@ -69,7 +68,7 @@ Detail: [references/mcp.md](references/mcp.md)
 ## Schema and codegen
 
 - Set `push: false` on the database adapter. Every schema change ships with a generated migration in the same commit.
-- Never hand-edit generated files: types, import map, the `(payload)` app routes. Generate migrations too; `PAYLOAD_HAND_MIGRATIONS=1` allows writing one by hand ([when that is justified](references/codegen-and-migrations.md#migrations)).
+- Never hand-edit generated files: types, import map, the `(payload)` app routes. The admin stylesheet Payload scaffolds there (`custom.scss` or `custom.css`) is the hand-written exception. Generate migrations too; `PAYLOAD_HAND_MIGRATIONS=1` allows writing one by hand ([when that is justified](references/codegen-and-migrations.md#migrations)).
 - After a field change: `payload migrate:create <name>`, `payload generate:types`, commit both.
 - After adding or moving an admin component: `payload generate:importmap`.
 - Run migrations and CLI writes against a local database only. The plugin's hook enforces this and has no opt-out for it. `PAYLOAD_LOCAL_HOSTS` names extra local hosts such as a compose service, never a remote server.

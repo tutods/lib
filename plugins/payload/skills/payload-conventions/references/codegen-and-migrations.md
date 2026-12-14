@@ -7,7 +7,7 @@
 | `payload-types.ts` | collections and globals | `payload generate:types`        |
 | `importMap.js`     | admin component paths   | `payload generate:importmap`    |
 | `migrations/*`     | database schema         | `payload migrate:create <name>` |
-| `app/(payload)/**` | Payload scaffolder      | leave as is                     |
+| `app/(payload)/**` | Payload scaffolder      | leave as is, except the hand-written admin stylesheet (`custom.scss` or `custom.css`) |
 
 - A hand edit passes typecheck and is lost at the next regeneration. Change the source.
 - One types file is the source of truth. If another app consumes it, set `typescript.outputFile` there instead of copying.

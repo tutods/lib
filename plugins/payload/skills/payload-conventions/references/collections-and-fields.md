@@ -2,7 +2,7 @@
 
 ## Layout
 
-- Group by owner: `collections/<slug>/` holds the config plus its `hooks/`, `components/`, `endpoints/` and `helpers/`. Create a subfolder when its first file lands. Folder tree, naming and import direction: [structure.md](structure.md).
+- Group by owner: `collections/<slug>/` holds the config plus its `hooks/`, `components/`, `endpoints/`, `utils/` (pure) and `helpers/` (calls Payload). Create a subfolder when its first file lands. Folder tree, naming and import direction: [structure.md](structure.md).
 - A field builder returns `Field` objects. Keep types and React components out of the builder folder.
 - A finite set of values is one enum with its label map, shared by the select options and the code that reads it.
 - Hooks that stamp a derived field share a prefix such as `auto-`.
