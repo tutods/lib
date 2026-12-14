@@ -1,0 +1,10 @@
+or {
+  `useEffect($args)`,
+  `useLayoutEffect($args)`,
+  `useInsertionEffect($args)`,
+  `React.useEffect($args)`,
+  `React.useLayoutEffect($args)`,
+  `React.useInsertionEffect($args)`
+} as $match where {
+  register_diagnostic(span=$match, message="No effects. Use useSyncExternalStore, a ref callback that returns its cleanup, state derived during render, or the event handler.", severity="error")
+}

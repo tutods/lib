@@ -43,7 +43,10 @@
     "./nestjs": "./nestjs.json",
     "./solidjs": "./solidjs.json",
     "./sanity": "./sanity.json",
-    "./strict": "./strict.json"
+    "./strict": "./strict.json",
+    "./react-strict": "./react-strict.json",
+    "./components": "./components.json",
+    "./payload": "./payload.json"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.11"
