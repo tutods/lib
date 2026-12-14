@@ -18,6 +18,9 @@ license: MIT
 - Scrub generated scripts for plaintext secrets before showing them.
 - A local-scope MCP server config stores its keys in plaintext. The user adds those servers, never an agent session.
 - `.env` files stay out of git. `.env.example` with empty values is fine.
+- Read `process.env` in one schema-validated module and import its typed object everywhere else. Only public-prefixed values reach a client bundle.
+
+Detail: [references/environment.md](references/environment.md) when adding a variable, a flag or a config module.
 
 ## Irreversible commands
 

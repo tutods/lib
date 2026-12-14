@@ -9,15 +9,14 @@ license: MIT
 
 ## Comments
 
-- Zero by default. Code that needs narration needs a better name.
+- Zero inline comments by default. Code that needs narration needs a better name. Public API docs are a separate rule, below.
 - One line at most, and only for a hidden constraint, a third-party workaround, a security invariant or a load-bearing order.
 - Never narrate what the code does, never cite a file or line number, never leave commented-out code.
 - No `TODO` or `FIXME` unless asked. No unflagged stub.
 
 ## Public API
 
-Anything a consumer imports gets JSDoc: a description and, for components and non-obvious functions, an `@example`. Add `@param` only when there is more than one parameter and the signature does not explain the contract. A UI component documents each prop on its `Props` field. This beats the zero-comment default, because the docs are the contract.
-
+Anything a consumer imports gets JSDoc: a description and, for components and non-obvious functions, an `@example`. Add `@param` only when there is more than one parameter and the signature does not explain the contract. A UI component documents each prop on its `Props` field. This is a separate rule from the inline-comment default, because the docs are the contract.
 ## Ternaries
 
 - A ternary picks between two plain values.
@@ -29,3 +28,9 @@ Anything a consumer imports gets JSDoc: a description and, for components and no
 - No unsolicited README, CHANGELOG or docstrings on internal code.
 - No drive-by refactors: the diff holds only what the task needs.
 - Reuse what the repo already has before writing a helper.
+
+## Language
+
+Identifiers, enum values, file names and comments are English. User-facing copy is in the site's language.
+
+Detail: [references/language.md](references/language.md) when naming things or writing copy.
