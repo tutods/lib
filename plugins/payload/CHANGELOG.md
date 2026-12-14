@@ -1,3 +1,13 @@
+## 0.1.10 (2026-12-14)
+
+### 🚀 Features
+
+- **payload:** add structure and admin UI references ([#926](https://github.com/tutods/lib/pull/926))
+
+### ❤️ Thank You
+
+- Daniel Sousa
+
 ## 0.1.9 (2026-12-14)
 
 This was a version bump only for @tutods/plugin-payload to align it with other projects, there were no code changes.
