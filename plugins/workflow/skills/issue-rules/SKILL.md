@@ -9,6 +9,7 @@ license: MIT
 `to-spec` and `to-tickets` give the process and the shape. These rules govern the content and win where they differ. The repo's own issue rules and templates win over both.
 
 - **Title** names the symptom or the outcome, not the fix, in about 70 characters: "Every feed item links to a 404", not "Fix feed links".
+- **Type**: a bug is code doing the wrong thing now, a feature is new behaviour a user sees, a task is other work (infrastructure, refactor, docs), and an epic is a parent with no implementation of its own.
 - **Acceptance criteria** are each a command or an observable behaviour with its expected result. "Works correctly", "no regressions" and "or equivalent" are not criteria. Not knowing the check yet means the issue needs more investigation first.
 - **Behaviour, not locations.** `file:line` belongs only in a dated comment that backs a claim about the code.
 - **Owner** is the assignee field. No Owner section in the body.
