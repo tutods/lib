@@ -9,7 +9,7 @@
 ## Control flow
 
 - Early returns over nesting.
-- A ternary picks between two plain values. A branch that builds an object or calls a function is an `if` with an early return.
+- A ternary picks between two plain values. A branch that builds an object or calls a function is an `if` with an early return. Never put one inside `cn()`, which takes the object form (see the styling reference).
 - One `??` per expression, with a plain fallback (literal, variable or property read).
 - Prefer `const`. A `let` assigned inside an `if` becomes a small function that returns the value.
 - No conditional spread for optional keys: build the object, then add the key in an `if`.
@@ -17,9 +17,10 @@
 
 ## Iteration
 
-- Array methods instead of `for...of`, `break` and `continue`: `map`, `filter`, `find`, `some`, `every`, `flatMap`, `reduce`.
+- Array methods instead of `for`, `for...of`, `for...in`, `while`, `break` and `continue`: `map`, `filter`, `find`, `some`, `every`, `flatMap`, `reduce`, or `Object.entries` with one of them.
 - To keep some items and transform them, `filter` then `map`. When the test needs the transformed value, `flatMap` with an `if` that returns `[]` early.
 - A `Map` or `Set` uses its own `forEach`. A string, iterator or generator goes through `Array.from` first.
+- A poll-until-done or pagination loop is a small recursive function with a maximum attempt or page count, and a delay between polls.
 - Independent async work: `await Promise.all(items.map(async item => save(item)))`.
 - Ordered async work chains through `reduce` over a promise.
 - Never pass an async callback to `forEach`.

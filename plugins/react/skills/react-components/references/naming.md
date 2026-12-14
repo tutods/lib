@@ -16,4 +16,5 @@
 - camelCase for functions, variables and properties.
 - React hooks start with `use`. Other kinds of hook, such as CMS lifecycle hooks, do not.
 - `SCREAMING_SNAKE_CASE` for shared lookup values and fixed configuration, including enum maps (`STATUS_LABELS`).
-- Single-letter or abbreviated names only for standard terms such as `id` and `url`.
+- Single-letter or abbreviated names only for standard terms such as `id` and `url`, and conventional callback names such as `accumulator` and `index`.
+- Icons from `lucide-react` keep their `Icon` suffix at the import: `SearchIcon`, never `Search`, which collides with components of the same name.
