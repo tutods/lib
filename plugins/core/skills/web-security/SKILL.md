@@ -12,6 +12,7 @@ A feature that calls a model also follows [llm-features.md](references/llm-featu
 
 - Validate at the server boundary and treat input as unknown until a schema has narrowed it.
 - Every user-supplied string has a server-side maximum length.
+- A state-changing request passes an `Origin` allowlist. An origin that never calls the API from a browser is in neither the CORS nor the CSRF list.
 - User input never sets a mail `from`, `to`, `cc`, `bcc` or `replyTo`. Strip CR and LF from anything that reaches a header.
 - A user-supplied `href` passes a scheme allowlist (`http`, `https`, `mailto`, `tel`). Render rich text as components, not as an HTML string.
 
@@ -20,16 +21,21 @@ A feature that calls a model also follows [llm-features.md](references/llm-featu
 - Take the client IP from a proxy header only when the origin is reachable through that proxy alone. Never take the first `X-Forwarded-For` entry. In production, a request without the trusted header is limited, not pooled into one shared bucket.
 - An in-process limiter counts per replica: say so where it is configured.
 - Its store is bounded and refuses new keys when full. Evicting live counters lets an attacker clear their own.
-- Reserve the hit before the side effect, so concurrent requests cannot overspend.
+- Reserve the hit before the side effect, so concurrent requests cannot overspend. Release it only when the side effect certainly did not happen, and keep it on a timeout.
+- One bucket per action, so a flood on one never locks out another.
 
 ## Public forms
 
 - Layer a rate limit, a hidden honeypot field, a minimum fill time measured on the client's monotonic clock and, where spam justifies it, a single-use challenge. All checked on the server.
-- A bot or throttled submission gets the same response as an accepted one. Authenticated and API callers get a real 429 with `Retry-After`.
+- A bot or throttled submission gets the same response as an accepted one, in timing as well as status. Authenticated and API callers get a real 429 with `Retry-After`.
 
 ## Server-side fetches
 
 A URL that a user or a model can influence needs: `https`, an allowlisted host or a public-IP check on the address actually connected to, no redirects, a timeout and a size cap. Check file types from the bytes, not from the name or the declared MIME type.
+
+- Where the target is a known service, take a validated identifier from the input and build the URL yourself instead of fetching the submitted one.
+- Apply the size cap to `Content-Length` before reading the body and again to the bytes read.
+- Send a credential only to the host it belongs to, never to a sibling or a redirect target.
 
 ## Response headers
 
@@ -40,5 +46,7 @@ A URL that a user or a model can influence needs: `https`, an allowlisted host o
 ## Third parties and personal data
 
 - A new third-party script or non-essential storage write needs a consent category and a consent version bump. Embeds load only after consent, with a static fallback.
-- A consent record holds no personal data and has a retention period.
+- The version also bumps when a category is removed or its description changes what the reader is told.
+- Validate the stored choice on every read. A malformed, outdated or expired one counts as undecided.
+- A consent record holds no personal data and has a retention period. A failed write of that record never fails the reader's choice.
 - Never log cookies, request bodies or credentials. Log a code, a status and a path.
