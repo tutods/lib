@@ -1,3 +1,7 @@
+## 0.15.14 (2026-12-14)
+
+This was a version bump only for @tutods/biome-config to align it with other projects, there were no code changes.
+
 ## 0.15.13 (2026-12-14)
 
 ### 🏡 Chore
