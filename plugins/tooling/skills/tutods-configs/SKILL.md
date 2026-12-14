@@ -21,7 +21,7 @@ Install `@tutods/biome-config` and `@biomejs/biome` as dev dependencies, then ex
 }
 ```
 
-Variants: `react`, `nextjs`, `tailwind`, `nestjs`, `solidjs`, `sanity`. Biome owns formatting, so never hand-format.
+Variants: `react`, `nextjs`, `tailwind`, `nestjs`, `solidjs`, `sanity`. Biome owns formatting and linting, so never hand-format and never add ESLint or Prettier beside it.
 
 ## TypeScript
 
