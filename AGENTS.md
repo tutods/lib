@@ -13,7 +13,7 @@ It also hosts the `tutods` Claude Code plugin marketplace (`plugins/`): shared s
 | Workspace   | Nx 24 + pnpm 12 (`pnpm-workspace.yaml`: `packages/*`, `configs/*`, `plugins/*`) | Nx runs/caches builds; pnpm is the only package manager     |
 | Bundler     | Rslib (`@rslib/core`) per package                                               | ESM only, `dts: true` — no CJS output                       |
 | Language    | TypeScript 7.x (native TS compiler — bleeding edge)                             |                                                             |
-| UI          | React 19 as **peerDependency** (`>=19.3.1`)                                     | Never move React to `dependencies`                          |
+| UI          | React 19 as **peerDependency** (`>=19.2.0`)                                     | Never move React to `dependencies`, never raise the floor   |
 | Lint/format | Biome (config from `@tutods/biome-config`, workspace package)                   | 2 spaces, single quotes — Biome enforces, don't hand-format |
 | Hooks       | lefthook (`.lefthook.yml`): pre-commit Biome on staged, commit-msg commitlint   |                                                             |
 | Releases    | `nx release` — independent versioning, conventional commits drive bumps         |                                                             |
