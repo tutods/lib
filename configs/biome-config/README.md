@@ -215,7 +215,7 @@ Both rules report errors and skip `components/ui` folders:
 | `no-react-effects`    | Calls to `useEffect`, `useLayoutEffect` and `useInsertionEffect`, also through `React.` |
 | `react-named-imports` | `import React from "react"` and `import * as React from "react"`, type imports included |
 
-`no-react-effects` matches by name, since a plugin cannot see where a name was imported from. It also reports an import of one of the three hooks under another name (`import { useEffect as effect }`). A local function with one of those names is reported too: rename it, or silence the line with `// biome-ignore lint/plugin: <reason>`.
+`no-react-effects` matches by name, since a plugin cannot see where a name was imported from. It also reports an import of one of the three hooks under another name (`import { useEffect as effect }`) and a re-export of one (`export { useEffect } from "react"`). A local function with one of those names is reported too: rename it, or silence the line with `// biome-ignore lint/plugin: <reason>`.
 
 `react-named-imports` allows named type imports, `import type { ReactNode } from "react"`.
 
@@ -225,7 +225,7 @@ They are plugins and not `noRestrictedImports` options on purpose. An `overrides
 
 ### Components rules
 
-`@tutods/biome-config/components` adds `prefer-show`: it reports `{condition && <X />}` and `{condition ? <X /> : null}` in JSX and asks for `Show` from `@tutods/components`. `{condition ? null : <X />}` is reported as well. A ternary between two elements, `??` and `||` are not reported, and neither is an expression wrapped in parentheses.
+`@tutods/biome-config/components` adds `prefer-show`: it reports `{condition && <X />}` and `{condition ? <X /> : null}` in JSX and asks for `Show` from `@tutods/components`. `{condition ? null : <X />}` is reported as well, and so is each form with the element wrapped in parentheses, which is how the formatter writes a multi-line branch. A ternary between two elements, `??` and `||` are not reported. A whole condition wrapped in parentheses, `{(condition && <X />)}`, is not reported either.
 
 ### Payload overrides
 

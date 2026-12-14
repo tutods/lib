@@ -7,6 +7,9 @@ or {
   `React.useInsertionEffect($args)`,
   JsNamedImportSpecifier() as $specifier where {
     $specifier <: r"(?:useEffect|useLayoutEffect|useInsertionEffect)\s+as\s+.+"
+  },
+  JsExportNamedFromSpecifier() as $specifier where {
+    $specifier <: r"(?:useEffect|useLayoutEffect|useInsertionEffect)(?:\s+as\s+.+)?"
   }
 } as $match where {
   register_diagnostic(span=$match, message="No effects. Use useSyncExternalStore, a ref callback that returns its cleanup, state derived during render, or the event handler.", severity="error")

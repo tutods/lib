@@ -1,8 +1,15 @@
 JsxExpressionChild(expression=$expression) as $match where {
   $expression <: or {
-    `$left && $right` where { $expression <: JsLogicalExpression(right=JsxTagExpression()) },
+    `$left && $right` where {
+      $expression <: or {
+        JsLogicalExpression(right=JsxTagExpression()),
+        JsLogicalExpression(right=JsParenthesizedExpression(expression=JsxTagExpression()))
+      }
+    },
     JsConditionalExpression(consequent=JsxTagExpression(), alternate=`null`),
-    JsConditionalExpression(consequent=`null`, alternate=JsxTagExpression())
+    JsConditionalExpression(consequent=JsParenthesizedExpression(expression=JsxTagExpression()), alternate=`null`),
+    JsConditionalExpression(consequent=`null`, alternate=JsxTagExpression()),
+    JsConditionalExpression(consequent=`null`, alternate=JsParenthesizedExpression(expression=JsxTagExpression()))
   },
   register_diagnostic(span=$match, message="Render conditionally with Show from @tutods/components instead of && or a ternary with null.", severity="error")
 }
