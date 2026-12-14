@@ -1,3 +1,13 @@
+## 0.2.11 (2026-12-14)
+
+### 🚀 Features
+
+- **core:** add environment and language rules ([#923](https://github.com/tutods/lib/pull/923))
+
+### ❤️ Thank You
+
+- Daniel Sousa
+
 ## 0.2.10 (2026-12-14)
 
 ### 🚀 Features
