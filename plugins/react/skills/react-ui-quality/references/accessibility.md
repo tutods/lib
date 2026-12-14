@@ -7,14 +7,13 @@
 - Tables are for tabular data only.
 - A skip link to the main content is visible on focus.
 - A link styled as a button stays a link: give the `<a>` or router link the button's class variants. Never render a link through a button component that sets `role="button"` or changes its semantics.
-- Never use a `<button>` that only navigates, or an `<a>` with an `onClick` that only acts.
 - Never wrap a card in a link when the card holds other links or buttons. Stretch one link over the card and raise the others above it.
 - Links that repeat on a page, such as "Read more" on each card, get a name that says where they go: the title as visible text, or an `aria-label` that starts with the visible words.
 
 ## Headings and landmarks
 
 - A listing has section headings at `h2` and card titles at `h3`. A detail page has major sections at `h2` and subsections at `h3`.
-- `main` appears once and the root layout sets the page-level `header` and `footer`. Each extra `nav` gets a unique `aria-label`. A component inside `main` never adds another `main`.
+- A component inside `main` never adds another `main`.
 - Use `nav` for site-level or major in-page navigation, not for a group of buttons.
 
 ## Focus

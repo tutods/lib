@@ -30,6 +30,7 @@ export { getItemById };
 - `createServerOnlyFn` throws when called from the browser, so it guards database connections and secret access. Use it for the code a server function calls, not as a replacement for the server function.
 
 Keep modules that read server env or create clients with secrets in `.server.ts` files, behind one facade.
+
 ## Caching
 
 - A server-side fetcher cached by key builds the key as `domain:entity:qualifier` and includes every parameter that changes the result, so one visitor's filter is never served to another.

@@ -10,7 +10,6 @@
 - A skeleton is its own component and mirrors the layout of the loaded content.
 - A component that takes an icon takes the component (`icon={SearchIcon}`), never a string name.
 - Icons come from `lucide-react`, imported by name. Never import the `icons` map or `DynamicIcon`.
-- A `.tsx` file past about 150 lines, or a `.ts` file past about 250, is split by concern. See [structure.md](structure.md#splitting).
 - Vendored and generated code keeps its upstream shape.
 
 ## Conditional rendering
