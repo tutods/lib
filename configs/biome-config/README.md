@@ -36,16 +36,19 @@ Built with **monorepo support** in mind, every config uses glob patterns that wo
 
 Composable configurations. Extend only what you need:
 
-| Config              | Description                                                                                                                                                                                                                                                                     |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **`base.json`**     | Framework-agnostic core — formatting, VCS, file exclusions, and strict linting rules for any JS/TS project. Includes type-inference rules, logic simplification, and auto-enables test domain rules when jest/vitest is detected.                                               |
-| **`react.json`**    | React rules — hooks, fragments, a11y, `noReactForwardRef`. Uses the `react` domain (auto-activates when `react` is in `package.json`). `useSemanticElements` is off in `components/ui` folders.                                                                                 |
-| **`nextjs.json`**   | Next.js rules — uses the `next` and `react` domains (auto-activates when `next >= 14` is detected). Includes App Router overrides (`noDefaultExport` off for pages/layouts/routes). Use together with `react.json` for additional a11y/fragment rules.                          |
-| **`tailwind.json`** | Tailwind CSS utility class sorting via `nursery.useTailwindSortedClasses` (Tailwind v4 order). The top-level `tailwind` section covers `className`, `class`, `classList`, `classNames`, `css`, merge functions `clsx`, `cn`, `tw`, `twMerge` and variant functions `cva`, `tv`. |
-| **`nestjs.json`**   | NestJS — enables unsafe parameter decorators, disables a11y rules, turns off rules that conflict with NestJS patterns. Auto-enables test domain rules (Jest).                                                                                                                   |
-| **`solidjs.json`**  | SolidJS — uses the `solid` domain. Includes SolidStart entry point overrides.                                                                                                                                                                                                   |
-| **`sanity.json`**   | Sanity CMS — uses the `react` domain. Includes overrides for `sanity.config.*`, `sanity.cli.*`, schema and studio directories (default exports allowed).                                                                                                                        |
-| **`strict.json`**   | Opt-in code style rules written as [GritQL plugins](https://biomejs.dev/linter/plugins/). See [Strict rules](#strict-rules).                                                                                                                                                    |
+| Config                  | Description                                                                                                                                                                                                                                                                     |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **`base.json`**         | Framework-agnostic core — formatting, VCS, file exclusions, and strict linting rules for any JS/TS project. Includes type-inference rules, logic simplification, and auto-enables test domain rules when jest/vitest is detected.                                               |
+| **`react.json`**        | React rules — hooks, fragments, a11y, `noReactForwardRef`. Uses the `react` domain (auto-activates when `react` is in `package.json`). `useSemanticElements` is off in `components/ui` folders.                                                                                 |
+| **`nextjs.json`**       | Next.js rules — uses the `next` and `react` domains (auto-activates when `next >= 14` is detected). Includes App Router overrides (`noDefaultExport` off for pages/layouts/routes). Use together with `react.json` for additional a11y/fragment rules.                          |
+| **`tailwind.json`**     | Tailwind CSS utility class sorting via `nursery.useTailwindSortedClasses` (Tailwind v4 order). The top-level `tailwind` section covers `className`, `class`, `classList`, `classNames`, `css`, merge functions `clsx`, `cn`, `tw`, `twMerge` and variant functions `cva`, `tv`. |
+| **`nestjs.json`**       | NestJS — enables unsafe parameter decorators, disables a11y rules, turns off rules that conflict with NestJS patterns. Auto-enables test domain rules (Jest).                                                                                                                   |
+| **`solidjs.json`**      | SolidJS — uses the `solid` domain. Includes SolidStart entry point overrides.                                                                                                                                                                                                   |
+| **`sanity.json`**       | Sanity CMS — uses the `react` domain. Includes overrides for `sanity.config.*`, `sanity.cli.*`, schema and studio directories (default exports allowed).                                                                                                                        |
+| **`strict.json`**       | Opt-in code style rules written as [GritQL plugins](https://biomejs.dev/linter/plugins/). See [Strict rules](#strict-rules).                                                                                                                                                    |
+| **`react-strict.json`** | Opt-in GritQL plugins that ban effects and default or namespace imports of `react`. See [React strict rules](#react-strict-rules).                                                                                                                                              |
+| **`components.json`**   | Opt-in GritQL plugin that asks for `Show` from `@tutods/components` in conditional JSX. See [Components rules](#components-rules).                                                                                                                                              |
+| **`payload.json`**      | Payload CMS overrides for generated files, Next route files and migrations. See [Payload overrides](#payload-overrides).                                                                                                                                                        |
 
 ## ✨ Features
 
@@ -183,16 +186,50 @@ Just the base — no framework, no UI rules.
 
 ### Available configurations
 
-| Export                          | Config          | Use for                    |
-| ------------------------------- | --------------- | -------------------------- |
-| `@tutods/biome-config`          | `base.json`     | Any JS/TS project          |
-| `@tutods/biome-config/react`    | `react.json`    | React (Vite, CRA, Remix)   |
-| `@tutods/biome-config/nextjs`   | `nextjs.json`   | Next.js (use with `react`) |
-| `@tutods/biome-config/tailwind` | `tailwind.json` | Tailwind CSS projects      |
-| `@tutods/biome-config/nestjs`   | `nestjs.json`   | NestJS backends            |
-| `@tutods/biome-config/solidjs`  | `solidjs.json`  | SolidJS, SolidStart        |
-| `@tutods/biome-config/sanity`   | `sanity.json`   | Sanity CMS projects        |
-| `@tutods/biome-config/strict`   | `strict.json`   | Extra code style warnings  |
+| Export                              | Config              | Use for                             |
+| ----------------------------------- | ------------------- | ----------------------------------- |
+| `@tutods/biome-config`              | `base.json`         | Any JS/TS project                   |
+| `@tutods/biome-config/react`        | `react.json`        | React (Vite, CRA, Remix)            |
+| `@tutods/biome-config/nextjs`       | `nextjs.json`       | Next.js (use with `react`)          |
+| `@tutods/biome-config/tailwind`     | `tailwind.json`     | Tailwind CSS projects               |
+| `@tutods/biome-config/nestjs`       | `nestjs.json`       | NestJS backends                     |
+| `@tutods/biome-config/solidjs`      | `solidjs.json`      | SolidJS, SolidStart                 |
+| `@tutods/biome-config/sanity`       | `sanity.json`       | Sanity CMS projects                 |
+| `@tutods/biome-config/strict`       | `strict.json`       | Extra code style warnings           |
+| `@tutods/biome-config/react-strict` | `react-strict.json` | No effects, named React imports     |
+| `@tutods/biome-config/components`   | `components.json`   | Projects using `@tutods/components` |
+| `@tutods/biome-config/payload`      | `payload.json`      | Payload CMS apps                    |
+
+### React strict rules
+
+```json
+{
+  "extends": ["@tutods/biome-config", "@tutods/biome-config/react", "@tutods/biome-config/react-strict"]
+}
+```
+
+Both rules report errors and skip `components/ui` folders:
+
+| Plugin                | Flags                                                                                   |
+| --------------------- | --------------------------------------------------------------------------------------- |
+| `no-react-effects`    | Calls to `useEffect`, `useLayoutEffect` and `useInsertionEffect`, also through `React.` |
+| `react-named-imports` | `import React from "react"` and `import * as React from "react"`, type imports included |
+
+`no-react-effects` matches by name, since a plugin cannot see where a name was imported from. It also reports an import of one of the three hooks under another name (`import { useEffect as effect }`) and a re-export of one (`export { useEffect } from "react"`). A local function with one of those names is reported too: rename it, or silence the line with `// biome-ignore lint/plugin: <reason>`.
+
+`react-named-imports` allows named type imports, `import type { ReactNode } from "react"`.
+
+They are plugins and not `noRestrictedImports` options on purpose. An `overrides` block that sets `noRestrictedImports` replaces the inherited options instead of merging them, so a repo with one block per feature folder had to repeat the ban in every block. A plugin is not affected by overrides.
+
+`react-named-imports` also skips `app/(payload)/`, the scaffold Payload generates.
+
+### Components rules
+
+`@tutods/biome-config/components` adds `prefer-show`: it reports `{condition && <X />}` and `{condition ? <X /> : null}` in JSX and asks for `Show` from `@tutods/components`. `{condition ? null : <X />}` is reported as well, and so is each form with the element wrapped in parentheses, which is how the formatter writes a multi-line branch. A ternary between two elements, `??` and `||` are not reported. A whole condition wrapped in parentheses, `{(condition && <X />)}`, is not reported either.
+
+### Payload overrides
+
+`@tutods/biome-config/payload` turns Biome off for `payload-types.ts` and `importMap.js`, allows default exports in Next route files, and allows timestamped file names under `migrations/`.
 
 ### Strict rules
 
@@ -210,7 +247,7 @@ All rules report warnings and skip `components/ui` folders (vendored shadcn code
 | `no-conditional-spread` | `...(condition ? a : b)` and `...(condition && a)`         |
 | `no-complex-ternary`    | A ternary branch that calls a function or builds an object |
 
-Biome cannot turn off a single inherited plugin from your config. Silence one line with `// biome-ignore lint/plugin: <reason>`, or drop `strict` from `extends`.
+Biome cannot turn off a single inherited plugin from your config. Silence one line with `// biome-ignore lint/plugin: <reason>`, or drop the variant from `extends`. This holds for every plugin variant above.
 
 ## 🏗️ Monorepo Support
 

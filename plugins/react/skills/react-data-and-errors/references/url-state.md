@@ -10,6 +10,7 @@
 
 - Validate search params with a schema.
 - A bad value falls back to its default, so a stale or edited link never shows an error screen or reaches the API.
+- Page size has a maximum, so an edited link never asks for thousands of rows.
 - Links omit default values.
 
 ## History

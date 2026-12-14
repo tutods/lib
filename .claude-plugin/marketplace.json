@@ -7,6 +7,11 @@
   "allowCrossMarketplaceDependenciesOn": ["mattpocock"],
   "plugins": [
     {
+      "name": "content",
+      "source": "./plugins/content",
+      "description": "Writing rules for site copy, starting with European Portuguese (pt-PT)"
+    },
+    {
       "name": "core",
       "source": "./plugins/core",
       "description": "Repo-agnostic conventions: git, code style, definition of done, security, and safety hooks"

@@ -1,3 +1,17 @@
+## 0.15.15 (2026-12-14)
+
+### 🚀 Features
+
+- **biome-config:** add react-strict, components and payload variants ([#922](https://github.com/tutods/lib/pull/922))
+
+### ❤️ Thank You
+
+- Daniel Sousa
+
+## 0.15.14 (2026-12-14)
+
+This was a version bump only for @tutods/biome-config to align it with other projects, there were no code changes.
+
 ## 0.15.13 (2026-12-14)
 
 ### 🏡 Chore

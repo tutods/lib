@@ -1,3 +1,17 @@
+## 0.9.18 (2026-12-14)
+
+### 🩹 Fixes
+
+- **components:** accept React 19.2 as peer ([#921](https://github.com/tutods/lib/pull/921))
+
+### 🧱 Updated Dependencies
+
+- Updated @tutods/typescript-config to 0.7.10
+
+### ❤️ Thank You
+
+- Daniel Sousa
+
 ## 0.9.17 (2026-12-14)
 
 ### 🏡 Chore

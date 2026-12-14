@@ -18,6 +18,8 @@
 ## Iteration
 
 - Array methods instead of `for`, `for...of`, `for...in`, `while`, `break` and `continue`: `map`, `filter`, `find`, `some`, `every`, `flatMap`, `reduce`, or `Object.entries` with one of them.
+- To keep some items and transform them, `filter` then `map`. When the test needs the transformed value, `flatMap` with an `if` that returns `[]` early.
+- A `Map` or `Set` uses its own `forEach`. A string, iterator or generator goes through `Array.from` first.
 - A poll-until-done or pagination loop is a small recursive function.
 - Independent async work: `await Promise.all(items.map(async item => save(item)))`.
 - Ordered async work chains through `reduce` over a promise.

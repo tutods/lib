@@ -1,6 +1,12 @@
 # Performance
 
 - Do not merge unrelated values into one state object.
+- State derived from the previous state uses the functional setter, which keeps callbacks stable.
+- A non-urgent update that re-renders a heavy tree goes through `startTransition`. A fast input that drives an expensive render reads through `useDeferredValue`.
+- A long list uses `content-visibility: auto` with a fixed `contain-intrinsic-size`.
+- Scroll and resize listeners are passive and registered once with a stable callback.
+- On a measured hot path only: build a `RegExp` outside the loop and use a `Set` or `Map` for repeated membership checks.
+- Prefer the standard library or a focused package over a kitchen-sink dependency.
 - JSX passed as `children` does not re-render when the wrapper's own state changes:
 
 ```tsx

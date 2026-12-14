@@ -1,3 +1,17 @@
+## 0.2.10 (2026-12-14)
+
+### 🚀 Features
+
+- **plugins:** add web-seo skill and content plugin ([#929](https://github.com/tutods/lib/pull/929))
+
+### ❤️ Thank You
+
+- Daniel Sousa
+
+## 0.2.9 (2026-12-14)
+
+This was a version bump only for @tutods/plugin-core to align it with other projects, there were no code changes.
+
 ## 0.2.8 (2026-12-14)
 
 This was a version bump only for @tutods/plugin-core to align it with other projects, there were no code changes.

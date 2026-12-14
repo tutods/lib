@@ -2,5 +2,12 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["github>tutods/lib//configs/renovate-config/default"],
   "assignees": ["renovate[bot]"],
-  "reviewers": ["tutods"]
+  "reviewers": ["tutods"],
+  "packageRules": [
+    {
+      "description": "Peer ranges are a published floor for consumers - widen, never bump",
+      "matchDepTypes": ["peerDependencies"],
+      "rangeStrategy": "widen"
+    }
+  ]
 }
