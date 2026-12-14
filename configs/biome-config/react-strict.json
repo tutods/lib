@@ -1,0 +1,15 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
+  "plugins": [
+    {
+      "path": "./plugins/no-react-effects.grit",
+      "resolutionKind": "config",
+      "includes": ["**", "!**/components/ui/**"]
+    },
+    {
+      "path": "./plugins/react-named-imports.grit",
+      "resolutionKind": "config",
+      "includes": ["**", "!**/components/ui/**", "!**/app/(payload)/**"]
+    }
+  ]
+}

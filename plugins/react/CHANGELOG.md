@@ -1,3 +1,27 @@
+## 0.1.10 (2026-12-14)
+
+### 🚀 Features
+
+- **react:** fill gaps in the UI, component and Start rules ([#925](https://github.com/tutods/lib/pull/925))
+
+### ❤️ Thank You
+
+- Daniel Sousa
+
+## 0.1.9 (2026-12-14)
+
+### 🚀 Features
+
+- **plugins:** add web-seo skill and content plugin ([#929](https://github.com/tutods/lib/pull/929))
+
+### ❤️ Thank You
+
+- Daniel Sousa
+
+## 0.1.8 (2026-12-14)
+
+This was a version bump only for @tutods/plugin-react to align it with other projects, there were no code changes.
+
 ## 0.1.7 (2026-12-14)
 
 This was a version bump only for @tutods/plugin-react to align it with other projects, there were no code changes.

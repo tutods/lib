@@ -2,7 +2,7 @@
 
 ## Layout
 
-- Group by owner: `collections/<slug>/` holds the config plus its `hooks/`, `components/`, `endpoints/` and `helpers/`. Create a subfolder when its first file lands.
+- Group by owner: `collections/<slug>/` holds the config plus its `hooks/`, `components/`, `endpoints/`, `utils/` (pure) and `helpers/` (calls Payload). Create a subfolder when its first file lands. Folder tree, naming and import direction: [structure.md](structure.md).
 - A field builder returns `Field` objects. Keep types and React components out of the builder folder.
 - A finite set of values is one enum with its label map, shared by the select options and the code that reads it.
 - Hooks that stamp a derived field share a prefix such as `auto-`.
@@ -25,9 +25,7 @@
 
 ## Admin UI
 
-- Admin components are referenced by path string. Moving one means updating the string and regenerating the import map.
-- Everything under `admin` in the config can reach the browser, `admin.custom` included. Pass flags, never secrets.
-- Use one language for admin labels. A second language goes through Payload `i18n`.
+Admin components, styling, theme, nav and dashboard rules live in [admin-ui.md](admin-ui.md).
 
 ## Endpoints
 
