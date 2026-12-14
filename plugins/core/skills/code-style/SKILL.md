@@ -17,6 +17,7 @@ license: MIT
 ## Public API
 
 Anything a consumer imports gets JSDoc: a description and, for components and non-obvious functions, an `@example`. Add `@param` only when there is more than one parameter and the signature does not explain the contract. A UI component documents each prop on its `Props` field. This is a separate rule from the inline-comment default, because the docs are the contract.
+
 ## Ternaries
 
 - A ternary picks between two plain values.
@@ -31,6 +32,4 @@ Anything a consumer imports gets JSDoc: a description and, for components and no
 
 ## Language
 
-Identifiers, enum values, file names and comments are English. User-facing copy is in the site's language.
-
-Detail: [references/language.md](references/language.md) when naming things or writing copy.
+Identifiers, enum values, comments, and file and folder names are English, except route segments that mirror the public URL. User-facing copy is in the site's language. Detail: [references/language.md](references/language.md) when naming things or writing copy.

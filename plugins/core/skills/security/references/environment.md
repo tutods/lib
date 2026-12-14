@@ -2,26 +2,21 @@
 
 ## One module
 
-- Each app or package reads `process.env` in exactly one module. It parses the environment once with a schema and exports a typed object. Everything else imports that object.
-- A missing or malformed value fails at startup and names every failing key, instead of surfacing later as an `undefined` deep inside a request.
-- Exceptions: the build-time `NODE_ENV` flag, and standalone scripts that run outside the app's boot path.
-- A repo may split the module by scope, for example a server module and a public one. The rule stays the same: one parse per scope, no `process.env` elsewhere.
+- Each app or package reads the environment object (`process.env` on the server, `import.meta.env` in a Vite client) in one module per scope, for example a server module and a public one. It parses once with a schema and exports a typed object. Everything else imports that object. A missing or malformed value fails at startup and names every failing key.
+- The public module names each public variable literally (`process.env.NEXT_PUBLIC_X`, `import.meta.env.VITE_X`) so the bundler can inline it. Parsing the whole object in browser code gets nothing.
+- Exceptions: `NODE_ENV` or the bundler's mode flag, a bundler or framework config file that loads before the env module (say why in a one-line comment), and standalone scripts outside the app's boot path.
+- In NestJS, validate in `ConfigModule.forRoot({ validate })` and treat the injected `ConfigService` as the typed object.
 
 ## Secrets and defaults
 
-- A secret has no fallback value. It is required (non-empty), or optional with an empty default that switches its feature off.
-- A non-secret setting, such as a base URL or a rate limit, may default.
-- A blank string counts as absent, so an empty interpolation does not reach a URL check.
-- A missing-variable failure is a configuration problem. Never answer it with a committed `.env`, a hardcoded value or a "just for local" default.
-- Secrets come from the repo's secrets manager, never from a committed file.
+- A secret is required (non-empty), or optional with an empty default that switches its feature off. A non-secret setting, such as a base URL or a rate limit, may default.
+- A blank value counts as absent for strings, flags and numbers, and the default applies after that. An empty interpolation never reaches a URL check.
 
 ## Required, warned or quiet
 
-Decide per variable whether the system is wrong without it or only worse.
-
-- Required: the app cannot work. Fail at startup. A variable that is required only in production fails there and nowhere else.
-- Warned: an unset value degrades a feature. Log it so the gap shows in the logs.
-- Quiet: unset is a valid choice, such as an optional analytics key. Add a variable here only when not setting it is a defensible answer.
+- Required: the app cannot work. Fail at startup. A variable required only in production fails there and nowhere else. Where a framework build imports the module with `NODE_ENV=production`, that check fails the build: inject the variable at build time or skip the check in the build step, and the repo says which.
+- Warned: unset degrades a feature. Log it so the gap shows.
+- Quiet: unset is a valid choice, such as an optional analytics key.
 
 ## Flags
 
@@ -33,9 +28,6 @@ Decide per variable whether the system is wrong without it or only worse.
 
 - Only values with the framework's public prefix reach the browser bundle. They are public by definition: never put a secret behind that prefix.
 - Public values are baked in at build time. Setting one at runtime has no effect: rebuild.
-- A module that both the server and the browser import requires a server-only secret only when running on the server.
-- Loaders and other code that runs on both sides never read a secret. Put that work in a server-only function.
+- A module that both the server and the browser import guards server-only secrets behind a server check, or server and public parsing live in separate modules.
 
-## Changes
-
-Values load when the process starts. After changing one, restart the process or redeploy.
+Values load when the process starts: restart or redeploy after changing one.
