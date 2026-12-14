@@ -18,9 +18,6 @@ license: MIT
 - Scrub generated scripts for plaintext secrets before showing them.
 - A local-scope MCP server config stores its keys in plaintext. The user adds those servers, never an agent session.
 - `.env` files stay out of git. `.env.example` with empty values is fine.
-- Read the environment object (`process.env` on the server, `import.meta.env` in a Vite client) in one schema-validated module per scope and import its typed object everywhere else. In NestJS that object is the validated config provider. Only public-prefixed values reach a client bundle.
-
-Detail: [references/environment.md](references/environment.md) when adding a variable, a flag or a config module.
 
 ## Environment variables
 
@@ -30,6 +27,9 @@ Detail: [references/environment.md](references/environment.md) when adding a var
 - Decide per variable what an unset value does: refuse to boot, warn that a feature is degraded, or stay quiet. The test is whether the system is wrong without it or only worse.
 - Only variables with the bundler's public prefix reach the client. They are baked in at build time, so a change needs a rebuild, and a secret never takes that prefix.
 - A value reaches a container only when the service definition lists it, and a running process only after a restart.
+- In NestJS the parsed object is the validated config provider.
+
+Detail: [references/environment.md](references/environment.md) when adding a variable, a flag or a config module.
 
 ## Irreversible commands
 
