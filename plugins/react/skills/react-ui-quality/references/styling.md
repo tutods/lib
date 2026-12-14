@@ -20,8 +20,7 @@ cn('rounded-md border px-3', { 'object-contain': fitted, 'object-cover': !fitted
 - No ternary inside `cn()`, and no bare `className={condition && 'x'}`.
 - Arbitrary values are fine for layout, never for colour. Opacity modifiers on a token are fine once contrast holds.
 - Never name a theme token with a core size key such as `--container-sm` or `--container-lg`: it overrides `max-w-sm` and `w-lg` across the app. Use semantic names.
-- Class order is the formatter's job. Enable the Biome `tailwind` variant of `@tutods/biome-config` (`useTailwindSortedClasses`) and never hand-sort.
-- In Tailwind v4, tokens that change per theme map through `@theme inline`: define the raw value under `:root` and each theme selector, then map it as `--color-<name>: var(--<name>)`. Plain `@theme` bakes the value in and stops following the theme.
+- In Tailwind v4, tokens that change per theme map through `@theme inline`: define the raw value under `:root` and each theme selector, then map it as `--color-<name>: var(--<name>)`. Plain `@theme` resolves `var()` once at `:root`, so overrides under a theme selector are ignored.
 - Keep global CSS in one file in shadcn's order: imports, plugins, custom variants, `@theme inline`, token values, `@layer base`, then custom `@utility` definitions.
 - A theme-invariant colour is still written under every theme selector.
 - Page container, card grid and link styles are shared `@utility` definitions. Never rebuild `mx-auto max-w-* px-*` at the call site, and never pair the container with a page-level `max-w-*`.

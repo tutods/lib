@@ -5,7 +5,6 @@
 - Use the most specific element: `article` for self-contained content, `section` for a named group, `nav` only for real navigation.
 - Collections are lists. A card grid is a `ul` with one `li` per card.
 - Tables are for tabular data only.
-- Card titles in a listing sit below the section heading, normally `h3`.
 - A skip link to the main content is visible on focus.
 - A link styled as a button stays a link: give the `<a>` or router link the button's class variants. Never render a link through a button component that sets `role="button"` or changes its semantics.
 - Never use a `<button>` that only navigates, or an `<a>` with an `onClick` that only acts.
@@ -14,8 +13,8 @@
 
 ## Headings and landmarks
 
-- The route component sets the one `<h1>`. A listing has section headings at `h2` and card titles at `h3`. A detail page has major sections at `h2` and subsections at `h3`. Never skip a level.
-- `header`, `nav`, `main` and `footer` appear once, set by the root layout. A component inside `main` never adds another `main`.
+- A listing has section headings at `h2` and card titles at `h3`. A detail page has major sections at `h2` and subsections at `h3`.
+- `main` appears once and the root layout sets the page-level `header` and `footer`. Each extra `nav` gets a unique `aria-label`. A component inside `main` never adds another `main`.
 - Use `nav` for site-level or major in-page navigation, not for a group of buttons.
 
 ## Focus

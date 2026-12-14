@@ -15,7 +15,7 @@ The target is WCAG 2.2 AA.
 
 - `<button>` acts, `<a>` navigates. No `onClick` on a `div`, no button that only navigates, no link that only acts.
 - One `<h1>` per page and no skipped heading levels.
-- Each landmark (`header`, `nav`, `main`, `footer`) appears once, set by the layout.
+- `main` appears once and the root layout sets the page-level `header` and `footer`. Each extra `nav` gets a unique `aria-label`.
 - Every control is keyboard reachable in DOM order with visible focus. No positive `tabIndex`.
 - Every form field has a `<label>`. Errors are linked with `aria-describedby`.
 - Every `<img>` has `alt`, empty when decorative.
@@ -26,7 +26,7 @@ The target is WCAG 2.2 AA.
 
 - Write the narrow layout first and add breakpoints upward.
 - No horizontal page scroll at 320px. Wide content scrolls inside its own container.
-- Touch targets are at least 44px on small screens.
+- Touch targets are at least 44px on small screens, a house rule stricter than WCAG 2.5.8 (24px AA).
 - Inputs use at least 16px type. No text renders below 12px.
 
 ## Styling

@@ -8,9 +8,8 @@
 - A helper that closes over no props or state lives at module scope, not inside the component.
 - Wrap a third-party component once, with the app's own prop shape, and import the wrapper everywhere.
 - A skeleton is its own component and mirrors the layout of the loaded content.
-- A component folder exists only when it holds more than one file. A folder with a single file is flattened to `<name>.tsx`.
 - A component that takes an icon takes the component (`icon={SearchIcon}`), never a string name.
-- Icons come from `lucide-react`, imported by name with the `Icon` suffix: `import { ArrowRightIcon } from 'lucide-react'`. Never import the `icons` map or `DynamicIcon`. Size them with `size-*` classes, not the `size` prop.
+- Icons come from `lucide-react`, imported by name. Never import the `icons` map or `DynamicIcon`.
 - A `.tsx` file past about 150 lines, or a `.ts` file past about 250, is split by concern. See [structure.md](structure.md#splitting).
 - Vendored and generated code keeps its upstream shape.
 

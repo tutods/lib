@@ -20,7 +20,7 @@ The repo's own `AGENTS.md`, `CLAUDE.md` and linter config win over these rules.
 - Server data is never copied into `useState`, context or a store.
 - The left side of a JSX `&&` is a boolean, never a number or string.
 - Never nest ternaries. A non-trivial branch becomes a named component with early returns.
-- Import `lucide-react` icons by their `Icon`-suffixed names. A folder that holds one file is flattened.
+- Import `lucide-react` icons by their `Icon`-suffixed names.
 
 ## Modules
 
@@ -37,7 +37,7 @@ The repo's own `AGENTS.md`, `CLAUDE.md` and linter config win over these rules.
 - No `any`, no `as` casts except `as const` or one with a one-line reason, no unexplained `@ts-ignore`.
 - `unknown` at untrusted boundaries, narrowed by a schema or type guard.
 - A finite set of domain values is a string `enum` with `Record<Enum, T>` maps.
-- Name parameters after their value: `event`, `error`, `index`, never `e`, `err`, `i`.
+- Name parameters after their value: `event`, `error`, `index`, never `e`, `err`, `i`. Short names are only for standard terms such as `id` and `url` and conventional callback names such as `accumulator`.
 
 ## Public API
 

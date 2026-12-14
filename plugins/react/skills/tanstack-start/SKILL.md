@@ -25,7 +25,7 @@ Applies only when the project depends on `@tanstack/react-start`. The repo's own
 ## Server code
 
 - No `"use client"` or `"use server"` directives.
-- Server functions live in the feature's request folder, never inside a route or component file.
+- Server functions live in their feature, never inside a route or component file.
 - `GET` for reads, `POST` for writes.
 - Attach a schema with `.validator()` before `.handler()`.
 - Keep the default `strict` option on `createServerFn`. Never set `strict: { output: false }`.

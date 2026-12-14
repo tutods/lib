@@ -14,6 +14,7 @@ export const Route = createFileRoute('/users/$userId')({
 - A skeleton lives with its feature and matches the loaded layout.
 - Log caught errors in `onCatch` or the router's `defaultOnCatch`, not in the error component.
 - `defaultOnCatch` logs the error's name and the pathname only. The message, stack and cause can hold internals.
+- `defaultPreload: 'intent'` stays on in the router config.
 - Start splits route components automatically. Do not add `createLazyFileRoute` files.
 - Route filenames match URL segments. Code identifiers stay in the codebase's language.
 - For a dynamic segment with sub-pages, use a folder, not underscore-escaped flat files. Give a `$param/` folder that has an `index.tsx` a `route.tsx` with `component: Outlet`, and add shared markup there only when the pages share a layout.
