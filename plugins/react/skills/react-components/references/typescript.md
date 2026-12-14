@@ -2,7 +2,7 @@
 
 - Strict mode stays on.
 - `type X = Y & { }` instead of `interface X extends Y`.
-- Discriminated unions for state with distinct variants.
+- Discriminated unions for state with distinct variants, never parallel booleans or a `data: null` beside an `error: ''`.
 - No non-null assertion outside a documented invariant.
 - A cast that cannot be removed carries a one-line reason. Try fixing the call site or the source type first.
 

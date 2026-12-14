@@ -9,6 +9,7 @@
 - Wrap a third-party component once, with the app's own prop shape, and import the wrapper everywhere.
 - A skeleton is its own component and mirrors the layout of the loaded content.
 - A component that takes an icon takes the component (`icon={SearchIcon}`), never a string name.
+- Icons come from `lucide-react`, imported by name. Never import the `icons` map or `DynamicIcon`.
 - Vendored and generated code keeps its upstream shape.
 
 ## Conditional rendering

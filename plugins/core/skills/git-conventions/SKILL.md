@@ -12,7 +12,10 @@ license: MIT
 - Conventional Commits: `type(scope): subject`. Small commits, one concern each.
 - The type can drive the shipped version (`feat` minor, `fix` patch; some release tools bump less on `0.x` versions). A mislabeled commit publishes a wrong version, so pick the type from the effect on consumers, not from the size of the diff.
 - Commit with an explicit pathspec: `git commit -m "..." -- <file>`. A bare `git commit` sweeps in work someone staged for another change.
-- Body in the imperative: "this will fix X", not "this can help to fix X". No throat-clearing.
+- Subject in the imperative, lowercase, no trailing period. The scope is the workspace package, left out when the change spans several equally.
+- Body says why, not what, in the imperative: "this will fix X", not "this can help to fix X". No throat-clearing.
+- A breaking change adds `!` after the type or scope and a `BREAKING CHANGE:` footer.
+- Undo shared work with `git revert <sha>` as a normal commit. Never amend or rewrite a pushed commit.
 - Never commit secrets or `.env` files. See the `security` skill.
 
 ## Acting
@@ -28,4 +31,4 @@ license: MIT
 - Title follows Conventional Commits and matches the main commit.
 - Body says what changed and why, then how it was verified. Name the checks that ran.
 - When the repo has a pull request template (`.github/pull_request_template.md`), the body keeps its headings in order and fills every one. A section that does not apply is deleted when the template says so, and says "none" otherwise. A body written from scratch is not a substitute.
-- Link the issue it closes.
+- Link the issue it closes. GitHub closes it only on a merge into the default branch, so a PR into another branch leaves it open until that work reaches the default branch.

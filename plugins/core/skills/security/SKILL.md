@@ -19,6 +19,18 @@ license: MIT
 - A local-scope MCP server config stores its keys in plaintext. The user adds those servers, never an agent session.
 - `.env` files stay out of git. `.env.example` with empty values is fine.
 
+## Environment variables
+
+- Parse and validate the environment once, in one module, at startup. The failure names every bad key. Code elsewhere reads the parsed object, never `process.env`.
+- A blank string counts as absent.
+- Parse a flag as `"true"` or `"false"` only. A coercion that treats any non-empty string as true turns `"false"` on. A security flag defaults to the value that claims nothing about the deployment.
+- Decide per variable what an unset value does: refuse to boot, warn that a feature is degraded, or stay quiet. The test is whether the system is wrong without it or only worse.
+- Only variables with the bundler's public prefix reach the client. They are baked in at build time, so a change needs a rebuild, and a secret never takes that prefix.
+- A value reaches a container only when the service definition lists it, and a running process only after a restart.
+- In NestJS the parsed object is the validated config provider.
+
+Detail: [references/environment.md](references/environment.md) when adding a variable, a flag or a config module.
+
 ## Irreversible commands
 
 Ask before `rm -rf`, `git reset --hard`, `git clean`, a whole-tree `git checkout`, `git push --force`, and `DROP` or `TRUNCATE`. The `core` hooks prompt for these. Look at the target first.

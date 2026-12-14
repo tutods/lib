@@ -1,0 +1,19 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
+  "overrides": [
+    {
+      "includes": ["**/payload-types.ts", "**/importMap.js"],
+      "assist": { "enabled": false },
+      "linter": { "enabled": false },
+      "formatter": { "enabled": false }
+    },
+    {
+      "includes": ["**/app/**/{page,layout,not-found,route}.{ts,tsx}"],
+      "linter": { "rules": { "style": { "noDefaultExport": "off" } } }
+    },
+    {
+      "includes": ["**/migrations/**"],
+      "linter": { "rules": { "style": { "useFilenamingConvention": "off" } } }
+    }
+  ]
+}

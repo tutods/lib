@@ -8,7 +8,7 @@
 
 ## Format
 
-- Always multiline, even for one sentence, with an empty line before the block.
+- Always multiline, even for one sentence and on a type's fields, with an empty line before the block.
 - One to three sentences of purpose.
 - The block sits on the definition, not on the export statement.
 - No types in tags, no `@author`, no `@since`, no restating the name or signature.
@@ -24,7 +24,9 @@ type Props = {
    * @default false
    */
   compact?: boolean;
-  /** Heading of the card. */
+  /**
+   * Heading of the card.
+   */
   title: string;
 };
 

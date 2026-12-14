@@ -11,6 +11,7 @@ license: MIT
 
 - Never swap build tooling or framework infrastructure as a side effect of another task.
 - A config change is not done while a contradicting rule lives. Find and remove the rule that blocks the new behavior instead of adding a second rule beside it.
+- A convention a pattern can detect gets a check in the gate: a lint rule first, a script when the linter has none. Only what a reader must judge stays a review item.
 - Check the official docs for fast-moving libraries before relying on memory.
 - Do not hand-bump a version a bot (Renovate, Dependabot) owns unless asked.
 - Run the package manager's audit when dependencies change. An accepted advisory is recorded with the reason, the owner and what triggers a second look.
