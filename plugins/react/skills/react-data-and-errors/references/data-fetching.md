@@ -1,7 +1,7 @@
 # Data fetching
 
 - A request function takes plain arguments, performs the call and returns typed data.
-- One file per request in the feature's request folder.
+- One request per file, or one `api.ts` per feature where the repo uses that layout, in the feature's request location.
 - Configure the HTTP client or SDK once and import that instance.
 - Show a skeleton that matches the loaded layout rather than a generic spinner.
 - Secondary content below the fold does not block the main content: stream it or load it behind its own `Suspense` boundary.
