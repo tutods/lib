@@ -1,3 +1,14 @@
+## 0.1.11 (2026-12-15)
+
+### 🚀 Features
+
+- **plugins:** add composition, testing guidance, impact tags and evals to react ([#942](https://github.com/tutods/lib/pull/942))
+
+### ❤️ Thank You
+
+- Daniel Sousa
+- Daniel Sousa @TutoDS
+
 ## 0.1.10 (2026-12-14)
 
 ### 🚀 Features
