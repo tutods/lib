@@ -118,9 +118,7 @@ Plugins ride the same pipeline without touching npm: `nx.json` `release.projects
 ## Planning
 
 - Branch: `feature/<kebab>`, `fix/<kebab>`, `docs/<kebab>`, `refactor/<kebab>`, `test/<kebab>` or `chore/<kebab>` per `CONTRIBUTING.md`; the issue number is not part of the name
-- Board: _to fill: GitHub Project (owner and number) and status field, or "none"_
 - Triage label: `ready-for-agent`, removed on claim
-- Review status: _to fill: board status to set when the review loop ends, or "none"_
 - Merge: `gh pr merge <n> --merge`, only after `/review-loop` ended `ready`
 
 ## Review
