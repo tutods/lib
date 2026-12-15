@@ -17,6 +17,11 @@
       "description": "Repo-agnostic conventions: git, code style, definition of done, security, and safety hooks"
     },
     {
+      "name": "decisions",
+      "source": "./plugins/decisions",
+      "description": "Structured review of a decision: an advisor council run as a workflow"
+    },
+    {
       "name": "nestjs",
       "source": "./plugins/nestjs",
       "description": "NestJS and Prisma backend conventions"
@@ -40,6 +45,11 @@
       "name": "workflow",
       "source": "./plugins/workflow",
       "description": "Issue rules, building an issue to a ready pull request and review records, on top of mattpocock-skills"
+    },
+    {
+      "name": "wordpress",
+      "source": "./plugins/wordpress",
+      "description": "Operating a live WordPress site through wp-admin: page builders, snippets, SEO, cache, content and social"
     }
   ]
 }

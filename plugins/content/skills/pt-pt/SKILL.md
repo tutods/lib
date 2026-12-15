@@ -118,4 +118,6 @@ High-frequency pairs; the full list with English false friends is in [references
 6. No filler, no calques, concrete facts; project terms used exactly.
 7. Read aloud: would someone at a Portuguese front desk say this?
 
+Before the manual read, run the scanner on the text: `python3 -I scripts/ptbr-scan.py <files>` from this skill's folder (stdin works too). It always exits 0, so read the output. Hits are candidates only: it also flags valid pt-PT words such as *ótimo*, *aliás*, *detalhe* and *colocar*, and the adverbial gerunds this guide allows.
+
 Grammar and vocabulary partly adapted from sirj0k3r/european-portuguese-skill (MIT).
