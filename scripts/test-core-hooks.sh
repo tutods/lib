@@ -162,9 +162,9 @@ gate_cmd=$(jq -r '.hooks.PreToolUse[].hooks[].command | select(contains("merge-g
 head_sha=0123456789abcdef0123456789abcdef01234567
 
 pr_json() {
-  local base=$1 sha=$2
-  jq -cn --arg b "$base" --arg h "$head_sha" --arg s "$sha" \
-    '{number: 7, baseRefName: $b, author: {is_bot: false}, headRefOid: $h, comments: [{body: "## Review loop: ready\n\n- Head: `\($s)`"}]}'
+  local base=$1 sha=$2 recorded=${3:-$1}
+  jq -cn --arg b "$base" --arg h "$head_sha" --arg s "$sha" --arg r "$recorded" \
+    '{number: 7, baseRefName: $b, author: {is_bot: false}, headRefOid: $h, comments: [{body: "## Review loop: ready\n\n- Head: `\($s)`\n- Base: `\($r)`"}]}'
 }
 
 # gate <name> <branches> <tool> <command> <pr json> <gh exit> <allow|deny|block>
@@ -192,6 +192,7 @@ gate 'ready on head' main Bash 'gh pr merge 7 --squash' "$ready" '' allow
 gate 'stale head' main Bash 'gh pr merge 7' "$stale" '' deny
 gate 'second listed branch' 'dev, main' Bash 'gh pr merge 7' "$stale" '' deny
 gate 'base not gated' main Bash 'gh pr merge 7' "$(pr_json topic ffff)" '' allow
+gate 'retargeted after review' main Bash 'gh pr merge 7' "$(pr_json main "$head_sha" topic)" '' deny
 gate 'chained merge' main Bash 'gh pr merge 7 && ls' "$ready" '' deny
 gate 'api merge' main Bash 'gh api -X PUT repos/o/r/pulls/7/merge' "$ready" '' deny
 gate 'mcp tool' main mcp__github__merge_pull_request '' "$ready" '' deny

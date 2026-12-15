@@ -8,7 +8,7 @@ names separated by commas or spaces:
     {"env": {"CORE_MERGE_GATE_BRANCHES": "main,develop"}}
 
 With the gate on, a PR whose base is a gated branch needs a comment whose first line is `## Review loop: ready` and
-which holds the line "- Head: `<full sha of the PR head>`", as the `review-loop` skill posts it. PRs into other
+which holds the lines "- Head: `<full sha of the PR head>`" and "- Base: `<the branch the PR targets>`", as the `review-loop` skill posts them. A comment whose Base is not the PR's current base does not count, so a stacked PR that GitHub retargets to a gated branch needs a new loop. PRs into other
 branches and PRs opened by a bot account pass. The one merge that can be checked is a plain `gh pr merge <n>` as the
 whole command: any other shape of merge (a chain, a pipe, `gh api`, an MCP `merge_pull_request` tool) is denied
 whatever its base. A command or PR that cannot be read is denied with exit 2, and so is every Bash call of an opted-in
@@ -150,11 +150,11 @@ def refusal(command, view, gated):
     head = pr["headRefOid"]
     for comment in pr["comments"]:
         lines = comment["body"].splitlines()
-        if lines[:1] == [READY] and f"- Head: `{head}`" in lines:
+        if lines[:1] == [READY] and f"- Head: `{head}`" in lines and f"- Base: `{pr['baseRefName']}`" in lines:
             return None
     return (
         f"PR #{pr['number']} targets `{pr['baseRefName']}` and has no `{READY}` comment for its head commit "
-        f"{head[:7]}: the review loop has not ended ready on this commit. Ask the user to run /core:review-loop."
+        f"{head[:7]} and this base: the review loop has not ended ready on this commit and base. Ask the user to run /core:review-loop."
     )
 
 
@@ -171,7 +171,7 @@ def gh_view(cwd):
 
 def check():
     head = "0123456789abcdef0123456789abcdef01234567"
-    ready = f"{READY}\n\n- Head: `{head}`\n- Rounds: 2 specialist"
+    ready = f"{READY}\n\n- Head: `{head}`\n- Base: `main`\n- Rounds: 2 specialist"
     seen = []
 
     def pr(comments, base="main", bot=False):
@@ -203,6 +203,8 @@ def check():
         [ready.replace("ready", "readyx")],
         [f"{READY}\n\nmentions {head} outside the Head line"],
         [ready.replace("ready", "stopped: budget")],
+        [ready.replace("- Base: `main`\n", "")],
+        [ready.replace("`main`", "`topic`")],
     ):
         assert denied("gh pr merge 7 --merge", pr(comments)), comments
     for command, selector in (

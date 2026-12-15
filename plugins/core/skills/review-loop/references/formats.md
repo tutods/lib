@@ -41,12 +41,13 @@ Roster: <sub-reviewers that ran>. Gate: <pass | fail>. Head: `<short sha reviewe
 
 ## Final comment
 
-The first line and the `Head` line are read by the merge gate hook. Keep them exactly as shaped here, with the full 40 character sha.
+The first line, the `Head` line and the `Base` line are read by the merge gate hook. Keep them exactly as shaped here, with the full 40 character sha.
 
 ```markdown
 ## Review loop: <ready | stopped: reason>
 
 - Head: `<full sha of the PR head>`
+- Base: `<branch the PR targets, read from the PR>`
 - Rounds: <n> specialist, <n> fix, UI walk <ran | not needed | skipped | not run | open>, closing <ready | not ready | not reached>
 - Commits: `<sha>` <subject>, one line each
 - Open: <findings not settled, each with the reason>
