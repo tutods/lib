@@ -90,7 +90,7 @@ The plugins carry no repo detail. A repo tells them how it works in its `AGENTS.
 | Section | Read by | Holds |
 | --- | --- | --- |
 | `## Planning` | `build-issue` | Branch naming, board and status, triage label, review status, merge command |
-| `## Review` | `review-loop` | Base branch, gate and CI commands, UI paths, the sub-review table |
+| `## Review` | `review-loop` | Base branch, gate and CI commands, UI paths, and a sub-review table for what the plugin default rows do not cover |
 | `## UI walk` | `ui-walk` | Browser tool, dev server and base URLs, theme switch, sign-in |
 
 The repo's own instructions win over a plugin's conventions. A repo that disagrees with a rule says so there, in one line.

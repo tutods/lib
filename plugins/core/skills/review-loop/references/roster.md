@@ -38,7 +38,26 @@ Every sub-reviewer reads the diff without lockfiles, generated or vendored code,
 
 ## Extra sub-reviewers
 
-Each row of the repo's `## Review` table whose paths the diff reaches is one more sub-reviewer, loading that row's skills over the files matched.
+Each row whose paths the diff reaches is one more sub-reviewer, loading that row's skills over the files matched. The rows are the plugin defaults below plus the repo's `## Review` table.
+
+### Plugin defaults
+
+A default row exists only when its skill is in the list of skills you can load, so a repo that does not install the plugin never sees it. All are `Required: no`.
+
+| Paths                                                                                                           | Skills                                                                            |
+| --------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `**`                                                                                                            | `ponytail:ponytail-review`                                                        |
+| `**/*.tsx`, `**/*.jsx`                                                                                          | `react:react-components`, `react:react-ui-quality`, `react:react-data-and-errors` |
+| `**/*.module.ts`, `**/*.controller.ts`, `**/*.service.ts`, `**/*.guard.ts`, `**/*.dto.ts`, `**/schema.prisma`   | `nestjs:nestjs-backend`                                                           |
+| `**/payload.config.ts`, `**/collections/**`, `**/globals/**`, `**/blocks/**`, `**/migrations/**`, `**/hooks/**` | `payload:payload-conventions`                                                     |
+
+The repo's table wins, skill by skill:
+
+- A skill named in any row of the repo's table leaves the defaults: the repo's paths and `Required` are the only ones used for it.
+- A repo row with `none` as its paths switches that row's skills off.
+- `- Defaults: off` in the repo's `## Review` section drops every default row.
+
+A repo's table then holds only what a plugin cannot know: its own skills, third-party ones, a `Required: yes`, and paths narrower than the defaults.
 
 ## Severity
 

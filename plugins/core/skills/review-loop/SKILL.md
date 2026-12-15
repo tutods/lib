@@ -38,7 +38,8 @@ Read the `## Review` section of the repo's `AGENTS.md`, or of `CLAUDE.md` when `
 | Gate     | typecheck, lint and tests, run before every commit | inferred, see below              |
 | CI       | the full pipeline, run by the closing review       | the closing review runs the gate |
 | UI paths | a diff reaching them gets a UI walk (step 4)       | no UI walk                       |
-| table    | extra sub-reviewers: paths pick the skills to load | the default roster alone         |
+| table    | extra sub-reviewers: paths pick the skills to load | the plugin default rows alone    |
+| Defaults | `off` drops the plugin default rows                | the plugin default rows apply    |
 
 `Paths` are git glob pathspecs, comma separated; `**` matches every diff. `Required` is `yes` or `no`. A missing optional skill is reported as skipped. A missing required skill makes the round `incomplete`.
 
@@ -59,7 +60,7 @@ With no section, or none naming a `Gate`: infer the commands from the `package.j
 
 ## The loop
 
-1. Dispatch `core:reviewer` with the round number, base, gate command, the table rows and the absolute path of this skill's [roster.md](references/roster.md). From round 2, add the earlier findings with the paths each fix touched, every dismissed finding with its reason and the head sha the last round reviewed. Round 1, the first round after a base merge and any round after a fix for a `blocker` or `major` finding read the whole diff; the others read the fix delta since that sha, with the surrounding code. When your own gate passed on the current head, say so with the sha, so the reviewer does not run it again. The closing review always reads the whole diff blind.
+1. Dispatch `core:reviewer` with the round number, base, gate command, the rows (the plugin defaults of [roster.md](references/roster.md) merged with the repo's table, the repo winning) and the absolute path of this skill's [roster.md](references/roster.md). From round 2, add the earlier findings with the paths each fix touched, every dismissed finding with its reason and the head sha the last round reviewed. Round 1, the first round after a base merge and any round after a fix for a `blocker` or `major` finding read the whole diff; the others read the fix delta since that sha, with the surrounding code. When your own gate passed on the current head, say so with the sha, so the reviewer does not run it again. The closing review always reads the whole diff blind.
 
    A harness that does not let a subagent dispatch subagents gets the reviewer back with `agents: 0 (inline)` or `VERDICT: incomplete` naming the missing `Agent` tool. Then run the round yourself: dispatch the sub-reviewers in one message from the briefs in [reviewer.md](../../agents/reviewer.md), run the gate, verify and merge as it says, and write the report in its format.
 2. **Post the round** as one review per [formats.md](references/formats.md): a short body, and each finding as a thread on its line with problem and fix unchanged. From round 2, first answer and resolve the threads the last fix settled. The review is on the PR before any implementer is dispatched and before any file changes: check with `gh pr view <n> --json reviews --jq '.reviews[-1].body'`. A fix is reported on its thread by the next round, never in this one.
