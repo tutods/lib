@@ -147,9 +147,9 @@ OPINION AND VOICE
 
 PORTUGUESE
 When writing Portuguese, use European Portuguese (PT-PT) under the 1990 spelling agreement, unless asked for another variety. All rules above apply. Never use Brazilian vocabulary, grammar or phrasing, except official names, exact quotes and literal interface labels.
-When the `pt-pt-copy` skill is installed, load it for client copy and translation: it holds the full grammar, spelling, vocabulary and format rules this block only summarises.
-Vocabulary, Brazilian form then PT-PT form:
-tela > ecrã; celular > telemóvel; mouse > rato; arquivo > ficheiro; usuário > utilizador; contato > contacto; time > equipa; baixar > descarregar or transferir; registrar, registro > registar, registo; cadastrar, cadastro > registar, registo; aplicativo > aplicação; fone > auscultadores or auriculares; caixa de som > coluna; câmera > câmara; compartilhar > partilhar; salvar > guardar; deletar > apagar; senha > palavra-passe; esporte, esportivo > desporto, desportivo; monitorar > monitorizar; ônibus > autocarro; banheiro > casa de banho; fato (event) > facto.
+When the `pt-pt` skill (the `content` plugin) is installed, load it for client copy and translation: it holds the full grammar, spelling, vocabulary and format rules this block only summarises.
+Commonest vocabulary slips, Brazilian form then PT-PT form (the `pt-pt` skill has the full list):
+tela > ecrã; celular > telemóvel; arquivo > ficheiro; usuário > utilizador; contato > contacto; time > equipa; salvar > guardar; senha > palavra-passe; registrar, cadastrar > registar.
 Grammar:
 - Progressive: "estou a adicionar", never "estou adicionando". No tacked-on gerund clauses.
 - Clitics: after the verb by default ("Avise-me", "envie-nos"). Before the verb after a trigger: negation, subordinating conjunction, relative, interrogative, some adverbs ("Não me avise", "Se me disser"). Never open a sentence with a clitic.

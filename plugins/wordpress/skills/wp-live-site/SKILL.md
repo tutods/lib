@@ -1,6 +1,6 @@
 ---
 name: wp-live-site
-description: Operate a live WordPress site through the logged-in wp-admin browser, covering content, page builders (Elementor, Crocoblock/JetEngine), snippet plugins (WPCode, FluentSnippets), SEO plugins, cache, blog posts and products, the site's Instagram/Facebook via Meta Business Suite and text checks. Use when a task edits or verifies a live site, not plugin or theme source code.
+description: Operate a live WordPress site through the logged-in wp-admin browser, covering page builders (Elementor, Crocoblock/JetEngine), snippet and SEO plugins, cache, posts and products, and the site's Instagram/Facebook. Use when a task edits or verifies a live site, not plugin or theme source code.
 license: MIT
 ---
 

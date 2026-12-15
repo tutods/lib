@@ -1,7 +1,7 @@
 ---
 
 name: payload-conventions
-description: Conventions and pitfalls for Payload CMS 3 projects covering collection and field layout, access control, drafts and versions, hooks, uploads, auth, MCP servers, migrations and generated files. Use when adding or changing a collection, global, field, block, access rule, hook, endpoint, admin component, MCP tool or migration, or when reviewing such a diff. Complements the upstream payload skill (npx skills add payloadcms/skills), which documents the APIs.
+description: Conventions and pitfalls for Payload CMS 3 projects. Use when adding or changing a collection, global, field, block, access rule, hook, endpoint, admin component, MCP tool or migration, or when reviewing such a diff. Complements the upstream payload skill, which documents the APIs.
 license: MIT
 ---
 

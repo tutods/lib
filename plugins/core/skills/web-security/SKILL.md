@@ -1,6 +1,6 @@
 ---
 name: web-security
-description: Application security rules for web apps and APIs, covering public forms, rate limiting, server-side fetches, input limits, response headers and CSP, consent and LLM features. Use when writing or reviewing an endpoint, a public form, a server-side fetch of a URL, response headers, a third-party script or any feature that calls a model. Secrets and dangerous commands are the security skill.
+description: Application security rules for web apps and APIs. Use when writing or reviewing an endpoint, a public form, a server-side fetch of a URL, response headers, a third-party script or any feature that calls a model. Secrets and dangerous commands are the security skill.
 license: MIT
 ---
 
