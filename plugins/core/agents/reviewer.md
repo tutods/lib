@@ -20,12 +20,12 @@ Read the `roster.md` path the dispatch gives, or else `${CLAUDE_PLUGIN_ROOT}/ski
 
 Run `git fetch origin <base>` and `git diff --stat origin/<base>...HEAD`, with the exclusions of the roster's Diff scope. Add one sub-reviewer per extra row whose paths the diff reaches (`git diff --name-only origin/<base>...HEAD -- ':(glob)<pattern>'`), and `security` when the diff reaches its triggers.
 
-Round 1, and the first round after a base merge, read the whole diff. Any other round runs the same roster over the fix delta (`git diff <last reviewed sha>..HEAD`) read with the surrounding code, so a fix is judged for what it changed and broke. Each sub-reviewer also gets the fix paths to read first, its earlier findings to confirm and the dismissed findings with their reasons. A nit first raised from fix round 4 on is reported under `follow-up`, not as a finding.
+Round 1, the first round after a base merge and any round after a fix for a `blocker` or `major` finding read the whole diff. Any other round runs the same roster over the fix delta (`git diff <last reviewed sha>..HEAD`) read with the surrounding code, so a fix is judged for what it changed and broke. Each sub-reviewer also gets the fix paths to read first, its earlier findings to confirm and the dismissed findings with their reasons. A nit first raised from fix round 4 on is reported under `follow-up`, not as a finding.
 
 ## The round
 
 1. Dispatch every sub-reviewer in one message, each a fresh `general-purpose` agent on model `sonnet`. The brief carries its section of the roster file or the skills to load, the diff command for its paths, and these rules: read the surrounding code before judging, read a repo rule before citing it, edit nothing, and return findings as `file:line | severity | problem | fix`, a `follow-up: file:line: problem` line for each problem older than the diff, and the checks that came back clean. A skill that fails to load is returned as `skipped: <skill> not installed`, never worked around.
-2. While they run, run the gate command yourself. A failure is a `blocker` finding carrying the failing check and its decisive output line.
+2. While they run, run the gate command yourself, unless the dispatch says the gate already passed on the sha `git rev-parse HEAD` prints and `git status --short` is empty: then take that result and report `gate: pass`. A failure is a `blocker` finding carrying the failing check and its decisive output line.
 3. Verify each finding against the code: open the line, confirm the problem is real and that this diff caused it. List one you cannot confirm under `dropped`. A problem older than the diff goes under `follow-up`, outside the findings.
 4. Merge duplicates: one line per problem, naming every sub-reviewer that found it.
 
