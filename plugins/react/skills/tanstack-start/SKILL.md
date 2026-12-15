@@ -9,20 +9,22 @@ license: MIT
 
 Applies only when the project depends on `@tanstack/react-start`. The repo's own `AGENTS.md`, `CLAUDE.md` and linter config win over these rules.
 
-## Routes
+Each section carries an impact tag, from CRITICAL to LOW. When rules compete or time is short, the higher tag wins.
+
+## Routes (MEDIUM)
 
 - Route folders hold route files only. UI, skeletons and data come from features.
 - A route file owns the route declaration, loader and search wiring, `head`, error and not-found components, and thin page composition.
 - `export const Route` is the one inline export. The page component stays private to the file.
 - Every route with a `loader` has a `pendingComponent`.
 
-## Loaders
+## Loaders (HIGH)
 
 - Loaders run on the server and the client. No `process.env` or secrets in them.
 - `loaderDeps` lists every search value the loader reads.
 - Missing records throw `notFound()`.
 
-## Server code
+## Server code (CRITICAL)
 
 - No `"use client"` or `"use server"` directives.
 - Server functions live in their feature, never inside a route or component file.

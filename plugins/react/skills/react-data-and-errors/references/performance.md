@@ -32,4 +32,7 @@ function Layout({ children }: { children: ReactNode }) {
 
 ## Code splitting
 
+- Third-party scripts that the first paint does not need, such as analytics, chat and error reporting, load after hydration, never in the entry bundle.
+- A module only one feature uses, such as an editor, a chart library or a large locale file, loads with a dynamic `import()` when the feature is activated. Preload it on hover or focus of the control that opens it.
+
 When the router already splits by route, add no `React.lazy` around individual feature components. The exception is a heavy component that few visits need, such as an editor or a chart library.
