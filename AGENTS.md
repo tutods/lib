@@ -76,7 +76,19 @@ There is no `test` or `typecheck` script. Type errors surface via `pnpm build` (
 - TypeScript 7 is the native-compiler preview — if tooling misbehaves against it, say so instead of downgrading TS.
 - Renovate manages dependency and Node bumps (`.nvmrc`, biome `$schema` sync has a custom manager) — don't hand-bump versions Renovate owns unless asked.
 - **Renovate must stay allowed to bump Node/`.nvmrc`** — never re-add a `matchPackageNames: ["node"], enabled: false` ignore rule; that rule was removed deliberately after it blocked Node updates.
-- Tooling config improvements made here (renovate-config, biome-config) usually apply to sibling repos (jps, farmacia-nova) — mention the propagation when changing them.
+- When enabling or changing behaviour, find and remove the existing rule that blocks it in the same change instead of adding a new one beside it (the Node ignore rule above is the example).
+- Tooling config improvements made here (renovate-config, biome-config) usually apply to sibling repos — see "Fix here, then propagate".
+
+## Fix here, then propagate
+
+This repo is the source of truth for shared tooling config: `@tutods/biome-config`, `@tutods/typescript-config`, `@tutods/renovate-config`. A tooling rule fixed in a consumer repo's local config is a bug, not a fix. Change the package here, then check whether the consumers need the same change and say so explicitly rather than assuming someone will notice.
+
+Consumers: `jps`, `farmacia-nova`, `tutods`. `farmacia-nova` is not cloned on this machine yet, so a rollout there is pending.
+
+Wrong: patching Renovate rules inside one repo's `renovate.json`.
+Right: fix `@tutods/renovate-config`, then offer to roll it out to the siblings.
+
+The `tutods` marketplace follows the same rule: it is the source of truth for shared agent conventions. A convention fixed inside one consumer's `.claude/` is a bug, so change the plugin here, then offer to roll it out. Consumers enable it in their committed `.claude/settings.json` (`extraKnownMarketplaces.tutods` from github `TutoDS/lib`, plus `enabledPlugins`). Nothing client-specific, project-specific or private goes into a plugin: this repo is public.
 
 ## Release pipeline (two workflows — do not improvise)
 
@@ -92,3 +104,9 @@ Plugins ride the same pipeline without touching npm: `nx.json` `release.projects
 - Rslib: https://rslib.rs/llms.txt
 - Rsbuild: https://rsbuild.rs/llms.txt
 - Rspack: https://rspack.rs/llms.txt
+
+## Agent skills
+
+- Issue tracker: GitHub Issues on `tutods/lib`, through the `gh` CLI. See `docs/agents/issue-tracker.md`.
+- Triage labels: default triage roles, with `wontfix` mapped to the existing `won't-fix` label. See `docs/agents/triage-labels.md`.
+- Domain docs: single-context, one root `GLOSSARY.md` plus `docs/adr/`, both created lazily. See `docs/agents/domain.md`.
