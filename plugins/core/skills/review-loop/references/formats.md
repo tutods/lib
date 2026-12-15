@@ -20,17 +20,17 @@ Post it with `gh api repos/{owner}/{repo}/pulls/<n>/reviews --input <file>`, the
 ### Body
 
 ```markdown
-## Review round <n>: <clean | findings | incomplete | closing: ready | closing: not ready>
+## <✅ | 🔍 | ⚠️> Review round <n>: <clean | <n> findings | incomplete | closing: ready | closing: not ready>
 
-`<short sha>` · gate <pass | fail: check> · <n> findings (<n> blocker, <n> major, <n> minor, <n> nit) · <n> settled from round <n-1>
+🔴 <n> blocker · 🟠 <n> major · 🟡 <n> minor · 🔵 <n> nit · gate <✅ pass | ❌ fail: check> · <n> settled from round <n-1> · `<short sha>`
 
-| #      | Severity | Where                               | Problem                 |
-| ------ | -------- | ----------------------------------- | ----------------------- |
-| R<n>.1 | major    | [`<file name>:<line>`](<permalink>) | <one line, no fix here> |
+### 🔴 Blocker
+
+- **R<n>.1 · <area>** <problem in one line, no fix here>. [`<file name>:<line>`](<permalink>)
 
 <details><summary>Outside the diff (<n>)</summary>
 
-- **R<n>.3** minor [`<file name>:<line>`](<permalink>): <problem>. Fix: <fix>. Found by <sub-reviewers>.
+- **R<n>.3** Fix: <fix>. Found by <sub-reviewers>.
 
 </details>
 
@@ -56,17 +56,19 @@ Post it with `gh api repos/{owner}/{repo}/pulls/<n>/reviews --input <file>`, the
 <details><summary>Roster and checks</summary>
 
 - Roster: <sub-reviewers that ran>
+- Repo rules read: <files>
 - Clean: <checks that came back clean>
 - Skipped: <sub-reviewer, skill or check, with the reason>
 
 </details>
 ```
 
-- A finding's id is `R<round>.<k>`, counted in the order of the table. It never changes and names the finding in every later round, thread reply and the final comment.
-- The table is sorted by severity, then by file. The `Problem` cell is one line; the full problem and the fix live in the thread.
+- A finding's id is `R<round>.<k>`, counted from the first bullet to the last. It never changes and names the finding in every later round, thread reply and the final comment.
+- Findings are grouped under `### 🔴 Blocker`, `### 🟠 Major`, `### 🟡 Minor` and `### 🔵 Nit`, in that order, then sorted by file. The bullet is one line; the full problem and the fix live in the thread. More than five nits go in a `<details>` block under their heading.
+- The area comes from the reviewer's line. Emoji mark severity and result only, always next to the word, and never open a bullet. ✅ titles a clean or `ready` round, 🔍 one with findings or `not ready`, ⚠️ an incomplete one.
 - A permalink is `https://github.com/<owner>/<repo>/blob/<full sha>/<path>#L<line>`.
-- Leave out a `<details>` block with nothing in it, and the table when the round has no finding. A clean round is the title, the status line and `Roster and checks`.
-- **Outside the diff** holds a finding whose line no hunk of the PR touches, which GitHub refuses as a thread (HTTP 422). Take the changed lines from `git diff -U0 origin/<base>...HEAD -- <file>`. Such a finding still gets a table row. It is settled in the next round's **Settled** block, the only place a settlement is written out in a body: every other finding is settled on its thread and only counted in the status line.
+- Leave out a heading, a count or a `<details>` block with nothing in it. A clean round is the title, the status line and `Roster and checks`.
+- **Outside the diff** holds a finding whose line no hunk of the PR touches, which GitHub refuses as a thread (HTTP 422). Take the changed lines from `git diff -U0 origin/<base>...HEAD -- <file>`. Such a finding still gets its bullet, and the block adds the fix a thread would have held. It is settled in the next round's **Settled** block, the only place a settlement is written out in a body: every other finding is settled on its thread and only counted in the status line.
 - A review, once posted, is never edited.
 - A retried round is titled `Review round <n> (retry)`.
 - A closing round adds, under the status line, `ci: <pass | fail: step | not run: reason>` and a table of the acceptance criteria (`Criterion`, `Verdict`, `Evidence`), gives each finding's source tag (`blind`, `audit`, `reopened`) in its thread, and lists what never ran in a `Never ran` block.
@@ -76,7 +78,9 @@ Post it with `gh api repos/{owner}/{repo}/pulls/<n>/reviews --input <file>`, the
 One per finding, on the line it is about:
 
 ```markdown
-**R<n>.<k> · <severity>** <problem, in one or two sentences>
+<🔴 | 🟠 | 🟡 | 🔵> **R<n>.<k> · <severity> · <area>**
+
+<problem, in one or two sentences>
 
 **Fix:** <fix>
 
@@ -93,7 +97,7 @@ The round after a fix answers every open thread of the loop, then resolves it. L
 gh api graphql -F o='{owner}' -F r='{repo}' -F n=<n> -f query='query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r){pullRequest(number:$n){reviewThreads(first:100){nodes{id isResolved comments(first:1){nodes{databaseId body}}}}}}}'
 ```
 
-Match a thread to its finding by the `R<n>.<k>` id opening its first comment. Then, per thread:
+Match a thread to its finding by the `R<n>.<k>` id on the first line of its first comment. Then, per thread:
 
 ```bash
 gh api repos/{owner}/{repo}/pulls/<n>/comments/<databaseId>/replies -f body='Fixed in `<sha>`: <what changed>'
@@ -114,19 +118,19 @@ gh api -X PATCH repos/{owner}/{repo}/issues/comments/<id> -F body=@<file>
 ```
 
 ```markdown
-## UI walk: <clean | findings | blocked | stopped: reason>
+## <✅ | 🔍 | ⚠️> UI walk: <clean | <n> findings | blocked | stopped: reason>
 
-Round <n> · <n> open · <n> fixed · <n> for the user
+Round <n> · 🔴 <n> blocker · 🟠 <n> major · 🟡 <n> minor · 🔵 <n> nit · <n> fixed · <n> for the user
 
 | Route     | Widths and themes           | Result                |
 | --------- | --------------------------- | --------------------- |
 | `<route>` | 1440 light, dark; 320 light | clean \| <n> findings |
 
-**Open**
+### 🟠 Major
 
-- <severity> `<route>` at <width>, <theme>: <what was seen>. [`<file name>`](<permalink>)
+- **`<route>` · <width> · <theme>** <what was seen>. [`<file name>`](<permalink>)
 
-**For the user**
+### For the user
 
 - <a matter of taste, or a finding the fixer left, with the reason>
 
@@ -150,7 +154,7 @@ Round <n> · <n> open · <n> fixed · <n> for the user
 </details>
 ```
 
-A repo with its own walk skill and format keeps them; this shape is the default.
+Open findings take one heading per severity, with the same emoji and the same rule for empty ones as a round review. A repo with its own walk skill and format keeps them; this shape is the default.
 
 ## Final comment
 

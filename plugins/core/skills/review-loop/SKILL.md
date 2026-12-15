@@ -24,12 +24,6 @@ Read the `## Review` section of the repo's `AGENTS.md`, or of `CLAUDE.md` when `
 - Gate: `pnpm typecheck && pnpm lint && pnpm test`
 - CI: `pnpm run ci`
 - UI paths: `src/components/**`, `src/routes/**`
-
-| Paths       | Skills                     | Required |
-| ----------- | -------------------------- | -------- |
-| `**`        | `ponytail:ponytail-review` | no       |
-| `src/db/**` | `my-plugin:sql-review`     | yes      |
-| `**/*.tsx`  | `react:react-components`, `react:react-ui-quality`, `react:react-data-and-errors` | no |
 ```
 
 | Key      | Meaning                                            | When absent                      |
@@ -38,11 +32,9 @@ Read the `## Review` section of the repo's `AGENTS.md`, or of `CLAUDE.md` when `
 | Gate     | typecheck, lint and tests, run before every commit | inferred, see below              |
 | CI       | the full pipeline, run by the closing review       | the closing review runs the gate |
 | UI paths | a diff reaching them gets a UI walk (step 4)       | no UI walk                       |
-| table    | extra sub-reviewers: paths pick the skills to load | the plugin default rows alone    |
-| Defaults | `off` drops the plugin default rows                | the plugin default rows apply    |
 | No loop  | branch patterns the loop refuses, such as `hotfix/*` | every feature branch is reviewed |
 
-`Paths` are git glob pathspecs, comma separated; `**` matches every diff. `Required` is `yes` or `no`. A missing optional skill is reported as skipped. A missing required skill makes the round `incomplete`.
+Which skills review a diff is not a repo fact: [roster.md](references/roster.md) holds one table for every repo and says how a round finds the repo's own rules.
 
 The repo's stop list, when its `AGENTS.md` or `CLAUDE.md` has one (a migration, a new dependency, a major version bump, a CI or secret change), is read too: it is the same list `build-issue` follows.
 
@@ -61,11 +53,11 @@ With no section, or none naming a `Gate`: infer the commands from the `package.j
 
 ## The loop
 
-1. Dispatch `core:reviewer` with the round number, base, gate command, the rows (the plugin defaults of [roster.md](references/roster.md) merged with the repo's table, the repo winning) and the absolute path of this skill's [roster.md](references/roster.md). From round 2, add the earlier findings with the paths each fix touched, every dismissed finding with its reason and the head sha the last round reviewed. Round 1, the first round after a base merge and any round after a fix for a `blocker` or `major` finding read the whole diff; the others read the fix delta since that sha, with the surrounding code. When your own gate passed on the current head, say so with the sha, so the reviewer does not run it again. The closing review always reads the whole diff blind.
+1. Dispatch `core:reviewer` with the round number, base, gate command, the skills you can load among those in the table of [roster.md](references/roster.md) and in a table the repo still has, and the absolute path of this skill's [roster.md](references/roster.md). From round 2, add the earlier findings with the paths each fix touched, every dismissed finding with its reason and the head sha the last round reviewed. Round 1, the first round after a base merge and any round after a fix for a `blocker` or `major` finding read the whole diff; the others read the fix delta since that sha, with the surrounding code. When your own gate passed on the current head, say so with the sha, so the reviewer does not run it again. The closing review always reads the whole diff blind.
 
    A harness that does not let a subagent dispatch subagents gets the reviewer back with `agents: 0 (inline)` or `VERDICT: incomplete` naming the missing `Agent` tool. Then run the round yourself: dispatch the sub-reviewers in one message from the briefs in [reviewer.md](../../agents/reviewer.md), run the gate, verify and merge as it says, and write the report in its format.
 2. **Post the round** as one review per [formats.md](references/formats.md): a short body, and each finding as a thread on its line with problem and fix unchanged. From round 2, first answer and resolve the threads the last fix settled. The review is on the PR before any implementer is dispatched and before any file changes: check with `gh pr view <n> --json reviews --jq '.reviews[-1].body'`. A fix is reported on its thread by the next round, never in this one.
-3. `VERDICT: clean`: the loop is done. `incomplete` over a required skill that is not installed stops the run, naming the skill. Any other `incomplete` gets one fresh reviewer for the same round; incomplete again stops the run.
+3. `VERDICT: clean`: the loop is done. `incomplete` gets one fresh reviewer for the same round; incomplete again stops the run.
 4. **Fix.** Check each finding's fix against the stop list first. A fix that meets an entry goes to the user, not to an agent, and waits for the answer: a yes is the go-ahead, a no is the dismissal reason, which the settled rule already accepts. Every other finding goes to an implementer, whose brief ends with: when the fix needs a change on the stop list, change nothing and return `stop-list: <entry>`. Group findings by package or top-level folder and dispatch one fresh `general-purpose` agent per group in one message, on `sonnet`, or `opus` when the group holds a `blocker` or a finding spanning several files. It reads the repo rules for the files it edits, fixes the root cause in the smallest diff, and returns the files changed plus each finding it dismissed with a written reason. A fix that needs a design decision, weakens security or changes behaviour the user relies on is put to the user, and the run waits.
 5. **Commit.** Run the gate. Then one Conventional Commit for the round with an explicit pathspec of the returned files. Push after every fix round, since a round's review and its threads attach to a commit that is on GitHub. Never squash or amend a commit that was pushed. A red gate goes once to a fresh implementer with the output; red twice stops the run. Never turn a gate green by weakening the check.
 6. Repeat from 1. A fix is done only when a fresh round has reviewed it.

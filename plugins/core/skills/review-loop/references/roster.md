@@ -42,28 +42,38 @@ Every sub-reviewer reads the diff without lockfiles, generated or vendored code,
 
 ## Extra sub-reviewers
 
-Each row whose paths the diff reaches is one more sub-reviewer, loading that row's skills over the files matched. The rows are the plugin defaults below plus the repo's `## Review` table.
+One table serves every repo. Each row that matches a changed file is one more sub-reviewer, loading the row's skills over the files matched. Rows match on what a file is and what its package depends on, never on a folder name: "a package on `react`" is a file whose nearest `package.json` above it lists `react` in any dependency group.
 
-A `Skills` cell can also hold the path of a file in the repo, such as `docs/review/security.md`. The sub-reviewer reads it as its checklist, next to any skill of the same row. That is where a repo keeps checks no plugin knows: its own access predicates, design tokens or copy rules.
+| Changed file                                                                                     | Skills                                                                                                                                            |
+| ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| any                                                                                              | `ponytail:ponytail-review`                                                                                                                        |
+| a component, hook, store or data fetching file in a package on `react`                           | `react:react-components`, `react:react-ui-quality`, `react:react-data-and-errors`, `vercel-react-best-practices`                                  |
+| a route, loader, server function or router file in a package on `@tanstack/react-start`          | `react:tanstack-start`, `tanstack-start:tanstack-start`, `tanstack-router:tanstack-router`                                                        |
+| a page, layout or component a site visitor sees, never an admin screen                           | `core:web-seo`, `web-quality-skills:accessibility`, `web-quality-skills:seo`, `web-quality-skills:performance`, `frontend-a11y`                   |
+| text a user reads, in a repo whose instructions or docs set European Portuguese                  | `content:pt-pt`                                                                                                                                   |
+| source in a package on `@nestjs/core`                                                            | `nestjs:nestjs-backend`, `nestjs-best-practices`                                                                                                  |
+| a config, collection, global, block, field, hook, endpoint or migration in a package on `payload` | `payload:payload-conventions`, `payload`                                                                                                          |
+| a schema, structure or GROQ query file in a repo with a package on `sanity`                      | `sanity:sanity-best-practices`                                                                                                                    |
+| a database schema or migration                                                                   | `database-migrations`                                                                                                                             |
+| sign-in, session or account code in a repo with a package on `better-auth`                       | `better-auth-security-best-practices`                                                                                                             |
+| a file under a folder that holds a `wrangler` config                                             | `cloudflare:workers-best-practices`, `cloudflare:wrangler`                                                                                        |
+| a CI workflow                                                                                    | `gha-security-review`, and `tooling:nx-release-oidc` when it releases packages with Nx                                                            |
+| `turbo.json`, `pnpm-workspace.yaml` or a `package.json`, in a repo with a `turbo.json`           | `turborepo`                                                                                                                                       |
+| a skill, agent, hook, rule file, `AGENTS.md` or `CLAUDE.md`                                      | `mattpocock-skills:writing-for-agents`                                                                                                            |
 
-### Plugin defaults
+- Use the skills of a row that are in the list of skills you can load: a repo chooses its reviews by the plugins and skills it installs. A row that matches but has none installed does not run and is listed under `skipped`.
+- The `security` sub-reviewer above already loads the security skills, so no row repeats them.
+- A repo keeps no table of its own. One still found in a `## Review` section adds its rows to these, its paths read as git glob pathspecs, until the repo removes it.
 
-A default row exists only when its skill is in the list of skills you can load, so a repo that does not install the plugin never sees it. All are `Required: no`.
+## Repo rules
 
-| Paths                                                                                                           | Skills                                                                            |
-| --------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `**`                                                                                                            | `ponytail:ponytail-review`                                                        |
-| `**/*.tsx`, `**/*.jsx`                                                                                          | `react:react-components`, `react:react-ui-quality`, `react:react-data-and-errors` |
-| `**/*.module.ts`, `**/*.controller.ts`, `**/*.service.ts`, `**/*.guard.ts`, `**/*.dto.ts`, `**/schema.prisma`   | `nestjs:nestjs-backend`                                                           |
-| `**/payload.config.ts`, `**/collections/**`, `**/globals/**`, `**/blocks/**`, `**/migrations/**`, `**/hooks/**` | `payload:payload-conventions`                                                     |
+What is true for one repo lives in that repo's own docs, and every round looks for it. Build the list once, from the changed files:
 
-The repo's table wins, skill by skill:
+1. The root `AGENTS.md` and `CLAUDE.md`, the nested ones above each changed file, and the rule docs they link.
+2. Each `.claude/rules/**/*.md` whose `paths:` frontmatter matches a changed file, and each one with no `paths:`. When such a file only points to another doc, follow it.
+3. Docs no step above reached whose name or headings cover what the diff changes: look in `docs/rules/`, `docs/conventions/`, `docs/adr/` and `CONTRIBUTING.md`, and in `DESIGN.md` when the diff changes UI.
 
-- A skill named in any row of the repo's table leaves the defaults: the repo's paths and `Required` are the only ones used for it.
-- A repo row with `none` as its paths switches that row's skills off.
-- `- Defaults: off` in the repo's `## Review` section drops every default row.
-
-A repo's table then holds only what a plugin cannot know: its own skills, third-party ones, a `Required: yes`, and paths narrower than the defaults.
+`standards` gets the whole list. Every other sub-reviewer gets the entries that cover its files, reads them before its skills, and checks the diff against both. Where a repo rule and a skill disagree, the repo rule applies: the skill's version is not a finding. A finding that rests on a repo rule names the file and section.
 
 ## Severity
 
@@ -71,6 +81,10 @@ A repo's table then holds only what a plugin cannot know: its own skills, third-
 - `major`: a bug, or a broken hard rule of the repo.
 - `minor`: polish a repo rule backs.
 - `nit`: the smallest finding, with no rule behind it. Fixed in this change, except a nit first raised from fix round 4 on, which goes to follow-up.
+
+## Area
+
+Every finding carries one area, the first that fits: `Security`, `Accessibility`, `SEO`, `Performance`, `Copy`, `UI`, `Data`, `Types`, `Tests`, `Docs`, `Build`, `Cleanup` for code to delete, simplify or restyle, and `Bug` for wrong behaviour none of the others name.
 
 ## Conflicting findings
 
