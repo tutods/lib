@@ -1,3 +1,14 @@
+## 0.1.14 (2026-12-15)
+
+### 🚀 Features
+
+- **plugins:** fold shared review, walk and planning rules into the plugins ([e2bf3170e3](https://github.com/tutods/lib/commit/e2bf3170e3))
+- **plugins:** post review rounds as GitHub reviews with a thread per finding ([43a8edb7b6](https://github.com/tutods/lib/commit/43a8edb7b6))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.1.13 (2026-12-15)
 
 ### 🚀 Features

@@ -1,3 +1,19 @@
+## 0.2.16 (2026-12-15)
+
+### 🚀 Features
+
+- **plugins:** fold shared review, walk and planning rules into the plugins ([e2bf3170e3](https://github.com/tutods/lib/commit/e2bf3170e3))
+- **plugins:** give the review loop default sub-review rows per installed plugin ([518460d61c](https://github.com/tutods/lib/commit/518460d61c))
+- **plugins:** post review rounds as GitHub reviews with a thread per finding ([43a8edb7b6](https://github.com/tutods/lib/commit/43a8edb7b6))
+
+### 🩹 Fixes
+
+- **plugins:** block field and input writes through gh api for read-only agents ([671c86b05d](https://github.com/tutods/lib/commit/671c86b05d))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.2.15 (2026-12-15)
 
 ### 🚀 Features
