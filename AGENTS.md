@@ -76,7 +76,19 @@ There is no `test` or `typecheck` script. Type errors surface via `pnpm build` (
 - TypeScript 7 is the native-compiler preview — if tooling misbehaves against it, say so instead of downgrading TS.
 - Renovate manages dependency and Node bumps (`.nvmrc`, biome `$schema` sync has a custom manager) — don't hand-bump versions Renovate owns unless asked.
 - **Renovate must stay allowed to bump Node/`.nvmrc`** — never re-add a `matchPackageNames: ["node"], enabled: false` ignore rule; that rule was removed deliberately after it blocked Node updates.
-- Tooling config improvements made here (renovate-config, biome-config) usually apply to sibling repos (jps, farmacia-nova) — mention the propagation when changing them.
+- When enabling or changing behaviour, find and remove the existing rule that blocks it in the same change instead of adding a new one beside it (the Node ignore rule above is the example).
+- Tooling config improvements made here (renovate-config, biome-config) usually apply to sibling repos — see "Fix here, then propagate".
+
+## Fix here, then propagate
+
+This repo is the source of truth for shared tooling config: `@tutods/biome-config`, `@tutods/typescript-config`, `@tutods/renovate-config`. A tooling rule fixed in a consumer repo's local config is a bug, not a fix. Change the package here, then check whether the consumers need the same change and say so explicitly rather than assuming someone will notice.
+
+Consumers: `jps`, `farmacia-nova`, `tutods`. `farmacia-nova` is not cloned on this machine yet, so a rollout there is pending.
+
+Wrong: patching Renovate rules inside one repo's `renovate.json`.
+Right: fix `@tutods/renovate-config`, then offer to roll it out to the siblings.
+
+The `tutods` marketplace follows the same rule: it is the source of truth for shared agent conventions. A convention fixed inside one consumer's `.claude/` is a bug, so change the plugin here, then offer to roll it out. Consumers enable it in their committed `.claude/settings.json` (`extraKnownMarketplaces.tutods` from github `TutoDS/lib`, plus `enabledPlugins`). Nothing client-specific, project-specific or private goes into a plugin: this repo is public.
 
 ## Release pipeline (two workflows — do not improvise)
 
@@ -92,3 +104,33 @@ Plugins ride the same pipeline without touching npm: `nx.json` `release.projects
 - Rslib: https://rslib.rs/llms.txt
 - Rsbuild: https://rsbuild.rs/llms.txt
 - Rspack: https://rspack.rs/llms.txt
+
+## Agent skills
+
+- Issue tracker: GitHub Issues on `tutods/lib`, through the `gh` CLI. See `docs/agents/issue-tracker.md`.
+- Triage labels: default triage roles, with `wontfix` mapped to the existing `won't-fix` label. See `docs/agents/triage-labels.md`.
+- Domain docs: single-context, one root `GLOSSARY.md` plus `docs/adr/`, both created lazily. See `docs/agents/domain.md`.
+
+## Plugins
+
+`.claude/settings.json` enables `core` (git, code style, definition of done, safety hooks and the review loop), `tooling` (the `nx-release-oidc` skill for the release workflows, plus the `@tutods` config presets) and `workflow` (`build-issue` and issue rules), with `mattpocock-skills` underneath. This repo is the `tutods` marketplace itself, so edits to `plugins/` change what every consumer gets. Each clone runs `claude plugin install core@tutods --scope project`, `claude plugin install tooling@tutods --scope project` and `claude plugin install workflow@tutods --scope project` once.
+
+## Planning
+
+- Branch: `feature/<kebab>`, `fix/<kebab>`, `docs/<kebab>`, `refactor/<kebab>`, `test/<kebab>` or `chore/<kebab>` per `CONTRIBUTING.md`; the issue number is not part of the name
+- Board: _to fill: GitHub Project (owner and number) and status field, or "none"_
+- Triage label: `ready-for-agent`, removed on claim
+- Review status: _to fill: board status to set when the review loop ends, or "none"_
+- Merge: `gh pr merge <n> --merge`, only after `/review-loop` ended `ready`
+
+## Review
+
+- Base: `main`
+- Gate: `pnpm build && pnpm lint`
+- CI: `pnpm build && pnpm lint:ci && node scripts/sync-plugin-versions.mjs --check && claude plugin validate . --strict && bash scripts/test-core-hooks.sh`
+
+| Paths                                                                 | Skills                                 | Required |
+| --------------------------------------------------------------------- | -------------------------------------- | -------- |
+| `**`                                                                  | `ponytail:ponytail-review`             | no       |
+| `plugins/*/skills/**`, `plugins/*/agents/**`                          | `mattpocock-skills:writing-for-agents` | no       |
+| `.github/workflows/release.yaml`, `.github/workflows/release-pr.yaml` | `tooling:nx-release-oidc`              | no       |
