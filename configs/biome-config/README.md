@@ -210,12 +210,12 @@ Just the base — no framework, no UI rules.
 
 The plugins skip `components/ui` folders. All report errors except `no-arrow-components`, which warns:
 
-| Plugin                | Flags                                                                                   |
-| --------------------- | --------------------------------------------------------------------------------------- |
-| `no-react-effects`    | Calls to `useEffect`, `useLayoutEffect` and `useInsertionEffect`, also through `React.` |
-| `react-named-imports` | `import React from "react"` and `import * as React from "react"`, type imports included |
-| `react-no-namespace-access` | `React.X` member access, such as `React.useState` or `React.ReactNode` |
-| `no-arrow-components` | A capitalised `const` assigned an arrow function that returns JSX. Use a named function declaration |
+| Plugin                      | Flags                                                                                               |
+| --------------------------- | --------------------------------------------------------------------------------------------------- |
+| `no-react-effects`          | Calls to `useEffect`, `useLayoutEffect` and `useInsertionEffect`, also through `React.`             |
+| `react-named-imports`       | `import React from "react"` and `import * as React from "react"`, type imports included             |
+| `react-no-namespace-access` | `React.X` member access, such as `React.useState` or `React.ReactNode`                              |
+| `no-arrow-components`       | A capitalised `const` assigned an arrow function that returns JSX. Use a named function declaration |
 
 `react-strict` also sets `style/useConsistentTypeDefinitions` to `type`. Where module declaration merging needs an `interface`, silence that line with `// biome-ignore lint/style/useConsistentTypeDefinitions: <reason>`.
 
