@@ -27,4 +27,5 @@ function toUpstreamError(error: unknown, message: string): AppError {
 - Log `code`, `status` and the cause's stack. Never log credentials, request bodies or the whole error object.
 - Nothing internal reaches the client: no stack, SMTP or SDK response, internal URL or secret. Log it server-side and throw a clean error without a `cause`, because a transport that serializes own properties sends it. Keep `cause` only inside server-only code.
 - The message a visitor sees is a safe sentence in the site's language.
+- Where the repo already has an error tracker, an unexpected error is reported to it once, at the error boundary or the server boundary, with its `code`. Never add a tracker unasked.
 - If an HTTP client interceptor already toasts failures, a mutation adds no toast of its own unless the request opts out.

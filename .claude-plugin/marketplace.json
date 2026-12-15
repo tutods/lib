@@ -34,7 +34,7 @@
     {
       "name": "react",
       "source": "./plugins/react",
-      "description": "React and TypeScript conventions, TanStack Start rules, and a UI walk agent"
+      "description": "React and TypeScript conventions, advisory testing guidance, TanStack Start rules, and a UI walk agent"
     },
     {
       "name": "tooling",
