@@ -2,6 +2,16 @@
 
 Load when a word is in doubt. Where pt-PT accepts two words, the first is the safer choice. When a term still is not here, check Priberam (dicionario.priberam.org) or Infopédia, which mark Brazilian uses as [Brasil], or Ciberdúvidas for usage questions.
 
+## Contents
+
+- Web, software, UI
+- Phone, transport, places
+- Home, food, shops
+- Work, admin, money
+- Everyday words and phrases
+- Words that change meaning across the Atlantic
+- English false friends and calques
+
 ## Web, software, UI
 
 | English | pt-PT | pt-BR, avoid |
