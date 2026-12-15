@@ -9,7 +9,9 @@ license: MIT
 
 The repo's own `AGENTS.md`, `CLAUDE.md` and linter config win over these rules.
 
-Each section carries an impact tag, from CRITICAL to LOW. When rules compete or time is short, the higher tag wins.
+Written for client-rendered React apps and TanStack Start. In a framework with server components, such as Next.js, the rules on errors, security, forms and performance still apply. Its loaders, server components and server actions replace the data rules that name a loader or `useEffect`.
+
+Each section carries an impact tag (CRITICAL, HIGH, MEDIUM or LOW) and sections run highest first. When rules compete or time is short, the higher tag wins.
 
 ## Data (CRITICAL)
 
@@ -20,11 +22,12 @@ Each section carries an impact tag, from CRITICAL to LOW. When rules compete or 
 - Validate untrusted responses at the boundary.
 - Every data view has loading, empty and error states.
 
-## Forms (MEDIUM)
+## Security (CRITICAL)
 
-- One form library per app. Never add a second.
-- Each form validates against a schema, shared with the server where both are in the repo.
-- The server validates again. Client validation is only feedback.
+- No `dangerouslySetInnerHTML` without a sanitizer.
+- Session tokens stay in `HttpOnly` cookies, never in web storage or a store.
+- Hiding a control is not authorization. The server checks every action.
+- No secret reaches the client bundle.
 
 ## Errors (HIGH)
 
@@ -34,16 +37,15 @@ Each section carries an impact tag, from CRITICAL to LOW. When rules compete or 
 - Never show stack traces or internals to the user.
 - One failure produces one notification.
 
-## Security (CRITICAL)
+## Forms (MEDIUM)
 
-- No `dangerouslySetInnerHTML` without a sanitizer.
-- Session tokens stay in `HttpOnly` cookies, never in web storage or a store.
-- Hiding a control is not authorization. The server checks every action.
-- No secret reaches the client bundle.
+- One form library per app. Never add a second.
+- Each form validates against a schema, shared with the server where both are in the repo.
+- The server validates again. Client validation is only feedback.
 
 ## Performance (MEDIUM)
 
-- Fix re-renders by moving state down, then by passing `children`, and only then with `memo`, `useMemo` or `useCallback` for a re-render you measured.
+- Fix re-renders by moving state down, then by passing `children`, and only then with `memo`, `useMemo` or `useCallback` for a re-render you measured. Skip all three where the React Compiler is on.
 - Expensive initial state uses `useState(() => build())`.
 
 ## References

@@ -43,4 +43,4 @@ never ran: <check>: <reason>
 
 `ready` means no finding line at any severity, every criterion `met` or `by decision`, and `ci: pass`, or `ci: not run` with the reason under `never ran`. A criterion rated `not met` or `unverified` also gets its own `major` finding line; when no change to the branch can meet it, the fix column says `ask the user`. A criterion the dispatch lists as settled is rated `by decision` and gets no finding line. A problem older than the diff is a `follow-up`, not a finding.
 
-Severity: `blocker` breaks the build, the gate, data or security; `major` is a bug or a broken hard rule; `minor` is polish a repo rule backs; `nit` has no rule behind it and is still fixed. Cite a rule only after reading it.
+Severity and the order between conflicting findings are defined in `${CLAUDE_PLUGIN_ROOT}/skills/review-loop/references/roster.md`; read its Severity section and use it as is. Cite a rule only after reading it.

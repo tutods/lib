@@ -2,7 +2,7 @@
 
 ## Default sub-reviewers
 
-All three run on every diff and need no third-party plugin.
+The first three run on every diff and need no third-party plugin. `security` runs only when the diff reaches its triggers.
 
 ### correctness
 
@@ -28,6 +28,14 @@ Then check the docs against the diff:
 
 Find what the diff could delete: code reimplementing the standard library, the platform or a helper already in the repo; a dependency a few lines replace; an abstraction with one implementation; configuration nobody sets; dead or speculative code. One finding per cut, naming the replacement. Never cut validation at a trust boundary, error handling that prevents data loss, security or accessibility.
 
+### security
+
+Runs when the diff touches an entry point, auth or access control, a public form, a server-side fetch of a supplied URL, response headers, a third-party script, a model call, secrets or environment handling, a new or bumped dependency (`package.json` or a lockfile), a CI or workflow file, a git hook or build script, a database migration or a raw query. Load the `core:web-security` and `core:security` skills and check the changed files against them. It repeats nothing `correctness` already checks: it applies the skills' rules, where `correctness` hunts bugs. A skill that is not installed is returned as `skipped`, never worked around.
+
+## Diff scope
+
+Every sub-reviewer reads the diff without lockfiles, generated or vendored code, build output and snapshots (`:(exclude)pnpm-lock.yaml`, `:(exclude)package-lock.json`, `:(exclude)yarn.lock`, `:(exclude)**/dist/**`, `:(exclude)**/generated/**`, `:(exclude)**/*.snap`), plus any path the repo's `AGENTS.md` calls generated. A lockfile change is read only to confirm it matches `package.json`. When the filtered diff passes about 1500 changed lines, split each sub-reviewer by top-level folder or package, one agent per slice, and merge the findings.
+
 ## Extra sub-reviewers
 
 Each row of the repo's `## Review` table whose paths the diff reaches is one more sub-reviewer, loading that row's skills over the files matched.
@@ -37,7 +45,7 @@ Each row of the repo's `## Review` table whose paths the diff reaches is one mor
 - `blocker`: breaks the build, the gate, data or security.
 - `major`: a bug, or a broken hard rule of the repo.
 - `minor`: polish a repo rule backs.
-- `nit`: the smallest finding, with no rule behind it. Still fixed in this change.
+- `nit`: the smallest finding, with no rule behind it. Fixed in this change, except a nit first raised from fix round 4 on, which goes to follow-up.
 
 ## Conflicting findings
 

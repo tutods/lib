@@ -208,12 +208,16 @@ Just the base — no framework, no UI rules.
 }
 ```
 
-Both rules report errors and skip `components/ui` folders:
+The plugins skip `components/ui` folders. All report errors except `no-arrow-components`, which warns:
 
-| Plugin                | Flags                                                                                   |
-| --------------------- | --------------------------------------------------------------------------------------- |
-| `no-react-effects`    | Calls to `useEffect`, `useLayoutEffect` and `useInsertionEffect`, also through `React.` |
-| `react-named-imports` | `import React from "react"` and `import * as React from "react"`, type imports included |
+| Plugin                      | Flags                                                                                               |
+| --------------------------- | --------------------------------------------------------------------------------------------------- |
+| `no-react-effects`          | Calls to `useEffect`, `useLayoutEffect` and `useInsertionEffect`, also through `React.`             |
+| `react-named-imports`       | `import React from "react"` and `import * as React from "react"`, type imports included             |
+| `react-no-namespace-access` | `React.X` member access, such as `React.useState` or `React.ReactNode`                              |
+| `no-arrow-components`       | A capitalised `const` assigned an arrow function that returns JSX. Use a named function declaration |
+
+`react-strict` also sets `style/useConsistentTypeDefinitions` to `type`. Where module declaration merging needs an `interface`, silence that line with `// biome-ignore lint/style/useConsistentTypeDefinitions: <reason>`.
 
 `no-react-effects` matches by name, since a plugin cannot see where a name was imported from. It also reports an import of one of the three hooks under another name (`import { useEffect as effect }`) and a re-export of one (`export { useEffect } from "react"`). A local function with one of those names is reported too: rename it, or silence the line with `// biome-ignore lint/plugin: <reason>`.
 
