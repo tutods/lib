@@ -18,7 +18,7 @@ Optionally the branch or PR number this work stacks on, for a spec that builds o
 
 ## Repo facts
 
-Follow "Repo facts" in the `core:review-loop` skill for the base branch and the gate command. Then read the repo's `## Planning` section, from `AGENTS.md` or else `CLAUDE.md`. Every line is optional, and without one that step is skipped. A line that is missing, says `none` or still holds a placeholder (`_to fill_`, `<...>`, `TODO`) counts as absent: skip its step and list it once in the report of step 9, never act on the placeholder. The lines are:
+Follow "Repo facts" in the `core:review-loop` skill for the base branch and the gate command. Then read the repo's `## Planning` section, from `AGENTS.md` or else `CLAUDE.md`. Every line is optional, and without one that step is skipped, except `Branch`, which falls back to the pattern in step 2. A line that is missing, says `none` or still holds a placeholder (`_to fill_`, `<...>`, `TODO`) counts as absent: skip its step and list it once in the report of step 9, never act on the placeholder. The lines are:
 
 ```markdown
 ## Planning
@@ -37,7 +37,7 @@ The review loop's `## Review` section decides which sub-reviews run: a `ponytail
 An interrupted run is started again the same way: each step first checks whether its result is already there (the claim, the branch, a part's commit or worktree, the PR, the plan comment) and skips what is done.
 
 1. **Spec.** Read it (`gh issue view <n> --json state,title,body,assignees` for an issue). A closed issue, an open blocker, an assignee who is not the running user, or a spec that is only a list of other tickets stops the run with the reason.
-2. **Branch.** On the base or default branch, `git fetch origin <base>` and create a branch from `origin/<base>`, named per the repo's rules. Uncommitted changes: ask first.
+2. **Branch.** On the base or default branch, `git fetch origin <base>` and create a branch from `origin/<base>`, named per the `Branch` line. This is the one line with a default: without it, `feature/<issue>-<kebab>`, or `fix/<issue>-<kebab>` for a bug. Uncommitted changes: ask first.
 3. **Plan.** Dispatch one investigator on `sonnet` that leaves the repo untouched. It reads the spec, the repo rules, the domain glossary and decision records, and the code the spec reaches. It returns the design with `file:line`, the parts as vertical slices in dependency order with their files, the risks, and each acceptance criterion with the command or walk that proves it. For a bug it reproduces the root cause before any design. Notes the implementers will need go in a file outside the repo. A design decision the spec leaves open goes to the user, and the run waits.
 4. **Claim.** For an issue: `gh issue edit <n> --add-assignee @me`, then the board status and triage label from `## Planning`. A claim step that fails is reported and does not stop the run.
 5. **Build.** A batch is the parts that wait on nothing unfinished and share no file, dispatched in one message. Each part goes to a fresh `general-purpose` agent on the lowest rung that fits:

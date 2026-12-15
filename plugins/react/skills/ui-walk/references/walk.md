@@ -9,6 +9,7 @@ Base URLs, routes, widths with their themes, base branch, theme switch and a scr
 ## Setup
 
 - Use the browser tool the repo's `AGENTS.md` or `CLAUDE.md` names. It must set the viewport, take screenshots and read console and network activity.
+- With Orca's embedded browser as that tool: load the `orca-cli` skill, then its browser reference with `orca skills get orca-cli --reference browser`. Take the page id from `tab current --json` and pass `--page <id>` on every command that acts on a page. Set the size with `viewport --width <w> --height <h>`, adding `--mobile` at 768 and below. Run `capture start` before loading a page, or `network` comes back empty. `screenshot --json` prints the file it wrote at `.result.path`: copy each one you keep into the dispatch's directory. Click by snapshot `--element` ref, and use `mouse click --x --y` on a trigger that ignores it.
 - Set the viewport and confirm it still holds after each page load.
 - Start console and network capture before loading a page.
 - Switch themes with the app's own control.

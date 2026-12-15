@@ -34,6 +34,19 @@ if printf '%s' "$cmd" | grep -Eq "${segment_start}gh[[:space:]]+(pr[[:space:]]+(
   deny "This agent is read-only: the conductor posts to the pull request, never a reviewer or walker."
 fi
 
+# `gh api` posts as soon as it carries a field or an input file, with no `-X`. An explicit GET and a GraphQL query stay reads.
+while IFS= read -r call; do
+  [ -n "$call" ] || continue
+  printf '%s' "$call" | grep -Eq '(^|[[:space:]])(-[fF]|--field|--raw-field|--input)' || continue
+  printf '%s' "$call" | grep -Eq '(-X|--method)[[:space:]=]*GET' && continue
+  if printf '%s' "$call" | grep -Eq 'api[[:space:]]+graphql([[:space:]]|$)' && ! printf '%s' "$call" | grep -iq 'mutation'; then
+    continue
+  fi
+  deny "This agent is read-only: the conductor posts to the pull request, never a reviewer or walker."
+done <<EOF
+$(printf '%s' "$cmd" | grep -Eo "${segment_start}gh[[:space:]]+api[[:space:]][^;&|]*")
+EOF
+
 if printf '%s' "$cmd" | grep -Eq "${segment_start}(rm|mv|cp|mkdir|touch|chmod|ln|truncate|install|tee)[[:space:]]|sed[[:space:]]+(-[a-zA-Z]*i|--in-place)|perl[[:space:]]+-[a-zA-Z]*i"; then
   # Writes under a temporary directory (screenshots, scratch files) stay allowed.
   if ! printf '%s' "$cmd" | grep -Eq '(^|[[:space:]])(/tmp/|/private/tmp/|/var/folders/|\$TMPDIR|\$\{TMPDIR\})'; then

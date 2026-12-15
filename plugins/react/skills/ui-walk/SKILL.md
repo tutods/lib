@@ -45,4 +45,4 @@ Ask the user for a missing fact. Without a suitable browser tool, report that an
 
 Follow-ups are defects the change did not cause. List each once in the report and never send them to the fixer.
 
-Post round summaries elsewhere, such as on a pull request, only if the repo's instructions say so.
+Post to a pull request only if the repo's instructions or the caller say so, and then as one comment that is rewritten after every walk round, never one comment per round.

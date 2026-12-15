@@ -22,7 +22,11 @@ Then check the docs against the diff:
 
 - every claim the diff adds or changes is true today: paths exist, scripts and commands are real, links resolve;
 - for each thing renamed, moved, deleted or changed (file, export, script, env var, port, route), search the docs and flag each line now false;
+- a doc that lists what the diff added to (skills, routes, rule files, scripts) names the new member, unless the list states a narrower scope of its own;
+- a claim the diff touches that a second doc also states reads the same in both;
 - comments on or directly above changed lines still describe the code under them.
+
+A doc finding cites the line that is wrong and quotes the repo fact that contradicts it. It is a `blocker` when the false line sits in a file agents act on (`AGENTS.md`, `CLAUDE.md`, a rule doc, a skill or an agent file), a `major` in any other doc and a `minor` for comment style.
 
 ### simplicity
 
@@ -38,7 +42,28 @@ Every sub-reviewer reads the diff without lockfiles, generated or vendored code,
 
 ## Extra sub-reviewers
 
-Each row of the repo's `## Review` table whose paths the diff reaches is one more sub-reviewer, loading that row's skills over the files matched.
+Each row whose paths the diff reaches is one more sub-reviewer, loading that row's skills over the files matched. The rows are the plugin defaults below plus the repo's `## Review` table.
+
+A `Skills` cell can also hold the path of a file in the repo, such as `docs/review/security.md`. The sub-reviewer reads it as its checklist, next to any skill of the same row. That is where a repo keeps checks no plugin knows: its own access predicates, design tokens or copy rules.
+
+### Plugin defaults
+
+A default row exists only when its skill is in the list of skills you can load, so a repo that does not install the plugin never sees it. All are `Required: no`.
+
+| Paths                                                                                                           | Skills                                                                            |
+| --------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `**`                                                                                                            | `ponytail:ponytail-review`                                                        |
+| `**/*.tsx`, `**/*.jsx`                                                                                          | `react:react-components`, `react:react-ui-quality`, `react:react-data-and-errors` |
+| `**/*.module.ts`, `**/*.controller.ts`, `**/*.service.ts`, `**/*.guard.ts`, `**/*.dto.ts`, `**/schema.prisma`   | `nestjs:nestjs-backend`                                                           |
+| `**/payload.config.ts`, `**/collections/**`, `**/globals/**`, `**/blocks/**`, `**/migrations/**`, `**/hooks/**` | `payload:payload-conventions`                                                     |
+
+The repo's table wins, skill by skill:
+
+- A skill named in any row of the repo's table leaves the defaults: the repo's paths and `Required` are the only ones used for it.
+- A repo row with `none` as its paths switches that row's skills off.
+- `- Defaults: off` in the repo's `## Review` section drops every default row.
+
+A repo's table then holds only what a plugin cannot know: its own skills, third-party ones, a `Required: yes`, and paths narrower than the defaults.
 
 ## Severity
 
