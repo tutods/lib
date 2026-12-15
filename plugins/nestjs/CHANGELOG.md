@@ -1,3 +1,14 @@
+## 0.1.5 (2026-12-15)
+
+### 🩹 Fixes
+
+- **plugins:** add evals for every plugin and apply two skill authoring fixes ([#944](https://github.com/tutods/lib/pull/944))
+
+### ❤️ Thank You
+
+- Daniel Sousa
+- Daniel Sousa @TutoDS
+
 ## 0.1.4 (2026-12-14)
 
 This was a version bump only for @tutods/plugin-nestjs to align it with other projects, there were no code changes.
