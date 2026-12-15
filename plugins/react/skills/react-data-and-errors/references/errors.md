@@ -20,6 +20,7 @@ function toUpstreamError(error: unknown, message: string): AppError {
 ```
 
 - Do not catch only to log and re-throw.
+- No empty `catch`. A swallowed failure needs a body that handles it, such as setting an error state the interface shows.
 - A failed request throws. Do not return `{ error }` shapes.
 
 ## Reporting

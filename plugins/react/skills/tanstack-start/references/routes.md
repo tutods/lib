@@ -19,3 +19,4 @@ export const Route = createFileRoute('/users/$userId')({
 - Route filenames match URL segments. Code identifiers stay in the codebase's language.
 - For a dynamic segment with sub-pages, use a folder, not underscore-escaped flat files. Give a `$param/` folder that has an `index.tsx` a `route.tsx` with `component: Outlet`, and add shared markup there only when the pages share a layout.
 - The router `Register` augmentation is the one place for `interface`.
+- No `getRouteApi('/path')` outside route files. The path string is a back-reference a URL rename does not catch. A route file reads its own `Route.useLoaderData()` and `Route.useSearch()` and passes props down.
