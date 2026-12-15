@@ -121,7 +121,7 @@ Plugins ride the same pipeline without touching npm: `nx.json` `release.projects
 - Board: _to fill: GitHub Project (owner and number) and status field, or "none"_
 - Triage label: `ready-for-agent`, removed on claim
 - Review status: _to fill: board status to set when the review loop ends, or "none"_
-- Merge: _to fill: merge method for feature PRs (`gh pr merge <n> --merge`, `--squash` or `--rebase`)_
+- Merge: `gh pr merge <n> --merge`, only after `/review-loop` ended `ready`
 
 ## Review
 
