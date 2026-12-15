@@ -7,7 +7,7 @@ One per round, posted with `gh pr comment <n> --body-file <file>`, the file in a
 ```markdown
 ## Review round <n>: <clean | findings | incomplete | closing: ready | closing: not ready>
 
-Roster: <sub-reviewers that ran>. Gate: <pass | fail>. Head: `<short sha reviewed>`.
+Roster: <sub-reviewers that ran>. Gate: <pass | fail>. Head: `<short sha reviewed>`, pushed with the next push when the round's commit is still local.
 
 **Findings**
 

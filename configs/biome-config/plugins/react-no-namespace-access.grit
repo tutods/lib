@@ -1,0 +1,3 @@
+JsStaticMemberExpression(object=`React`) as $match where {
+  register_diagnostic(span=$match, message="Import React members by name, for example import { useState }. No React.X access.", severity="error")
+}

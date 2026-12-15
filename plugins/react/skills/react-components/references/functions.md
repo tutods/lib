@@ -24,6 +24,7 @@
 - Independent async work: `await Promise.all(items.map(async item => save(item)))`.
 - Ordered async work chains through `reduce` over a promise.
 - Never pass an async callback to `forEach`.
+- Never mutate props, state or cached data with `sort`, `reverse` or `splice`. Use `toSorted`, `toReversed`, `toSpliced` or a copy.
 
 ## Async
 

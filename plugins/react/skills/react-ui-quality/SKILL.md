@@ -11,7 +11,9 @@ The repo's own `AGENTS.md`, `CLAUDE.md` and linter config win over these rules.
 
 The target is WCAG 2.2 AA.
 
-## Accessibility
+Each section carries an impact tag (CRITICAL, HIGH, MEDIUM or LOW) and sections run highest first. When rules compete or time is short, the higher tag wins.
+
+## Accessibility (CRITICAL)
 
 - `<button>` acts, `<a>` navigates. No `onClick` on a `div`, no button that only navigates, no link that only acts.
 - One `<h1>` per page and no skipped heading levels.
@@ -22,21 +24,21 @@ The target is WCAG 2.2 AA.
 - An icon-only control carries its name on the control.
 - Animation respects `prefers-reduced-motion`.
 
-## Responsive
+## Responsive (HIGH)
 
 - Write the narrow layout first and add breakpoints upward.
 - No horizontal page scroll at 320px. Wide content scrolls inside its own container.
 - Touch targets are at least 44px on small screens, a house rule stricter than WCAG 2.5.8 (24px AA).
 - Inputs use at least 16px type. No text renders below 12px.
 
-## Styling
+## Styling (MEDIUM)
 
 - Colours come from design tokens, never literal values at the call site.
 - Inline styles only for values computed at runtime.
 - Never build class names by concatenation or template literal.
 - A component's incoming `className` is merged last.
 
-## Text and formatting
+## Text and formatting (MEDIUM)
 
 - With i18n in the repo, no user-facing string literal in components, hooks or toasts.
 - Dates, numbers and currency go through shared formatters that take the active UI locale.

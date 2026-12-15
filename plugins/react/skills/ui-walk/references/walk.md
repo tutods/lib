@@ -22,11 +22,12 @@ Run every check for every route, width and theme. Test earlier findings first. G
 1. **Render**: loads, nothing overlaps, clips or sits unstyled, spacing and type match the surroundings.
 2. **Overflow**: no horizontal scroll, no control off screen. Measure 44px touch targets at 320 and at 768. At 200% text size nothing clips or overlaps.
 3. **States**: loading, empty, error, not found, hover, focus, and every overlay opened and closed. List an unreachable state as skipped.
-4. **Keyboard and accessibility**: every action reachable by Tab, focus visible and in layout order, Escape closes overlays and focus returns, one `h1`, headings in order, landmarks present, controls and images named.
-5. **Copy**: no placeholder text, no untranslated string, and any language rule the repo states.
-6. **Console and network**: no errors, hydration warnings, failed or 4xx and 5xx requests, or unexpected hosts.
-7. **Images**: none broken or stretched, correct `alt`, no layout shift.
-8. **Links**: each link and button in the changed area goes where its label says.
+4. **Keyboard and accessibility**: every action reachable by Tab, focus visible and in layout order, Escape closes overlays and focus returns, one `h1`, headings in order, landmarks present, controls and images named. After a client-side navigation, focus lands on the new page's `h1` or `main`, not on the old link or on `body`. Run an automated audit on each route and theme: the repo's installed `axe-core` evaluated in the page (`node_modules/axe-core/axe.min.js`), or Lighthouse accessibility where the browser tool offers it. Report each violation as a finding with its rule id. Never add a dependency to do this; with neither available, list the audit as skipped.
+5. **Motion and contrast preferences**: with `prefers-reduced-motion: reduce` emulated, nothing animates or scrolls smoothly. With `forced-colors: active` emulated, text, borders and focus rings stay visible. List an emulation the browser tool cannot do as skipped.
+6. **Copy**: no placeholder text, no untranslated string, and any language rule the repo states.
+7. **Console and network**: no errors, hydration warnings, failed or 4xx and 5xx requests, or unexpected hosts.
+8. **Images**: none broken or stretched, correct `alt`, no layout shift.
+9. **Links**: each link and button in the changed area goes where its label says.
 
 Do not submit forms or trigger actions that send, delete or pay for anything unless the dispatch says the environment is disposable.
 

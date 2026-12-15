@@ -9,22 +9,27 @@ license: MIT
 
 The repo's own `AGENTS.md`, `CLAUDE.md` and linter config win over these rules.
 
-## Data
+Written for client-rendered React apps and TanStack Start. In a framework with server components, such as Next.js, the rules on errors, security, forms and performance still apply. Its loaders, server components and server actions replace the data rules that name a loader or `useEffect`.
+
+Each section carries an impact tag (CRITICAL, HIGH, MEDIUM or LOW) and sections run highest first. When rules compete or time is short, the higher tag wins.
+
+## Data (CRITICAL)
 
 - No `useEffect` for fetching server data. Use the framework loader or the data library.
 - Request code and response-shape handling live outside components, in functions with no React import.
-- Independent requests run together with `Promise.all`.
+- Independent requests run together with `Promise.all`. Start a promise early and `await` it only in the branch that uses the value.
 - Server data is never duplicated into local state, except a draft the user is editing.
 - Validate untrusted responses at the boundary.
 - Every data view has loading, empty and error states.
 
-## Forms
+## Security (CRITICAL)
 
-- One form library per app. Never add a second.
-- Each form validates against a schema, shared with the server where both are in the repo.
-- The server validates again. Client validation is only feedback.
+- No `dangerouslySetInnerHTML` without a sanitizer.
+- Session tokens stay in `HttpOnly` cookies, never in web storage or a store.
+- Hiding a control is not authorization. The server checks every action.
+- No secret reaches the client bundle.
 
-## Errors
+## Errors (HIGH)
 
 - Throw a typed error with a stable `code` and `status`, never a bare `new Error`.
 - Keep the original as `cause` only inside server-only code. At a server function boundary, log the cause and rethrow an error without it.
@@ -32,24 +37,23 @@ The repo's own `AGENTS.md`, `CLAUDE.md` and linter config win over these rules.
 - Never show stack traces or internals to the user.
 - One failure produces one notification.
 
-## Security
+## Forms (MEDIUM)
 
-- No `dangerouslySetInnerHTML` without a sanitizer.
-- Session tokens stay in `HttpOnly` cookies, never in web storage or a store.
-- Hiding a control is not authorization. The server checks every action.
-- No secret reaches the client bundle.
+- One form library per app. Never add a second.
+- Each form validates against a schema, shared with the server where both are in the repo.
+- The server validates again. Client validation is only feedback.
 
-## Performance
+## Performance (MEDIUM)
 
-- Fix re-renders by moving state down, then by passing `children`, and only then with `memo`, `useMemo` or `useCallback` for a re-render you measured.
+- Fix re-renders by moving state down, then by passing `children`, and only then with `memo`, `useMemo` or `useCallback` for a re-render you measured. Skip all three where the React Compiler is on.
 - Expensive initial state uses `useState(() => build())`.
 
 ## References
 
-- Read [data-fetching.md](references/data-fetching.md) when loading or mutating data.
+- Read [data-fetching.md](references/data-fetching.md) when loading or mutating data, or ordering awaits.
 - Read [url-state.md](references/url-state.md) when state lives in the URL, such as filters, sorting and pages.
 - Read [forms.md](references/forms.md) when building or changing a form, and for TanStack Form.
 - Read [errors.md](references/errors.md) when defining, throwing or displaying errors.
 - Read [security.md](references/security.md) when rendering user content, gating UI by role or exposing configuration.
-- Read [performance.md](references/performance.md) when a view is slow or re-renders too much, or when adding images.
+- Read [performance.md](references/performance.md) when a view is slow or re-renders too much, or when adding images, a third-party script or a heavy dependency.
 - Read [tanstack-query.md](references/tanstack-query.md) only if the repo uses TanStack Query.

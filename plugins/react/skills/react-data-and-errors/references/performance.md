@@ -1,5 +1,6 @@
 # Performance
 
+- With the React Compiler on, skip manual memoization. See [react-19.md](../../react-components/references/react-19.md).
 - Do not merge unrelated values into one state object.
 - State derived from the previous state uses the functional setter, which keeps callbacks stable.
 - A non-urgent update that re-renders a heavy tree goes through `startTransition`. A fast input that drives an expensive render reads through `useDeferredValue`.
@@ -24,6 +25,10 @@ function Layout({ children }: { children: ReactNode }) {
 }
 ```
 
+## Measuring
+
+- Where the repo measures web vitals, judge a performance change by LCP, INP and CLS before and after, not by how the code reads. Never add a measuring library unasked.
+
 ## Images
 
 - `loading="lazy"` and `decoding="async"` on images below the fold, not on the main above-the-fold image.
@@ -31,5 +36,8 @@ function Layout({ children }: { children: ReactNode }) {
 - Modern formats, and `srcset` when display sizes really vary.
 
 ## Code splitting
+
+- Third-party scripts that the first paint does not need, such as analytics, chat and error reporting, load after hydration, never in the entry bundle.
+- A module only one feature uses, such as an editor, a chart library or a large locale file, loads with a dynamic `import()` when the feature is activated. Preload it on hover or focus of the control that opens it.
 
 When the router already splits by route, add no `React.lazy` around individual feature components. The exception is a heavy component that few visits need, such as an editor or a chart library.

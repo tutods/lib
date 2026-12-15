@@ -29,7 +29,7 @@ Ask the user for a missing fact. Without a suitable browser tool, report that an
 1. **Routes.** Use the routes the user named. Otherwise take `git diff --name-only <base>...HEAD` plus `git status --short` and map each touched UI file to the routes that render it. A shared component maps to one route per kind of page that renders it. No UI file touched: report "nothing to walk" and stop. More than three routes: show the list and wait for a go.
 2. **Server.** Probe the base URLs. If one does not answer, ask whether to start the dev server or stop. Stop any server you started when the run ends.
 3. **Desktop pass.** Run the loop at width 1440, in each theme.
-4. **Narrow pass.** Run the loop at 320 in each theme and at 768 in the default theme. Each re-walk after a fix also covers 1440.
+4. **Narrow pass.** Run the loop at 320 in each theme, and at 768 and 1024 in the default theme. Each re-walk after a fix also covers 1440.
 5. **Checks.** Run the repo's check commands for what the fixes touched.
 6. **Taste.** Ask the user about each `taste` finding: fix it, or dismiss it with a reason. A fix gets one more fixer, a walk at the finding's width and 1440, and the checks again.
 7. **Report.** Routes, widths and themes walked, each finding with its fix and files, open findings with the reason, dismissed items, follow-ups, skipped states, and check results.

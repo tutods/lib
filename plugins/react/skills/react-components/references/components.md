@@ -24,6 +24,8 @@ Move a compound condition into a named boolean.
 
 ### With `@tutods/components`
 
+Skip unless the repo depends on `@tutods/components`.
+
 Use `Show` instead of `{condition && <X />}` or `condition ? <X /> : null`.
 
 - Plain children when they read nothing that can be missing.

@@ -29,6 +29,49 @@ run destructive-guard.sh 'docker compose down' allow
 run destructive-guard.sh 'docker compose up -d' allow
 run destructive-guard.sh 'docker compose logs -v' allow
 
+# readonly-agent-guard.sh reads the agent from the hook input, so it has its own runner.
+guard() {
+  local agent=$1 cmd=$2 want=$3 out
+  out=$(jq -cn --arg a "$agent" --arg c "$cmd" '{agent_type: $a, tool_input: {command: $c}}' | "$hooks/readonly-agent-guard.sh")
+  if [ "$want" = allow ]; then
+    [ -z "$out" ] || { echo "FAIL readonly-agent-guard: $agent '$cmd' expected allow, got $out"; fail=1; }
+  else
+    printf '%s' "$out" | grep -q '"permissionDecision":"deny"' || { echo "FAIL readonly-agent-guard: $agent '$cmd' expected deny, got '$out'"; fail=1; }
+  fi
+}
+
+guard reviewer 'git diff --stat origin/main...HEAD' allow
+guard reviewer 'git fetch origin main' allow
+guard reviewer 'pnpm typecheck 2>&1 | tail -20' allow
+guard reviewer 'gh pr view 7 --json comments' allow
+guard closing-reviewer 'git log origin/main..HEAD && git show abc123' allow
+guard core:reviewer 'git commit -m x' deny
+guard reviewer 'git push' deny
+guard reviewer 'git checkout -- src/a.ts' deny
+guard reviewer 'git stash' deny
+guard reviewer 'git stash pop' deny
+guard reviewer 'git stash list' allow
+guard reviewer 'git worktree list' allow
+guard reviewer 'git worktree add ../x' deny
+guard closing-reviewer 'gh pr comment 7 --body x' deny
+guard closing-reviewer 'gh pr ready 7' deny
+guard closing-reviewer 'gh api -X POST repos/o/r/issues/7/comments' deny
+guard reviewer 'rm src/a.ts' deny
+guard reviewer "sed -i 's/a/b/' src/a.ts" deny
+guard reviewer 'echo x > src/a.ts' deny
+guard reviewer 'cat a >> notes.md' deny
+guard reviewer 'ls > /dev/null 2>&1' allow
+guard ui-walker 'mkdir -p /tmp/walk && cp shot.png /tmp/walk/a.png' allow
+guard ui-walker 'echo x > /tmp/walk/log.txt' allow
+guard ui-walker 'git commit -m x' deny
+guard reviewer 'curl -X POST https://example.com/x' deny
+guard reviewer 'curl -d a=1 https://example.com' deny
+guard ui-walker 'curl --upload-file a.png https://example.com' deny
+guard reviewer 'wget --post-data=a=1 https://example.com' deny
+guard reviewer 'curl -s https://example.com/health' allow
+guard general-purpose 'git commit -m x' allow
+guard '' 'git push' allow
+
 run secrets-guard.sh 'env' deny
 run secrets-guard.sh 'printenv' deny
 run secrets-guard.sh 'env FOO=1 node app.js' allow

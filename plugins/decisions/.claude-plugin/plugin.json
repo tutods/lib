@@ -1,6 +1,6 @@
 {
   "name": "decisions",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Structured review of a decision: an advisor council run as a workflow",
   "author": { "name": "TutoDS" },
   "repository": "https://github.com/tutods/lib",
