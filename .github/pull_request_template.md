@@ -15,9 +15,9 @@
 <!--- Please link to the issue here and other references or other PR here. E.g.: { Fix | Closes | Resolves | Improves } -->
 
 <!---
-Closes [XXXX](https://5aside.atlassian.net/browse/XXXX)
-Relates [YYYY](https://5aside.atlassian.net/browse/YYYY)
-Fixes [ZZZZ](https://5aside.atlassian.net/browse/ZZZZ)
+Closes [XXXX](https://example.atlassian.net/browse/XXXX)
+Relates [YYYY](https://example.atlassian.net/browse/YYYY)
+Fixes [ZZZZ](https://example.atlassian.net/browse/ZZZZ)
 Based on: [example implementation](gistUrl)
 -->
 
