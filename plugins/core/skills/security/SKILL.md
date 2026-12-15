@@ -1,7 +1,7 @@
 ---
 
 name: security
-description: Secrets and irreversible-command handling for any repo. Use when a task touches credentials, tokens, .env files or environment variables, runs destructive or remote shell commands, or runs a network or security command that an AI wrote.
+description: Secrets and irreversible-command handling for any repo. Use before adding, reading or validating any secret, API key, token, .env entry or environment variable, config modules and code-only answers included, and before running a destructive or remote shell command or a network or security command that an AI wrote.
 license: MIT
 ---
 
