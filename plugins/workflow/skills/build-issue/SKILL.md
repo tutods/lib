@@ -14,6 +14,8 @@ The user's request for this run is the request to claim the issue, to commit and
 
 An issue number or a spec file path. Missing both: report that and stop. One spec per run and one PR per spec.
 
+Optionally the branch or PR number this work stacks on, for a spec that builds on an unmerged PR. Its head branch is then the run's base in place of the repo's: the branch is cut from it, the PR targets it, the review loop reviews against it, and the merge question says the PR targets a branch other than the repo's base. A stacked PR is merged only after its parent, or when the user says otherwise.
+
 ## Repo facts
 
 Follow "Repo facts" in the `core:review-loop` skill for the base branch and the gate command. Then read the repo's `## Planning` section, from `AGENTS.md` or else `CLAUDE.md`. Every line is optional, and without one that step is skipped. A line that is missing, says `none` or still holds a placeholder (`_to fill_`, `<...>`, `TODO`) counts as absent: skip its step and list it once in the report of step 9, never act on the placeholder. The lines are:
