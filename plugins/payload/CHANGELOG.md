@@ -1,3 +1,13 @@
+## 0.1.11 (2026-12-15)
+
+### 🩹 Fixes
+
+- **plugins:** repoint unslop at pt-pt, shorten descriptions, drop the rslib skill ([#938](https://github.com/tutods/lib/pull/938))
+
+### ❤️ Thank You
+
+- Daniel Sousa
+
 ## 0.1.10 (2026-12-14)
 
 ### 🚀 Features
