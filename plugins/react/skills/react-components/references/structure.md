@@ -17,7 +17,7 @@ shared and lib -> app-wide components, hooks and providers -> features -> routes
 - `lib/utils` holds pure functions only: no side effects, no React, no CMS or network runtime imports. A type-only import is fine. A file there that exports a constant with no function around it belongs in a `constants/` folder.
 - Role folders named `enums/`, `types/`, `schemas/` and `constants/` exist at the shared level and, created on demand, inside a feature. A label map sits in the same file as its enum.
 - A feature's requests default to an `api/` folder with one request per file and its pure helpers to `helpers/`. A repo may use one `api.ts` per feature and a `utils/` folder instead. For barrels, see [exports-imports.md](exports-imports.md).
-- Enforce the layer bans with lint rules where the linter can express them.
+- Enforce the layer bans with lint rules where the linter can express them. For the cross-feature ban, which most linters cannot express, run `node scripts/check-feature-imports.mjs` from this skill's folder in the repo's gate. It takes `--features <dir>` (default `src/features`) and `--alias <prefix>` (default `@/features`) and exits 1 listing each offending import.
 
 ## Promotion
 

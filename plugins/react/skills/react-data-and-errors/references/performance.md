@@ -24,6 +24,10 @@ function Layout({ children }: { children: ReactNode }) {
 }
 ```
 
+## Measuring
+
+- Where the repo measures web vitals, judge a performance change by LCP, INP and CLS before and after, not by how the code reads. Never add a measuring library unasked.
+
 ## Images
 
 - `loading="lazy"` and `decoding="async"` on images below the fold, not on the main above-the-fold image.
