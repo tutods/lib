@@ -83,7 +83,7 @@ There is no `test` or `typecheck` script. Type errors surface via `pnpm build` (
 
 This repo is the source of truth for shared tooling config: `@tutods/biome-config`, `@tutods/typescript-config`, `@tutods/renovate-config`. A tooling rule fixed in a consumer repo's local config is a bug, not a fix. Change the package here, then check whether the consumers need the same change and say so explicitly rather than assuming someone will notice.
 
-Consumers: `jps`, `farmacia-nova`, `tutods`. `farmacia-nova` is not cloned on this machine yet, so a rollout there is pending.
+Consumers are the sibling repos that extend these configs or enable the marketplace. Name none of them in this repo, and offer the rollout to each one you know of.
 
 Wrong: patching Renovate rules inside one repo's `renovate.json`.
 Right: fix `@tutods/renovate-config`, then offer to roll it out to the siblings.
