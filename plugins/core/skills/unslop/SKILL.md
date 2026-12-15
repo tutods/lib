@@ -1,7 +1,7 @@
 ---
 
 name: unslop
-description: Deep AI-tell checklist for prose you are writing or editing. Use for content, docs, commit bodies, PR descriptions, or any text a human reads as writing. Load it when a piece of prose needs a careful pass, not for ordinary replies.
+description: Deep AI-tell checklist for prose being written or edited. Use for content, docs, commit bodies, PR descriptions, or any text a human reads as writing. Load it when a piece of prose needs a careful pass, not for ordinary replies.
 license: MIT
 metadata:
   vendored-from: https://github.com/cursor/plugins (pstack/skills/unslop)
