@@ -118,4 +118,6 @@ The hooks read their input with `jq`, so install it first.
 | `payload` | Payload CMS conventions and the guards above |
 | `nestjs` | NestJS and Prisma backends |
 | `tooling` | Adopting the `@tutods` Biome, TypeScript and Renovate presets, and the nx release flow |
-| `content` | Writing rules for site copy, starting with European Portuguese (pt-PT) |
+| `content` | Writing rules for site copy, starting with European Portuguese (pt-PT), with a pt-BR scanner script |
+| `decisions` | The `llm-council` skill and workflow: isolated advisors, a blind peer review and a chairman's recommendation |
+| `wordpress` | Operating a live WordPress site through wp-admin (Elementor, Crocoblock, snippets, SEO, cache, content, social) and the `wp-site` agent. Needs the Orca browser CLI |
