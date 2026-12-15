@@ -1,3 +1,17 @@
+## 0.2.14 (2026-12-15)
+
+### 🚀 Features
+
+- **plugins:** speed up and harden the review loop ([6d09781551](https://github.com/tutods/lib/commit/6d09781551))
+
+### 🩹 Fixes
+
+- **plugins:** let read-only agents run git stash list and worktree list ([2569c359a9](https://github.com/tutods/lib/commit/2569c359a9))
+
+### ❤️ Thank You
+
+- Daniel Sousa @dsousa-mindera
+
 ## 0.2.13 (2026-12-15)
 
 ### 🩹 Fixes
