@@ -1,3 +1,14 @@
+## 0.1.4 (2026-12-15)
+
+### 🩹 Fixes
+
+- **plugins:** add evals for every plugin and apply two skill authoring fixes ([#944](https://github.com/tutods/lib/pull/944))
+
+### ❤️ Thank You
+
+- Daniel Sousa
+- Daniel Sousa @TutoDS
+
 ## 0.1.3 (2026-12-15)
 
 ### 🩹 Fixes
