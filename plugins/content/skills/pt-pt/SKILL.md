@@ -1,6 +1,6 @@
 ---
 name: pt-pt
-description: European Portuguese (pt-PT) rules for copy read in Portugal, covering register, grammar, AO1990 spelling, vocabulary, numbers and punctuation. Use when writing, translating or reviewing site pages, articles, SEO titles and descriptions, UI labels, emails or social posts for readers in Portugal, and when fixing Brazilian forms in existing text. Not for Brazilian Portuguese (pt-BR).
+description: European Portuguese (pt-PT) rules for copy read in Portugal. Use when writing, translating or reviewing site pages, articles, SEO titles and descriptions, UI labels, emails or social posts for readers in Portugal, and when fixing Brazilian forms in existing text. Not for Brazilian Portuguese (pt-BR).
 license: MIT
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: build-issue
-description: Builds one GitHub issue or written spec end to end, claiming it, running fresh agents on a model ladder in temporary worktrees, committing part by part, opening a draft pull request, running the review-loop skill, then asking for the merge and cleaning up after it. Runs only when the user asks for it by invoking build-issue with an issue number or a spec file, never on its own initiative. Needs git, the GitHub CLI and subagents.
+description: Builds one GitHub issue or written spec end to end, with a plan, a build part by part by fresh agents, a draft pull request and the review-loop skill, then asks for the merge. Runs only when the user asks for it by invoking build-issue with an issue number or a spec file, never on its own initiative. Needs git, the GitHub CLI and subagents.
 license: MIT
 ---
 

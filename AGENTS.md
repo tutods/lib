@@ -77,7 +77,6 @@ There is no `test` or `typecheck` script. Type errors surface via `pnpm build` (
 - Renovate manages dependency and Node bumps (`.nvmrc`, biome `$schema` sync has a custom manager) — don't hand-bump versions Renovate owns unless asked.
 - **Renovate must stay allowed to bump Node/`.nvmrc`** — never re-add a `matchPackageNames: ["node"], enabled: false` ignore rule; that rule was removed deliberately after it blocked Node updates.
 - Tooling config improvements made here (renovate-config, biome-config) usually apply to sibling repos (jps, farmacia-nova) — mention the propagation when changing them.
-- `.claude/skills/migrate-to-rslib` exists — the Rslib migration already happened; the skill is historical.
 
 ## Release pipeline (two workflows — do not improvise)
 
