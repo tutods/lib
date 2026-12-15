@@ -30,6 +30,7 @@
 
 - `async` and `await` over `.then()` chains. `.catch(() => fallback)` with a plain fallback may stay inline.
 - A promise started from sync code is marked `void` and catches its own errors.
+- A `catch` binding is named `error`, never `e` or `err`. Omit it (`catch {`) when the block does not read it.
 
 ## React callbacks
 

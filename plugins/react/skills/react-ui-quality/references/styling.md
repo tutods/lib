@@ -24,6 +24,7 @@ cn('rounded-md border px-3', { 'object-contain': fitted, 'object-cover': !fitted
 - Keep global CSS in one file in shadcn's order: imports, plugins, custom variants, `@theme inline`, token values, `@layer base`, then custom `@utility` definitions.
 - A theme-invariant colour is still written under every theme selector.
 - Page container, card grid and link styles are shared `@utility` definitions. Never rebuild `mx-auto max-w-* px-*` at the call site, and never pair the container with a page-level `max-w-*`.
+- A background band (background, border, vertical padding) is a full-width wrapper with the container as its child, so only the background reaches the edges. Inside the container, `max-w-*` sets a text measure and stays left-aligned with the page grid.
 
 ## shadcn
 

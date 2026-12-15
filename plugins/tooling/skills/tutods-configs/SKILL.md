@@ -25,6 +25,7 @@ Variants: `react`, `nextjs`, `tailwind`, `nestjs`, `solidjs`, `sanity`, `strict`
 
 - A Biome `overrides` block replaces a rule's inherited options instead of merging them. A rule that must hold everywhere ships as a preset Grit plugin: an override cannot change or remove it, only turn the linter off for a path.
 - Biome cannot switch off one inherited plugin. Silence a line with `// biome-ignore lint/plugin: <reason>`, or drop the variant from `extends`.
+- Keep the `overrides` blocks of a nested (`root: false`) `biome.json` free of `//` comments: Biome then rejects the file with a configuration error. Seen on 2.5.6 and 2.6.11.
 - A rule a tool can check gets a check: a Biome rule in the preset first, then a repo script when Biome has none. Only a rule a reader must judge stays a review item.
 
 ## TypeScript
