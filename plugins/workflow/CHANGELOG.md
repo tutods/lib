@@ -1,3 +1,13 @@
+## 0.2.12 (2026-12-15)
+
+### 🚀 Features
+
+- **plugins:** use one review table for every repo, find repo rules and group findings by severity ([7d42b35dea](https://github.com/tutods/lib/commit/7d42b35dea))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.2.11 (2026-12-15)
 
 ### 🚀 Features
