@@ -1,3 +1,13 @@
+## 0.1.8 (2026-12-15)
+
+### 🚀 Features
+
+- **plugins:** add rules the react and tooling skills lacked ([1682c8d93b](https://github.com/tutods/lib/commit/1682c8d93b))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.1.7 (2026-12-15)
 
 ### 🩹 Fixes

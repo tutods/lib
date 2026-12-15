@@ -1,3 +1,18 @@
+## 0.1.13 (2026-12-15)
+
+### 🚀 Features
+
+- **plugins:** add rules the react and tooling skills lacked ([1682c8d93b](https://github.com/tutods/lib/commit/1682c8d93b))
+
+### 📖 Documentation
+
+- **react:** fold the empty catch rule into the existing bullet ([fdf0569333](https://github.com/tutods/lib/commit/fdf0569333))
+
+### ❤️ Thank You
+
+- Daniel Sousa @dsousa-mindera
+- Daniel Sousa @TutoDS
+
 ## 0.1.12 (2026-12-15)
 
 ### 🚀 Features
