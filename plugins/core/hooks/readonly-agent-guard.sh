@@ -21,7 +21,12 @@ deny() {
 
 segment_start='(^|[;&|(`]|\$\()[[:space:]]*((env|command|sudo|nohup|time)[[:space:]]+)*'
 
-if printf '%s' "$cmd" | grep -Eq "${segment_start}git[[:space:]]+(-[Cc][[:space:]]+[^[:space:]]+[[:space:]]+)*(add|am|apply|branch[[:space:]]+-[dDmM]|checkout|cherry-pick|clean|commit|merge|mv|pull|push|rebase|reset|restore|revert|rm|stash|switch|tag[[:space:]]+[^-]|worktree)([[:space:]]|$)"; then
+if printf '%s' "$cmd" | grep -Eq "${segment_start}git[[:space:]]+(-[Cc][[:space:]]+[^[:space:]]+[[:space:]]+)*(add|am|apply|branch[[:space:]]+-[dDmM]|checkout|cherry-pick|clean|commit|merge|mv|pull|push|rebase|reset|restore|revert|rm|switch|tag[[:space:]]+[^-])([[:space:]]|$)"; then
+  deny "This agent is read-only: no git command that changes the working tree, the index, a branch or a remote."
+fi
+
+# `git stash` alone saves, `git stash list` and `git worktree list` read.
+if printf '%s' "$cmd" | grep -Eq "${segment_start}git[[:space:]]+(-[Cc][[:space:]]+[^[:space:]]+[[:space:]]+)*(stash([[:space:]]*($|[;&|)])|[[:space:]]+(push|pop|apply|drop|clear|save|create|store)([[:space:]]|$))|worktree[[:space:]]+(add|remove|move|prune|lock|unlock|repair)([[:space:]]|$))"; then
   deny "This agent is read-only: no git command that changes the working tree, the index, a branch or a remote."
 fi
 

@@ -49,6 +49,10 @@ guard core:reviewer 'git commit -m x' deny
 guard reviewer 'git push' deny
 guard reviewer 'git checkout -- src/a.ts' deny
 guard reviewer 'git stash' deny
+guard reviewer 'git stash pop' deny
+guard reviewer 'git stash list' allow
+guard reviewer 'git worktree list' allow
+guard reviewer 'git worktree add ../x' deny
 guard closing-reviewer 'gh pr comment 7 --body x' deny
 guard closing-reviewer 'gh pr ready 7' deny
 guard closing-reviewer 'gh api -X POST repos/o/r/issues/7/comments' deny
