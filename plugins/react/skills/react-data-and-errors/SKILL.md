@@ -33,7 +33,7 @@ Each section carries an impact tag (CRITICAL, HIGH, MEDIUM or LOW) and sections 
 
 - Throw a typed error with a stable `code` and `status`, never a bare `new Error`.
 - Keep the original as `cause` only inside server-only code. At a server function boundary, log the cause and rethrow an error without it.
-- Catch only where you add context, map to a public response or clean up. No empty `catch`.
+- Catch only where you add context, map to a public response or clean up. No empty `catch`: a swallowed failure needs a body that handles it, such as setting an error state the interface shows.
 - Never show stack traces or internals to the user.
 - One failure produces one notification.
 
