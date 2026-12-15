@@ -56,6 +56,12 @@ guard reviewer 'git worktree add ../x' deny
 guard closing-reviewer 'gh pr comment 7 --body x' deny
 guard closing-reviewer 'gh pr ready 7' deny
 guard closing-reviewer 'gh api -X POST repos/o/r/issues/7/comments' deny
+guard closing-reviewer 'gh api repos/o/r/issues/7/comments -f body=x' deny
+guard closing-reviewer 'gh api repos/o/r/pulls/7/reviews --input review.json' deny
+guard reviewer "gh api graphql -F id=T1 -f query='mutation(\$id:ID!){resolveReviewThread(input:{threadId:\$id}){thread{isResolved}}}'" deny
+guard closing-reviewer "gh api graphql -F n=7 -f query='query(\$n:Int!){viewer{login}}'" allow
+guard closing-reviewer 'gh api repos/o/r/pulls/7/comments --paginate' allow
+guard closing-reviewer 'gh api -X GET search/issues -f q=repo:o/r' allow
 guard reviewer 'rm src/a.ts' deny
 guard reviewer "sed -i 's/a/b/' src/a.ts" deny
 guard reviewer 'echo x > src/a.ts' deny
