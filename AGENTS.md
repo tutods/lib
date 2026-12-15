@@ -126,9 +126,3 @@ Plugins ride the same pipeline without touching npm: `nx.json` `release.projects
 - Base: `main`
 - Gate: `pnpm build && pnpm lint`
 - CI: `pnpm build && pnpm lint:ci && node scripts/sync-plugin-versions.mjs --check && claude plugin validate . --strict && bash scripts/test-core-hooks.sh`
-
-| Paths                                                                 | Skills                                 | Required |
-| --------------------------------------------------------------------- | -------------------------------------- | -------- |
-| `**`                                                                  | `ponytail:ponytail-review`             | no       |
-| `plugins/*/skills/**`, `plugins/*/agents/**`                          | `mattpocock-skills:writing-for-agents` | no       |
-| `.github/workflows/release.yaml`, `.github/workflows/release-pr.yaml` | `tooling:nx-release-oidc`              | no       |

@@ -35,7 +35,7 @@ ci: pass | fail: <step> | not run: <reason>
 
 criterion: <text> | met | not met | unverified | by decision | <file:line or reason>
 
-<file:line> | blocker|major|minor|nit | <problem> | <fix> | <blind | audit | reopened>
+<file:line> | blocker|major|minor|nit | <area> | <problem> | <fix> | <blind | audit | reopened>
 
 follow-up: <file:line>: <problem older than the diff>
 never ran: <check>: <reason>
@@ -43,4 +43,4 @@ never ran: <check>: <reason>
 
 `ready` means no finding line at any severity, every criterion `met` or `by decision`, and `ci: pass`, or `ci: not run` with the reason under `never ran`. A criterion rated `not met` or `unverified` also gets its own `major` finding line; when no change to the branch can meet it, the fix column says `ask the user`. A criterion the dispatch lists as settled is rated `by decision` and gets no finding line. A problem older than the diff is a `follow-up`, not a finding.
 
-Severity and the order between conflicting findings are defined in `${CLAUDE_PLUGIN_ROOT}/skills/review-loop/references/roster.md`; read its Severity section and use it as is. Cite a rule only after reading it.
+Severity, area and the order between conflicting findings are defined in `${CLAUDE_PLUGIN_ROOT}/skills/review-loop/references/roster.md`; read those sections and its Repo rules, and use them as they are. Cite a rule only after reading it.

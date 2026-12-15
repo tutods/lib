@@ -75,7 +75,7 @@ flowchart TD
 | --- | --- | --- |
 | Plan | one investigator, `sonnet` | Design with `file:line`, parts as vertical slices, risks, and the command or walk that proves each acceptance criterion. A design decision the spec leaves open goes to you. |
 | Build | fresh agents on a model ladder | `haiku` for mechanical edits, `sonnet` for ordinary logic, `opus` for access control, auth, secrets, untrusted input and migrations. A stop list in the repo's instructions ranks above the ladder. |
-| Review rounds | `core:reviewer` | Repeats until a round is clean. Each round is one GitHub review: a short summary, and each finding as a thread on its line that the next round answers and resolves. The sub-reviews come from the repo's `## Review` table, for example `ponytail:ponytail-review` for simplicity and a security review row. |
+| Review rounds | `core:reviewer` | Repeats until a round is clean. Each round is one GitHub review: a short summary, and each finding as a thread on its line that the next round answers and resolves. One table in the plugin picks the extra sub-reviews for every repo, by what the changed package depends on and which skills are installed. Each round also finds the repo's own rule docs for the changed files, and they win over a plugin skill. |
 | UI walk | `react:ui-walk` and `react:ui-walker` | Only when the diff reaches the repo's `UI paths`. Walks desktop, then mobile and tablet, in a real browser. |
 | Closing review | `core:closing-reviewer` | Judges the whole PR against the spec. A second `not ready` ends the run. |
 | Merge | you | Asked once, and only when everything above holds. A yes covers that merge only. |
@@ -90,7 +90,7 @@ The plugins carry no repo detail. A repo tells them how it works in its `AGENTS.
 | Section | Read by | Holds |
 | --- | --- | --- |
 | `## Planning` | `build-issue` | Branch naming, board and status, triage label, review status, merge command |
-| `## Review` | `review-loop` | Base branch, gate and CI commands, UI paths, and a sub-review table for what the plugin default rows do not cover |
+| `## Review` | `review-loop` | Base branch, gate and CI commands, UI paths, branches the loop refuses |
 | `## UI walk` | `ui-walk` | Browser tool, dev server and base URLs, theme switch, sign-in |
 
 The repo's own instructions win over a plugin's conventions. A repo that disagrees with a rule says so there, in one line.
