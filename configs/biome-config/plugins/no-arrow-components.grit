@@ -1,0 +1,5 @@
+JsVariableDeclarator(id=$id, initializer=JsInitializerClause(expression=JsArrowFunctionExpression() as $arrow)) as $match where {
+  $id <: r"^[A-Z].*",
+  $arrow <: contains JsxTagExpression(),
+  register_diagnostic(span=$match, message="Define components with a named function declaration, not an arrow function assigned to a const.", severity="warn")
+}

@@ -5,6 +5,10 @@
 - Field state lives in the form library, never one `useState` per field.
 - Labels, required markers and error links follow the accessibility rules.
 
+## Without a form library
+
+A small form with no schema, or a repo with no form library, uses React 19 form actions. See [react-19.md](../../react-components/references/react-19.md).
+
 ## TanStack Form
 
 Skip unless the repo uses it.

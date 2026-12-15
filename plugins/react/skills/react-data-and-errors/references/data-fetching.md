@@ -11,3 +11,4 @@
 - Parse a response with a schema at the request boundary.
 - An optimistic update rolls back on failure and says so in a `role="status"` region.
 - Allow one in-flight mutation per control.
+- Where the framework gives you a promise, read it with `use()` under `Suspense` instead of copying it into state. See [react-19.md](../../react-components/references/react-19.md).

@@ -17,7 +17,7 @@ This skill is advice, not a gate. Many repos have no tests and that is a valid c
 - A change is not incomplete because it has no test. Do not report a missing test as a finding in a repo without a test setup.
 - Where the repo has tests, follow its tools, layout and naming before anything below, and keep the tests of code you change passing.
 
-Each section carries an impact tag, from CRITICAL to LOW. When advice competes or time is short, the higher tag wins.
+Each section carries an impact tag (HIGH, MEDIUM or LOW) and sections run highest first. When advice competes or time is short, the higher tag wins.
 
 ## What to test (HIGH)
 

@@ -10,6 +10,28 @@
       "path": "./plugins/react-named-imports.grit",
       "resolutionKind": "config",
       "includes": ["**", "!**/components/ui/**", "!**/app/(payload)/**"]
+    },
+    {
+      "path": "./plugins/react-no-namespace-access.grit",
+      "resolutionKind": "config",
+      "includes": ["**", "!**/components/ui/**", "!**/app/(payload)/**"]
+    },
+    {
+      "path": "./plugins/no-arrow-components.grit",
+      "resolutionKind": "config",
+      "includes": ["**", "!**/components/ui/**"]
     }
-  ]
+  ],
+  "linter": {
+    "rules": {
+      "style": {
+        "useConsistentTypeDefinitions": {
+          "level": "error",
+          "options": {
+            "style": "type"
+          }
+        }
+      }
+    }
+  }
 }

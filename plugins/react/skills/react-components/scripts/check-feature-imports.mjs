@@ -15,6 +15,14 @@ function readOption(name, fallback) {
   return process.argv[index + 1] ?? fallback;
 }
 
+function readOptions(name, fallback) {
+  const values = process.argv.flatMap((argument, index) =>
+    argument === name && process.argv[index + 1] !== undefined ? [process.argv[index + 1]] : [],
+  );
+
+  return values.length > 0 ? values : fallback;
+}
+
 function listSourceFiles(directory) {
   return readdirSync(directory).flatMap(entry => {
     const path = join(directory, entry);
@@ -27,8 +35,10 @@ function listSourceFiles(directory) {
   });
 }
 
-function featureOfSpecifier(specifier, file, featuresRoot, alias) {
-  if (specifier.startsWith(`${alias}/`)) {
+function featureOfSpecifier(specifier, file, featuresRoot, aliases) {
+  const alias = aliases.find(prefix => specifier.startsWith(`${prefix}/`));
+
+  if (alias !== undefined) {
     return specifier.slice(alias.length + 1).split('/')[0];
   }
 
@@ -45,12 +55,12 @@ function featureOfSpecifier(specifier, file, featuresRoot, alias) {
   return target.split(sep)[0];
 }
 
-function findViolations(file, featuresRoot, alias) {
+function findViolations(file, featuresRoot, aliases) {
   const owner = relative(featuresRoot, file).split(sep)[0];
   const source = readFileSync(file, 'utf8');
 
   return Array.from(source.matchAll(SPECIFIER)).flatMap(match => {
-    const imported = featureOfSpecifier(match[2], file, featuresRoot, alias);
+    const imported = featureOfSpecifier(match[2], file, featuresRoot, aliases);
 
     if (imported === null || imported === owner) {
       return [];
@@ -63,7 +73,7 @@ function findViolations(file, featuresRoot, alias) {
 }
 
 const featuresRoot = resolve(readOption('--features', 'src/features'));
-const alias = readOption('--alias', '@/features');
+const aliases = readOptions('--alias', ['@/features']);
 
 if (!statSync(featuresRoot, { throwIfNoEntry: false })?.isDirectory()) {
   process.stderr.write(`check-feature-imports: no features folder at ${featuresRoot}\n`);
@@ -73,7 +83,7 @@ if (!statSync(featuresRoot, { throwIfNoEntry: false })?.isDirectory()) {
 const features = readdirSync(featuresRoot).filter(entry => statSync(join(featuresRoot, entry)).isDirectory());
 const violations = features
   .flatMap(feature => listSourceFiles(join(featuresRoot, feature)))
-  .flatMap(file => findViolations(file, featuresRoot, alias));
+  .flatMap(file => findViolations(file, featuresRoot, aliases));
 
 if (violations.length > 0) {
   process.stderr.write(`${violations.join('\n')}\n`);

@@ -9,12 +9,14 @@ license: MIT
 
 The repo's own `AGENTS.md`, `CLAUDE.md` and linter config win over these rules.
 
-Each section carries an impact tag, from CRITICAL to LOW. When rules compete or time is short, the higher tag wins.
+Written for client-rendered React 19 apps (Vite, TanStack Start) and component libraries. In a framework with server components, such as Next.js, the rules on shape, naming, exports, imports and types still apply. The rules on effects and state placement apply to client components only, and each framework's own conventions on `"use client"` and data loading win.
+
+Each section carries an impact tag (CRITICAL, HIGH, MEDIUM or LOW) and sections run highest first. When rules compete or time is short, the higher tag wins.
 
 ## Components (HIGH)
 
 - Define components with named `function` declarations, never arrow functions.
-- One exported component per file. Never define a component or a `renderX()` helper inside a component.
+- One exported component per file, except the parts of one compound component (`Tabs`, `TabsList`, …), which share a file and are exported together. Never define a component or a `renderX()` helper inside a component.
 - File-local props are `type Props`. Exported props are `<ComponentName>Props`.
 - Vary a component by composition, not configuration: `children`, slot props, compound parts and explicit variant components. A boolean prop never chooses which elements render.
 - Past about 150 lines or 7 props, split the component.
@@ -50,6 +52,7 @@ Each section carries an impact tag, from CRITICAL to LOW. When rules compete or 
 ## References
 
 - Read [components.md](references/components.md) when writing or splitting a component, rendering conditionally, replacing an effect or placing state.
+- Read [react-19.md](references/react-19.md) when a form submits, a mutation needs optimistic UI, a promise is read in render or memoization comes up.
 - Read [composition.md](references/composition.md) when a component gains a variant, a boolean prop or coordinated parts, or when reading context or forwarding a ref.
 - Read [structure.md](references/structure.md) when creating a file or folder, or importing across features.
 - Read [exports-imports.md](references/exports-imports.md) when adding exports, imports or a barrel.

@@ -1,5 +1,6 @@
 # Performance
 
+- With the React Compiler on, skip manual memoization. See [react-19.md](../../react-components/references/react-19.md).
 - Do not merge unrelated values into one state object.
 - State derived from the previous state uses the functional setter, which keeps callbacks stable.
 - A non-urgent update that re-renders a heavy tree goes through `startTransition`. A fast input that drives an expensive render reads through `useDeferredValue`.

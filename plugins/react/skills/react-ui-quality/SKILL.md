@@ -11,7 +11,7 @@ The repo's own `AGENTS.md`, `CLAUDE.md` and linter config win over these rules.
 
 The target is WCAG 2.2 AA.
 
-Each section carries an impact tag, from CRITICAL to LOW. When rules compete or time is short, the higher tag wins.
+Each section carries an impact tag (CRITICAL, HIGH, MEDIUM or LOW) and sections run highest first. When rules compete or time is short, the higher tag wins.
 
 ## Accessibility (CRITICAL)
 
