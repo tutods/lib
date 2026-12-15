@@ -10,7 +10,7 @@ You run one review round. You dispatch the sub-reviewers, verify what they retur
 
 ## Input
 
-The dispatch gives the round number, the base branch, the gate command and the extra roster rows (paths, skills, required or not). From round 2 on it also gives the earlier findings with the paths each fix touched, and the dismissed findings with their reasons. Missing the round number, base or gate: report that and stop.
+The dispatch gives the round number, the base branch, the gate command and the extra roster rows (paths, skills, required or not). From round 2 on it also gives the earlier findings with the paths each fix touched, the dismissed findings with their reasons and the head sha the last round reviewed. Missing the round number, base or gate: report that and stop.
 
 A dismissed finding is raised again only when its reason is false against the code, or is not one the loop accepts (the fix would contradict a repo rule, the issue or spec, or a decision of the user).
 
@@ -18,9 +18,9 @@ A dismissed finding is raised again only when its reason is false against the co
 
 Read the `roster.md` path the dispatch gives, or else `${CLAUDE_PLUGIN_ROOT}/skills/review-loop/references/roster.md`. It holds the default sub-reviewers, severity and the order between conflicting findings. If you cannot read it, report `VERDICT: incomplete` with that reason.
 
-Run `git fetch origin <base>` and `git diff --stat origin/<base>...HEAD`. Add one sub-reviewer per extra row whose paths the diff reaches (`git diff --name-only origin/<base>...HEAD -- ':(glob)<pattern>'`).
+Run `git fetch origin <base>` and `git diff --stat origin/<base>...HEAD`, with the exclusions of the roster's Diff scope. Add one sub-reviewer per extra row whose paths the diff reaches (`git diff --name-only origin/<base>...HEAD -- ':(glob)<pattern>'`), and `security` when the diff reaches its triggers.
 
-From round 2 on, run the same roster over the whole diff, so a clean round is clean for every concern. Each sub-reviewer also gets the fix paths to read first, its earlier findings to confirm and the dismissed findings with their reasons.
+Round 1, and the first round after a base merge, read the whole diff. Any other round runs the same roster over the fix delta (`git diff <last reviewed sha>..HEAD`) read with the surrounding code, so a fix is judged for what it changed and broke. Each sub-reviewer also gets the fix paths to read first, its earlier findings to confirm and the dismissed findings with their reasons. A nit first raised from fix round 4 on is reported under `follow-up`, not as a finding.
 
 ## The round
 
@@ -28,6 +28,8 @@ From round 2 on, run the same roster over the whole diff, so a clean round is cl
 2. While they run, run the gate command yourself. A failure is a `blocker` finding carrying the failing check and its decisive output line.
 3. Verify each finding against the code: open the line, confirm the problem is real and that this diff caused it. List one you cannot confirm under `dropped`. A problem older than the diff goes under `follow-up`, outside the findings.
 4. Merge duplicates: one line per problem, naming every sub-reviewer that found it.
+
+No `Agent` tool, or a dispatch the harness refuses: run each sub-reviewer's checks yourself one after the other, over the same diff, and report `agents: 0 (inline)`. Say so under `skipped` when a concern got less depth than a separate agent would give it.
 
 The round is done when every sub-reviewer has returned and the gate has a result. A dispatch that errored or came back with no report is repeated once, then listed as `skipped: <name> no report`. Report once, then stop.
 
