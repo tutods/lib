@@ -1,3 +1,14 @@
+## 0.2.10 (2026-12-15)
+
+### 🚀 Features
+
+- **plugins:** support stacked pull requests in the review loop and merge gate ([1146c3088f](https://github.com/tutods/lib/commit/1146c3088f))
+- **plugins:** stop rules, stale-ready check and Orca worktrees in the review loop ([1a4adccc41](https://github.com/tutods/lib/commit/1a4adccc41))
+
+### ❤️ Thank You
+
+- Daniel Sousa @dsousa-mindera
+
 ## 0.2.9 (2026-12-15)
 
 ### 🚀 Features
