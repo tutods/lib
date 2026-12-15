@@ -1,3 +1,18 @@
+## 0.15.16 (2026-12-15)
+
+### 🚀 Features
+
+- **plugins:** fill react skill gaps and enforce more rules in lint ([465b55c057](https://github.com/tutods/lib/commit/465b55c057))
+
+### 🩹 Fixes
+
+- **lint:** auto-fix linting errors ([3a5a70a13d](https://github.com/tutods/lib/commit/3a5a70a13d))
+
+### ❤️ Thank You
+
+- Daniel Sousa @dsousa-mindera
+- dsousa-mindera @dsousa-mindera
+
 ## 0.15.15 (2026-12-14)
 
 ### 🚀 Features

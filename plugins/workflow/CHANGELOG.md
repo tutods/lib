@@ -1,3 +1,13 @@
+## 0.2.9 (2026-12-15)
+
+### 🚀 Features
+
+- **plugins:** speed up and harden the review loop ([6d09781551](https://github.com/tutods/lib/commit/6d09781551))
+
+### ❤️ Thank You
+
+- Daniel Sousa @dsousa-mindera
+
 ## 0.2.8 (2026-12-15)
 
 ### 🩹 Fixes
