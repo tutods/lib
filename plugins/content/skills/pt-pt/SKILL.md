@@ -1,6 +1,6 @@
 ---
 name: pt-pt
-description: European Portuguese (pt-PT) rules for any text read in Portugal. Load it before writing, translating or reviewing Portuguese, even one sentence or a button label, because default Portuguese drifts to Brazilian forms. Covers site pages, articles, SEO titles and descriptions, UI labels, form, confirmation and error messages, emails and social posts, and fixing Brazilian forms in existing text. Not for Brazilian Portuguese (pt-BR).
+description: European Portuguese (pt-PT) rules for any text read in Portugal. Load it before writing, translating or reviewing Portuguese for readers in Portugal, or when the variety is not named, even one sentence or a button label, because default Portuguese drifts to Brazilian forms. Covers site pages, articles, SEO titles and descriptions, UI labels, form, confirmation and error messages, emails and social posts, and fixing Brazilian forms in existing text. Not for Brazilian Portuguese (pt-BR).
 license: MIT
 ---
 
