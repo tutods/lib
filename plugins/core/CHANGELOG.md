@@ -1,3 +1,14 @@
+## 0.2.20 (2026-12-16)
+
+### 🩹 Fixes
+
+- **core:** make unslop connect sentences and check each join ([e9f8d8cca3](https://github.com/tutods/lib/commit/e9f8d8cca3))
+- **core:** let unslop cut vague credits and vary repeated patterns ([6f7aed68e6](https://github.com/tutods/lib/commit/6f7aed68e6))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.2.19 (2026-12-16)
 
 ### 🚀 Features
