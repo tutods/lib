@@ -1,3 +1,13 @@
+## 0.2.23 (2026-12-16)
+
+### 🚀 Features
+
+- **core:** post the review of the user's own pull request on it ([ba10ae8e4a](https://github.com/tutods/lib/commit/ba10ae8e4a))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.2.22 (2026-12-16)
 
 ### 🚀 Features
