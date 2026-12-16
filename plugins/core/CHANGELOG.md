@@ -1,3 +1,13 @@
+## 0.2.22 (2026-12-16)
+
+### 🚀 Features
+
+- **core:** rerun fewer reviewers in later review rounds ([026211c8bd](https://github.com/tutods/lib/commit/026211c8bd))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.2.21 (2026-12-16)
 
 ### 🩹 Fixes
