@@ -1,6 +1,6 @@
 ---
 name: pt-pt
-description: European Portuguese (pt-PT) rules for any text read in Portugal. Load it before writing, translating or reviewing Portuguese, even one sentence or a button label, because default Portuguese drifts to Brazilian forms. Covers site pages, articles, SEO titles and descriptions, UI labels, form, confirmation and error messages, emails and social posts, and fixing Brazilian forms in existing text. Not for Brazilian Portuguese (pt-BR).
+description: European Portuguese (pt-PT) rules for any text read in Portugal. Load it before writing, translating or reviewing Portuguese for readers in Portugal, or when the variety is not named, even one sentence or a button label, because default Portuguese drifts to Brazilian forms. Covers site pages, articles, SEO titles and descriptions, UI labels, form, confirmation and error messages, emails and social posts, and fixing Brazilian forms in existing text. Not for Brazilian Portuguese (pt-BR).
 license: MIT
 ---
 
@@ -104,6 +104,7 @@ High-frequency pairs; the full list with English false friends is in [references
 - Cut filler: *excelência, tecnologia de ponta, soluções personalizadas, experiência única, ao seu serviço, compromisso com, desempenha um papel crucial, no mundo atual, é importante referir que, vale a pena destacar, mergulhar em, em suma*. *Além disso* is fine once, not as a habit.
 - Replace a promise with a fact: a day, an hour, a place, a price, a number of working days.
 - Three abstract nouns in a row (*rigor, proximidade e dedicação*) is padding.
+- Link sentences by their real relation, and pick the connector by its meaning: *por isso* or *assim* for a consequence, *já* to turn to a contrasting subject, *enquanto* to set two things side by side, *mesmo assim* or *ainda assim* for a contrast, *se* for a condition. "A versão gratuita é só para uso pessoal. Por isso, se a app suspeitar de que estás a trabalhar, pode terminar a ligação", not *Ainda assim*, because the second sentence follows from the first. No connector as filler.
 - Translating from English: adjective after the noun, unpack noun stacks with prepositions, convert Title Case, drop calques (*eventualmente, realizar* for "realise", *suportar* for "support", *aplicar para*, *endereçar* a problem, *mandatório, providenciar, baseado em*).
 - One term per concept. If the project has a style guide or terminology table, it wins; otherwise pick one word and reuse it everywhere.
 - Leave verbatim: quotations, legal citations, official names, literal third-party interface labels.
@@ -116,7 +117,8 @@ High-frequency pairs; the full list with English false friends is in [references
 4. Numbers, dates, money and ordinals in pt-PT format.
 5. Quotes « »; no em or en dashes in prose; sentence case headings.
 6. No filler, no calques, concrete facts; project terms used exactly.
-7. Read aloud: would someone at a Portuguese front desk say this?
+7. Each sentence read with the one before it: the link is clear and the connector means what it should.
+8. Read aloud: would someone at a Portuguese front desk say this?
 
 Before the manual read, run the scanner on the text: `python3 -I scripts/ptbr-scan.py <files>` from this skill's folder (stdin works too). It always exits 0, so read the output. Hits are candidates only: it also flags valid pt-PT words such as *ótimo*, *aliás*, *detalhe* and *colocar*, and the adverbial gerunds this guide allows.
 

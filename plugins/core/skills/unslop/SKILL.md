@@ -15,10 +15,10 @@ Edit text to remove AI patterns and add human voice.
 ## Process
 
 1. Read the whole piece, then scan for the patterns below. Look across paragraphs too: several that open the same way, or make the same moves in the same order, read as a template even when each one is fine.
-2. Rewrite only the passages that have a problem. Preserve meaning, match intended tone. Leave a sentence that already works alone.
+2. Rewrite only the passages that have a problem. Preserve meaning, match intended tone. Leave a sentence that already works alone. When the only problem is a pattern repeated across paragraphs, change the opening or the order in some of them and keep the rest.
 3. Add soul (see next section).
-4. Self-audit: "What makes this obviously AI generated?" Fix remaining tells.
-5. Compare the result with the original. Every number, name, date, condition, limit, attribution and conclusion is still there and no stronger than it was. "May fail" stays "may fail", "free for personal use" never becomes "free".
+4. Self-audit: "What makes this obviously AI generated?" Fix remaining tells. Then read each sentence together with the one before it and fix every loose join (patterns 36 to 38).
+5. Compare the result with the original. Every number, name, date, condition, limit, named source and specific conclusion is still there and no stronger than it was. Vague credits and generic closings can go (patterns 5 and 25). "May fail" stays "may fail", "free for personal use" never becomes "free".
 
 ## Adding soul
 
@@ -95,6 +95,12 @@ Extended locally beyond the vendored upstream (source: the "no-AI-slop" pattern 
 34. **Colon reveals.** "The best part: it learns." A dramatic pause dressed as punctuation. Write the sentence: "It learns from every run."
 35. **Dramatic fragments.** "That's it. That's the whole thing.", "Read that again." Cut them; the preceding sentence either carries the weight or it doesn't.
 
+### Flow
+
+36. **Loose facts in a row.** Short, correct sentences placed side by side, with the reader left to work out how they relate. At each full stop, name the relation to the sentence before: cause, consequence, contrast, condition, sequence or example. If there is one, show it with a connector, a shared subject or a joined sentence. "The free plan is for personal use. The app may end the session." becomes "The free plan is for personal use, so the app may end the session if it thinks you are working." A turn to another option or subject is a relation too, and the one most often left bare, usually near the end: "The old router drops calls. The new one has no such problem." becomes "The old router drops calls, while the new one does not." If there is none, start a new paragraph or use a list. Splitting a dense sentence (pattern 28) must not lose the link.
+37. **Wrong or filler connector.** The connector has to match the relation: "so" for a consequence, "but" or "even so" for a contrast, "if" for a condition. Read both sentences with it and check that the logic holds. Never add one for texture, and don't open every sentence with one.
+38. **Opening that leans on its heading.** "It can also happen at home." under "Session ended?" says nothing by itself. The first sentence of a section names its subject and makes sense with the heading removed.
+
 ## Limits
 
 These rules improve writing. They don't prove authorship and they don't reliably change detector scores, so never promise a text will pass as human or remove a disclosure of AI use. Fix errors and invented detail before style.
@@ -112,6 +118,11 @@ RHYTHM
 - Vary paragraph length too. One sentence can be a paragraph.
 - Use a short fragment now and then when it carries information ("Same result on mobile."). No dramatic fragments ("That's it.", "Read that again.").
 - English: use natural contractions (don't, it's, you'll) in everyday prose. Skip them in legal or very formal text.
+
+FLOW
+- Link each sentence to the one before when there is a real relation: cause, consequence, contrast, condition or sequence. Don't line up short facts and leave the reader to connect them. Mark the turn when the text moves to another option or subject ("while", "unlike", "but").
+- Pick the connector by its meaning ("so" for a consequence, "even so" for a contrast). No connector as filler.
+- The first sentence of a section makes sense without its heading.
 
 WORDS
 - Use the plain word: use, not utilize or leverage. Say what happened, with a name, number or mechanism.
@@ -148,7 +159,7 @@ OPINION AND VOICE
 
 PORTUGUESE
 When writing Portuguese, use European Portuguese (PT-PT) under the 1990 spelling agreement, unless asked for another variety. All rules above apply. Never use Brazilian vocabulary, grammar or phrasing, except official names, exact quotes and literal interface labels.
-When the `pt-pt` skill (the `content` plugin) is installed, load it for client copy and translation: it holds the full grammar, spelling, vocabulary and format rules this block only summarises.
+When the `pt-pt` skill (the `content` plugin) is installed, load it for any text in PT-PT: it holds the full grammar, spelling, vocabulary and format rules this block only summarises.
 Commonest vocabulary slips, Brazilian form then PT-PT form (the `pt-pt` skill has the full list):
 tela > ecrã; celular > telemóvel; arquivo > ficheiro; usuário > utilizador; contato > contacto; time > equipa; salvar > guardar; senha > palavra-passe; registrar, cadastrar > registar.
 Grammar:
@@ -160,5 +171,5 @@ Spelling: "ótimo", "ação", "ótico", but "contacto", "facto". These are corre
 Avoid literal copies of the English tells: "desempenha um papel crucial", "além disso" as a habit, "não é apenas X, é Y", "no mundo atual", "é importante referir que", "vale a pena destacar", "mergulhar em", "em suma".
 
 FINAL CHECK
-Read the text once and ask what would make a careful reader distrust it. Fix that first: errors, invented detail, vague claims. Then fix style.
+Read the text once and ask what would make a careful reader distrust it. Fix that first: errors, invented detail, vague claims. Then read each sentence with the one before it and fix the joins. Then fix style.
 ```

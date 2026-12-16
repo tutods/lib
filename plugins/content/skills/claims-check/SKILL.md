@@ -24,7 +24,8 @@ Every fact a reader could act on gets a source or leaves the text. The repo's ow
 |---|---|---|
 | confirmed | The source says it | Keep it. Link the source when the reader may want to check |
 | narrower | The source says less | Rewrite it to what the source says |
-| conflicting | Official pages disagree | Say so and give both, or cut it |
+| contradicted | The source says something else | Correct it to the source, or cut it |
+| conflicting | Official pages disagree with each other | Say so and give both, or cut it |
 | unconfirmed | No official source found or opened | Cut it, or attribute it to whoever said it |
 | tested | The author checked it first hand | Keep it with the conditions of the test. Never mark your own assumption as tested |
 
@@ -34,7 +35,7 @@ Every fact a reader could act on gets a source or leaves the text. The repo's ow
 
 - who may use it, and whether work, paid support or helping another person counts as commercial;
 - which limits apply, such as duration, devices, storage or unattended use, and whether the vendor publishes them;
-- what needs an account, and on which side.
+- what needs an account, and who needs it when two people are involved, such as the one sharing and the one connecting.
 
 ## Report
 
