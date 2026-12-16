@@ -1,3 +1,13 @@
+## 0.2.19 (2026-12-16)
+
+### 🚀 Features
+
+- **core:** make unslop check that facts survive a rewrite ([f9dbb4a6c3](https://github.com/tutods/lib/commit/f9dbb4a6c3))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.2.18 (2026-12-16)
 
 ### 🚀 Features
