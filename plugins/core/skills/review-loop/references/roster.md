@@ -4,6 +4,14 @@
 
 The first three run on every diff and need no third-party plugin. `security` runs only when the diff reaches its triggers.
 
+### Later rounds
+
+Round 1 and the first round after a base merge run every sub-reviewer that matches. Any other round runs only:
+
+- `correctness` and `standards`;
+- each sub-reviewer that found something in the round before;
+- each one whose trigger or table row only the last fix reached, such as `security` when the fix adds an entry point.
+
 ### correctness
 
 Read each changed function with its callers and hunt bugs the diff adds: wrong conditions, missed cases, broken callers, races, swallowed errors, data loss.
