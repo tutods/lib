@@ -1,3 +1,15 @@
+## 0.2.21 (2026-12-16)
+
+### 🩹 Fixes
+
+- **core:** shorten the unslop rule on joining sentences ([52333f08f2](https://github.com/tutods/lib/commit/52333f08f2))
+- **core:** let unslop show a link without adding content ([70ddc1840f](https://github.com/tutods/lib/commit/70ddc1840f))
+- **core:** stop the unslop example from adding a condition ([56b3ff59e4](https://github.com/tutods/lib/commit/56b3ff59e4))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.2.20 (2026-12-16)
 
 ### 🩹 Fixes
