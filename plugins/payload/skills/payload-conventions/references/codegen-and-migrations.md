@@ -20,6 +20,7 @@
 - Edit a generated migration only to fix generator statement order or to add data steps around the DDL so rows survive, and run it on a throwaway database.
 - Check `down` before relying on it: removing an enum value fails while rows still use it.
 - When a migration drops stored values, archive them first, and keep `down` from overwriting later edits.
+- When old and new code run at the same time during a deploy, or a rollback must work, split a rename or drop: add the new column and write both, copy the rows, read the new one, then drop the old one in a later deploy. A deploy that stops the app first can do it in one step.
 - Dev `push` leaves a `batch: -1` row in `payload-migrations`. `migrate` then asks for confirmation and exits 0 without it, so an unattended deploy skips migrations and looks successful. Never push to a database that migrations deploy to.
 - With more than one replica, migrate-on-boot races and `jobs.autoRun` cron runs on each. Migrate in a release step and gate cron with `shouldAutoRun`.
 

@@ -46,6 +46,7 @@ A URL that a user or a model can influence needs: `https`, an allowlisted host o
 ## Third parties and personal data
 
 - A new third-party script or non-essential storage write needs a consent category and a consent version bump. Embeds load only after consent, with a static fallback.
+- Withdrawing consent stops code that already ran, in every open tab. Removing the `<script>` tag does not: listeners and patched `history` methods live on. Reload the page unless the vendor documents a full stop.
 - The version also bumps when a category is removed or its description changes what the reader is told.
 - Validate the stored choice on every read. A malformed, outdated or expired one counts as undecided.
 - A consent record holds no personal data and has a retention period. A failed write of that record never fails the reader's choice.

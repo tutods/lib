@@ -4,6 +4,10 @@
 - Input masks must work with controlled fields. Reject uncontrolled masking libraries in a controlled form.
 - Field state lives in the form library, never one `useState` per field.
 - Labels, required markers and error links follow the accessibility rules.
+- Each field sets the `type`, `inputMode` and `autoComplete` that fit its value. Emails, usernames and codes also set `spellCheck={false}`.
+- Never block paste, on password and code fields included.
+- A submit that fails validation moves focus to the first invalid field.
+- A long form, such as an editor or a settings page, warns before navigation drops unsaved changes.
 
 ## Without a form library
 
