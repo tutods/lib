@@ -1,3 +1,13 @@
+## 0.1.15 (2026-12-16)
+
+### 🚀 Features
+
+- **plugins:** cover gaps in consent, forms, migrations and test evidence ([7c936d1dc7](https://github.com/tutods/lib/commit/7c936d1dc7))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.1.14 (2026-12-15)
 
 ### 🚀 Features
