@@ -1,3 +1,13 @@
+## 0.1.5 (2026-12-16)
+
+### 🚀 Features
+
+- **content:** add claims-check skill and load pt-pt for any Portuguese text ([2ad221dd20](https://github.com/tutods/lib/commit/2ad221dd20))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.1.4 (2026-12-15)
 
 ### 🩹 Fixes
