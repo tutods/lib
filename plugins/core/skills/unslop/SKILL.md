@@ -14,10 +14,11 @@ Edit text to remove AI patterns and add human voice.
 
 ## Process
 
-1. Scan for the patterns below.
-2. Rewrite. Preserve meaning, match intended tone.
+1. Read the whole piece, then scan for the patterns below. Look across paragraphs too: several that open the same way, or make the same moves in the same order, read as a template even when each one is fine.
+2. Rewrite only the passages that have a problem. Preserve meaning, match intended tone. Leave a sentence that already works alone.
 3. Add soul (see next section).
 4. Self-audit: "What makes this obviously AI generated?" Fix remaining tells.
+5. Compare the result with the original. Every number, name, date, condition, limit, attribution and conclusion is still there and no stronger than it was. "May fail" stays "may fail", "free for personal use" never becomes "free".
 
 ## Adding soul
 
@@ -56,7 +57,7 @@ Removing patterns is half the job. Sterile, voiceless writing is just as obvious
 13. **Em dash overuse.** Avoid em dashes entirely. Use periods or commas only (no parentheses, no en dashes, no hyphen-as-dash substitutes). Em dashes are an AI tell, and reaching for parentheses instead just trades one tell for another. If a thought needs separation, end the sentence or use a comma.
 14. **Colon overuse.** Colons are fine before a list or example. Not as mid-sentence connectors. "If you're coming from traditional automation: instead of registering event handlers, you describe conditions" adds nothing with the colon. Rewrite to let the point stand on its own without comparison framing. "Describing when the scheduler should fire works best as plain English." Same meaning, no crutch punctuation.
 15. **Boldface overuse.** Don't bold every proper noun or acronym.
-16. **Inline-header lists.** The tell is a bold label and colon that restates the line: "**Performance:** Performance improved...". Convert those to prose. A bold lead-in that ends in a period, names the item, and is followed by genuinely new detail ("**Schema in TypeScript.** Tables live in one file.") is fine, not a tell.
+16. **Inline-header lists.** The tell is a bold label and colon that restates the line: "**Performance:** Performance improved...". Convert those to prose. A bold lead-in that ends in a period, names the item, and is followed by genuinely new detail ("**Schema in TypeScript.** Tables live in one file.") is fine, not a tell. So is a label repeated across options when it lets the reader compare them ("**Price:**", "**Limits:**"). Remove a label that adds nothing to its line.
 17. **Title case headings.** Use sentence case.
 18. **Decorative emojis.** Remove from headings and bullets. A fixed marker a format defines, such as the severity colours of a review comment, is not decoration.
 19. **Curly quotes.** Replace with straight quotes.
