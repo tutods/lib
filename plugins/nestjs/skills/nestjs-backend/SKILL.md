@@ -60,4 +60,5 @@ Read [references/prisma-schema.md](references/prisma-schema.md) when editing a s
 
 - camelCase in Prisma, snake_case in the database through `@map` and `@@map`.
 - Uniqueness that ignores soft-deleted rows is a partial unique index.
+- A generated value every row needs, such as a short code, is a database column default, never a client extension or use case code.
 - Never edit an applied migration.

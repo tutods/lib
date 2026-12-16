@@ -17,6 +17,12 @@
 - Without it, leave out `@unique`, create the index with SQL in a migration, and add a one-line comment on the field saying where the constraint lives.
 - Application pre-checks must use the same condition as the index.
 
+## Generated values
+
+- A client extension on `create`, a use case or a helper misses `createMany`, `upsert` and raw SQL. Put the generator in a SQL function and make it the column default: `code String @unique @default(dbgenerated("generate_code()"))`.
+- Create the function and the default in a migration. `prisma db push` on an empty database fails, because only the migration creates the function.
+- For a random code, the function draws again when the code is taken, with a limit on the tries. Keep the unique constraint: two inserts at the same moment can still draw the same code.
+
 ## Migrations
 
 - Never edit or delete an applied migration. Add a new one.
