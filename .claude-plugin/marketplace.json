@@ -9,7 +9,7 @@
     {
       "name": "content",
       "source": "./plugins/content",
-      "description": "Writing rules for site copy: European Portuguese (pt-PT) and a check of factual claims against official sources"
+      "description": "Writing rules for public copy: European Portuguese (pt-PT), short copy that sounds human, the process for a short video, and a check of factual claims against official sources"
     },
     {
       "name": "core",
