@@ -5,6 +5,7 @@
 - Use the most specific element: `article` for self-contained content, `section` for a named group, `nav` only for real navigation.
 - Collections are lists. A card grid is a `ul` with one `li` per card.
 - Tables are for tabular data only.
+- In TanStack Table, set `header` on the actions column itself. A display column without one still gets a default `header` function that renders nothing, so a fallback in the table that tests for a missing `header` never runs.
 - A skip link to the main content is visible on focus.
 - A link styled as a button stays a link: give the `<a>` or router link the button's class variants. Never render a link through a button component that sets `role="button"` or changes its semantics.
 - Never wrap a card in a link when the card holds other links or buttons. Stretch one link over the card and raise the others above it.

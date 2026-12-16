@@ -26,6 +26,7 @@ Each section carries an impact tag (CRITICAL, HIGH, MEDIUM or LOW) and sections 
 - The left side of a JSX `&&` is a boolean, never a number or string.
 - Never nest ternaries. A non-trivial branch becomes a named component with early returns.
 - Import `lucide-react` icons by their `Icon`-suffixed names.
+- Every table column has header text. An actions column's is visually hidden (`sr-only`), never empty.
 
 ## Modules (MEDIUM)
 
