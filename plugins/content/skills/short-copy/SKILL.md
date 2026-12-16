@@ -43,7 +43,7 @@ Short does not mean clipped. If a sentence needs its article or its verb to soun
 
 The idea was rejected, not the wording. The same idea in other words, or as an order with a deadline, is still the rejected idea. To test a new line, ask why the reader should care: if the answer is the rejected line, it is the same idea.
 
-- Answer with one of the author's own lines, word for word, when any is true in that spot. Write a new line, on a different idea, only when none is.
+- Answer with one of the author's own lines, word for word, when any is true in that spot and fits the limit. Write a new line, on a different idea, only when none is.
 - After a second rejection, go back to step 1 first. When no source can be reached, say so in one sentence and still give a line. Asking for more material goes alongside the line, never in place of it.
 - Read the complaint as a rule for the whole set, and fix every line with the same fault.
 - Keep approved lines word for word. Use wording the person offers, or say in one sentence why another line is better. Never reword it silently.
