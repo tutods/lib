@@ -1,12 +1,12 @@
 ---
 name: short-copy
-description: Writes and fixes short public copy so it sounds like a person said it. Covers on-screen video text, hooks, titles, social captions, video descriptions, pinned comments and calls to action. Use before drafting any of these, and when someone says a line sounds robotic, not human, generic or like an ad. Not for articles, documentation or interface labels.
+description: Writes and fixes short public copy so it sounds like a person said it. Covers on-screen video text, hooks, titles, social captions, video descriptions, pinned comments and calls to action. Use before drafting any of these, and when revising a line someone rejected as robotic, not human, generic or like an ad. Not for articles, documentation or interface labels.
 license: MIT
 ---
 
 # Short copy
 
-Short lines have no room to hide. A correct line still fails if nobody would say it out loud. The repo's own voice guide wins over this skill. For Portuguese, load `pt-pt` too.
+Short lines have no room to hide. A correct line still fails if nobody would say it out loud. The repo's own voice guide wins over this skill. For Portuguese, load `pt-pt` too. In a video, `short-video` sets when the copy is approved.
 
 ## 1. Read before you draft
 
@@ -14,17 +14,15 @@ Short lines have no room to hide. A correct line still fails if nobody would say
 2. **The reader's words.** Find how people ask this question in forums, comments and searches. Keep exact phrases with their source. If a source cannot be opened, say so and never invent a quote.
 3. **The facts.** List the prices, limits and dates the copy will state, with source and date.
 
-Do not show a draft before this step. Style checklists run at the end repair a line, they never find one.
+When the sources are out of reach, ask the person for their texts and facts, and say what you could not read. Do not show a first draft before this step. Style checklists run at the end repair a line but never find one.
 
 ## 2. Draft
 
-- **Say what the person does with it**, then the fact that matters to them.
-- **Ask the way people ask.** "Para código?" works. "Código pesado?" is a label with a question mark.
-- **One idea per line**, and every line has to be true on its own.
-- **No label, colon, answer.** "Com 32 GB: muitas apps" is a table cell. Write "Para código? Sobe aos 32 GB".
-- **No intensifier in place of a fact.** Cut "pesado", "a sério", "serious", "powerful". Name the use or the number.
-- **No joke or slogan that could sit on any product.** "Um mundo de possibilidades" says nothing about this one.
-- **Do not state the limitation as a rule.** "RAM e SSD não mudam depois" is a specification. Say what the reader should do about it: "Compra uma vez, compra bem".
+- **Say what the person does with it**, then the fact that matters to them. A limitation too: tell the reader where the product fits, not the rule it obeys. "Sem cancelamento de ruído" is a specification; "Para casa, não para o comboio" is a use.
+- **Ask the way people ask.** "Para o ginásio?" works. "Treino intenso?" is a label with a question mark.
+- **One idea per line**, and every line has to be true and clear on its own. Name the thing: "Experimenta-os na loja" could be about shoes. A pronoun works only when the title right above names it.
+- **No label, colon, answer.** "Bateria: 30 horas" is a table cell. Write "Aguentam 30 horas sem carregar".
+- **A vague strength word gives no use or number.** Replace it with the use or the number.
 
 Short does not mean clipped. If a sentence needs its article or its verb to sound natural, keep it.
 
@@ -32,9 +30,9 @@ Short does not mean clipped. If a sentence needs its article or its verb to soun
 
 1. Say it to a friend who asked you in a shop. Would you use these words?
 2. Could a competitor print it unchanged? Then it is empty.
-3. Is it true, and do the other lines agree with it? A summary must not recommend a cheaper option than the scene before it did.
+3. Is it true, and do the other lines agree with it?
 4. Do several lines share one mould? Change some.
-5. Does it fit the space? Measure the line at its real size instead of cutting words by guess.
+5. Does it fit? Count characters against the limit, or measure the rendered width in the target template. With no limit given, ask for it.
 
 ## 4. Get approval
 
@@ -43,13 +41,9 @@ Short does not mean clipped. If a sentence needs its article or its verb to soun
 
 ## When a line is rejected
 
-A rejected line means the idea failed, so a synonym fails too. These are one rejection, not three attempts:
+The idea was rejected, not the wording. The same idea in other words, or as an order with a deadline, is still the rejected idea. To test a new line, ask why the reader should care: if the answer is the rejected line, it is the same idea.
 
-> não mudam depois / não se trocam depois / não dá para pôr mais
-
-- Turning it into an order with a deadline keeps the same idea: "escolhe já a RAM", "decide antes de pagar".
-- Drop the idea. Try the author's own lines in that spot first, word for word. If none fits, go back to step 1 and find another angle.
+- Answer with one of the author's own lines, word for word, when any is true in that spot. Write a new line, on a different idea, only when none is.
+- After a second rejection, go back to step 1 first. When no source can be reached, say so in one sentence and still give a line. Asking for more material goes alongside the line, never in place of it.
 - Read the complaint as a rule for the whole set, and fix every line with the same fault.
-- Keep the approved lines word for word.
-- When the person offers wording, use it, or say in one sentence why another line is better. Never reword it silently.
-- After a second rejection, stop drafting and research again.
+- Keep approved lines word for word. Use wording the person offers, or say in one sentence why another line is better. Never reword it silently.
