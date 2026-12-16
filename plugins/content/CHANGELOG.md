@@ -1,3 +1,14 @@
+## 0.1.6 (2026-12-16)
+
+### 🩹 Fixes
+
+- **content:** match Portuguese connectors to the relation between sentences ([ff3c53ed3f](https://github.com/tutods/lib/commit/ff3c53ed3f))
+- **content:** add a contradicted status and limit pt-pt to Portugal ([c16bb81a23](https://github.com/tutods/lib/commit/c16bb81a23))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.1.5 (2026-12-16)
 
 ### 🚀 Features

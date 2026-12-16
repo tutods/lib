@@ -1,3 +1,13 @@
+## 0.1.15 (2026-12-16)
+
+### 🩹 Fixes
+
+- **payload:** save and read back drafts in the MCP editing routine ([d5bb6d5132](https://github.com/tutods/lib/commit/d5bb6d5132))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.1.14 (2026-12-16)
 
 ### 📖 Documentation

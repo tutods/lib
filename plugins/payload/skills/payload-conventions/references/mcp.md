@@ -55,9 +55,9 @@ For an agent changing content in a CMS, production included:
 1. Read the latest draft (`draft: true`) and note its `updatedAt`. An earlier read in the same session may be stale.
 2. Show the full new text and get a yes for it.
 3. Read `updatedAt` again just before saving. If it moved, stop and merge the other edit first.
-4. Save exactly the approved text. A correction found while saving goes back to the user before the write.
+4. Save exactly the approved text, with `draft: true` on a collection with drafts: the built-in create and update tools default to `draft: false`, a live write. A correction found while saving goes back to the user before the write.
 5. Send a rich text or array field whole, with its block and row ids kept. An update replaces the field, it does not merge it.
-6. Read back every field you wrote and compare it with the approved text. A success message is not proof.
+6. Read back every field you wrote, with `draft: true` again, and compare it with the approved text. A success message is not proof.
 
 ## Client side
 
