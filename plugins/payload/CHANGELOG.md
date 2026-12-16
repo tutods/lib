@@ -1,3 +1,13 @@
+## 0.1.14 (2026-12-16)
+
+### 📖 Documentation
+
+- **payload:** add a routine for editing documents over MCP ([36afb7a4ae](https://github.com/tutods/lib/commit/36afb7a4ae))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.1.13 (2026-12-16)
 
 ### 🚀 Features
