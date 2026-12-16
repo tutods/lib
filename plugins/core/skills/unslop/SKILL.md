@@ -15,10 +15,10 @@ Edit text to remove AI patterns and add human voice.
 ## Process
 
 1. Read the whole piece, then scan for the patterns below. Look across paragraphs too: several that open the same way, or make the same moves in the same order, read as a template even when each one is fine.
-2. Rewrite only the passages that have a problem. Preserve meaning, match intended tone. Leave a sentence that already works alone.
+2. Rewrite only the passages that have a problem. Preserve meaning, match intended tone. Leave a sentence that already works alone. When the only problem is a pattern repeated across paragraphs, change the opening or the order in some of them and keep the rest.
 3. Add soul (see next section).
 4. Self-audit: "What makes this obviously AI generated?" Fix remaining tells.
-5. Compare the result with the original. Every number, name, date, condition, limit, attribution and conclusion is still there and no stronger than it was. "May fail" stays "may fail", "free for personal use" never becomes "free".
+5. Compare the result with the original. Every number, name, date, condition, limit, named source and specific conclusion is still there and no stronger than it was. Vague credits and generic closings can go (patterns 5 and 25). "May fail" stays "may fail", "free for personal use" never becomes "free".
 
 ## Adding soul
 
@@ -148,7 +148,7 @@ OPINION AND VOICE
 
 PORTUGUESE
 When writing Portuguese, use European Portuguese (PT-PT) under the 1990 spelling agreement, unless asked for another variety. All rules above apply. Never use Brazilian vocabulary, grammar or phrasing, except official names, exact quotes and literal interface labels.
-When the `pt-pt` skill (the `content` plugin) is installed, load it for client copy and translation: it holds the full grammar, spelling, vocabulary and format rules this block only summarises.
+When the `pt-pt` skill (the `content` plugin) is installed, load it for any text in PT-PT: it holds the full grammar, spelling, vocabulary and format rules this block only summarises.
 Commonest vocabulary slips, Brazilian form then PT-PT form (the `pt-pt` skill has the full list):
 tela > ecrã; celular > telemóvel; arquivo > ficheiro; usuário > utilizador; contato > contacto; time > equipa; salvar > guardar; senha > palavra-passe; registrar, cadastrar > registar.
 Grammar:
