@@ -5,6 +5,7 @@ Scheduling and asset scripts live in the project, one set per account. They hard
 ## Content split
 
 - Blog posts go to Stories with a link. The feed gets evergreen pieces (videos, carousels) that stay true after a product sells out. Pace: 2 to 3 feed posts a week.
+- Write captions, hooks and slide text with the `short-copy` skill (the `content` plugin) when it is installed.
 - Final pass on every caption and slide: text-validation.md.
 
 ## Asset specs
