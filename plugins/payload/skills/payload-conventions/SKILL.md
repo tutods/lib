@@ -53,6 +53,7 @@ Detail: [references/access-and-hooks.md](references/access-and-hooks.md)
 - Decide the file type from the bytes, never from the client's name or MIME type.
 - Sanitise SVG before it is stored.
 - Guard file replacement in `beforeOperation`: Payload removes old files before `beforeChange` runs.
+- A replaced file takes the new file's name. To keep the URL, `beforeOperation` sets `req.file.name` to the stored name and `args.overwriteExistingFiles` to `true`.
 
 Detail: [references/uploads.md](references/uploads.md)
 
