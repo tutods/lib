@@ -1,3 +1,13 @@
+## 0.1.4 (2026-12-16)
+
+### 📖 Documentation
+
+- **wordpress:** point social copy at the short-copy skill ([8e0ff1f64e](https://github.com/tutods/lib/commit/8e0ff1f64e))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.1.3 (2026-12-15)
 
 ### 🩹 Fixes

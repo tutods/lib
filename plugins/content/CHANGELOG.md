@@ -1,3 +1,23 @@
+## 0.1.7 (2026-12-16)
+
+### 🚀 Features
+
+- **content:** add short-copy and short-video skills ([9347804fc3](https://github.com/tutods/lib/commit/9347804fc3))
+
+### 🩹 Fixes
+
+- **content:** let the length limit win over reusing the author's line ([bdabc58d87](https://github.com/tutods/lib/commit/bdabc58d87))
+- **content:** make short-copy and short-video generic and always answer with a line ([bfa5e21c9a](https://github.com/tutods/lib/commit/bfa5e21c9a))
+
+### 📖 Documentation
+
+- **content:** limit the short-copy exception to the first revision ([699ca9d495](https://github.com/tutods/lib/commit/699ca9d495))
+- **content:** point step 1 of short-copy at the rejected-line exception ([3cc269f294](https://github.com/tutods/lib/commit/3cc269f294))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.1.6 (2026-12-16)
 
 ### 🩹 Fixes
