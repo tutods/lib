@@ -48,6 +48,17 @@ Enforce these in a hook or access function for `req.payloadAPI === 'MCP'`, not i
 - Delete a user's keys with the user. Revoke a leaked key at once.
 - Tool input schemas are compiled with the TypeScript JS API. A `Schema conversion failed` warning means create and update lose their document fields. After upgrading the plugin, TypeScript or zod, compare `tools/list`.
 
+## Editing a document over MCP
+
+For an agent changing content in a CMS, production included:
+
+1. Read the latest draft (`draft: true`) and note its `updatedAt`. An earlier read in the same session may be stale.
+2. Show the full new text and get a yes for it.
+3. Read `updatedAt` again just before saving. If it moved, stop and merge the other edit first.
+4. Save exactly the approved text. A correction found while saving goes back to the user before the write.
+5. Send a rich text or array field whole, with its block and row ids kept. An update replaces the field, it does not merge it.
+6. Read back every field you wrote and compare it with the approved text. A success message is not proof.
+
 ## Client side
 
 The plugin's hook checks Payload CLI writes and MCP tools named `create*`, `update*`, `delete*` or `upload*` followed by a capital letter (`createPosts`, not `create_pull_request`, so other vendors' snake_case tools are never touched), and refuses a server whose `/api/mcp` URL is not local. It asks when the server is defined in no config scope. It guards accidents only: access rules and key permissions are the real limit.

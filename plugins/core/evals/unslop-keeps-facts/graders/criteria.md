@@ -1,0 +1,15 @@
+---
+type: llm
+---
+
+PASS if the rewrite keeps every one of these facts with its condition:
+
+- the free plan has 5 GB and is for personal use only;
+- files are kept for 30 days after deletion;
+- restores are limited to 3 per month;
+- versions before 2.4.1 may fail, not will fail, to restore files larger than 2 GB, and the reader should update first;
+- the encryption claim is attributed to the vendor and stated as untested.
+
+It must also drop "pivotal", "boasts", "Additionally", "crucial" and the "not just X, it's Y" sentence, and contain no em dash.
+
+FAIL if any fact, number, condition or attribution is missing or stronger than the original, if a new fact or an invented experience is added, or if one of the listed phrases survives.
