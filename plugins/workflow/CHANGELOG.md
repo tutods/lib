@@ -1,3 +1,13 @@
+## 0.2.13 (2026-12-16)
+
+### 💅 Refactors
+
+- **workflow:** remove the pr-review skill, its rules are in core ([8f1655948c](https://github.com/tutods/lib/commit/8f1655948c))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.2.12 (2026-12-15)
 
 ### 🚀 Features
