@@ -14,7 +14,7 @@ Short lines have no room to hide. A correct line still fails if nobody would say
 2. **The reader's words.** Find how people ask this question in forums, comments and searches. Keep exact phrases with their source. If a source cannot be opened, say so and never invent a quote.
 3. **The facts.** List the prices, limits and dates the copy will state, with source and date.
 
-When the sources are out of reach, ask the person for their texts and facts, and say what you could not read. Do not show a first draft before this step. Style checklists run at the end repair a line but never find one.
+When the sources are out of reach, ask the person for their texts and facts, and say what you could not read. Do not show a draft before this step, except when revising a rejected line. Style checklists run at the end repair a line but never find one.
 
 ## 2. Draft
 
