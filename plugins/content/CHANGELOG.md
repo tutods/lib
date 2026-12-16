@@ -1,3 +1,15 @@
+## 0.1.8 (2026-12-16)
+
+### 🩹 Fixes
+
+- **content:** keep the se connector apart from the word for ([020b894581](https://github.com/tutods/lib/commit/020b894581))
+- **content:** name the rejected connector in the pt-pt example ([79354d375e](https://github.com/tutods/lib/commit/79354d375e))
+- **content:** stop the pt-pt connector example adding a condition ([a0e1d6414f](https://github.com/tutods/lib/commit/a0e1d6414f))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.1.7 (2026-12-16)
 
 ### 🚀 Features
