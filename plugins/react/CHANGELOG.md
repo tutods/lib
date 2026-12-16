@@ -1,3 +1,13 @@
+## 0.1.16 (2026-12-16)
+
+### 🚀 Features
+
+- **react:** give every table column header text ([f92b79b079](https://github.com/tutods/lib/commit/f92b79b079))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.1.15 (2026-12-16)
 
 ### 🚀 Features

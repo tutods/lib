@@ -1,3 +1,13 @@
+## 0.1.16 (2026-12-16)
+
+### 🚀 Features
+
+- **payload:** keep the URL of a replaced file ([4b05e81bc8](https://github.com/tutods/lib/commit/4b05e81bc8))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.1.15 (2026-12-16)
 
 ### 🩹 Fixes

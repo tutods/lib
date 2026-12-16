@@ -1,3 +1,13 @@
+## 0.1.7 (2026-12-16)
+
+### 🚀 Features
+
+- **nestjs:** make generated values a column default ([64896abc56](https://github.com/tutods/lib/commit/64896abc56))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.1.6 (2026-12-16)
 
 ### 🚀 Features
