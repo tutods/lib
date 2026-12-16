@@ -114,7 +114,7 @@ The hooks read their input with `jq`, so install it first.
 | Plugin | For |
 | --- | --- |
 | `core` | Every repo: git, code style, definition of done, security, technical SEO, the review loop and the guards above |
-| `workflow` | Issue rules, `build-issue` and PR review records, on top of `mattpocock-skills` |
+| `workflow` | Issue rules and `build-issue`, on top of `mattpocock-skills` |
 | `react` | React and TypeScript, TanStack Start, the UI walk |
 | `payload` | Payload CMS conventions and the guards above |
 | `nestjs` | NestJS and Prisma backends |

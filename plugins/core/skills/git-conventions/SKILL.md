@@ -32,3 +32,5 @@ license: MIT
 - Body says what changed and why, then how it was verified. Name the checks that ran.
 - When the repo has a pull request template (`.github/pull_request_template.md`), the body keeps its headings in order and fills every one. A section that does not apply is deleted when the template says so, and says "none" otherwise. A body written from scratch is not a substitute.
 - Link the issue it closes. GitHub closes it only on a merge into the default branch, so a PR into another branch leaves it open until that work reaches the default branch.
+- A review of the user's own open PR, whichever skill ran it, ends as one GitHub review on it, a clean one included: verified findings as threads on their lines, in the shape of the `review-loop` skill's `references/formats.md`. On a PR the user did not author, show the review and ask before posting.
+- A vulnerability found in a public repo goes to the user, never into a PR, an issue or a comment.
