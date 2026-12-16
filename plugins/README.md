@@ -49,6 +49,7 @@ flowchart TD
         R3 --> R1
     end
 
+    R3 -- "only nits" --> W
     R2 -- no --> W{"Diff reaches the UI paths?"}
     W -- no --> M
     W -- yes --> W1["react:ui-walk"]
@@ -75,7 +76,7 @@ flowchart TD
 | --- | --- | --- |
 | Plan | one investigator, `sonnet` | Design with `file:line`, parts as vertical slices, risks, and the command or walk that proves each acceptance criterion. A design decision the spec leaves open goes to you. |
 | Build | fresh agents on a model ladder | `haiku` for mechanical edits, `sonnet` for ordinary logic, `opus` for access control, auth, secrets, untrusted input and migrations. A stop list in the repo's instructions ranks above the ladder. |
-| Review rounds | `core:reviewer` | Repeats until a round is clean. Each round is one GitHub review: a short summary, and each finding as a thread on its line that the next round answers and resolves. One table in the plugin picks the extra sub-reviews for every repo, by what the changed package depends on and which skills are installed. Each round also finds the repo's own rule docs for the changed files, and they win over a plugin skill. |
+| Review rounds | `core:reviewer` | Repeats until a round is clean or finds only nits, whose fixes the closing review checks. Round 1 runs every matching sub-review, later rounds only `correctness`, `standards` and the ones that found something in the round before. Each round is one GitHub review: a short summary, and each finding as a thread on its line that the next round answers and resolves. One table in the plugin picks the extra sub-reviews for every repo, by what the changed package depends on and which skills are installed. Each round also finds the repo's own rule docs for the changed files, and they win over a plugin skill. |
 | UI walk | `react:ui-walk` and `react:ui-walker` | Only when the diff reaches the repo's `UI paths`. Walks desktop, then mobile and tablet, in a real browser. |
 | Closing review | `core:closing-reviewer` | Judges the whole PR against the spec. A second `not ready` ends the run. |
 | Merge | you | Asked once, and only when everything above holds. A yes covers that merge only. |
