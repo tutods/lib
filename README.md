@@ -125,7 +125,7 @@ The repo is also a Claude Code plugin marketplace named `tutods`.
 
 Plugins: `core` (every repo), `react`, `nestjs`, `payload`, `tooling`, `workflow`, `content`, `decisions`, `wordpress`. Install the ones that match the repo. [plugins/README.md](plugins/README.md) shows how they work together from a spec to a merged pull request.
 
-`workflow` (issue rules, `build-issue`, PR review records) builds on [Matt Pocock's skills](https://github.com/mattpocock/skills) and installs `core` with it. Add that marketplace too with `/plugin marketplace add mattpocock/skills` before installing, and in a committed `.claude/settings.json` list it under `extraKnownMarketplaces` as `"mattpocock": { "source": { "source": "github", "repo": "mattpocock/skills" } }`.
+`workflow` (issue rules, `build-issue`) builds on [Matt Pocock's skills](https://github.com/mattpocock/skills) and installs `core` with it. Add that marketplace too with `/plugin marketplace add mattpocock/skills` before installing, and in a committed `.claude/settings.json` list it under `extraKnownMarketplaces` as `"mattpocock": { "source": { "source": "github", "repo": "mattpocock/skills" } }`.
 
 To share them with everyone who clones a repo, commit this in its `.claude/settings.json`:
 
