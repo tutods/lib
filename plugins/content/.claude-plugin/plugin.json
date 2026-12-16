@@ -1,7 +1,7 @@
 {
   "name": "content",
   "version": "0.1.6",
-  "description": "Writing rules for site copy: European Portuguese (pt-PT) and a check of factual claims against official sources",
+  "description": "Writing rules for public copy: pt-PT, short copy, short video and claims check",
   "author": { "name": "TutoDS" },
   "repository": "https://github.com/tutods/lib",
   "license": "MIT"
