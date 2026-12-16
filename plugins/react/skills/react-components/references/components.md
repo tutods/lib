@@ -39,7 +39,7 @@ Use `Show` instead of `{condition && <X />}` or `condition ? <X /> : null`.
 | ----------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
 | Browser state (scroll, resize, `matchMedia`, storage) | `useSyncExternalStore` with module-level functions and a server snapshot equal to the server render |
 | Observer, listener or focus on a node                 | A ref callback that returns its cleanup, stable through a module-level function or `useCallback`    |
-| Third-party script                                    | `<script async src>`, which React hoists and dedupes                                                |
+| Third-party script                                    | `<script async src>`. React hoists and dedupes it, and leaves it in the page after unmount          |
 | State that follows props                              | Derive during render, adjust during render, or reset with `key`                                     |
 | Work caused by a user action                          | The event handler                                                                                   |
 | Initial server data                                   | The framework loader or the data library                                                            |

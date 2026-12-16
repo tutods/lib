@@ -21,3 +21,4 @@
 
 - Never edit or delete an applied migration. Add a new one.
 - For custom SQL, generate with `prisma migrate dev --create-only`, edit that unapplied file, then apply it.
+- When old and new code run at the same time during a deploy, or a rollback must work, split a rename or drop: add the new column and write both, copy the rows, read the new one, then drop the old one in a later deploy. A deploy that stops the app first can do it in one step.

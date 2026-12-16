@@ -45,6 +45,7 @@ Each section carries an impact tag (HIGH, MEDIUM or LOW) and sections run highes
 
 - Keep end-to-end tests for the few journeys that would hurt most when broken, such as sign-in, checkout or publishing. The rest belongs in integration tests.
 - An end-to-end test runs against a real build and a seeded backend, never production data.
+- In a serial file the first failure hides every test after it. Run the hidden ones on their own before calling that failure the only one.
 
 ## References
 

@@ -13,6 +13,7 @@
 ## Drafts
 
 - With drafts on, the main row keeps the published content until the next publish. Public queries and search indexes read the main row.
+- Over REST, a draft save needs `?draft=true`, on create and on update. `_status: 'draft'` in the body alone still runs full validation, so a missing required field is refused. The Local API takes `draft: true`.
 - Unpublishing over a pending draft has a draft as `previousDoc`. Check the live row before the write if a side effect depends on it.
 - Autosave arrives with `req.query.autosave`. It creates an empty draft on "Create new" and changes `updatedAt` on every tick, so optimistic concurrency checks must expect that.
 - `updatedAt` moves on every save. Keep a separate field for an editorial "last updated" date.

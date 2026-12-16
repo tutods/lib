@@ -19,6 +19,7 @@ Each section carries an impact tag (CRITICAL, HIGH, MEDIUM or LOW) and sections 
 - Attach a schema with `.validator()` before `.handler()`.
 - Keep the default `strict` option on `createServerFn`. Never set `strict: { output: false }`.
 - Thrown errors are serialized to the client, so a thrown error carries nothing private.
+- Module state on the server is shared by every request. Never keep a user, session, locale or other per-request value in it. A cache of public data is fine.
 
 ## Loaders (HIGH)
 
