@@ -6,8 +6,10 @@ set -uo pipefail
 git_wt='git([[:space:]]+-C[[:space:]]+[^[:space:]]+)?[[:space:]]+worktree[[:space:]]+(add|remove|move)'
 
 if [ -n "${ORCA_CLI_COMMAND:-}${ORCA_TERMINAL_HANDLE:-}" ]; then
-  reason="Inside Orca: create, open or remove worktrees only with orca worktree create|activate|rm, then continue the task in that worktree."
-  pattern="$git_wt|(^|[;&|(])[[:space:]]*wt[[:space:]]+(switch.*[[:space:]](-c|--create)([[:space:]=]|$)|remove)"
+  remove="orca worktree rm"
+  command -v wt >/dev/null 2>&1 && remove="wt -C <path> remove"
+  reason="Inside Orca: create or open worktrees only with orca worktree create|activate, then continue the task in that worktree. Remove one with $remove."
+  pattern="$git_wt|(^|[;&|(])[[:space:]]*wt[[:space:]]+switch.*[[:space:]](-c|--create)([[:space:]=]|$)"
 elif command -v wt >/dev/null 2>&1; then
   reason="wt is installed: use wt switch --create <branch>, wt list and wt remove. Never git worktree or EnterWorktree."
   pattern=$git_wt

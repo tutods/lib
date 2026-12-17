@@ -143,7 +143,9 @@ wt_case orca Bash 'wt switch --create feat' deny
 wt_case orca Bash 'wt switch -c feat' deny
 wt_case orca Bash 'wt switch feat --create' deny
 wt_case orca Bash 'wt switch feature-config' allow
-wt_case orca Bash 'wt remove' deny
+wt_case orca Bash 'wt remove' allow
+wt_case orca Bash 'wt -C ../x remove' allow
+wt_case orca Bash 'git worktree remove ../x' deny
 wt_case orca Bash 'wt list' allow
 wt_case orca Bash 'orca worktree create --name feat' allow
 wt_case orca EnterWorktree '' deny
