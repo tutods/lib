@@ -1,3 +1,18 @@
+## 0.2.26 (2026-12-17)
+
+### 🩹 Fixes
+
+- **core:** ask for a source fact instead of a neutral description ([747c167a5b](https://github.com/tutods/lib/commit/747c167a5b))
+- **core:** delete empty promotional claims instead of softening them ([7036d3b685](https://github.com/tutods/lib/commit/7036d3b685))
+- **core:** make the keep and cut conditions for connectors exclusive ([a19ad42ca8](https://github.com/tutods/lib/commit/a19ad42ca8))
+- **core:** keep plain links and cut only invented causes ([44214d8db6](https://github.com/tutods/lib/commit/44214d8db6))
+- align the paste-ready block and tighten the writing evals ([4fd07d3533](https://github.com/tutods/lib/commit/4fd07d3533))
+- **core:** mark the turn to another option and cut invented reasons ([673a2f5765](https://github.com/tutods/lib/commit/673a2f5765))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.2.25 (2026-12-17)
 
 ### 🚀 Features
