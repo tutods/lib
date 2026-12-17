@@ -1,3 +1,14 @@
+## 0.1.10 (2026-12-17)
+
+### 🩹 Fixes
+
+- align the paste-ready block and tighten the writing evals ([4fd07d3533](https://github.com/tutods/lib/commit/4fd07d3533))
+- **content:** drop two wrong vocabulary rows and close the bullet rule ([957a2c509e](https://github.com/tutods/lib/commit/957a2c509e))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.1.9 (2026-12-17)
 
 ### 🚀 Features
