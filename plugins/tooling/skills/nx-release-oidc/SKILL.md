@@ -10,7 +10,7 @@ license: MIT
 ## Shape
 
 1. A push to `main` runs a release-PR workflow: `nx release --skip-publish` computes bumps from Conventional Commits, force-pushes `release/next` and opens or updates a pull request.
-2. Merging that pull request runs a publish workflow: build, `npm publish --provenance --access public` per public package, then tags and GitHub Releases.
+2. Merging that pull request runs a publish workflow: build, `npm publish --provenance --access public` per public package, then tags and GitHub Releases. Trigger it on `pull_request` with type `closed`, guarded by `merged == true` and the head branch. Since December 2026 GitHub blocks `pull_request_target` by default on public repositories: the run ends in `startup_failure` with no jobs, the PR checks stay green and nothing is published.
 
 ## Rules
 
@@ -30,4 +30,4 @@ license: MIT
 
 ## Verify
 
-`nx release --dry-run --skip-publish` shows the bumps without changing files. Confirm only the intended projects bump before merging.
+`nx release --dry-run --skip-publish` shows the bumps without changing files. Confirm only the intended projects bump before merging. After the merge, confirm the new versions are on npm and tagged.
