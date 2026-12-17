@@ -1,3 +1,17 @@
+## 0.2.25 (2026-12-17)
+
+### 🚀 Features
+
+- **core:** ban fix modes and state-changing git in agent briefs ([897515de71](https://github.com/tutods/lib/commit/897515de71))
+
+### 🩹 Fixes
+
+- **core:** remove worktrees with wt inside orca ([8925503017](https://github.com/tutods/lib/commit/8925503017))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.2.24 (2026-12-17)
 
 ### 🚀 Features
