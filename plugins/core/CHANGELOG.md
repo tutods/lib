@@ -1,3 +1,14 @@
+## 0.2.24 (2026-12-17)
+
+### 🚀 Features
+
+- **core:** open each bullet with the answer under a question ([da1aa75842](https://github.com/tutods/lib/commit/da1aa75842))
+- **core:** check that bullets answer their lead-in ([f3ee7c2d52](https://github.com/tutods/lib/commit/f3ee7c2d52))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.2.23 (2026-12-16)
 
 ### 🚀 Features

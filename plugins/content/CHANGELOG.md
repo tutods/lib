@@ -1,3 +1,14 @@
+## 0.1.9 (2026-12-17)
+
+### 🚀 Features
+
+- **content:** add connection wording and an eval for the reader and list rules ([2d3434a2be](https://github.com/tutods/lib/commit/2d3434a2be))
+- **content:** add bullet punctuation and one form for the reader ([c143ce82c0](https://github.com/tutods/lib/commit/c143ce82c0))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.1.8 (2026-12-16)
 
 ### 🩹 Fixes
