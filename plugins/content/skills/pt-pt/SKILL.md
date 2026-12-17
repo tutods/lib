@@ -80,6 +80,8 @@ High-frequency pairs; the full list with English false friends is in [references
 | fixe, ótimo | legal, bacana |
 | Olá | Oi |
 
+Label an email address **Email**, and write *email* in sentences. *Correio eletrónico* is correct but nobody says it, and *Correio* alone means the post: change both, and *E-mail*, even when a design mock has them.
+
 ## Numbers, dates, money
 
 - Decimal comma, thousands with a space or dot: *3,5*, *1 250* or *1.250*.
