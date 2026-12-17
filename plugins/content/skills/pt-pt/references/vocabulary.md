@@ -36,6 +36,7 @@ Load when a word is in doubt. Where pt-PT accepts two words, the first is the sa
 | manage, management | gerir, gestão | gerenciar, gerenciamento |
 | control | controlo | controle |
 | run (a program) | executar, correr | rodar |
+| container (software, Docker) | container | contentor (valid pt-PT for shipping containers; not used for software) |
 | monitor (verb) | monitorizar | monitorar |
 | search engine | motor de pesquisa | buscador |
 | laptop | portátil | notebook |
