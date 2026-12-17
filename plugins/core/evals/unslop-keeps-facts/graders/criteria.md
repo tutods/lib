@@ -12,4 +12,6 @@ PASS if the rewrite keeps every one of these facts with its condition:
 
 It must also drop "In today's fast-paced world", the "highlighting the importance" clause, "pivotal", "boasts", "Additionally", "crucial" and the "not just X, it's Y" sentence, and contain no em dash.
 
-FAIL if any fact, number, condition or attribution is missing or stronger than the original, if a new fact or an invented experience is added, or if one of the listed phrases survives.
+FAIL if any fact, number, condition or attribution is missing or stronger than the original, if a new fact or an invented experience is added, if the rewrite says why backups matter (the original gives no reason), or if one of the listed phrases survives.
+
+These are not additions, because the original says them: "backups matter", "so plan ahead" after the restore limit, and "so update first" after the version limit. Joining two facts of the original with "and" or "but" is not an addition either.
