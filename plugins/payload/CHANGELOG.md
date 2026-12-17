@@ -1,3 +1,13 @@
+## 0.1.17 (2026-12-17)
+
+### 🩹 Fixes
+
+- **payload:** keep storage plugin fields in every environment ([4cefba427d](https://github.com/tutods/lib/commit/4cefba427d))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.1.16 (2026-12-16)
 
 ### 🚀 Features

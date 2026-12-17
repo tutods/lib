@@ -1,3 +1,13 @@
+## 0.1.17 (2026-12-17)
+
+### 🩹 Fixes
+
+- **react:** refuse methods a server route does not handle ([101b02807c](https://github.com/tutods/lib/commit/101b02807c))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.1.16 (2026-12-16)
 
 ### 🚀 Features
