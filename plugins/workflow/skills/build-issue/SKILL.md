@@ -47,7 +47,7 @@ An interrupted run is started again the same way: each step first checks whether
 
    A stop list in the repo's `AGENTS.md` or `CLAUDE.md` (for example a migration, a new dependency, a CI or secret change, repeated failed checks) ranks above this ladder: a part that meets one goes to the user instead of an agent.
 
-   The brief names the part, its files as the only ones to touch, the plan lines it depends on and the notes file. It tells the agent to read the repo rules for those files and to return the files changed, the checks it ran and anything left undone.
+   The brief names the part, its files as the only ones to touch, the plan lines it depends on and the notes file. It tells the agent to read the repo rules for those files and to return the files changed, the checks it ran and anything left undone. It bans by name the git commands that change state: `stash` (its stack is shared by every worktree), `checkout`, `restore`, `reset`, `clean`, `add`, `commit` and `push`. A part worktree allows only the add, commit and merge described below.
    A batch of one part is built in the current tree. A larger batch gets a worktree per part, see below.
 6. **Commit each batch.** Read each diff. Run the gate once for the batch, then one Conventional Commit per part with an explicit pathspec. A red gate or a diff that misses its part goes to a fresh agent one rung up with the failure. A part that fails on `opus` goes to the user.
 7. **PR.** `git push -u origin <branch>`, then `gh pr create --draft --base <base>` with the body per the repo's PR rules, linking the issue. Post the plan as the first PR comment.
@@ -62,7 +62,7 @@ An interrupted run is started again the same way: each step first checks whether
 - The brief gives the worktree's absolute path. Every read, edit and command stays under it, and the report ends with `git -C <path> branch --show-current`.
 - The implementer commits there with an explicit pathspec after the checks for its files pass, and merges the work branch tip into its own before reporting. This replaces the per-part commit of step 6.
 - Merge each returned part into the work branch, then run the gate once for the batch. A conflict goes to a fresh `general-purpose` agent on `sonnet`.
-- Remove each merged part before the next batch: `orca worktree rm --worktree branch:<part branch>` inside Orca (it keeps the branch unless `--delete-branch` is given), `wt remove --foreground --no-delete-branch <part branch>` when `wt` is there, `git worktree remove <path>` otherwise, then `git branch -d <part branch>`. Never add `--force` or `-D`: a removal that refuses is left in place and reported.
+- Remove each merged part before the next batch: `wt remove --foreground --no-delete-branch <part branch>` when `wt` is there, inside Orca too, `orca worktree rm --worktree branch:<part branch>` inside Orca without `wt` (it keeps the branch unless `--delete-branch` is given), `git worktree remove <path>` otherwise, then `git branch -d <part branch>`. Never add `--force` or `-D`: a removal that refuses is left in place and reported.
 
 ## Limits
 
