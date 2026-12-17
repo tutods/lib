@@ -54,6 +54,7 @@ Detail: [references/access-and-hooks.md](references/access-and-hooks.md)
 - Sanitise SVG before it is stored.
 - Guard file replacement in `beforeOperation`: Payload removes old files before `beforeChange` runs.
 - A replaced file takes the new file's name. To keep the URL, `beforeOperation` sets `req.file.name` to the stored name and `args.overwriteExistingFiles` to `true`.
+- A storage plugin adds fields such as `prefix`, and drops them when it is off. Always register it, switch it with `enabled`, and set `alwaysInsertFields: true`, or migrations generated without the bucket miss a column.
 
 Detail: [references/uploads.md](references/uploads.md)
 
