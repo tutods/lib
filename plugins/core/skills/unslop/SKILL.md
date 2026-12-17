@@ -19,9 +19,9 @@ Edit text to remove AI patterns and add human voice.
 3. Add soul (see next section).
 4. Self-audit: "What makes this obviously AI generated?" Fix remaining tells. Then check, in this order:
    - Each sentence with the one before it: fix every loose join (patterns 36 to 38).
-   - Each sentence that moves to another option, plan or product, often the last one: it names what it turns from, as in "Unlike the old router, the new one..." or "..., while the new one...". A "but" between two facts about the new option does not mark the turn.
+   - Each sentence that moves to another option, plan or product, often the last one: the sentence names what it turns from, as in "Unlike the old router, the new one..." or "..., while the new one...". A "but" between two facts about the new option does not mark the turn.
    - Each list with the line above it (pattern 39).
-5. Compare the result with the original. Every number, name, date, condition, limit, named source and specific conclusion is still there and no stronger than it was. Vague credits and generic closings can go (patterns 5 and 25). "May fail" stays "may fail", "free for personal use" never becomes "free". Find every "because", "so" and "since" you added: if the original does not support the reason, cut it, and cut the sentence too when nothing is left to say. "Backups matter" never becomes "Backups matter because a lost file is gone for good".
+5. Compare the result with the original. Every number, name, date, condition, limit, named source and specific conclusion is still there and no stronger than it was. Vague credits and generic closings can go (patterns 5 and 25). "May fail" stays "may fail", "free for personal use" never becomes "free". Find every "because", "so" and "since" you added. It stays when both the cause and the effect are in the original. It goes when you supplied the cause. "Backups matter" never becomes "Backups matter because a lost file is gone for good".
 
 ## Adding soul
 
@@ -103,7 +103,7 @@ Extended locally beyond the vendored upstream (source: the "no-AI-slop" pattern 
 36. **Loose facts in a row.** Short, correct sentences placed side by side, with the reader left to work out how they relate. At each full stop, name the relation to the sentence before: cause, consequence, contrast, condition, sequence or example. If there is one, show it with a connector, a shared subject or a joined sentence. "The free plan is for personal use. The app may end a session it thinks is for work." becomes "The free plan is for personal use, so the app may end a session it thinks is for work." A turn to another option or subject is a relation too, and the one most often left bare, usually near the end: "The old router drops calls. The new one has no such problem." becomes "The old router drops calls, while the new one does not." If there is none, start a new paragraph or use a list. When you join two sentences, add no fact, reason or condition that neither one contains. Splitting a dense sentence (pattern 28) must not lose the link.
 37. **Wrong or filler connector.** The connector has to match the relation: "so" for a consequence, "but" or "even so" for a contrast, "if" for a condition. Read both sentences with it and check that the logic holds. Never add one for texture, and don't open every sentence with one.
 38. **Opening that leans on its heading.** "It can also happen at home." under "Session ended?" says nothing by itself. The first sentence of a section names its subject and makes sense with the heading removed.
-39. **Bullets that ignore their lead-in.** When the line above a list asks one question or sets one condition, every bullet answers it, and the answers share one sentence pattern. "Think about who is at the other computer:" followed by "to help a relative, use a code" and "for your own computer, install it first" answers a different question. "Will someone be at the other computer?" followed by "if so, a one-time code is enough" and "if not, set that computer up first" answers the one it asks. Change the lead-in or the bullets, whichever keeps every fact. When each bullet names an option, as under "Which one should you choose?", open with the option and then say what it is for: "Plan A, to share files with a client", not "Sharing files with a client: Plan A". Steps and conditions keep their own order.
+39. **Bullets that ignore their lead-in.** When the line above a list asks one question or sets one condition, every bullet answers it, and the answers share one sentence pattern. "Think about who is at the other computer:" followed by "to help a relative, use a code" and "for your own computer, install it first" answers a different question. "Will someone be at the other computer?" followed by "if so, a one-time code is enough" and "if not, set that computer up first" answers the one it asks. Change the lead-in or the bullets, whichever keeps every fact. When each bullet names an option, as under "Which one should you choose?", open with the option and then say what it is for: "Plan A, to share files with a client", not "Sharing files with a client: Plan A". Steps and conditions are not reordered this way.
 
 ## Limits
 
@@ -124,7 +124,7 @@ RHYTHM
 - English: use natural contractions (don't, it's, you'll) in everyday prose. Skip them in legal or very formal text.
 
 FLOW
-- Link each sentence to the one before when there is a real relation: cause, consequence, contrast, condition or sequence. Don't line up short facts and leave the reader to connect them. Mark the turn when the text moves to another option or subject ("while", "unlike", "but").
+- Link each sentence to the one before when there is a real relation: cause, consequence, contrast, condition or sequence. Don't line up short facts and leave the reader to connect them. Mark the turn when the text moves to another option or subject: "Unlike the old router, the new one...". A "but" between two facts about the new one does not mark it.
 - Pick the connector by its meaning ("so" for a consequence, "even so" for a contrast). No connector as filler.
 - The first sentence of a section makes sense without its heading.
 - When the line above a list asks one question or sets one condition, every bullet answers it. When each bullet names an option, the option comes first.
@@ -135,7 +135,7 @@ WORDS
 - Say "is" or "has", not "serves as", "stands as", "boasts".
 - Repeat a word rather than cycle synonyms.
 - Name sources. No "experts argue" or "studies show" without saying which.
-- Never invent sources, numbers, quotes, tests or examples presented as real.
+- Never invent sources, numbers, quotes, tests or examples presented as real, or a reason the source does not give.
 
 STRUCTURE
 - No "not just X, but Y", "it's not X, it's Y", or the same idea split over two sentences.
