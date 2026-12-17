@@ -19,7 +19,9 @@ Scheduling and asset scripts live in the project, one set per account. They hard
 
 ## Copy rules
 
-- No prices, stock counts or discount figures. Category wording over single units; a named product only when in stock on the posting day.
+- A shop that sells single units (used, refurbished, one of each) posts no prices or discount figures: the item sells and the post goes false. Category wording over single units.
+- Any other shop states a price or discount only while the offer is live and stock will last it, read again from the product page on the posting day.
+- No stock counts. A named product only when in stock on the posting day.
 - Facts only from live site pages and published guides.
 - Hook in the first 125 characters of the caption and the first 2 seconds of a video.
 - One concrete action per post (send a message, save, read the guide).
