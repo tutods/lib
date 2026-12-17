@@ -22,7 +22,7 @@ SEO runbook: SEOPress redirects and 404 triage, slug changes, llms.txt, htaccess
 ## Redirects
 
 - New: `POST seopress/v1/redirections` `{origin: "path/without/leading/slash/", destination: <full URL>, type: "301", enabled: true, param: "exact_match"}`.
-- A 404 entry with the same origin shadows the redirect: delete it first.
+- A 404 entry with the same origin does not always stop the redirect. When one does not fire, rule out the page cache and a query string (both below) before blaming the entry.
 - Use exact match. Regex redirects can fail to fire and do not match upload paths. Exact match fails with a query string: test without `?cb=`.
 - Page cache stores 404 responses: purge that one URL, then verify old URL, 301, 200 with curl.
 - List: `GET seopress/v1/redirections?page=N` only (20 per page; `view=redirections` and `per_page` are rejected).
