@@ -1,3 +1,13 @@
+## 0.1.9 (2026-12-17)
+
+### 🚀 Features
+
+- **tooling:** name the publish trigger github still allows ([3aac967dc8](https://github.com/tutods/lib/commit/3aac967dc8))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.1.8 (2026-12-15)
 
 ### 🚀 Features

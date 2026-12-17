@@ -1,3 +1,13 @@
+## 0.1.5 (2026-12-17)
+
+### 🩹 Fixes
+
+- **wordpress:** allow live offer prices and correct the 404 redirect rule ([4fff089663](https://github.com/tutods/lib/commit/4fff089663))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.1.4 (2026-12-16)
 
 ### 📖 Documentation

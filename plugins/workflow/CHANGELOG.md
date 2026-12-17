@@ -1,3 +1,13 @@
+## 0.2.14 (2026-12-17)
+
+### 🚀 Features
+
+- **workflow:** ban state-changing git in implementer briefs ([58d4773980](https://github.com/tutods/lib/commit/58d4773980))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.2.13 (2026-12-16)
 
 ### 💅 Refactors

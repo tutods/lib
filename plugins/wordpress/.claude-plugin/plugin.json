@@ -1,6 +1,6 @@
 {
   "name": "wordpress",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Operating a live WordPress site through wp-admin: page builders, snippets, SEO, cache, content and social",
   "author": { "name": "TutoDS" },
   "repository": "https://github.com/tutods/lib",
