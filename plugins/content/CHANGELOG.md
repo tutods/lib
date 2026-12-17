@@ -1,3 +1,13 @@
+## 0.1.11 (2026-12-17)
+
+### 📖 Documentation
+
+- **content:** prefer é suficiente over chega, basta and serve in pt-PT copy ([c5221fbf0e](https://github.com/tutods/lib/commit/c5221fbf0e))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.1.10 (2026-12-17)
 
 ### 🩹 Fixes
