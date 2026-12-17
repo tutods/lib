@@ -97,7 +97,7 @@ High-frequency pairs; the full list with English false friends is in [references
 - Quotes « », nested " ". If a site already uses " " throughout, keep it.
 - No em dash or en dash in running text: use a comma, colon or full stop. Hyphens stay where the language needs them (*verifica-se*, *pequeno-almoço*).
 - No comma before *e* in a list; no space before ? ! : ;
-- In body copy, every bullet ends with *;* and the last with a full stop, even when the bullets are full sentences. Numbered steps that are sentences each end with a full stop. An item that ends in a command or an address takes no punctuation, so nobody copies it by mistake. Menus, buttons and table cells take none.
+- In body copy, every bullet ends with *;* and the last with a full stop, even when the bullets are full sentences. Add no *e* or *ou* after the second to last. Numbered steps that are sentences each end with a full stop. An item that ends in a command or an address takes no punctuation, so nobody copies it by mistake. Menus, buttons and table cells take none.
 - Sentence case for headings, buttons, menus and SEO titles: "Serviços ao munícipe", not "Serviços Ao Munícipe".
 
 ## Copy that reads as written in Portugal
