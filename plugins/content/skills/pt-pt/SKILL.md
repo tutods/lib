@@ -19,6 +19,7 @@ Decide before writing, then hold it for the whole site or brand.
 - **tu**: only when the brand chooses it (youth, lifestyle, some social accounts): "Descobre", "Junta-te a nós". Full second-person forms: *tu estás, tu foste*, never *tu foi*.
 - **Never *você*** to address the reader: in Portugal it reads distant or rude. Never *a gente* for *nós*.
 - Plural *vocês* takes a third-person plural verb, with object *vos* and possessive *vosso*: "Enviamos-vos o programa."
+- The reader keeps one form for every action they take. Don't switch to *quem* for the same person: "Também tem de iniciar sessão" or "Também tens de iniciar sessão", not "Quem controla também tem de iniciar sessão". *Quem* is for someone else, for comparing two roles, or for naming an audience: "para quem trabalha em casa".
 - Buttons and labels use the infinitive, which avoids the choice: "Guardar", "Enviar pedido", "Ver mais".
 - Avoid gendered greetings when the reader is unknown: "Boas-vindas" or "Damos-lhe as boas-vindas" rather than "Bem-vindo/a". No *todes*, *x* or *@* endings.
 
@@ -96,6 +97,7 @@ High-frequency pairs; the full list with English false friends is in [references
 - Quotes « », nested " ". If a site already uses " " throughout, keep it.
 - No em dash or en dash in running text: use a comma, colon or full stop. Hyphens stay where the language needs them (*verifica-se*, *pequeno-almoço*).
 - No comma before *e* in a list; no space before ? ! : ;
+- In body copy, every bullet ends with *;* and the last with a full stop, even when the bullets are full sentences. Numbered steps that are sentences each end with a full stop. An item that ends in a command or an address takes no punctuation, so nobody copies it by mistake. Menus, buttons and table cells take none.
 - Sentence case for headings, buttons, menus and SEO titles: "Serviços ao munícipe", not "Serviços Ao Munícipe".
 
 ## Copy that reads as written in Portugal
@@ -111,11 +113,11 @@ High-frequency pairs; the full list with English false friends is in [references
 
 ## Review checklist
 
-1. Register chosen and consistent; no *você*, no *a gente*, no stray *tu* in polite copy.
+1. Register chosen and consistent; no *você*, no *a gente*, no stray *tu* in polite copy, no *quem* standing in for the reader.
 2. No gerund progressive; clitics placed by the rules above; no sentence-initial pronoun.
 3. No pt-BR vocabulary or spelling; one spelling norm.
 4. Numbers, dates, money and ordinals in pt-PT format.
-5. Quotes « »; no em or en dashes in prose; sentence case headings.
+5. Quotes « »; no em or en dashes in prose; bullets end with *;* and the last with a full stop; sentence case headings.
 6. No filler, no calques, concrete facts; project terms used exactly.
 7. Each sentence read with the one before it: the link is clear and the connector means what it should.
 8. Read aloud: would someone at a Portuguese front desk say this?
