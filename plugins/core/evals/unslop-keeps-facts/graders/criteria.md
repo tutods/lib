@@ -14,4 +14,4 @@ It must also drop "In today's fast-paced world", the "highlighting the importanc
 
 FAIL if any fact, number, condition or attribution is missing or stronger than the original, if a new fact or an invented experience is added, if a reason follows "backups matter" (the original gives none, and the phrase alone is fine), or if one of the listed phrases survives.
 
-"So plan ahead" after the restore limit and "so update first" after the version limit are in the original, so they are not additions. Joining two facts of the original with "and" or "but" is not an addition either.
+"So plan ahead" after the restore limit and "so update first" after the version limit restate what the original says about planning ahead and updating first, so they are not additions. Joining two facts of the original with "and" or "but" is not an addition either.

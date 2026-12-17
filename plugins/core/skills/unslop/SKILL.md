@@ -21,7 +21,7 @@ Edit text to remove AI patterns and add human voice.
    - Each sentence with the one before it: fix every loose join (patterns 36 to 38).
    - Each sentence that moves to another option, plan or product, often the last one: the sentence names what it turns from, as in "Unlike the old router, the new one..." or "..., while the new one...". A "but" between two facts about the new option does not mark the turn.
    - Each list with the line above it (pattern 39).
-5. Compare the result with the original. Every number, name, date, condition, limit, named source and specific conclusion is still there and no stronger than it was. Vague credits and generic closings can go (patterns 5 and 25). "May fail" stays "may fail", "free for personal use" never becomes "free". Find every "because", "so" and "since" you added. It stays when both the cause and the effect are in the original. It goes when you supplied the cause. "Backups matter" never becomes "Backups matter because a lost file is gone for good".
+5. Compare the result with the original. Every number, name, date, condition, limit, named source and specific conclusion is still there and no stronger than it was. Vague credits and generic closings can go (patterns 5 and 25). "May fail" stays "may fail", "free for personal use" never becomes "free". Find every "because", "so" and "since" you added. Keep the connector when the original gives both facts and the link between them is plain. Cut it, with the clause it introduces, when you supplied the cause or the link. "Backups matter" never becomes "Backups matter because a lost file is gone for good".
 
 ## Adding soul
 
@@ -135,7 +135,7 @@ WORDS
 - Say "is" or "has", not "serves as", "stands as", "boasts".
 - Repeat a word rather than cycle synonyms.
 - Name sources. No "experts argue" or "studies show" without saying which.
-- Never invent sources, numbers, quotes, tests or examples presented as real, or a reason the source does not give.
+- Never invent sources, numbers, quotes, tests or examples presented as real, or a cause the source does not contain. Linking two facts the source gives is fine when the link is plain.
 
 STRUCTURE
 - No "not just X, but Y", "it's not X, it's Y", or the same idea split over two sentences.
