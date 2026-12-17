@@ -193,5 +193,3 @@ Load when a word is in doubt. Where pt-PT accepts two words, the first is the sa
 | billion | bilião (= 10¹²) | mil milhões |
 | connect to (another computer) | ligar a (alone, reads as phoning) | ligar-se a |
 | cut off (a session, a connection) | cortar a sessão | terminar, interromper |
-| is on (an app store) | está na loja | está disponível na loja |
-| keep in mind (as a label) | Ter em conta: | A ter em conta: |
