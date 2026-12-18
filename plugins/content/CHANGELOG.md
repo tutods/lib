@@ -1,3 +1,14 @@
+## 0.1.19 (2026-12-18)
+
+### 🚀 Features
+
+- **content:** choose English words by register and date claims in the text ([4e03924f33](https://github.com/tutods/lib/commit/4e03924f33))
+- **content:** add the article skill ([b3f95433ba](https://github.com/tutods/lib/commit/b3f95433ba))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.1.18 (2026-12-18)
 
 This was a version bump only for @tutods/plugin-content to align it with other projects, there were no code changes.
