@@ -17,13 +17,7 @@ Writing rules for copy the public reads: European Portuguese, short copy, short 
 
 ## How they combine
 
-```mermaid
-flowchart LR
-    V(["short-video"]) --> C["claims-check<br/>prices and specifications"]
-    C --> W["short-copy<br/>the approved lines"]
-    W --> R["Checked render"]
-    P["pt-pt"] -. "when the text is Portuguese" .-> W
-```
+![short-video runs claims-check, then short-copy, and ends in a checked render. pt-pt applies when the text is Portuguese](../../docs/diagrams/content-flow.svg)
 
 `short-video` is the only skill that calls the others. Each one also works alone.
 

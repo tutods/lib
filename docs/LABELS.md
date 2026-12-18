@@ -4,14 +4,7 @@ The automation in this repo applies labels by name. A label that does not exist 
 
 ## Who applies what
 
-```mermaid
-flowchart LR
-    R["Renovate preset"] --> PR(["Pull request"])
-    T["PR title check"] --> PR
-    N["Release PR workflow"] --> PR
-    S["Biome schema sync"] --> PR
-    A["Triage skills"] --> I(["Issue"])
-```
+![The Renovate preset, the PR title check, the release PR workflow and the Biome schema sync label pull requests. The triage skills label issues](./diagrams/labels.svg)
 
 ## Applied by Renovate
 

@@ -10,25 +10,7 @@ Needs `jq` for the hooks, and `git` plus the GitHub CLI for the review loop. Ins
 
 ## What is inside
 
-```mermaid
-flowchart LR
-    subgraph skills["Skills: loaded when the task matches"]
-        s1["Conventions"]
-        s2["review-loop"]
-    end
-    subgraph agents["Agents: fresh per round, read-only"]
-        a1["reviewer"]
-        a2["closing-reviewer"]
-    end
-    subgraph hooks["Hooks: run on every call"]
-        h1["Guards"]
-        h2["session-digest"]
-    end
-
-    s2 --> a1
-    s2 --> a2
-    h1 -. "keeps read-only" .-> agents
-```
+![Skills load when the task matches, review-loop dispatches the reviewer and closing-reviewer agents, and hooks run on every call, with one guard keeping the review agents read-only](../../docs/diagrams/core-inside.svg)
 
 ## Skills
 

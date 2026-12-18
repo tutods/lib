@@ -1,0 +1,70 @@
+<svg width="960" height="240" viewBox="0 0 960 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="ship-flow-title ship-flow-desc">
+  <title id="ship-flow-title">How a change ships</title>
+  <desc id="ship-flow-desc">A pull request merges to main, a release pull request opens with versions and changelogs, and merging it publishes to npm, pushes git tags and creates one GitHub release.</desc>
+  <style>
+    .paper { fill: #f5f5f5; }
+    .box { fill: #ffffff; stroke: #2d3142; stroke-width: 1; }
+    .store { fill: #ececec; stroke: #4f5d75; stroke-width: 1; }
+    .focal { fill: #f6e7e2; stroke: #bf4520; stroke-width: 1.2; }
+    .ghost { fill: #f0f0f0; stroke: #8a8f9c; stroke-width: 1; stroke-dasharray: 4 3; }
+    .group { fill: none; stroke: #bfc0c0; stroke-width: 1; stroke-dasharray: 4 3; }
+    .line { fill: none; stroke: #4f5d75; stroke-width: 1; }
+    .dashed { stroke-dasharray: 5 4; }
+    .link { stroke: #2e5aa8; }
+    .head { fill: #4f5d75; }
+    .head-link { fill: #2e5aa8; }
+    .name { fill: #2d3142; font: 600 14px ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+    .sub { fill: #4f5d75; font: 400 11px ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+    .eyebrow { fill: #5a6580; font: 500 10px ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.14em; }
+    .label { fill: #5a6580; font: 400 10px ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.06em; }
+    .accent { fill: #bf4520; }
+    .label-link { fill: #2e5aa8; }
+    @media (prefers-color-scheme: dark) {
+      .paper { fill: #2d3142; }
+      .box { fill: #393e53; stroke: #f5f5f5; }
+      .store { fill: #343a4e; stroke: #bfc0c0; }
+      .focal { fill: #4a3f47; stroke: #f08a59; }
+      .ghost { fill: #313649; stroke: #949eb2; }
+      .group { stroke: #5f667c; }
+      .line { stroke: #bfc0c0; }
+      .link { stroke: #739fdf; }
+      .head { fill: #bfc0c0; }
+      .head-link { fill: #739fdf; }
+      .name { fill: #f5f5f5; }
+      .sub { fill: #bfc0c0; }
+      .eyebrow, .label { fill: #949eb2; }
+      .accent { fill: #f08a59; }
+      .label-link { fill: #739fdf; }
+    }
+  </style>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="head" points="0 0, 8 3, 0 6"/></marker>
+    <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="head-link" points="0 0, 8 3, 0 6"/></marker>
+  </defs>
+  <rect class="paper" width="100%" height="100%" rx="8"/>
+  <text class="eyebrow" x="24" y="68">AUTOMATIC</text>
+  <text class="eyebrow accent" x="600" y="68">YOU DECIDE</text>
+  <path class="line" d="M184 120 L216 120" marker-end="url(#arrow)"/>
+  <path class="line" d="M376 120 L408 120" marker-end="url(#arrow)"/>
+  <path class="line" d="M568 120 L600 120" marker-end="url(#arrow)"/>
+  <path class="line" d="M760 120 L768 120 Q776 120 776 112 L776 80 Q776 72 784 72 L800 72" marker-end="url(#arrow)"/>
+  <path class="line" d="M760 120 L768 120 Q776 120 776 128 L776 160 Q776 168 784 168 L800 168" marker-end="url(#arrow)"/>
+  <rect class="box" x="24" y="88" width="160" height="64" rx="6"/>
+  <text class="name" x="104" y="116" text-anchor="middle">Pull request</text>
+  <text class="sub" x="104" y="136" text-anchor="middle">Conventional Commit title</text>
+  <rect class="box" x="216" y="88" width="160" height="64" rx="6"/>
+  <text class="name" x="296" y="116" text-anchor="middle">Merge to main</text>
+  <text class="sub" x="296" y="136" text-anchor="middle">type picks the version</text>
+  <rect class="box" x="408" y="88" width="160" height="64" rx="6"/>
+  <text class="name" x="488" y="116" text-anchor="middle">Release PR opens</text>
+  <text class="sub" x="488" y="136" text-anchor="middle">versions and changelogs</text>
+  <rect class="focal" x="600" y="88" width="160" height="64" rx="6"/>
+  <text class="name" x="680" y="116" text-anchor="middle">Merge release PR</text>
+  <text class="sub" x="680" y="136" text-anchor="middle">after you review it</text>
+  <rect class="store" x="800" y="40" width="136" height="64" rx="6"/>
+  <text class="name" x="868" y="68" text-anchor="middle">npm publish</text>
+  <text class="sub" x="868" y="88" text-anchor="middle">with provenance</text>
+  <rect class="store" x="800" y="136" width="136" height="64" rx="6"/>
+  <text class="name" x="868" y="164" text-anchor="middle">Git tags</text>
+  <text class="sub" x="868" y="184" text-anchor="middle">one GitHub release</text>
+</svg>

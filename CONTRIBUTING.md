@@ -17,15 +17,7 @@ pnpm build
 
 ## The path of a change
 
-```mermaid
-flowchart LR
-    A["Branch from main"] --> B["Change and build"]
-    B --> C["Commit<br/>lefthook: Biome and commitlint"]
-    C --> D["Pull request<br/>Conventional Commit title"]
-    D --> E["CI: build, Biome,<br/>title check, plugin checks"]
-    E --> F["Merge to main"]
-    F --> G["Release PR opens by itself"]
-```
+![Branch from main, change and build, commit through the lefthook checks, open a pull request, pass CI, merge to main, and the release PR opens by itself](./docs/diagrams/contributing-flow.svg)
 
 ## Commands
 
@@ -37,8 +29,11 @@ flowchart LR
 | `pnpm knip`                                                   | Finds unused files, exports and dependencies                 |
 | `pnpm --filter @tutods/components dev`                        | Rslib watch mode for the components package                  |
 | `pnpm exec tsc --noEmit -p packages/components/tsconfig.json` | Standalone type check                                        |
+| `pnpm diagrams`                                               | Regenerates every SVG in `docs/diagrams/`                    |
 
 There is no `test` script. Type errors surface in `pnpm build`, and the plugins have their own checks below.
+
+The diagrams in the docs are generated. Edit the node and edge lists in `scripts/diagrams.mjs`, run the script and commit the SVGs with it. Never edit a file in `docs/diagrams/` by hand.
 
 ## Branches
 

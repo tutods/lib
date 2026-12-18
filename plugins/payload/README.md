@@ -18,17 +18,7 @@ It complements the upstream `payload` skill, which documents the APIs. This one 
 
 ## Guards
 
-```mermaid
-flowchart LR
-    A["Agent calls a tool"] --> B{"Payload CLI, database write<br/>or CMS write over MCP?"}
-    B -- no --> OK(["Runs"])
-    B -- yes --> C{"Target is local?"}
-    C -- yes --> OK
-    C -- no --> D(["Denied"])
-
-    classDef stop stroke:#dc2626,stroke-width:2px
-    class D stop
-```
+![A tool call that is not a Payload CLI command, a database write or a CMS write runs. One that is runs only when its target is local, and is denied otherwise](../../docs/diagrams/payload-guards.svg)
 
 | Hook | Runs on | What it does |
 | --- | --- | --- |

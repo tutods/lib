@@ -1,0 +1,91 @@
+<svg width="960" height="264" viewBox="0 0 960 264" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="review-loop-title review-loop-desc">
+  <title id="review-loop-title">Inside the review loop</title>
+  <desc id="review-loop-desc">A draft pull request goes through review rounds with fix rounds until a round is clean, then an optional UI walk, a merge of the base branch and a closing review. A not ready verdict gets one more fix and runs everything again. A second not ready stops with the pull request still a draft.</desc>
+  <style>
+    .paper { fill: #f5f5f5; }
+    .box { fill: #ffffff; stroke: #2d3142; stroke-width: 1; }
+    .store { fill: #ececec; stroke: #4f5d75; stroke-width: 1; }
+    .focal { fill: #f6e7e2; stroke: #bf4520; stroke-width: 1.2; }
+    .ghost { fill: #f0f0f0; stroke: #8a8f9c; stroke-width: 1; stroke-dasharray: 4 3; }
+    .group { fill: none; stroke: #bfc0c0; stroke-width: 1; stroke-dasharray: 4 3; }
+    .line { fill: none; stroke: #4f5d75; stroke-width: 1; }
+    .dashed { stroke-dasharray: 5 4; }
+    .link { stroke: #2e5aa8; }
+    .head { fill: #4f5d75; }
+    .head-link { fill: #2e5aa8; }
+    .name { fill: #2d3142; font: 600 14px ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+    .sub { fill: #4f5d75; font: 400 11px ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+    .eyebrow { fill: #5a6580; font: 500 10px ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.14em; }
+    .label { fill: #5a6580; font: 400 10px ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.06em; }
+    .accent { fill: #bf4520; }
+    .label-link { fill: #2e5aa8; }
+    @media (prefers-color-scheme: dark) {
+      .paper { fill: #2d3142; }
+      .box { fill: #393e53; stroke: #f5f5f5; }
+      .store { fill: #343a4e; stroke: #bfc0c0; }
+      .focal { fill: #4a3f47; stroke: #f08a59; }
+      .ghost { fill: #313649; stroke: #949eb2; }
+      .group { stroke: #5f667c; }
+      .line { stroke: #bfc0c0; }
+      .link { stroke: #739fdf; }
+      .head { fill: #bfc0c0; }
+      .head-link { fill: #739fdf; }
+      .name { fill: #f5f5f5; }
+      .sub { fill: #bfc0c0; }
+      .eyebrow, .label { fill: #949eb2; }
+      .accent { fill: #f08a59; }
+      .label-link { fill: #739fdf; }
+    }
+  </style>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="head" points="0 0, 8 3, 0 6"/></marker>
+    <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="head-link" points="0 0, 8 3, 0 6"/></marker>
+  </defs>
+  <rect class="paper" width="100%" height="100%" rx="8"/>
+  <path class="line" d="M148 72 L172 72" marker-end="url(#arrow)"/>
+  <path class="line" d="M308 72 L332 72" marker-end="url(#arrow)"/>
+  <path class="line" d="M468 72 L492 72" marker-end="url(#arrow)"/>
+  <path class="line" d="M628 72 L652 72" marker-end="url(#arrow)"/>
+  <path class="line" d="M788 72 L812 72" marker-end="url(#arrow)"/>
+  <path class="line" d="M204 104 L204 176" marker-end="url(#arrow)"/>
+  <rect class="paper" x="170" y="132" width="68" height="16"/>
+  <text class="label" x="204" y="143.5" text-anchor="middle">FINDINGS</text>
+  <path class="line" d="M276 176 L276 104" marker-end="url(#arrow)"/>
+  <rect class="paper" x="252" y="132" width="48" height="16"/>
+  <text class="label" x="276" y="143.5" text-anchor="middle">AGAIN</text>
+  <path class="line" d="M684 104 L684 176" marker-end="url(#arrow)"/>
+  <rect class="paper" x="646" y="132" width="76" height="16"/>
+  <text class="label" x="684" y="143.5" text-anchor="middle">NOT READY</text>
+  <path class="line" d="M652 208 L308 208" marker-end="url(#arrow)"/>
+  <rect class="paper" x="402" y="200" width="156" height="16"/>
+  <text class="label" x="480" y="211.5" text-anchor="middle">EVERYTHING RUNS AGAIN</text>
+  <path class="line dashed" d="M756 104 L756 136 Q756 144 764 144 L872 144 Q880 144 880 152 L880 176" marker-end="url(#arrow)"/>
+  <text class="label" x="822" y="133.5" text-anchor="middle">2ND TIME</text>
+  <rect class="box" x="12" y="40" width="136" height="64" rx="6"/>
+  <text class="name" x="80" y="68" text-anchor="middle">Draft PR</text>
+  <text class="sub" x="80" y="88" text-anchor="middle">opened or reused</text>
+  <rect class="box" x="172" y="40" width="136" height="64" rx="6"/>
+  <text class="name" x="240" y="68" text-anchor="middle">Review round</text>
+  <text class="sub" x="240" y="88" text-anchor="middle">core:reviewer</text>
+  <rect class="box" x="332" y="40" width="136" height="64" rx="6"/>
+  <text class="name" x="400" y="68" text-anchor="middle">UI walk</text>
+  <text class="sub" x="400" y="88" text-anchor="middle">if the diff reaches UI</text>
+  <rect class="box" x="492" y="40" width="136" height="64" rx="6"/>
+  <text class="name" x="560" y="68" text-anchor="middle">Merge base</text>
+  <text class="sub" x="560" y="88" text-anchor="middle">base branch in</text>
+  <rect class="box" x="652" y="40" width="136" height="64" rx="6"/>
+  <text class="name" x="720" y="68" text-anchor="middle">Closing review</text>
+  <text class="sub" x="720" y="88" text-anchor="middle">core:closing-reviewer</text>
+  <rect class="focal" x="812" y="40" width="136" height="64" rx="32"/>
+  <text class="name" x="880" y="68" text-anchor="middle">Ready</text>
+  <text class="sub" x="880" y="88" text-anchor="middle">gh pr ready</text>
+  <rect class="box" x="172" y="176" width="136" height="64" rx="6"/>
+  <text class="name" x="240" y="204" text-anchor="middle">Fix round</text>
+  <text class="sub" x="240" y="224" text-anchor="middle">fix, gate, commit, push</text>
+  <rect class="box" x="652" y="176" width="136" height="64" rx="6"/>
+  <text class="name" x="720" y="204" text-anchor="middle">One more fix</text>
+  <text class="sub" x="720" y="224" text-anchor="middle">allowed once</text>
+  <rect class="ghost" x="812" y="176" width="136" height="64" rx="6"/>
+  <text class="name" x="880" y="204" text-anchor="middle">Stop</text>
+  <text class="sub" x="880" y="224" text-anchor="middle">PR stays a draft</text>
+</svg>

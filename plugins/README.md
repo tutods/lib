@@ -18,22 +18,9 @@ Plugins are never published to npm. Each plugin's private `package.json` only ho
 | [`decisions`](./decisions/README.md) | The `llm-council` skill and workflow: isolated advisors, a blind peer review and a chairman's recommendation |
 | [`wordpress`](./wordpress/README.md) | Operating a live WordPress site through wp-admin (Elementor, Crocoblock, snippets, SEO, cache, content, social) and the `wp-site` agent. Needs the Orca browser CLI |
 
-```mermaid
-flowchart TD
-    mp["mattpocock-skills<br/>external marketplace"]
-    core["core<br/>conventions, review loop, guards"]
-    workflow["workflow<br/>build-issue, issue rules"]
-    react["react<br/>ui-walk"]
-    stack["payload, nestjs, tooling,<br/>content, decisions, wordpress"]
+![workflow depends on core and on mattpocock-skills. The review loop in core runs the react UI walk and picks sub-reviews from the other installed plugins](../docs/diagrams/plugin-map.svg)
 
-    workflow -- "depends on" --> core
-    workflow -- "depends on" --> mp
-    workflow -. "build-issue runs" .-> core
-    core -. "review-loop runs ui-walk when the diff reaches the UI" .-> react
-    core -. "review-loop picks extra sub-reviews from installed skills" .-> stack
-```
-
-Solid arrows are declared plugin dependencies, installed with the plugin. Dotted arrows are calls at run time, which only happen when the other plugin is installed.
+Solid arrows are declared plugin dependencies, installed with the plugin. Dashed arrows are calls at run time, which only happen when the other plugin is installed: the review loop runs `ui-walk` when a diff reaches the UI, and picks extra sub-reviews from the skills that are installed.
 
 ## Install
 
@@ -103,69 +90,22 @@ With `autoUpdate`, every session takes whatever this repo releases, guards inclu
 
 You start it with the `workflow:build-issue` skill and an issue number or a spec file. Every other step runs by itself, and every step that is yours to decide stops and asks.
 
-```mermaid
-flowchart TD
-    A(["You run build-issue"]) --> B{"Spec open, unblocked, not taken?"}
-    B -- no --> S(["Stop: the run reports why and what it leaves behind"])
-    B -- yes --> C["Branch from origin/base"]
-    C --> D["Plan: one investigator maps the work"]
-    D --> E["Claim the issue, set the board status"]
-    E --> F["Build part by part with fresh agents"]
-    F --> G["Gate once per batch, one commit per part"]
-    G --> H["Draft PR with the plan as first comment"]
-    H --> I[["core:review-loop"]]
-    I -- ready --> J["Board status and result on the issue"]
-    I -- stopped --> S
-    J --> K{"CI green, mergeable, every criterion proven?"}
-    K -- no --> S
-    K -- yes --> L[/"You approve the merge"/]
-    L -- no --> S
-    L -- yes --> M["Merge with the repo's command"]
-    M --> N[/"You approve the cleanup"/]
-    N -- yes --> O["Delete branch, worktrees, servers, temp files"]
-    N -- no --> P(["Done"])
-    O --> P
+![build-issue checks the spec, branches, plans, claims the issue and builds part by part, then gates and commits, opens a draft PR, runs the review loop and the final checks, and asks you for the merge and the cleanup](../docs/diagrams/build-issue-flow.svg)
 
-    classDef you stroke:#d97706,stroke-width:2px
-    classDef stop stroke:#dc2626,stroke-width:2px
-    class L,N you
-    class S stop
-```
+The highlighted boxes are yours to decide, and the dashed box is where a run ends without a merge. A run also stops there when the spec is closed, blocked or already taken. An open design decision in the plan stops and asks you before the build starts.
 
-Amber boxes are yours to decide, the red box is where a run ends without a merge. An open design decision in the plan also stops and asks you before the build starts.
+After the review loop ends `ready`, the run sets the board status and writes the result on the issue. The final checks are a green CI, a mergeable pull request and proof for every acceptance criterion. The merge uses the repo's own command, and the cleanup deletes the branch, worktrees, servers and temp files the run created.
 
 The review loop is one box above. This is what runs inside it:
 
-```mermaid
-flowchart TD
-    A["Open or reuse the draft PR"] --> R1
+![A draft PR goes through review and fix rounds, an optional UI walk, a merge of the base branch and a closing review. A not ready verdict gets one more fix and runs everything again, and a second one stops with the PR still a draft](../docs/diagrams/review-loop.svg)
 
-    subgraph SP["Specialist rounds, five fix rounds in total"]
-        R1["Round by core:reviewer, posted as one review with a thread per finding"] --> R2{"Findings?"}
-        R2 -- yes --> R3["Fresh agents fix, gate, one commit, push"]
-        R3 --> R1
-    end
+The diagram shows the main path. Four details sit outside it:
 
-    R3 -- "only nits" --> W
-    R2 -- no --> W{"Diff reaches the UI paths?"}
-    W -- no --> M
-    W -- yes --> W1["react:ui-walk"]
-    W1 -- "fixes committed" --> R1
-    W1 -- clean --> M["Merge the base branch"]
-    W1 -- "findings open or walk not run" --> S
-    M -- "touched files the PR also changes" --> R1
-    M --> C1["Closing review by core:closing-reviewer"]
-    C1 --> V1{"Verdict"}
-    V1 -- ready --> F["Final comment, then gh pr ready"]
-    V1 -- "not ready" --> X["One fix round, then rounds, walk and base merge again"]
-    X --> C2["Second closing review"]
-    C2 --> V2{"Verdict"}
-    V2 -- ready --> F
-    V2 -- "not ready" --> S(["Stop: final comment posted, PR stays a draft"])
-
-    classDef stop stroke:#dc2626,stroke-width:2px
-    class S stop
-```
+- The review and fix rounds are capped at five fix rounds in total. A round that finds only nits moves on, and the closing review checks those fixes.
+- The UI walk runs only when the diff reaches the repo's UI paths. Fixes it commits send the loop back to a review round, and open findings or a walk that could not run stop the loop.
+- A base merge that touches files the pull request also changes sends the loop back to a review round.
+- Either way the loop ends with a final comment on the pull request.
 
 ## What each step does
 

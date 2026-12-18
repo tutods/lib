@@ -4,27 +4,7 @@ Releases are automatic. Conventional Commits decide the versions, Nx writes the 
 
 ## The flow
 
-```mermaid
-sequenceDiagram
-    actor You
-    participant Main as main
-    participant RPR as release-pr.yaml
-    participant Next as release/next
-    participant Rel as release.yaml
-    participant Npm as npm
-    participant GH as GitHub
-
-    You->>Main: Merge a pull request
-    Main->>RPR: Push touching packages, configs or plugins
-    RPR->>RPR: nx release --skip-publish
-    RPR->>Next: Force-push the version commit
-    RPR->>GH: Open or update the release PR
-    You->>Main: Merge the release PR
-    Main->>Rel: Pull request from release/next closed as merged
-    Rel->>Npm: Build, publish with provenance, set latest
-    Rel->>GH: Push version tags
-    Rel->>GH: Create one GitHub release
-```
+![A push to main runs release-pr.yaml, which runs nx release, force-pushes release/next and opens the release PR. Merging it runs release.yaml, which publishes to npm, pushes version tags and creates one GitHub release](./diagrams/release-flow.svg)
 
 ## Step 1: the release pull request
 
@@ -44,15 +24,7 @@ Before you merge, check that the version bumps match what you expect and that th
 
 `.github/workflows/release.yaml` runs when a pull request from `release/next` is merged into `main`, and on manual dispatch. Every job checks out the merge commit of the release pull request, so a commit that lands on `main` during the run is neither published nor tagged.
 
-```mermaid
-flowchart LR
-    A["build-and-publish"] -- success --> B["tag"]
-    B -- success --> C["github-releases"]
-    A -- failure --> X(["No tags, no release"])
-
-    classDef stop stroke:#dc2626,stroke-width:2px
-    class X stop
-```
+![build-and-publish runs first, tag runs only when it succeeds, and github-releases runs only after tag. A failed publish leaves no tags and no release](./diagrams/release-jobs.svg)
 
 | Job                 | What it does                                                                                                                                                                                                                    |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
