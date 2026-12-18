@@ -1,3 +1,13 @@
+## 0.15.19 (2026-12-18)
+
+### 🩹 Fixes
+
+- **biome-config:** align strict.json schema with Biome 2.6.11 ([82e084d946](https://github.com/tutods/lib/commit/82e084d946))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.15.18 (2026-12-18)
 
 This was a version bump only for @tutods/biome-config to align it with other projects, there were no code changes.

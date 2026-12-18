@@ -1,3 +1,13 @@
+## 0.0.22 (2026-12-18)
+
+### 🩹 Fixes
+
+- **renovate-config:** keep every biome-config schema in sync ([5047168d9e](https://github.com/tutods/lib/commit/5047168d9e))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.0.21 (2026-12-18)
 
 ### 📖 Documentation
