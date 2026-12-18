@@ -81,8 +81,10 @@ Plugins are private packages that never reach npm, and they still get versions a
 
 - `release.projects` in `nx.json` lists `plugins/*`, because Nx skips private projects unless they are listed.
 - The version lands in `plugins/<name>/package.json` and is synced into `plugin.json`, which is the version consumers see.
-- The publish and dist-tag loops read only `packages/*` and `configs/*`.
-- The tag loop includes `plugins/*`, because the tag anchors the next release.
+- The publish and dist-tag loops read only `packages/*` and `configs/*`, and skip a private package.
+- The tag loop tags every project, private or not, because the tag anchors the next release.
+
+`configs/renovate-config` is private too: consumers extend the preset from GitHub, so it is versioned and tagged but never published.
 
 ## Running it by hand
 
