@@ -41,12 +41,13 @@
   "scripts": {
     "dev": "rslib build --watch",
     "build": "rslib build",
-    "test": "vitest run"
+    "test": "tsc --noEmit -p tests && vitest run"
   },
   "devDependencies": {
     "@rsbuild/plugin-react": "^2.1.1",
     "@rslib/core": "^1.1.2",
     "@tutods/typescript-config": "^0.7.8",
+    "@types/react-dom": "^19.3.0",
     "react-dom": ">=19.2.0",
     "vitest": "^5.1.2"
   },

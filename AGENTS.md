@@ -44,7 +44,7 @@ Plugin checks: `claude plugin validate . --strict` (marketplace) and `claude plu
 
 Evals run locally only, never in CI. When a skill with cases under `plugins/<name>/evals/` changes: `claude plugin eval ./plugins/<name> --trust-plugin --no-publish --threshold 0.8 --model sonnet --judge-model haiku`. It uses your Claude login. The sandbox installs no plugin dependencies, so a plugin that declares `dependencies` (`workflow`) does not load and its cases score 0 for the wrong reason: run those with `scripts/eval-plugin.sh <name> --threshold 0.8 --model sonnet --judge-model haiku`, which strips `dependencies` from a temporary copy.
 
-`pnpm test` runs Vitest through Nx. Tests live in `packages/<name>/tests/`, outside `src`, so Rslib emits no d.ts for them. Render components with `renderToStaticMarkup` from `react-dom/server`: no DOM environment is installed. `pnpm knip` must stay clean, CI runs it.
+`pnpm test` type-checks the tests and runs Vitest through Nx. Tests live in `packages/<name>/tests/`, outside `src`, so Rslib emits no d.ts for them. Test conventions: every `describe` title opens with one `#` per nesting level (`# Show`, then `## when the condition is truthy`), every `it` title opens with `should`, and a test imports the file under test through the `~/` alias (`~/components/show`), never the barrel. Render components with `renderToStaticMarkup` from `react-dom/server`: no DOM environment is installed. `pnpm knip` must stay clean, CI runs it.
 
 There is no `typecheck` script. Type errors surface via `pnpm build` (Rslib emits d.ts). If you need a standalone type check, run `pnpm exec tsc --noEmit -p packages/components/tsconfig.json`.
 
