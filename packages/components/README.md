@@ -42,7 +42,7 @@ yarn add @tutods/components
 This package requires React 19.2.0 or higher:
 
 ```bash
-pnpm add react react-dom
+pnpm add react
 ```
 
 ## 📚 Usage
@@ -118,7 +118,6 @@ pnpm --filter @tutods/components dev
 ## 📋 Requirements
 
 - **React**: >=19.2.0
-- **React DOM**: >=19.2.0
 - **TypeScript**: >=5.0.0
 
 ## 🤝 Contributing
