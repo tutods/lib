@@ -76,7 +76,7 @@ Before you open one:
 - React stays in `peerDependencies`, and any new runtime dependency is called out in the description.
 - `git status` shows only the files the change needs.
 
-The `Code Check` workflow builds the packages and runs Biome. When Biome can fix something, the workflow commits the fix to your branch as `fix(lint): auto-fix linting errors`, so pull before you push again.
+The `Code Check` workflow builds the packages and runs Biome in check-only mode. It never commits to your branch, so run `pnpm lint:fix` locally when it fails.
 
 ## Code style
 
