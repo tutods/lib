@@ -34,6 +34,9 @@ jobs:
   # git tags pointing at versions that don't exist in the registry.
   #
   # Downstream jobs are skipped automatically when this job is skipped or fails.
+  #
+  # Every job checks out the release PR's merge commit, not the tip of main, so a
+  # commit merged while the release runs is neither published nor tagged.
   build-and-publish:
     name: Build and Publish
     runs-on: ubuntu-latest
@@ -49,7 +52,7 @@ jobs:
       - name: 📥 Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          ref: ${{ github.event.pull_request.base.ref || github.ref }}
+          ref: ${{ github.event.pull_request.merge_commit_sha || github.ref }}
           fetch-depth: 1
 
       - name: 💾 Cache git objects
@@ -164,7 +167,7 @@ jobs:
       - name: 📥 Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          ref: ${{ github.event.pull_request.base.ref || github.ref }}
+          ref: ${{ github.event.pull_request.merge_commit_sha || github.ref }}
           fetch-depth: 0
 
       - name: 💾 Cache git objects
@@ -218,7 +221,7 @@ jobs:
       - name: 📥 Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          ref: ${{ github.event.pull_request.base.ref || github.ref }}
+          ref: ${{ github.event.pull_request.merge_commit_sha || github.ref }}
           # The script finds the release commit by message and diffs it against its parent.
           fetch-depth: 0
 
