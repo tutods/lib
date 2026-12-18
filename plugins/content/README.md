@@ -1,6 +1,6 @@
 # content
 
-Writing rules for copy the public reads: European Portuguese, short copy, short video and a fact check before publishing.
+Writing rules for copy the public reads: European Portuguese, articles, short copy, short video and a fact check before publishing.
 
 ```bash
 /plugin install content@tutods
@@ -14,16 +14,25 @@ Writing rules for copy the public reads: European Portuguese, short copy, short 
 | `short-copy` | Drafting or fixing on-screen video text, hooks, titles, social captions, video descriptions, pinned comments and calls to action, so they sound like a person said them. Not for articles, documentation or interface labels |
 | `short-video` | Planning, building or revising a short vertical video about a product, a comparison or a buying decision, from facts and approved copy to a checked render. Works with any renderer. Not for editing filmed footage |
 | `claims-check` | Writing, updating or reviewing copy that states prices, licence terms, limits, versions, dates, compatibility or security facts. Checks each claim against official sources. Not for grammar or style |
+| `article` | Planning, writing, updating or reviewing an article, review, guide, tutorial, news post or notice: title, summary, headings, lists, links, alt text and paid link disclosure. Not for short copy or grammar |
 
 ## How they combine
 
 ![short-video runs claims-check, then short-copy, and ends in a checked render. pt-pt applies when the text is Portuguese](../../docs/diagrams/content-flow.svg)
 
-`short-video` is the only skill that calls the others. Each one also works alone.
+`short-video` runs `claims-check` and `short-copy` in order. `article` points to `claims-check` for its facts and to `pt-pt` for Portuguese. Each one also works alone.
+
+## What a project still decides
+
+The skills hold what is true for every site. A project's own guide keeps only its choices, and wins where it states one:
+
+- the form of address: formal with no pronoun, or `tu`. `pt-pt` reads the English words from it: formal copy writes *descarregar* and *palavra-passe*, an informal `tu` brand may write *download* and *password*. The three lists are in `pt-pt/references/loanwords.md`;
+- *Email* or *E-mail*;
+- its own terminology table and brand voice.
 
 ## The pt-BR scanner
 
-`pt-pt` ships a script that lists candidate Brazilian words and the Brazilian progressive (*estar*, *ficar*, *andar* or *continuar* plus a gerund) before the manual read:
+`pt-pt` ships a script that lists candidate Brazilian words and the Brazilian progressive (*estar*, *ficar*, *andar* or *continuar* plus a gerund), plus brochure and urgency phrases, before the manual read:
 
 ```bash
 python3 -I plugins/content/skills/pt-pt/scripts/ptbr-scan.py <files>

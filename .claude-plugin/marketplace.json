@@ -9,7 +9,7 @@
     {
       "name": "content",
       "source": "./plugins/content",
-      "description": "Writing rules for public copy: pt-PT, short copy, short video and claims check"
+      "description": "Writing rules for public copy: pt-PT, articles, short copy, short video and claims check"
     },
     {
       "name": "core",

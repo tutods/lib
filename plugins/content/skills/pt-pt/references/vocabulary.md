@@ -2,6 +2,8 @@
 
 Load when a word is in doubt. Where pt-PT accepts two words, the first is the safer choice. When a term still is not here, check Priberam (dicionario.priberam.org) or Infopédia, which mark Brazilian uses as [Brasil], or Ciberdúvidas for usage questions.
 
+This file separates pt-PT from pt-BR. Whether an English word such as *download*, *password* or *backup* may stay depends on the register: see [loanwords.md](loanwords.md).
+
 ## Contents
 
 - Web, software, UI
@@ -44,7 +46,7 @@ Load when a word is in doubt. Where pt-PT accepts two words, the first is the sa
 | USB stick | pen, pen USB | pen drive |
 | selfie stick | selfie stick | pau de selfie |
 | operating system | sistema operativo | sistema operacional |
-| backup | cópia de segurança | backup |
+| backup | cópia de segurança | becape |
 | spreadsheet | folha de cálculo | planilha |
 | camera | câmara | câmera |
 | headphones | auscultadores, auriculares | fones |

@@ -23,6 +23,7 @@ When the sources are out of reach, ask the person for their texts and facts, and
 - **One idea per line**, and every line has to be true and clear on its own. Name the thing: "Experimenta-os na loja" could be about shoes. A pronoun works only when the title right above names it.
 - **No label, colon, answer.** "Bateria: 30 horas" is a table cell. Write "Aguentam 30 horas sem carregar".
 - **A vague strength word gives no use or number.** Replace it with the use or the number.
+- **Urgency and vague time are not information.** "Aproveita já", "Não percas" and "Em breve" give way to the date, the price or the number left: "Até domingo, 14 de junho".
 
 Short does not mean clipped. If a sentence needs its article or its verb to sound natural, keep it.
 
