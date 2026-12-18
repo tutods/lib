@@ -1,3 +1,13 @@
+## 0.0.23 (2026-12-18)
+
+### 🏡 Chore
+
+- **renovate-config:** stop publishing the preset to npm ([f81a38dc39](https://github.com/tutods/lib/commit/f81a38dc39))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.0.22 (2026-12-18)
 
 ### 🩹 Fixes
