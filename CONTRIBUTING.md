@@ -1,350 +1,132 @@
-# Contributing to TutoDS Lib
+# Contributing
 
-Thank you for your interest in contributing to this monorepo! This document provides guidelines and instructions for contributing.
+Every command on this page exists in the repo today. If one fails, the page is wrong: open an issue.
 
-## 📋 Table of Contents
+## Setup
 
-- [Code of Conduct](#code-of-conduct)
-- [Getting Started](#getting-started)
-- [Development Workflow](#development-workflow)
-- [Commit Message Conventions](#commit-message-conventions)
-- [Pull Request Guidelines](#pull-request-guidelines)
-- [Coding Standards](#coding-standards)
-- [Testing](#testing)
-- [Release Process](#release-process)
-
-## 🤝 Code of Conduct
-
-This project adheres to a code of conduct. By participating, you are expected to uphold this code. Please report unacceptable behavior to [daniel.sousa.tutods@gmail.com](mailto:daniel.sousa.tutods@gmail.com).
-
-## 🚀 Getting Started
-
-### Prerequisites
-
-- **Node.js**: v20 or higher
-- **pnpm**: Latest version (recommended) or npm/yarn
-- **Git**: Latest version
-
-### Setup
-
-1. **Fork and clone the repository**
+You need Node at the version in `.nvmrc`, pnpm at the version pinned in `packageManager` (Corepack picks it up), and `jq` for the plugin hook tests.
 
 ```bash
-git clone https://github.com/your-username/lib.git
+git clone https://github.com/tutods/lib.git
 cd lib
-```
-
-2. **Install dependencies**
-
-```bash
 pnpm install
-```
-
-3. **Build all packages**
-
-```bash
 pnpm build
 ```
 
-## 👨‍💻 Development Workflow
+`pnpm install` also installs the git hooks through lefthook. pnpm is the only supported package manager.
 
-### Branch Naming
+## The path of a change
 
-Use descriptive branch names:
-
-- `feature/` - New features
-- `fix/` - Bug fixes
-- `docs/` - Documentation changes
-- `refactor/` - Code refactoring
-- `test/` - Adding or updating tests
-- `chore/` - Maintenance tasks
-
-Examples:
-
-```bash
-feature/button-component
-fix/input-validation
-docs/update-readme
-refactor/optimize-build
+```mermaid
+flowchart LR
+    A["Branch from main"] --> B["Change and build"]
+    B --> C["Commit<br/>lefthook: Biome and commitlint"]
+    C --> D["Pull request<br/>Conventional Commit title"]
+    D --> E["CI: build, Biome,<br/>title check, plugin checks"]
+    E --> F["Merge to main"]
+    F --> G["Release PR opens by itself"]
 ```
 
-### Making Changes
+## Commands
 
-1. **Create a new branch**
+| Command                                                       | What it does                                                 |
+| ------------------------------------------------------------- | ------------------------------------------------------------ |
+| `pnpm build`                                                  | Builds every package through Nx. This is also the type check |
+| `pnpm lint`                                                   | `biome check .`                                              |
+| `pnpm lint:fix`                                               | Biome with `--write`                                         |
+| `pnpm knip`                                                   | Finds unused files, exports and dependencies                 |
+| `pnpm --filter @tutods/components dev`                        | Rslib watch mode for the components package                  |
+| `pnpm exec tsc --noEmit -p packages/components/tsconfig.json` | Standalone type check                                        |
 
-```bash
-git checkout -b feature/your-feature-name
-```
+There is no `test` script. Type errors surface in `pnpm build`, and the plugins have their own checks below.
 
-2. **Make your changes**
+## Branches
 
-3. **Lint and format your code**
+Name the branch by the kind of change: `feature/<name>`, `fix/<name>`, `docs/<name>`, `refactor/<name>`, `test/<name>` or `chore/<name>`, in kebab case. The issue number stays out of the name.
 
-```bash
-pnpm lint:fix
-```
+## Commits and pull request titles
 
-4. **Commit your changes** (using Commitizen)
-
-```bash
-pnpm commit
-```
-
-Follow the [Commit Message Conventions](#commit-message-conventions) below.
-
-5. **Push to your fork**
-
-```bash
-git push origin feature/your-feature-name
-```
-
-6. **Create a Pull Request**
-
-See [Pull Request Guidelines](#pull-request-guidelines).
-
-## 📝 Commit Message Conventions
-
-We use **Conventional Commits** to automate versioning and changelog generation.
-
-### Format
+Commits and pull request titles follow [Conventional Commits](https://www.conventionalcommits.org):
 
 ```
 <type>(<scope>): <description>
-
-[optional body]
-
-[optional footer]
 ```
 
-### Types
+commitlint checks every commit message locally, and the `Conventional Commit (PR title)` workflow checks the pull request title and labels the pull request by type.
 
-- **`feat`**: New feature
-- **`fix`**: Bug fix
-- **`docs`**: Documentation changes
-- **`style`**: Code style changes (formatting, etc.)
-- **`refactor`**: Code refactoring
-- **`test`**: Adding or updating tests
-- **`chore`**: Maintenance tasks
-- **`ci`**: CI/CD changes
-- **`perf`**: Performance improvements
-- **`revert`**: Revert a previous commit
+The type is a release decision, because it picks the version that ships:
 
-### Scopes
+| Type                                                                 | Version bump                                  |
+| -------------------------------------------------------------------- | --------------------------------------------- |
+| `feat`                                                               | Minor, or patch while the package is on `0.x` |
+| `fix`, `docs`, `refactor`, `style`, `build`, `ci`, `chore`, `revert` | Patch                                         |
+| `test`                                                               | None                                          |
 
-Common scopes include:
+Use the package or plugin as the scope: `components`, `biome-config`, `typescript-config`, `renovate-config`, `core`, `react` and so on.
 
-- `components` - React components
-- `biome-config` - Biome configuration
-- `typescript-config` - TypeScript configuration
-- `ci` - CI/CD workflows
-- `docs` - Documentation
+```
+feat(components): add a Switch component
+fix(biome-config): stop sorting Tailwind classes inside cva
+docs(core): explain the merge gate
+```
 
-### Examples
+## Pull requests
+
+Before you open one:
+
+- `pnpm build` and `pnpm lint` pass.
+- A new or changed component is re-exported from `packages/components/src/components/index.ts`. A component outside that chain is not published.
+- Every public component has JSDoc with at least one `@example`.
+- React stays in `peerDependencies`, and any new runtime dependency is called out in the description.
+- `git status` shows only the files the change needs.
+
+The `Code Check` workflow builds the packages and runs Biome. When Biome can fix something, the workflow commits the fix to your branch as `fix(lint): auto-fix linting errors`, so pull before you push again.
+
+## Code style
+
+Biome owns formatting: two spaces, single quotes, semicolons. Do not format by hand. The rest:
+
+- Named exports only, no default exports in package source.
+- One folder per component with `index.tsx` and `types.ts`, or a single file for a simple one.
+- Components stay generic and dependency-free: no CSS framework, no runtime dependency unless there is no other way.
+- Config packages are plain JSON with a `package.json` and no build step.
+
+## Working on plugins
+
+A plugin lives in `plugins/<name>/` with `.claude-plugin/plugin.json`, its `skills/`, optional `agents/` and `hooks/`, and a private `package.json` that holds the version. Register a new plugin in `.claude-plugin/marketplace.json`.
+
+| Check                                | Command                                                                     |
+| ------------------------------------ | --------------------------------------------------------------------------- |
+| Marketplace is valid                 | `claude plugin validate . --strict`                                         |
+| One plugin is valid                  | `claude plugin validate ./plugins/<name> --strict`                          |
+| Hook scripts behave                  | `bash scripts/test-core-hooks.sh`, and the `content` and `payload` siblings |
+| `plugin.json` matches `package.json` | `node scripts/sync-plugin-versions.mjs --check`                             |
+| Skills install in other agents       | `npx skills add . --list`                                                   |
+
+The `Plugins Check` workflow runs all of these on a pull request that touches `plugins/`.
+
+Evals run on your machine with your Claude login, never in CI. Run them when you change a skill that has cases under `plugins/<name>/evals/`:
 
 ```bash
-feat(components): add Button component with variants
-
-Add a new Button component with primary, secondary, and outline variants.
-Supports custom className and onClick handler.
-
-Closes #123
+claude plugin eval ./plugins/<name> --trust-plugin --no-publish --threshold 0.8 --model sonnet --judge-model haiku
 ```
+
+A plugin that declares `dependencies`, such as `workflow`, does not load in the eval sandbox. Use the wrapper for those:
 
 ```bash
-fix(biome-config): resolve Tailwind CSS sorting conflict
-
-Update tailwind.json to properly handle Tailwind utility class sorting
-when used with clsx and cva.
+scripts/eval-plugin.sh workflow --threshold 0.8 --model sonnet --judge-model haiku
 ```
 
-```bash
-docs: update contributing guide with new workflow
+Two rules keep the plugins usable everywhere. A `SKILL.md` uses only the portable frontmatter fields (`name`, `description`, `license`, `metadata`, `compatibility`), so other agents can install it. And this repo is public: no client, project or brand detail goes into a plugin.
 
-Add detailed instructions for the PR review process and
-automated release workflow.
-```
+## Releases
 
-### Using Commitizen
+You never bump a version or write a changelog by hand. Merging to `main` opens a release pull request, and merging that one publishes. [docs/RELEASE.md](docs/RELEASE.md) has the whole flow, and [docs/ADDING_PACKAGES.md](docs/ADDING_PACKAGES.md) covers a brand-new package.
 
-We provide a CLI tool to help you write proper commit messages:
+## Help
 
-```bash
-pnpm commit
-```
+Open a [GitHub issue](https://github.com/tutods/lib/issues).
 
-Follow the interactive prompts to create your commit message.
+## License
 
-## 📎 Pull Request Guidelines
-
-### Before Creating a PR
-
-- [ ] Code follows the project's coding standards
-- [ ] Code is properly linted (`pnpm lint:fix`)
-- [ ] Commit messages follow conventional commits
-- [ ] Tests pass (if applicable)
-- [ ] Documentation is updated (if needed)
-
-### PR Title
-
-Use the same format as commit messages:
-
-```
-feat(components): add Button component
-fix(biome-config): resolve Tailwind sorting
-docs: update README with new examples
-```
-
-### PR Description
-
-Include:
-
-1. **What** - Brief description of changes
-2. **Why** - Reason for the change
-3. **How** - Implementation approach (if complex)
-4. **Related issues** - Link to related issues
-5. **Screenshots** - For UI changes (if applicable)
-
-### Template
-
-```markdown
-## What
-
-Brief description of what this PR does.
-
-## Why
-
-Reason for these changes.
-
-## How
-
-Technical approach (if needed).
-
-## Related
-
-- Closes #123
-- Related to #456
-
-## Checklist
-
-- [ ] Code follows project standards
-- [ ] Tests pass
-- [ ] Documentation updated
-```
-
-## 🎨 Coding Standards
-
-### Biome Configuration
-
-This project uses **Biome** for linting and formatting. Configuration is provided by `@tutods/biome-config`.
-
-**Run linter:**
-
-```bash
-pnpm lint
-```
-
-**Auto-fix issues:**
-
-```bash
-pnpm lint:fix
-```
-
-### Code Style
-
-- **Indentation**: 2 spaces
-- **Quotes**: Single quotes
-- **Semicolons**: Required
-- **Trailing commas**: Enabled
-- **Line width**: 120 characters
-- **File naming**: `kebab-case.ts` or `kebab-case.tsx`
-
-### TypeScript Guidelines
-
-- **Strict mode**: Always use strict TypeScript
-- **No implicit any**: Avoid `any` type
-- **Return types**: Explicit return types for functions
-- **Interfaces vs Types**: Use `interface` for object shapes, `type` for unions/intersections
-
-### React Guidelines
-
-- **Functional components**: Only use functional components with hooks
-- **Props interfaces**: Define props with TypeScript interfaces
-- **Default exports**: Avoid; use named exports
-- **Component naming**: PascalCase for components
-- **File organization**: Co-locate styles, tests, and components
-
-## 🧪 Testing
-
-### Running Tests
-
-```bash
-# Run all tests
-pnpm test
-
-# Run tests in watch mode
-pnpm test:watch
-
-# Run tests for a specific package
-pnpm test --filter @tutods/components
-```
-
-### Test Guidelines
-
-- **Unit tests**: Test individual functions and components
-- **Integration tests**: Test component interactions
-- **Coverage**: Aim for 80%+ coverage
-
-## 🚀 Release Process
-
-This project uses **automated releases** powered by:
-
-1. **Conventional Commits** - Determine version bump (major/minor/patch)
-2. **NX Release** - Generate changelogs and bump versions
-3. **GitHub Actions** - Automatically create Release PRs
-4. **npm Registry** - Publish on merge
-
-### How It Works
-
-1. **Push to main** with conventional commits
-2. **Release PR** is automatically created (`release/next` branch)
-3. **Review and merge** the Release PR
-4. **Packages are published** to npm automatically
-5. **Git tags** are created (`@tutods/package@version`)
-6. **One GitHub release** per run is created, with a changelog section per bumped package
-
-### Triggering a Release
-
-Any commit to `main` that matches these types triggers a version bump:
-
-- `feat` - Minor version bump from `1.x`; patch bump on a `0.x` version
-- `fix` - Patch version bump (0.0.x → 0.0.x+1)
-- `docs`, `refactor`, `chore`, `ci`, `style` - Patch version bump
-
-### Example
-
-```bash
-# This triggers a minor version bump
-git commit -m "feat(components): add Modal component"
-
-# This triggers a patch version bump
-git commit -m "fix(components): resolve Button onClick issue"
-
-# This triggers a patch version bump
-git commit -m "docs: update README with new examples"
-```
-
-See [`docs/RELEASE.md`](docs/RELEASE.md) for detailed release documentation.
-
-## 📧 Getting Help
-
-- **Issues**: [GitHub Issues](https://github.com/tutods/lib/issues)
-- **Discussions**: [GitHub Discussions](https://github.com/tutods/lib/discussions)
-- **Email**: [daniel.sousa.tutods@gmail.com](mailto:daniel.sousa.tutods@gmail.com)
-
-## 📄 License
-
-By contributing, you agree that your contributions will be licensed under the [MIT License](LICENSE).
-
----
-
-Thank you for contributing! 🎉
+By contributing, you agree that your contributions are licensed under the [MIT License](LICENSE).

@@ -1,190 +1,157 @@
-<!-- omit from toc -->
 # TutoDS Lib
 
 [![Stargazers][stars-shield]][stars-url] [![Forks][forks-shield]][forks-url] ![License](https://img.shields.io/github/license/tutods/lib?style=for-the-badge)
 
-<!-- omit from toc -->
-## 🔄 CI/CD Status
-
 [![Code Check][code-check-badge]](../../actions/workflows/code-check.yaml) [![Commit Lint][commit-lint-badge]](../../actions/workflows/commit-lint.yaml) [![Release PR][release-pr-badge]](../../actions/workflows/release-pr.yaml) [![Release][release-badge]](../../actions/workflows/release.yaml)
 
-> A collection of reusable packages, configurations, and components for web development projects.
+> Shared configs, React helpers and Claude Code plugins that keep every `@tutods` project set up the same way.
 
----
+One monorepo ships two kinds of things. npm packages under the `@tutods` scope carry the lint, TypeScript, Renovate and React building blocks. The `tutods` plugin marketplace carries the agent skills, review agents and safety hooks. A fix made here reaches every project that consumes it.
 
-<!-- omit from toc -->
-## Table of Contents
+## How it fits together
 
-- [📄 Goal](#-goal)
-  - [What you will find](#what-you-will-find)
-- [📦 Packages](#-packages)
-- [🛠 Development](#-development)
-  - [Getting Started](#getting-started)
-- [🔄 CI/CD](#-cicd)
-- [📥 Installation](#-installation)
-- [👥 Contributing](#-contributing)
-- [🔗 More About Me](#-more-about-me)
+```mermaid
+flowchart LR
+    subgraph repo["tutods/lib"]
+        configs["configs/<br/>Biome, TypeScript, Renovate presets"]
+        packages["packages/<br/>React components"]
+        plugins["plugins/<br/>skills, agents, hooks"]
+    end
 
-## 📄 Goal
+    npm[("npm<br/>@tutods/*")]
+    market["tutods marketplace<br/>read from GitHub"]
+    apps["Your projects"]
 
-This monorepo stores reusable packages used across my projects, including shared configs and React components. These packages keep project setup consistent and reduce repeated boilerplate.
-
-### What you will find
-
-This monorepo currently contains four publishable packages: three shared configuration packages and one React component package.
-
-[![biome][biome]][biome-package] [![typescript][typescript]][typescript-package] [![renovate][renovate-badge]][renovate-package] [![components][components]][react-package]
-
-Each package is designed to be lightweight, well-documented, and easy to integrate into your projects.
-
-## 📦 Packages
-
-To learn more about each package, read the `README.md` file inside each package folder:
-
-- [**Biome Config**](./configs/biome-config/README.md) - Comprehensive configuration for Biome linter and formatter, ensuring consistent code style across projects
-- [**TypeScript Config**](./configs/typescript-config/README.md) - TypeScript configurations for different project types with sensible defaults and strict type checking
-- [**Renovate Config**](./configs/renovate-config/README.md) - Shared Renovate preset with automerge policies, security scanning, and digest pinning
-- [**Components**](./packages/components/README.md) - Small React helper components for conditional rendering and composition
-- [**Adding Packages Guide**](./docs/ADDING_PACKAGES.md) — How to add a new publishable package to the monorepo
-
-## 🛠 Development
-
-This monorepo uses:
-
-- **Nx** for managing the monorepo
-- **pnpm** as the package manager
-- **Biome** for linting and formatting
-- **Conventional Commits** for release automation
-- **GitHub Actions** for CI/CD automation
-
-### Getting Started
-
-```bash
-# Clone the repository
-git clone https://github.com/tutods/lib.git
-cd lib
-
-# Install dependencies
-pnpm install
-
-# Build all packages
-pnpm build
-
-# Lint all files
-pnpm lint
+    configs -- "nx release" --> npm
+    packages -- "rslib build, nx release" --> npm
+    plugins -- ".claude-plugin/marketplace.json" --> market
+    npm -- "pnpm add" --> apps
+    market -- "/plugin install" --> apps
+    configs -. "github> Renovate preset" .-> apps
 ```
 
-## 🔄 CI/CD
+## What is inside
 
-This monorepo uses automated workflows for continuous integration and deployment:
+### npm packages
 
-### Workflows
+| Package                                           | Path                                                               | What it gives you                                                                                                           |
+| ------------------------------------------------- | ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
+| [`@tutods/biome-config`][biome-package]           | [configs/biome-config](./configs/biome-config/README.md)           | Biome lint and format presets for React, Next.js, NestJS, SolidJS, Tailwind CSS, Sanity and Payload, plus custom Grit rules |
+| [`@tutods/typescript-config`][typescript-package] | [configs/typescript-config](./configs/typescript-config/README.md) | Strict `tsconfig` bases for React, TanStack Start, Node.js and NestJS                                                       |
+| [`@tutods/renovate-config`][renovate-package]     | [configs/renovate-config](./configs/renovate-config/README.md)     | Renovate preset with automerge policy, security updates, digest pinning and labels                                          |
+| [`@tutods/components`][react-package]             | [packages/components](./packages/components/README.md)             | Dependency-free React helpers for conditional rendering: `Show` and `ConditionalContainer`                                  |
 
-- **Code Check** - Runs Biome linting on every pull request
-- **Commit Lint** - Validates commit messages follow conventional commits
-- **Release PR** - Automatically creates release PRs when you push to main
-- **Release** - Publishes packages to npm when release PR is merged
+### Claude Code plugins
 
-### Release Process
+| Plugin                                       | For                                                                                             |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| [`core`](./plugins/core/README.md)           | Every repo: git, code style, definition of done, security, the review loop and the safety hooks |
+| [`workflow`](./plugins/workflow/README.md)   | Issue rules and `build-issue`, which takes one issue to a ready pull request                    |
+| [`react`](./plugins/react/README.md)         | React and TypeScript, TanStack Start, and a browser UI walk                                     |
+| [`payload`](./plugins/payload/README.md)     | Payload CMS conventions and guards that keep writes local                                       |
+| [`nestjs`](./plugins/nestjs/README.md)       | NestJS and Prisma backends                                                                      |
+| [`tooling`](./plugins/tooling/README.md)     | Adopting the `@tutods` presets and the nx release flow                                          |
+| [`content`](./plugins/content/README.md)     | Writing rules for public copy, including European Portuguese                                    |
+| [`decisions`](./plugins/decisions/README.md) | An advisor council for a hard decision                                                          |
+| [`wordpress`](./plugins/wordpress/README.md) | Operating a live WordPress site through wp-admin                                                |
 
-This project uses **automated releases** powered by NX Release and Conventional Commits:
+[plugins/README.md](./plugins/README.md) has the install steps, the update policy and the full flow from a spec to a merged pull request.
 
-1. **Push to main** with conventional commits (feat, fix, docs, etc.)
-2. **Release PR** is automatically created with version bumps and changelogs
-3. **Review and merge** the release PR
-4. **Packages are published** to npm automatically
-5. **Git tags** are created (`@tutods/package@version`)
-6. **One GitHub release** per run is created, with a changelog section per bumped package
+## Quick start
 
-For detailed information, see [Release Documentation](./docs/RELEASE.md).
-
-## 📥 Installation
-
-Install the packages you need. Runtime packages go in `dependencies`; config packages usually go in `devDependencies`.
+### Use the packages
 
 ```bash
-# React components
 pnpm add @tutods/components
-
-# Shared configs
 pnpm add -D @tutods/biome-config @tutods/typescript-config
 ```
 
-The Renovate preset is best consumed directly from the repository with `github>tutods/lib//configs/renovate-config/default`; see the Renovate package README for details.
+Runtime packages go in `dependencies`, config packages in `devDependencies`. Renovate reads its preset straight from this repository, with no install:
 
-Check each package's `README` for specific installation and usage instructions.
+```json
+{
+  "extends": ["github>tutods/lib//configs/renovate-config/default"]
+}
+```
 
-### Agent plugins
+Each package README covers its own setup and options.
 
-The repo is also a Claude Code plugin marketplace named `tutods`.
+### Use the plugins
 
 ```bash
 /plugin marketplace add TutoDS/lib
 /plugin install core@tutods
 ```
 
-Plugins: `core` (every repo), `react`, `nestjs`, `payload`, `tooling`, `workflow`, `content`, `decisions`, `wordpress`. Install the ones that match the repo. [plugins/README.md](plugins/README.md) shows how they work together from a spec to a merged pull request.
+Other agents (Codex, OpenCode, Antigravity) install the skills with `npx skills add TutoDS/lib`. Agents and hooks are Claude Code only.
 
-`workflow` (issue rules, `build-issue`) builds on [Matt Pocock's skills](https://github.com/mattpocock/skills) and installs `core` with it. Add that marketplace too with `/plugin marketplace add mattpocock/skills` before installing, and in a committed `.claude/settings.json` list it under `extraKnownMarketplaces` as `"mattpocock": { "source": { "source": "github", "repo": "mattpocock/skills" } }`.
+### Work on this repo
 
-To share them with everyone who clones a repo, commit this in its `.claude/settings.json`:
-
-```json
-{
-  "extraKnownMarketplaces": {
-    "tutods": { "source": { "source": "github", "repo": "TutoDS/lib" } }
-  },
-  "enabledPlugins": { "core@tutods": true }
-}
+```bash
+git clone https://github.com/tutods/lib.git
+cd lib
+pnpm install
+pnpm build
+pnpm lint
 ```
 
-The setting enables a plugin but does not download it, so each clone still runs `claude plugin install core@tutods --scope project` once.
+Node comes from `.nvmrc` and pnpm from `packageManager` in `package.json`. [CONTRIBUTING.md](./CONTRIBUTING.md) has the full workflow.
 
-### Keeping plugins updated
+## Repository layout
 
-A third-party marketplace does not auto-update by default, so a release here reaches an installed plugin only when you run `claude plugin marketplace update tutods` and `claude plugin update <name>@tutods --scope project`. To update on its own, set `autoUpdate` on the marketplace entry in the committed settings:
-
-```json
-"tutods": { "source": { "source": "github", "repo": "TutoDS/lib" }, "autoUpdate": true }
+```
+configs/            npm config packages, plain JSON, no build step
+packages/           npm code packages, built with Rslib
+plugins/            Claude Code plugins, one folder each, never on npm
+.claude-plugin/     marketplace.json for the tutods marketplace
+scripts/            release helpers, hook tests and the eval wrapper
+docs/               release, package and label guides
+.github/            workflows, composite actions and templates
 ```
 
-After the first message of an interactive session, Claude Code waits a random delay of up to ten minutes, refreshes the marketplace and updates the installed plugins. The new version loads after `/reload-plugins` or on the next launch. It updates installed plugins only, so a fresh clone still runs the install once.
+| Tool     | Job                                                                                    |
+| -------- | -------------------------------------------------------------------------------------- |
+| Nx       | Runs and caches builds, versions and releases every project independently              |
+| pnpm     | The only package manager, with `packages/*`, `configs/*` and `plugins/*` as workspaces |
+| Rslib    | Bundles code packages as ESM with type declarations                                    |
+| Biome    | Lints and formats, using `@tutods/biome-config` from this workspace                    |
+| lefthook | Runs Biome on staged files and commitlint on the commit message                        |
 
-Every session then takes whatever this repo releases, guards included. A repo that wants to control when a release arrives pins the marketplace with `ref` instead and leaves `autoUpdate` off, since a pinned commit never changes.
+## How a change ships
 
-The hooks of `core` and `payload` read their input with `jq`. Without it every call passes unchecked, so install it first (`brew install jq`).
+```mermaid
+flowchart LR
+    A["Pull request<br/>Conventional Commit title"] --> B["Merge to main"]
+    B --> C["Release PR<br/>versions and changelogs"]
+    C --> D["Merge the release PR"]
+    D --> E["npm publish<br/>with provenance"]
+    D --> F["Git tags and<br/>one GitHub release"]
+```
 
-`claude plugin install --scope project` also rewrites the committed `.claude/settings.json`: it reorders keys and drops fields it does not know, such as a `sha` on a marketplace. Run `git diff .claude/settings.json` afterwards and revert the unrelated hunks. To pin a marketplace, add `"ref": "<full commit sha>"` to its `source` (Claude Code 2.1.324 or later); `sha` is ignored.
+The commit type decides the version, so a mislabeled commit publishes the wrong one. Plugins ride the same pipeline: they get a version and a tag, and never reach npm. [docs/RELEASE.md](./docs/RELEASE.md) explains each step.
 
-Project scope binds to the checkout path, so a separate worktree needs its own install. A headless `claude -p` run in a checkout where nobody ran the install prints `enabled in project settings but isn't installed` for each plugin. That is not an error of the plugin.
+## Documentation
 
-Skills install into other agents (Codex, OpenCode, Antigravity) with `npx skills add TutoDS/lib`, plus `npx skills add mattpocock/skills` for the skills `workflow` builds on. Agents and hooks are Claude Code only.
+| Read                                                 | When you want to                                               |
+| ---------------------------------------------------- | -------------------------------------------------------------- |
+| [CONTRIBUTING.md](./CONTRIBUTING.md)                 | Set up, branch, commit and open a pull request                 |
+| [docs/RELEASE.md](./docs/RELEASE.md)                 | Understand versioning, the release PR, publishing and recovery |
+| [docs/ADDING_PACKAGES.md](./docs/ADDING_PACKAGES.md) | Add a new npm package                                          |
+| [docs/LABELS.md](./docs/LABELS.md)                   | See which GitHub labels the automation needs                   |
+| [plugins/README.md](./plugins/README.md)             | Install, update and understand the plugins                     |
+| [AGENTS.md](./AGENTS.md)                             | Read the rules AI agents follow in this repo                   |
 
-## 👥 Contributing
+## License
 
-Contributions are welcome! If you'd like to contribute:
-
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feat/amazing-feature`)
-3. Commit your changes using Conventional Commits (`git commit -m "feat: add amazing feature"`)
-4. Push to the branch (`git push origin feat/amazing-feature`)
-5. Open a Pull Request
-
-Please make sure to update tests as appropriate and follow the existing code style.
-
-## 🔗 More About Me
+[MIT](./LICENSE) © [Daniel Sousa](https://github.com/tutods)
 
 [![GitHub][github]](https://github.com/tutods) [![linkedin][linkedin]](https://linkedin.com/in/daniel-sousa-tutods) [![twitter][twitter]](https://twitter.com/dsousa_12) [![instagram][instagram]](https://instagram.com/dsousa_12)
 
 <!-- Badges -->
-[biome]: https://img.shields.io/badge/biome%20config-000000?style=for-the-badge&logo=biome&logoColor=white
 [code-check-badge]: https://img.shields.io/github/actions/workflow/status/tutods/lib/code-check.yaml?branch=main&label=code%20check&logo=github&style=for-the-badge
 [commit-lint-badge]: https://img.shields.io/github/actions/workflow/status/tutods/lib/commit-lint.yaml?branch=main&label=commit%20lint&logo=github&style=for-the-badge
 [release-pr-badge]: https://img.shields.io/github/actions/workflow/status/tutods/lib/release-pr.yaml?branch=main&label=release%20pr&logo=github&style=for-the-badge
 [release-badge]: https://img.shields.io/github/actions/workflow/status/tutods/lib/release.yaml?branch=main&label=release&logo=github&style=for-the-badge
-[typescript]: https://img.shields.io/badge/typescript%20config-000000?style=for-the-badge&logo=typescript&logoColor=white
-[renovate-badge]: https://img.shields.io/badge/renovate%20config-000000?style=for-the-badge&logo=renovate&logoColor=white
-[components]: https://img.shields.io/badge/react%20components-000000?style=for-the-badge&logo=react&logoColor=white
 [forks-shield]: https://img.shields.io/github/forks/tutods/lib?style=for-the-badge
 [stars-shield]: https://img.shields.io/github/stars/tutods/lib?style=for-the-badge
 [instagram]: https://img.shields.io/badge/instagram-000000?style=for-the-badge&logo=instagram&logoColor=white

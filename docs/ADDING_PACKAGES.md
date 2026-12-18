@@ -116,37 +116,37 @@ git push origin @tutods/my-config@0.0.1
    - Bumps to `0.0.2`, generates a `CHANGELOG.md`
    - Pushes to `release/next` and opens a PR
 
-4. Merge the release PR → `release.yaml` publishes to npm via OIDC trusted publishing.
+4. Merge the release PR → `release.yaml` publishes to npm with provenance.
 
 ## How Autopublishing Works
 
-```
-git push (feat commit on main)
-         │
-         ▼
-release-pr.yaml ──► nx release --skip-publish
-         │                   │
-         │              bumps versions + changelogs
-         │                   │
-         │              pushes release/next
-         │              creates PR
-         │
-  [You merge the PR]
-         │
-         ▼
-release.yaml ──► npm publish (OIDC) + git tags + GitHub Releases
+```mermaid
+flowchart TD
+    A["feat commit lands on main"] --> B["release-pr.yaml<br/>nx release --skip-publish"]
+    B --> C["Versions bumped, changelogs written"]
+    C --> D["release/next pushed, release PR opened"]
+    D --> E[/"You merge the release PR"/]
+    E --> F["release.yaml"]
+    F --> G["npm publish with provenance"]
+    G --> H["Git tags"]
+    H --> I["One GitHub release"]
+
+    classDef you stroke:#d97706,stroke-width:2px
+    class E you
 ```
 
 - **Version bumps** are determined entirely by conventional commits since the last tag.
 - **Changelogs** are auto-generated from commit messages.
-- **Publishing** uses npm Trusted Publishing (OIDC) — no stored tokens.
+- **Publishing** authenticates with the `NPM_ACCESS_TOKEN` repository secret, and `id-token: write` signs the provenance attestation.
+
+[RELEASE.md](./RELEASE.md) describes every step.
 
 ## Common Pitfalls
 
-| Problem                                                   | Cause                                                                         | Fix                                                                                                 |
-| --------------------------------------------------------- | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| NX skips the package during `nx release`                  | The folder matches no glob in `release.projects` in `nx.json`                 | Put it under `packages/` or `configs/`                                                              |
-| `npm publish` fails with 404                              | npm Trusted Publishing not configured for the new package scope               | Add the GitHub repo to [npm's Trusted Publishers](https://www.npmjs.com/settings/tutods/publishers) |
-| `pnpm install` fails in CI with `ERR_PNPM_IGNORED_BUILDS` | New transitive dependencies need build script approval                        | Run `pnpm approve-builds` locally or set `allowBuilds` in `pnpm-workspace.yaml`                     |
-| `private: false` but package still won't publish          | Missing `publishConfig.access: "public"` for scoped packages                  | Add the field (Step 2)                                                                              |
-| Version goes `0.0.1` → `0.0.1` (no bump)                  | Commit type is `chore`, `docs`, `style`, or `test` — these don't bump version | Use `feat` or `fix`                                                                                 |
+| Problem                                                   | Cause                                                                                   | Fix                                                                             |
+| --------------------------------------------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| NX skips the package during `nx release`                  | The folder matches no glob in `release.projects` in `nx.json`                           | Put it under `packages/` or `configs/`                                          |
+| `npm publish` fails with 404                              | Most likely the `NPM_ACCESS_TOKEN` secret cannot publish the new package name           | Give the token write access to the `@tutods` scope, then re-run `release.yaml`  |
+| `pnpm install` fails in CI with `ERR_PNPM_IGNORED_BUILDS` | New transitive dependencies need build script approval                                  | Run `pnpm approve-builds` locally or set `allowBuilds` in `pnpm-workspace.yaml` |
+| `private: false` but package still won't publish          | Missing `publishConfig.access: "public"` for scoped packages                            | Add the field (Step 2)                                                          |
+| Version goes `0.0.1` → `0.0.1` (no bump)                  | Every commit that touched the package is a `test` commit, the one type that never bumps | Use the type that matches the change; every other type bumps at least a patch   |
