@@ -7,6 +7,9 @@
     "configs/biome-config": {
       "ignoreDependencies": ["@biomejs/biome"]
     },
-    "packages/*": {}
+    "packages/*": {},
+    "plugins/*": {
+      "entry": ["workflows/*.js", "skills/*/scripts/*.mjs"]
+    }
   }
 }

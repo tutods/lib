@@ -24,6 +24,7 @@ pnpm build
 | Command                                                       | What it does                                                 |
 | ------------------------------------------------------------- | ------------------------------------------------------------ |
 | `pnpm build`                                                  | Builds every package through Nx. This is also the type check |
+| `pnpm test`                                                   | Runs the Vitest suites through Nx                            |
 | `pnpm lint`                                                   | `biome check .`                                              |
 | `pnpm lint:fix`                                               | Biome with `--write`                                         |
 | `pnpm knip`                                                   | Finds unused files, exports and dependencies                 |
@@ -31,7 +32,7 @@ pnpm build
 | `pnpm exec tsc --noEmit -p packages/components/tsconfig.json` | Standalone type check                                        |
 | `pnpm diagrams`                                               | Regenerates every SVG in `docs/diagrams/`                    |
 
-There is no `test` script. Type errors surface in `pnpm build`, and the plugins have their own checks below.
+Tests live in `packages/<name>/tests/`. Type errors surface in `pnpm build`, and the plugins have their own checks below.
 
 The diagrams in the docs are generated. Edit the node and edge lists in `scripts/diagrams.mjs`, run the script and commit the SVGs with it. Never edit a file in `docs/diagrams/` by hand.
 

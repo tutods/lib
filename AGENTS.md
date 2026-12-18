@@ -44,7 +44,9 @@ Plugin checks: `claude plugin validate . --strict` (marketplace) and `claude plu
 
 Evals run locally only, never in CI. When a skill with cases under `plugins/<name>/evals/` changes: `claude plugin eval ./plugins/<name> --trust-plugin --no-publish --threshold 0.8 --model sonnet --judge-model haiku`. It uses your Claude login. The sandbox installs no plugin dependencies, so a plugin that declares `dependencies` (`workflow`) does not load and its cases score 0 for the wrong reason: run those with `scripts/eval-plugin.sh <name> --threshold 0.8 --model sonnet --judge-model haiku`, which strips `dependencies` from a temporary copy.
 
-There is no `test` or `typecheck` script. Type errors surface via `pnpm build` (Rslib emits d.ts). If you need a standalone type check, run `pnpm exec tsc --noEmit -p packages/components/tsconfig.json`.
+`pnpm test` type-checks the tests and runs Vitest through Nx. Tests live in `packages/<name>/tests/`, outside `src`, so Rslib emits no d.ts for them. Test conventions: every `describe` title opens with one `#` per nesting level (`# Show`, then `## when the condition is truthy`), every `it` title opens with `should`, and a test imports the file under test through the `~/` alias (`~/components/show`), never the barrel. Render components with `renderToStaticMarkup` from `react-dom/server`: no DOM environment is installed. `pnpm knip` must stay clean, CI runs it.
+
+There is no `typecheck` script. Type errors surface via `pnpm build` (Rslib emits d.ts). If you need a standalone type check, run `pnpm exec tsc --noEmit -p packages/components/tsconfig.json`.
 
 ## Conventions
 
@@ -63,6 +65,7 @@ There is no `test` or `typecheck` script. Type errors surface via `pnpm build` (
 
 - [ ] `pnpm build` succeeds from root (this is also the type check)
 - [ ] `pnpm lint` clean
+- [ ] `pnpm test` and `pnpm knip` pass
 - [ ] New/changed components exported through `src/components/index.ts`
 - [ ] JSDoc + `@example` present on any new public component
 - [ ] React stayed in `peerDependencies`; no new runtime deps without flagging
@@ -124,5 +127,5 @@ Plugins ride the same pipeline without touching npm: `nx.json` `release.projects
 ## Review
 
 - Base: `main`
-- Gate: `pnpm build && pnpm lint`
-- CI: `pnpm build && pnpm lint:ci && node scripts/sync-plugin-versions.mjs --check && claude plugin validate . --strict && bash scripts/test-core-hooks.sh`
+- Gate: `pnpm build && pnpm test && pnpm knip && pnpm lint`
+- CI: `pnpm build && pnpm test && pnpm knip && pnpm lint:ci && node scripts/sync-plugin-versions.mjs --check && claude plugin validate . --strict && bash scripts/test-core-hooks.sh`

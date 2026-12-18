@@ -25,6 +25,12 @@ jobs:
       - name: 📦 Build packages
         run: pnpm build
 
+      - name: 🧪 Run tests
+        run: pnpm test
+
+      - name: ✂️ Find unused code
+        run: pnpm knip
+
   lint:
     name: 💅 Biome
     runs-on: ubuntu-latest
