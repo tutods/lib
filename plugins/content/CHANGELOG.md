@@ -1,3 +1,13 @@
+## 0.1.12 (2026-12-18)
+
+### 📖 Documentation
+
+- **content:** add the email label rule to the 0.1.11 changelog ([7a473ff456](https://github.com/tutods/lib/commit/7a473ff456))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.1.11 (2026-12-17)
 
 ### 🩹 Fixes
