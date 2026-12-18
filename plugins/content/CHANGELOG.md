@@ -1,5 +1,9 @@
 ## 0.1.11 (2026-12-17)
 
+### 🩹 Fixes
+
+- **content:** label email addresses Email in pt-PT ([31caf00aa4](https://github.com/tutods/lib/commit/31caf00aa4))
+
 ### 📖 Documentation
 
 - **content:** prefer é suficiente over chega, basta and serve in pt-PT copy ([c5221fbf0e](https://github.com/tutods/lib/commit/c5221fbf0e))
