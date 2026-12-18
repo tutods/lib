@@ -15,7 +15,7 @@
     "test": "nx run-many -t test",
     "release": "nx release",
     "knip": "knip",
-    "publint": "publint packages/components",
+    "publint": "publint packages/components && publint packages/hooks && publint packages/utils",
     "diagrams": "node scripts/diagrams.mjs",
     "lint": "biome check .",
     "lint:fix": "biome check --no-errors-on-unmatched --write .",

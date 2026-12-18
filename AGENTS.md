@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Personal open-source monorepo for publishable npm packages under the `@tutods` scope. Currently ships `@tutods/components` (generic React components) plus shared configs (`biome-config`, `typescript-config`, `renovate-config`). Consumers are external projects — everything in `packages/` is public API; breaking changes matter.
+Personal open-source monorepo for publishable npm packages under the `@tutods` scope. Currently ships `@tutods/components` (generic React components), `@tutods/hooks` (React hooks) and `@tutods/utils` (plain TypeScript helpers, no React) plus shared configs (`biome-config`, `typescript-config`, `renovate-config`). Consumers are external projects — everything in `packages/` is public API; breaking changes matter.
 
 It also hosts the `tutods` Claude Code plugin marketplace (`plugins/`): shared skills, agents and hooks that the sibling repos enable instead of keeping their own copies. Skills are portable through `npx skills add TutoDS/lib`; agents and hooks are Claude Code only.
 
@@ -22,6 +22,8 @@ Layout:
 
 ```
 packages/components/   @tutods/components — published package
+packages/hooks/        @tutods/hooks — published package, one hook per file in src/
+packages/utils/        @tutods/utils — published package, one function per file in src/
 configs/               @tutods/{biome,typescript,renovate}-config — published configs
 plugins/<name>/        Claude Code plugin (skills/, agents/, hooks/, .claude-plugin/plugin.json) — never on npm
 .claude-plugin/        marketplace.json for the `tutods` marketplace
@@ -44,7 +46,7 @@ Plugin checks: `claude plugin validate . --strict` (marketplace) and `claude plu
 
 Evals run locally only, never in CI. When a skill with cases under `plugins/<name>/evals/` changes: `claude plugin eval ./plugins/<name> --trust-plugin --no-publish --threshold 0.8 --model sonnet --judge-model haiku`. It uses your Claude login. The sandbox installs no plugin dependencies, so a plugin that declares `dependencies` (`workflow`) does not load and its cases score 0 for the wrong reason: run those with `scripts/eval-plugin.sh <name> --threshold 0.8 --model sonnet --judge-model haiku`, which strips `dependencies` from a temporary copy.
 
-`pnpm test` type-checks the tests and runs Vitest through Nx. Tests live in `packages/<name>/tests/`, outside `src`, so Rslib emits no d.ts for them. Test conventions: every `describe` title opens with one `#` per nesting level (`# Show`, then `## when the condition is truthy`), every `it` title opens with `should`, and a test imports the file under test through the `~/` alias (`~/components/show`), never the barrel. Render components with `renderToStaticMarkup` from `react-dom/server`: no DOM environment is installed. `pnpm knip` must stay clean, CI runs it.
+`pnpm test` type-checks the tests and runs Vitest through Nx. Tests live in `packages/<name>/tests/`, outside `src`, so Rslib emits no d.ts for them. Test conventions: every `describe` title opens with one `#` per nesting level (`# Show`, then `## when the condition is truthy`), every `it` title opens with `should`, and a test imports the file under test through the `~/` alias (`~/components/show`), never the barrel. Render components with `renderToStaticMarkup` from `react-dom/server`: `packages/components` has no DOM environment. `packages/hooks` runs in `happy-dom` and tests through `renderHook` from `@testing-library/react`, with `matchMedia` and `IntersectionObserver` stubbed per test. `pnpm knip` must stay clean, CI runs it.
 
 There is no `typecheck` script. Type errors surface via `pnpm build` (Rslib emits d.ts). If you need a standalone type check, run `pnpm exec tsc --noEmit -p packages/components/tsconfig.json`.
 
