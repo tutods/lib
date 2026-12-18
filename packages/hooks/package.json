@@ -1,0 +1,59 @@
+{
+  "name": "@tutods/hooks",
+  "version": "0.0.1",
+  "description": "Dependency-free React hooks for media queries, debounced inputs and scroll reveal",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "author": {
+    "name": "Daniel Sousa @TutoDS",
+    "url": "https://github.com/tutods"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+ssh://git@github.com/tutods/lib.git",
+    "directory": "packages/hooks"
+  },
+  "homepage": "https://github.com/tutods/lib/blob/main/packages/hooks/README.md",
+  "type": "module",
+  "sideEffects": false,
+  "keywords": [
+    "react",
+    "hooks",
+    "typescript",
+    "media-query",
+    "debounce"
+  ],
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    }
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "module": "./dist/index.js",
+  "scripts": {
+    "dev": "rslib build --watch",
+    "build": "rslib build",
+    "test": "tsc --noEmit -p tests && vitest run"
+  },
+  "devDependencies": {
+    "@rslib/core": "^1.1.2",
+    "@testing-library/react": "^16.3.3",
+    "@tutods/typescript-config": "^0.7.8",
+    "@types/react-dom": "^19.3.0",
+    "happy-dom": "^21.0.4",
+    "react-dom": ">=19.2.0",
+    "vitest": "^5.1.2"
+  },
+  "peerDependencies": {
+    "react": ">=19.2.0"
+  }
+}

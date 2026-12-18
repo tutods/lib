@@ -22,6 +22,8 @@ One monorepo ships two kinds of things. npm packages under the `@tutods` scope c
 | [`@tutods/typescript-config`][typescript-package] | [configs/typescript-config](./configs/typescript-config/README.md) | Strict `tsconfig` bases for React, TanStack Start, Node.js and NestJS                                                       |
 | [`@tutods/renovate-config`][renovate-package]     | [configs/renovate-config](./configs/renovate-config/README.md)     | Renovate preset with automerge policy, security updates, digest pinning and labels                                          |
 | [`@tutods/components`][react-package]             | [packages/components](./packages/components/README.md)             | Dependency-free React helpers for conditional rendering: `Show` and `ConditionalContainer`                                  |
+| [`@tutods/hooks`][hooks-package]                  | [packages/hooks](./packages/hooks/README.md)                       | Dependency-free React hooks: `useMediaQuery`, `useDebouncedInput` and `useScrollReveal`                                     |
+| [`@tutods/utils`][utils-package]                  | [packages/utils](./packages/utils/README.md)                       | Dependency-free TypeScript helpers for text, pagination and formatting                                                      |
 
 ### Claude Code plugins
 
@@ -139,5 +141,7 @@ The commit type decides the version, so a mislabeled commit publishes the wrong 
 [typescript-package]: https://www.npmjs.com/package/@tutods/typescript-config
 [renovate-package]: https://www.npmjs.com/package/@tutods/renovate-config
 [react-package]: https://www.npmjs.com/package/@tutods/components
+[hooks-package]: https://www.npmjs.com/package/@tutods/hooks
+[utils-package]: https://www.npmjs.com/package/@tutods/utils
 [forks-url]: https://github.com/tutods/lib/network/members
 [stars-url]: https://github.com/tutods/lib/stargazers
