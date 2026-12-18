@@ -1,2 +1,2 @@
-export * from './conditional-contianer';
+export * from './conditional-container';
 export * from './show';

@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
-import { ConditionalContainer } from '~/components/conditional-contianer';
+import { ConditionalContainer } from '~/components/conditional-container';
 
 function Badge({ children, tone }: { children?: ReactNode; tone: string }) {
   return <span data-tone={tone}>{children}</span>;

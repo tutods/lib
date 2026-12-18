@@ -17,6 +17,7 @@
   },
   "homepage": "https://github.com/tutods/lib/blob/main/packages/components/README.md",
   "type": "module",
+  "sideEffects": false,
   "keywords": [
     "react",
     "components",
@@ -52,7 +53,6 @@
     "vitest": "^5.1.2"
   },
   "peerDependencies": {
-    "react": ">=19.2.0",
-    "react-dom": ">=19.2.0"
+    "react": ">=19.2.0"
   }
 }
