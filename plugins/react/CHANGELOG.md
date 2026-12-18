@@ -1,3 +1,13 @@
+## 0.1.21 (2026-12-18)
+
+### 🚀 Features
+
+- **react:** add test title and import conventions to react-testing ([e80547a026](https://github.com/tutods/lib/commit/e80547a026))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.1.20 (2026-12-18)
 
 This was a version bump only for @tutods/plugin-react to align it with other projects, there were no code changes.

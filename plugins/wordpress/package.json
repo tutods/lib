@@ -1,6 +1,6 @@
 {
   "name": "@tutods/plugin-wordpress",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "private": true,
   "description": "Version anchor for the wordpress plugin; plugin.json is synced from this file",
   "license": "MIT",
