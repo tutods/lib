@@ -32,3 +32,6 @@ Thumbs.db
 .claude/worktrees
 .claude/settings.local.json
 plugins/*/evals/results/
+
+# graphify
+graphify-out/
