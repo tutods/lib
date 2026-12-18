@@ -11,3 +11,17 @@ commit-msg:
   commands:
     commitlint:
       run: npx --no -- commitlint --edit $1
+
+# Refreshes a local graphify graph in the background; a no-op without graphify or an existing graph.
+post-commit: &graphify
+  commands:
+    graphify:
+      run: |
+        # Ignore HUP, or the background update dies when lefthook closes its pty.
+        trap '' HUP
+        command -v graphify >/dev/null 2>&1 && [ -f graphify-out/graph.json ] || exit 0
+        graphify update . </dev/null >>graphify-out/hook.log 2>&1 &
+
+post-checkout: *graphify
+post-merge: *graphify
+post-rewrite: *graphify
