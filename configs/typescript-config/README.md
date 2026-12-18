@@ -137,3 +137,13 @@ Create a `tsconfig.json` file in your project root and extend the configuration 
 | `@tutods/typescript-config/tanstack-start.json` | TanStack Start applications                       |
 | `@tutods/typescript-config/node.json`           | Node.js applications and packages                 |
 | `@tutods/typescript-config/nestjs.json`         | NestJS backend applications                       |
+
+Each config extends its parent in this tree, so you only ever extend one:
+
+```mermaid
+flowchart TD
+    base["base.json"] --> react["react.json"]
+    base --> node["node.json"]
+    react --> start["tanstack-start.json"]
+    node --> nest["nestjs.json"]
+```
