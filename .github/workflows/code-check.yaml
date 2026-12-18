@@ -25,6 +25,9 @@ jobs:
       - name: 📦 Build packages
         run: pnpm build
 
+      - name: 📦 Check package exports
+        run: pnpm publint
+
       - name: 🧪 Run tests
         run: pnpm test
 

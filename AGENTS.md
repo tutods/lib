@@ -74,7 +74,7 @@ There is no `typecheck` script. Type errors surface via `pnpm build` (Rslib emit
 
 ## Gotchas
 
-- `conditional-contianer/` (typo in "container") is a published path — do **not** rename it as a drive-by; renaming is a breaking change and needs a deliberate release.
+- `@tutods/components` exposes only `"."` in `exports`, so folders under `src/` are not public paths and can be renamed. Adding a subpath export makes that path public API.
 - `nx release` config commits (`chore(release): version packages [release]`) but does **not** tag or push — CI/user handles that; never push release commits yourself.
 - TypeScript 7 is the native-compiler preview — if tooling misbehaves against it, say so instead of downgrading TS.
 - Renovate manages dependency and Node bumps (`.nvmrc`, biome `$schema` sync has a custom manager) — don't hand-bump versions Renovate owns unless asked.
@@ -128,4 +128,4 @@ Plugins ride the same pipeline without touching npm: `nx.json` `release.projects
 
 - Base: `main`
 - Gate: `pnpm build && pnpm test && pnpm knip && pnpm lint`
-- CI: `pnpm build && pnpm test && pnpm knip && pnpm lint:ci && node scripts/sync-plugin-versions.mjs --check && claude plugin validate . --strict && bash scripts/test-core-hooks.sh`
+- CI: `pnpm build && pnpm publint && pnpm test && pnpm knip && pnpm lint:ci && node scripts/sync-plugin-versions.mjs --check && claude plugin validate . --strict && bash scripts/test-core-hooks.sh`
