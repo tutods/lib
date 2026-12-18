@@ -40,7 +40,9 @@ Load when a word is in doubt. Where pt-PT accepts two words, the first is the sa
 | monitor (verb) | monitorizar | monitorar |
 | search engine | motor de pesquisa | buscador |
 | laptop | portátil | notebook |
+| tablet | tablet, plural tablets | tablete |
 | USB stick | pen, pen USB | pen drive |
+| selfie stick | selfie stick | pau de selfie |
 | operating system | sistema operativo | sistema operacional |
 | backup | cópia de segurança | backup |
 | spreadsheet | folha de cálculo | planilha |
