@@ -29,6 +29,15 @@ Every fact a reader could act on gets a source or leaves the text. The repo's ow
 | unconfirmed | No official source found or opened | Cut it, or attribute it to whoever said it |
 | tested | The author checked it first hand | Keep it with the conditions of the test. Never mark your own assumption as tested |
 
+## In the published text
+
+The table is for the author. The reader only sees the sentence, so the sentence carries the proof.
+
+- **Date what expires.** A price, an offer, a deadline, a version or a patch state gets its date in the text, year included: "12,50 € a 3 de março de 2026", not "atualmente" or "por agora".
+- **Say whose claim it is, in the same sentence.** Your own test, the maker, another outlet and user reports each read differently: "medimos", "segundo o fabricante", "o site X noticiou", "há utilizadores a relatar". A maker's number is never written as a measured one.
+- **One result is not a rule.** Give the conditions of a test (device, version, settings, how many runs) and never turn a single observation into "always" or "every".
+- **A fact that changes by country is checked for the reader's country**: price, availability, warranty, plans and legal terms.
+
 ## Free products
 
 "Free" hides most mistakes. Find in the terms, not on the pricing page:

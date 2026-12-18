@@ -1,0 +1,83 @@
+# English words in pt-PT copy
+
+Load before writing about technology, or when an English word is in doubt. Three lists: words that stay English in every text, words that depend on the register, and words to replace in every text. A project terminology table wins over all three.
+
+Whichever word is chosen, keep it for the whole text: one term per concept.
+
+## Keep in English, in any register
+
+Portuguese readers use these and a translation reads as invented.
+
+| Keep | Not |
+|---|---|
+| software, hardware, firmware | programas informáticos, equipamento informático |
+| online, offline | em linha, fora de linha |
+| site | sítio, sítio web |
+| Wi-Fi, Bluetooth, USB, HDMI | rede sem fios (when it means Wi-Fi) |
+| router, modem | encaminhador |
+| streaming, podcast, newsletter | transmissão em fluxo, boletim informativo |
+| smartphone, smartwatch, tablet | telefone inteligente |
+| hashtag, emoji, GIF | cardinal (as a tag) |
+| cookies (web) | testemunhos de conexão |
+| SSD, GPU, CPU, RAM | spelled-out acronyms nobody says |
+| benchmark, driver, plugin | teste de referência, controlador (when the vendor calls it a driver) |
+| gaming, gamer | jogatina |
+| marketing, design, layout | mercadologia, desenho (for design) |
+
+- Names of products, protocols, licences and commands keep their original spelling and capitals.
+- An English word takes Portuguese grammar: article and gender (*o router, a newsletter*), plural in *-s* (*os sites, as apps*), no italics and no quotes.
+- A literal label from a third-party interface stays as the screen shows it, with the Portuguese meaning beside it the first time if the reader may not know it.
+
+## By register
+
+Formal copy (public bodies, services, legal and institutional text) uses the Portuguese term. An informal brand that addresses the reader as *tu* may use the English one where it reads more naturally. Buttons and form labels use the Portuguese term in both registers.
+
+| Formal | Informal may also use |
+|---|---|
+| descarregar, transferência | download |
+| carregar, enviar | upload |
+| palavra-passe | password |
+| iniciar sessão, terminar sessão | login, logout |
+| aplicação | app |
+| cópia de segurança | backup |
+| nuvem | cloud |
+| captura de ecrã | screenshot |
+| navegador | browser |
+| definições | settings (only when quoting the label) |
+| desempenho | performance |
+| atualização | update |
+| funcionalidade | feature |
+| versão de teste, período experimental | trial |
+| ligação | link |
+| análise | review |
+| teletrabalho, trabalho remoto | home office |
+| correio eletrónico (only in legal text) | email |
+
+- *Email* is the everyday word in both registers. Hyphenated *E-mail* is also valid: pick one spelling per project.
+- In a formal text, an English term the reader will meet on screen is given once in brackets: "cópia de segurança (backup)".
+
+## Replace in every text
+
+An English word with an everyday Portuguese one, or a word that only sounds technical.
+
+| Write | Not |
+|---|---|
+| ecrã | display, screen |
+| portátil | laptop, notebook |
+| rato | mouse |
+| ventoinha | fan |
+| reiniciar | reboot, fazer restart |
+| grátis, gratuito | free |
+| topo de gama | flagship, premium (as praise) |
+| gama de entrada | entry-level |
+| lançamento | release, launch |
+| preço | pricing |
+| guardar | fazer save |
+| clicar em, tocar em | clicar em cima de, dar um clique |
+| testar, experimentar | fazer um test drive |
+| equipa | staff, team |
+| reunião | meeting |
+| prazo | deadline |
+| comentários, opinião | feedback (in formal copy) |
+
+Also out in every text: a Brazilian form from [vocabulary.md](vocabulary.md), a calque from its last table, and English left untranslated only because the source was English.

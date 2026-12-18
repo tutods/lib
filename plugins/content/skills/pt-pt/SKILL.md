@@ -21,6 +21,7 @@ Decide before writing, then hold it for the whole site or brand.
 - Plural *vocês* takes a third-person plural verb, with object *vos* and possessive *vosso*: "Enviamos-vos o programa."
 - The reader keeps one form for every action they take. Don't switch to *quem* for the same person: "Também tem de iniciar sessão" or "Também tens de iniciar sessão", not "Quem controla também tem de iniciar sessão". *Quem* is for someone else, for comparing two roles, or for naming an audience: "para quem trabalha em casa".
 - Buttons and labels use the infinitive, which avoids the choice: "Guardar", "Enviar pedido", "Ver mais".
+- **The register also decides the English words.** Formal copy (public bodies, services, legal text) writes the Portuguese term: *descarregar, palavra-passe, iniciar sessão, cópia de segurança*. An informal *tu* brand may write *download, password, login, backup* where they read more naturally. Some words stay English in both (*software, online, site, streaming*) and some are replaced in both (*display, laptop, reboot, free*). Before writing about technology, read [references/loanwords.md](references/loanwords.md) for the three lists.
 - Avoid gendered greetings when the reader is unknown: "Boas-vindas" or "Damos-lhe as boas-vindas" rather than "Bem-vindo/a". No *todes*, *x* or *@* endings.
 
 ## Grammar
@@ -52,7 +53,7 @@ Decide before writing, then hold it for the whole site or brand.
 
 ## Vocabulary
 
-High-frequency pairs; the full list with English false friends is in [references/vocabulary.md](references/vocabulary.md).
+High-frequency pairs; the full list with English false friends is in [references/vocabulary.md](references/vocabulary.md). The right column is Brazilian and is out in every register. English words are a separate question, answered by the register and [references/loanwords.md](references/loanwords.md).
 
 | pt-PT | not pt-BR |
 |---|---|
@@ -80,7 +81,7 @@ High-frequency pairs; the full list with English false friends is in [references
 | fixe, ótimo | legal, bacana |
 | Olá | Oi |
 
-Label an email address **Email**, and write *email* in sentences. *Correio eletrónico* is correct but nobody says it, and *Correio* alone means the post: change both, and *E-mail*, even when a design mock has them.
+Label an email address **Email**, and write *email* in sentences. *Correio eletrónico* is correct but nobody says it, and *Correio* alone means the post: change both, even when a design mock has them. *E-mail* with a hyphen is the other valid spelling: a project that chose it keeps it everywhere, and a project that chose nothing gets *Email*. Never both in one site.
 
 ## Numbers, dates, money
 
@@ -120,13 +121,13 @@ Run it on your own draft before showing it, not only when asked to review. Item 
 
 1. Register chosen and consistent; no *você*, no *a gente*, no stray *tu* in polite copy, no *quem* standing in for the reader.
 2. No gerund progressive; clitics placed by the rules above; no sentence-initial pronoun.
-3. No pt-BR vocabulary or spelling; one spelling norm.
+3. No pt-BR vocabulary or spelling; one spelling norm; English words match the register and the three lists.
 4. Numbers, dates, money and ordinals in pt-PT format.
 5. Quotes « »; no em or en dashes in prose; bullets end with *;* and the last with a full stop, with no *e* or *ou* before the last; sentence case headings.
 6. No filler, no calques, concrete facts; project terms used exactly.
 7. Each sentence read with the one before it: the link is clear and the connector means what it should.
 8. Read aloud: would someone at a Portuguese front desk say this?
 
-Before the manual read, run the scanner on the text: `python3 -I scripts/ptbr-scan.py <files>` from this skill's folder (stdin works too). It always exits 0, so read the output. Hits are candidates only: it also flags valid pt-PT words such as *ótimo*, *aliás*, *detalhe* and *colocar*. A `GERUND` hit is *estar, ficar, andar* or *continuar* followed by a gerund, which is the Brazilian progressive; other gerunds are not flagged.
+Before the manual read, run the scanner on the text: `python3 -I scripts/ptbr-scan.py <files>` from this skill's folder (stdin works too). It always exits 0, so read the output. Hits are candidates only: it also flags valid pt-PT words such as *ótimo*, *aliás*, *detalhe* and *colocar*. A `GERUND` hit is *estar, ficar, andar* or *continuar* followed by a gerund, which is the Brazilian progressive; other gerunds are not flagged. A `FILLER` hit is a brochure or urgency phrase to replace with a fact.
 
 Grammar and vocabulary partly adapted from sirj0k3r/european-portuguese-skill (MIT).
