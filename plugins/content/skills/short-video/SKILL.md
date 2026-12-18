@@ -24,6 +24,8 @@ Steps 3, 4 and 6 are stops. Building past them is where most rework comes from.
 - Open with the question the viewer already has.
 - Give each option the same slots in the same place, so that scenes can be compared.
 - When a choice is irreversible, show every option the viewer can pick, not a selection. Small chips with the relevant one highlighted read faster than a table.
+- A price on screen belongs to the option highlighted beside it. When the highlight moves to a dearer option, the price moves with it.
+- Every option shown gets its own line saying who it is for. An option with no line reads as a mistake.
 - The final recommendation matches what the scenes said, prices included.
 - End with one question and one place to go.
 
@@ -39,5 +41,6 @@ Steps 3, 4 and 6 are stops. Building past them is where most rework comes from.
 - Run the renderer's checks with the safe zone of each platform it will be posted on.
 - Look at frames from the rendered file for every scene, and frame by frame through any transition you changed. Midpoints hide jumps.
 - Every line stays on screen for at least one second per two words, and never under two seconds.
+- For a copy change, show a still of the changed scene and get a yes before rendering.
 - Give each render a new file name, since a player can keep an old file open and the person reviews the wrong video. Read the project file again before each edit.
 - Say what you could not check. You cannot judge music by ear.

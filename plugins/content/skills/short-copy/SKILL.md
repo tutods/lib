@@ -43,6 +43,8 @@ Short does not mean clipped. If a sentence needs its article or its verb to soun
 
 The idea was rejected, not the wording. The same idea in other words, or as an order with a deadline, is still the rejected idea. To test a new line, ask why the reader should care: if the answer is the rejected line, it is the same idea.
 
+A new verb on the same fact is the same idea. "Traz leitor SD", "Tem leitor SD" and "Lê cartões SD" were rejected one after the other. The line that passed used another fact about the product: "Para fotos? O M6 é suficiente".
+
 - Answer with one of the author's own lines, word for word, when any is true in that spot and fits the limit. Write a new line, on a different idea, only when none is.
 - After a second rejection, go back to step 1 first. When no source can be reached, say so in one sentence and still give a line. Asking for more material goes alongside the line, never in place of it.
 - Read the complaint as a rule for the whole set, and fix every line with the same fault.
