@@ -29,7 +29,7 @@ pnpm build
 | `pnpm knip`                                                   | Finds unused files, exports and dependencies                 |
 | `pnpm --filter @tutods/components dev`                        | Rslib watch mode for the components package                  |
 | `pnpm exec tsc --noEmit -p packages/components/tsconfig.json` | Standalone type check                                        |
-| `node scripts/diagrams.mjs`                                   | Regenerates every SVG in `docs/diagrams/`                    |
+| `pnpm diagrams`                                               | Regenerates every SVG in `docs/diagrams/`                    |
 
 There is no `test` script. Type errors surface in `pnpm build`, and the plugins have their own checks below.
 
