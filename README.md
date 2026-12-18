@@ -10,25 +10,7 @@ One monorepo ships two kinds of things. npm packages under the `@tutods` scope c
 
 ## How it fits together
 
-```mermaid
-flowchart LR
-    subgraph repo["tutods/lib"]
-        configs["configs/<br/>Biome, TypeScript, Renovate presets"]
-        packages["packages/<br/>React components"]
-        plugins["plugins/<br/>skills, agents, hooks"]
-    end
-
-    npm[("npm<br/>@tutods/*")]
-    market["tutods marketplace<br/>read from GitHub"]
-    apps["Your projects"]
-
-    configs -- "nx release" --> npm
-    packages -- "rslib build, nx release" --> npm
-    plugins -- ".claude-plugin/marketplace.json" --> market
-    npm -- "pnpm add" --> apps
-    market -- "/plugin install" --> apps
-    configs -. "github> Renovate preset" .-> apps
-```
+![Configs and packages are released to npm, plugins are listed in the tutods marketplace, and your projects consume both](./docs/diagrams/repo-map.svg)
 
 ## What is inside
 
@@ -119,14 +101,7 @@ docs/               release, package and label guides
 
 ## How a change ships
 
-```mermaid
-flowchart LR
-    A["Pull request<br/>Conventional Commit title"] --> B["Merge to main"]
-    B --> C["Release PR<br/>versions and changelogs"]
-    C --> D["Merge the release PR"]
-    D --> E["npm publish<br/>with provenance"]
-    D --> F["Git tags and<br/>one GitHub release"]
-```
+![A pull request merges to main, a release PR opens, and merging it publishes to npm and creates the tags and one GitHub release](./docs/diagrams/ship-flow.svg)
 
 The commit type decides the version, so a mislabeled commit publishes the wrong one. Plugins ride the same pipeline: they get a version and a tag, and never reach npm. [docs/RELEASE.md](./docs/RELEASE.md) explains each step.
 
