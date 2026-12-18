@@ -12,6 +12,7 @@
   "scripts": {
     "prepare": "if [ \"$LEFTHOOK\" != \"0\" ];then lefthook install; fi",
     "build": "nx run-many -t build",
+    "test": "nx run-many -t test",
     "release": "nx release",
     "knip": "knip",
     "diagrams": "node scripts/diagrams.mjs",
