@@ -185,8 +185,6 @@ Any key you set in your local `renovate.json` overrides the inherited value. For
 | Biome packages                    | Biome ecosystem                | Grouped                          |
 | Testing packages                  | Jest, Vitest, Testing Library  | Grouped                          |
 | Build tools                       | Webpack, Vite, Rollup, esbuild | Grouped                          |
-| Node engine                       | Node.js                        | Disabled (ignored)               |
-
 ## 📋 Compatibility
 
 - **Renovate** v38+
