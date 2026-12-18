@@ -1,3 +1,13 @@
+## 0.0.21 (2026-12-18)
+
+### 📖 Documentation
+
+- **renovate-config:** drop the Node engine row from the README ([f1109ffe21](https://github.com/tutods/lib/commit/f1109ffe21))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.0.20 (2026-12-18)
 
 This was a version bump only for @tutods/renovate-config to align it with other projects, there were no code changes.
