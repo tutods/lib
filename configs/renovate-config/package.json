@@ -1,14 +1,11 @@
 {
   "name": "@tutods/renovate-config",
   "version": "0.0.22",
-  "private": false,
+  "private": true,
   "type": "module",
   "license": "MIT",
   "description": "Shareable Renovate configuration preset for @tutods projects — consistent autosharding across repos.",
   "homepage": "https://github.com/tutods/lib/blob/main/configs/renovate-config/README.md",
-  "publishConfig": {
-    "access": "public"
-  },
   "repository": {
     "type": "git",
     "url": "git+ssh://git@github.com/tutods/lib.git",
