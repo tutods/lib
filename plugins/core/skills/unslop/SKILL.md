@@ -104,6 +104,7 @@ Extended locally beyond the vendored upstream (source: the "no-AI-slop" pattern 
 37. **Wrong or filler connector.** The connector has to match the relation: "so" for a consequence, "but" or "even so" for a contrast, "if" for a condition. Read both sentences with it and check that the logic holds. Never add one for texture, and don't open every sentence with one.
 38. **Opening that leans on its heading.** "It can also happen at home." under "Session ended?" says nothing by itself. The first sentence of a section names its subject and makes sense with the heading removed.
 39. **Bullets that ignore their lead-in.** When the line above a list asks one question or sets one condition, every bullet answers it, and the answers share one sentence pattern. "Think about who is at the other computer:" followed by "to help a relative, use a code" and "for your own computer, install it first" answers a different question. "Will someone be at the other computer?" followed by "if so, a one-time code is enough" and "if not, set that computer up first" answers the one it asks. Change the lead-in or the bullets, whichever keeps every fact. When each bullet names an option, as under "Which one should you choose?", open with the option and then say what it is for: "Plan A, to share files with a client", not "Sharing files with a client: Plan A". Steps and conditions are not reordered this way.
+40. **Answer held back.** When a title or heading asks a question or promises a choice, the first paragraph gives the answer: under "Which DNS server should I use?", it says which one and for whom. Background, method and numbers come after, as the reasons. An opening that describes the problem or the test and leaves the recommendation for the second paragraph makes the reader wait for what the title promised.
 
 ## Limits
 
@@ -127,6 +128,7 @@ FLOW
 - Link each sentence to the one before when there is a real relation: cause, consequence, contrast, condition or sequence. Don't line up short facts and leave the reader to connect them. Mark the turn when the text moves to another option or subject: "Unlike the old router, the new one...". A "but" between two facts about the new one does not mark it.
 - Pick the connector by its meaning ("so" for a consequence, "even so" for a contrast). No connector as filler.
 - The first sentence of a section makes sense without its heading.
+- When a title or heading asks a question, the first paragraph answers it. Reasons and background come after.
 - When the line above a list asks one question or sets one condition, every bullet answers it. When each bullet names an option, the option comes first.
 
 WORDS
