@@ -1,7 +1,7 @@
 <!-- omit from toc -->
 # ![Renovate Config](https://img.shields.io/badge/Renovate-%40tutods%2Frenovate--config-1A1F6C?logo=renovate&logoSize=auto&style=for-the-badge)
 
-![npm version](https://img.shields.io/npm/v/@tutods/renovate-config?style=for-the-badge) ![npm downloads](https://img.shields.io/npm/dm/@tutods/renovate-config?style=for-the-badge) ![License](https://img.shields.io/npm/l/@tutods/renovate-config?style=for-the-badge)
+![License](https://img.shields.io/github/license/tutods/lib?style=for-the-badge)
 
 ---
 
@@ -12,7 +12,6 @@
 - [✨ Features](#-features)
 - [❓ How to install and use it](#-how-to-install-and-use-it)
   - [Recommended usage](#recommended-usage)
-  - [Optional npm package](#optional-npm-package)
   - [Adding project-specific rules](#adding-project-specific-rules)
   - [Overriding inherited settings](#overriding-inherited-settings)
 - [⚙️ What's included](#️-whats-included)
@@ -75,36 +74,7 @@ For repos in the same GitHub organization, you can also use the local preset syn
 }
 ```
 
-### Optional npm package
-
-The package is also published to npm for compatibility, although Renovate now recommends repository-hosted presets over npm-hosted presets.
-
-![PNPM](https://img.shields.io/badge/PNPM-000?logo=pnpm&logoSize=auto&style=for-the-badge)
-
-```bash
-pnpm add -D @tutods/renovate-config
-```
-
-![Yarn](https://img.shields.io/badge/yarn-000?logo=yarn&logoSize=auto&style=for-the-badge)
-
-```bash
-yarn add -D @tutods/renovate-config
-```
-
-![npm](https://img.shields.io/badge/npm-000?logo=npm&logoSize=auto&style=for-the-badge)
-
-```bash
-npm install -D @tutods/renovate-config
-```
-
-Then extend the scoped npm preset:
-
-```json
-{
-  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["@tutods"]
-}
-```
+The preset is read from this repository. It is no longer published to npm: versions up to 0.0.22 remain there, and Renovate recommends repository-hosted presets over npm ones.
 
 ### Adding project-specific rules
 

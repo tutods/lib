@@ -24,7 +24,7 @@ Layout:
 packages/components/   @tutods/components — published package
 packages/hooks/        @tutods/hooks — published package, one hook per file in src/
 packages/utils/        @tutods/utils — published package, one function per file in src/
-configs/               @tutods/{biome,typescript,renovate}-config — published configs
+configs/               @tutods/{biome,typescript}-config — published configs; renovate-config — private, read from GitHub
 plugins/<name>/        Claude Code plugin (skills/, agents/, hooks/, .claude-plugin/plugin.json) — never on npm
 .claude-plugin/        marketplace.json for the `tutods` marketplace
 ```

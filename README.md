@@ -20,7 +20,7 @@ One monorepo ships two kinds of things. npm packages under the `@tutods` scope c
 | ------------------------------------------------- | ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
 | [`@tutods/biome-config`][biome-package]           | [configs/biome-config](./configs/biome-config/README.md)           | Biome lint and format presets for React, Next.js, NestJS, SolidJS, Tailwind CSS, Sanity and Payload, plus custom Grit rules |
 | [`@tutods/typescript-config`][typescript-package] | [configs/typescript-config](./configs/typescript-config/README.md) | Strict `tsconfig` bases for React, TanStack Start, Node.js and NestJS                                                       |
-| [`@tutods/renovate-config`][renovate-package]     | [configs/renovate-config](./configs/renovate-config/README.md)     | Renovate preset with automerge policy, security updates, digest pinning and labels                                          |
+| [`@tutods/renovate-config`][renovate-package]     | [configs/renovate-config](./configs/renovate-config/README.md)     | Renovate preset with automerge policy, security updates, digest pinning and labels. Read from this repository, not on npm   |
 | [`@tutods/components`][react-package]             | [packages/components](./packages/components/README.md)             | Dependency-free React helpers for conditional rendering: `Show` and `ConditionalContainer`                                  |
 | [`@tutods/hooks`][hooks-package]                  | [packages/hooks](./packages/hooks/README.md)                       | Dependency-free React hooks: `useMediaQuery`, `useDebouncedInput` and `useScrollReveal`                                     |
 | [`@tutods/utils`][utils-package]                  | [packages/utils](./packages/utils/README.md)                       | Dependency-free TypeScript helpers for text, pagination and formatting                                                      |
@@ -139,7 +139,7 @@ The commit type decides the version, so a mislabeled commit publishes the wrong 
 <!-- Links -->
 [biome-package]: https://www.npmjs.com/package/@tutods/biome-config
 [typescript-package]: https://www.npmjs.com/package/@tutods/typescript-config
-[renovate-package]: https://www.npmjs.com/package/@tutods/renovate-config
+[renovate-package]: ./configs/renovate-config/README.md
 [react-package]: https://www.npmjs.com/package/@tutods/components
 [hooks-package]: https://www.npmjs.com/package/@tutods/hooks
 [utils-package]: https://www.npmjs.com/package/@tutods/utils
