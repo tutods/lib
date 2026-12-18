@@ -1,3 +1,13 @@
+## 0.7.12 (2026-12-18)
+
+### 📖 Documentation
+
+- **typescript-config:** use the generated inheritance diagram ([546bf245c2](https://github.com/tutods/lib/commit/546bf245c2))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.7.11 (2026-12-18)
 
 ### 📖 Documentation

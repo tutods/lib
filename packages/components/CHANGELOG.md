@@ -1,3 +1,9 @@
+## 0.9.20 (2026-12-18)
+
+### 🧱 Updated Dependencies
+
+- Updated @tutods/typescript-config to 0.7.12
+
 ## 0.9.19 (2026-12-18)
 
 ### 🧱 Updated Dependencies
