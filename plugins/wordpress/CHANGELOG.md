@@ -1,3 +1,13 @@
+## 0.1.6 (2026-12-18)
+
+### 📖 Documentation
+
+- **plugins:** add a README per plugin and move install steps to the plugins README ([a14c677759](https://github.com/tutods/lib/commit/a14c677759))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.1.5 (2026-12-17)
 
 ### 🩹 Fixes
