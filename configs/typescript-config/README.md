@@ -140,10 +140,4 @@ Create a `tsconfig.json` file in your project root and extend the configuration 
 
 Each config extends its parent in this tree, so you only ever extend one:
 
-```mermaid
-flowchart TD
-    base["base.json"] --> react["react.json"]
-    base --> node["node.json"]
-    react --> start["tanstack-start.json"]
-    node --> nest["nestjs.json"]
-```
+![react.json and node.json extend base.json. tanstack-start.json extends react.json and nestjs.json extends node.json](https://raw.githubusercontent.com/tutods/lib/main/docs/diagrams/typescript-config-tree.svg)
