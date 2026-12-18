@@ -11,8 +11,10 @@ permissions:
   contents: write
 
 jobs:
+  # The release PR only bumps versions and changelogs. A skipped job reports success, so a required check never hangs.
   build:
     name: 📦 Build
+    if: github.head_ref != 'release/next'
     runs-on: ubuntu-latest
 
     steps:
@@ -36,6 +38,7 @@ jobs:
 
   lint:
     name: 💅 Biome
+    if: github.head_ref != 'release/next'
     runs-on: ubuntu-latest
 
     steps:
