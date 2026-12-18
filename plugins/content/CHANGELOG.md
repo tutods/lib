@@ -1,3 +1,14 @@
+## 0.1.17 (2026-12-18)
+
+### 📖 Documentation
+
+- **content:** use selfie stick, never pau de selfie, in pt-PT vocabulary ([b58689f6c3](https://github.com/tutods/lib/commit/b58689f6c3))
+- **content:** use tablet, never tablete, in pt-PT vocabulary ([364bf16d7a](https://github.com/tutods/lib/commit/364bf16d7a))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.1.16 (2026-12-18)
 
 ### 📖 Documentation
