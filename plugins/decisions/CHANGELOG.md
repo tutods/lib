@@ -1,3 +1,13 @@
+## 0.1.4 (2026-12-18)
+
+### 📖 Documentation
+
+- **plugins:** replace the Mermaid diagrams with the generated SVGs ([4cf4638a2a](https://github.com/tutods/lib/commit/4cf4638a2a))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.1.3 (2026-12-18)
 
 ### 📖 Documentation

@@ -1,6 +1,6 @@
 {
   "name": "@tutods/plugin-content",
-  "version": "0.1.15",
+  "version": "0.1.16",
   "private": true,
   "description": "Version anchor for the content plugin; plugin.json is synced from this file",
   "license": "MIT",
