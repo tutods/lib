@@ -35,7 +35,7 @@
       "customType": "jsonata",
       "fileFormat": "json",
       "managerFilePatterns": [
-        "/^configs/biome-config/(base|react|nextjs|nestjs|solidjs|tailwind|sanity)\\.json$/",
+        "/^configs/biome-config/(base|react|react-strict|nextjs|nestjs|solidjs|tailwind|sanity|strict|payload|components)\\.json$/",
         "/(^|/)biome\\.jsonc?$/"
       ],
       "matchStrings": ["{\"currentValue\": $split($.\"$schema\",(\"/\"))[-2]}"],
