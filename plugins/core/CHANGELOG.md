@@ -1,3 +1,13 @@
+## 0.2.27 (2026-12-18)
+
+### 🚀 Features
+
+- **core:** open with the answer when a title asks a question ([2e9d72864d](https://github.com/tutods/lib/commit/2e9d72864d))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.2.26 (2026-12-17)
 
 ### 🩹 Fixes

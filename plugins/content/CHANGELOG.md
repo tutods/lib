@@ -1,3 +1,13 @@
+## 0.1.14 (2026-12-18)
+
+### 📖 Documentation
+
+- **content:** add short video and short copy lessons from the MacBook reel ([60a084da72](https://github.com/tutods/lib/commit/60a084da72))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.1.13 (2026-12-18)
 
 ### 🩹 Fixes
