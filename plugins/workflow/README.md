@@ -18,20 +18,9 @@ The plugin depends on `core` and on [`mattpocock-skills`](https://github.com/mat
 
 ## How a run goes
 
-```mermaid
-flowchart LR
-    A(["build-issue #123"]) --> B["Plan"]
-    B --> C["Build<br/>part by part"]
-    C --> D["Draft PR"]
-    D --> E[["core:review-loop"]]
-    E --> F[/"You approve the merge"/]
-    F --> G[/"You approve the cleanup"/]
+![build-issue plans, builds part by part, opens a draft PR and runs the core review loop. You then approve the merge and the cleanup](../../docs/diagrams/workflow-run.svg)
 
-    classDef you stroke:#d97706,stroke-width:2px
-    class F,G you
-```
-
-Amber steps are yours. The run also stops and asks when the plan leaves a design decision open, and it ends without a merge when the review loop does not reach `ready`. The [plugins README](../README.md#the-flow) has the full diagram with every stop.
+The highlighted steps are yours. The run also stops and asks when the plan leaves a design decision open, and it ends without a merge when the review loop does not reach `ready`. The [plugins README](../README.md#the-flow) has the full diagram with every stop.
 
 ## What your repo provides
 

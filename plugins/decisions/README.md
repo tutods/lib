@@ -16,12 +16,7 @@ Claude Code only: the council runs as a workflow, so it needs the Workflow tool.
 
 ## How it runs
 
-```mermaid
-flowchart LR
-    Q(["Your question"]) --> A["Advisors<br/>each sees only the question"]
-    A --> R["Blind peer review"]
-    R --> C["Chairman's recommendation"]
-```
+![Your question goes to advisors who each see only the question, a blind peer review judges the answers, and a chairman gives one recommendation](../../docs/diagrams/council-flow.svg)
 
 | Mode | Panel |
 | --- | --- |

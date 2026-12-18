@@ -19,15 +19,7 @@ Conventions for React 19 and TypeScript code, extra rules for TanStack Start, an
 
 ## The UI walk
 
-```mermaid
-flowchart LR
-    A["ui-walk"] --> B["ui-walker<br/>desktop"]
-    B --> C["ui-walker<br/>mobile and tablet"]
-    C --> D{"Findings?"}
-    D -- yes --> E["Separate fixer"]
-    E --> B
-    D -- no --> F(["Clean"])
-```
+![ui-walk dispatches the ui-walker agent on desktop, then on mobile and tablet. Findings go to a separate fixer and the walk repeats until it is clean](../../docs/diagrams/ui-walk.svg)
 
 `ui-walk` dispatches the `ui-walker` agent, a fresh one per walk. The agent walks named routes of the running app at given widths and themes and returns findings. It never edits files: a separate agent fixes, then the walk repeats until it is clean.
 

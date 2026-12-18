@@ -24,12 +24,7 @@ It covers page builders (Elementor, Crocoblock and JetEngine), snippet and SEO p
 
 ## Every write is a live write
 
-```mermaid
-flowchart LR
-    A["Open your own tab"] --> B["Back up what you will change"]
-    B --> C["Write through wp-admin<br/>or the Elementor MCP"]
-    C --> D["Verify on the site"]
-```
+![The agent opens its own tab, backs up what it will change, writes through wp-admin or the Elementor MCP, and verifies on the live site](../../docs/diagrams/live-write.svg)
 
 The agent works in its own browser tab and never closes one, since another agent may own the active tab.
 
