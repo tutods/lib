@@ -1,3 +1,14 @@
+## 0.1.13 (2026-12-18)
+
+### 🩹 Fixes
+
+- **content:** correct existential tem to há when fixing pt-PT text ([1531812c69](https://github.com/tutods/lib/commit/1531812c69))
+- **content:** flag only the Brazilian progressive in the pt-PT scanner ([3db991f3ac](https://github.com/tutods/lib/commit/3db991f3ac))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.1.12 (2026-12-18)
 
 ### 📖 Documentation
