@@ -30,7 +30,7 @@ Decide before writing, then hold it for the whole site or brand.
 - **Próclise when a trigger precedes the verb**: negation (*não, nunca, ninguém, nada*), adverbs such as *já, ainda, também, só, sempre, talvez, bem*, subordinators and relatives (*que, se, quando, porque, como, embora, onde*), question words, and quantifier subjects (*todos, alguém, tudo*). "Não se aplica", "Já lhe enviámos", "o documento que nos pediu". A noun or *eu* as subject is not a trigger: "A equipa contactou-o."
 - **Mesóclise** with the synthetic future and conditional: "enviar-lhe-emos", "far-se-á". It is correct but stiff; in copy prefer "vamos enviar-lhe" or the present. Never *enviaremos-lhe* or *Lhe enviaremos*.
 - Pronoun shapes: *-lo/-la* after -r, -s, -z ("pode fazê-lo", "vamos enviá-la"), *-no/-na* after nasal endings ("dão-no"); *-mos* before *nos* loses the s ("sentamo-nos"). Objects are never *ele/ela*: "vi-o", not *vi ele*.
-- *Haver* for existence, always singular: "Há três vagas", "Houve alterações". Not *tem*, not *haviam*.
+- *Haver* for existence, always singular: "Há três vagas", "Houve alterações". Not *tem*, not *haviam*. When fixing a text, "Tem três lojas na rua" becomes "Há três lojas na rua", never "Tens": nobody owns the shops. "Isso aqui é" becomes "Isto é".
 - *Ter de* + infinitive; *precisar de* keeps the *de*. *Ir a/para*, *chegar a*, *assistir a*: "Vá ao balcão", "chegar a casa".
 - Article before possessives: "o seu pedido", "a nossa equipa".
 - 1st person plural past of -ar verbs takes an accent: "enviámos" (past) vs "enviamos" (present).
@@ -127,6 +127,6 @@ Run it on your own draft before showing it, not only when asked to review. Item 
 7. Each sentence read with the one before it: the link is clear and the connector means what it should.
 8. Read aloud: would someone at a Portuguese front desk say this?
 
-Before the manual read, run the scanner on the text: `python3 -I scripts/ptbr-scan.py <files>` from this skill's folder (stdin works too). It always exits 0, so read the output. Hits are candidates only: it also flags valid pt-PT words such as *ótimo*, *aliás*, *detalhe* and *colocar*, and the adverbial gerunds this guide allows.
+Before the manual read, run the scanner on the text: `python3 -I scripts/ptbr-scan.py <files>` from this skill's folder (stdin works too). It always exits 0, so read the output. Hits are candidates only: it also flags valid pt-PT words such as *ótimo*, *aliás*, *detalhe* and *colocar*. A `GERUND` hit is *estar, ficar, andar* or *continuar* followed by a gerund, which is the Brazilian progressive; other gerunds are not flagged.
 
 Grammar and vocabulary partly adapted from sirj0k3r/european-portuguese-skill (MIT).

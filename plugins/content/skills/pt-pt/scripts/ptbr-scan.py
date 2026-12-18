@@ -1,8 +1,12 @@
 import re,sys
 W=r'\b(tela|telas|celular|celulares|mouse|aplicativos?|arquivos?|usuári[oa]s?|baixar|contato|registrar|registro|câmera|esportiv\w*|monitorar|equipe|você|vocês|gente|planilha|salvar|deletar|conectar|conexão|conectado|plugar|pendrive|notebook|HD externo|controle|travar|trava|senha|fones?|caixa de som|gerenciador|gerenciar|tênis|time|xícara|ônibus|trem|legal|bacana|cadastr\w*|acessar|tchau|valeu|garoto|banheiro|geladeira|nuvem\w* de|detalhe|irmão|aliás|ótimo|ônibus|site oficial|baixe|clique aqui|pegar|colocar|tomada de rede|imagem do monitor|instalação limpa|SSD externo)\b'
-G=r'\b\w{3,}ndo\b'
+G=r'\b(?:est(?:ou|ás|á|amos|ão|ava|avas|ávamos|avam|ive|eve|iveram|ar|arem|eja|ejam|ará|arão|aria)|fic(?:o|as|a|amos|am|ou|aram|ava|avam|ar|arem)|and(?:o|as|a|amos|am|ou|aram|ava|avam|ar)|continu(?:o|as|a|amos|am|ou|aram|ava|avam|ar|arem|e|em))(?:\s+(?:já|ainda|sempre|só|também|mesmo))?\s+\w{2,}ndo\b'
+if sys.argv[1:]==['--check']:
+    hit=lambda s: bool(re.search(G,s,re.I))
+    assert all(map(hit,('Estou fazendo o jantar.','O pedido está sendo analisado.','Ela continua trabalhando.','Ficou esperando.','Estamos já preparando tudo.')))
+    assert not any(map(hit,('Mantendo o botão premido, o telemóvel reinicia.','Está a ser analisado.','Fica no segundo andar.','Quando o mundo está pronto.','Está tudo a funcionar, usando o cabo.')))
+    sys.exit(print('ptbr-scan: ok'))
 srcs=[(f,open(f).read()) for f in sys.argv[1:]] or [('-',sys.stdin.read())]
 for f,s in srcs:
     for m in re.finditer(W,s,re.I): print(f,'WORD',m.group(0),'|',s[max(0,m.start()-40):m.end()+40].replace('\n',' '))
-    for m in re.finditer(G,s,re.I):
-        if m.group(0).lower() not in ('quando','segundo','mundo','fundo','redondo','fecundo'): print(f,'GERUND?',m.group(0),'|',s[max(0,m.start()-40):m.end()+40].replace('\n',' '))
+    for m in re.finditer(G,s,re.I): print(f,'GERUND',m.group(0),'|',s[max(0,m.start()-40):m.end()+40].replace('\n',' '))
