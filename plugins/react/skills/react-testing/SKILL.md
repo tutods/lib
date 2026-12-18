@@ -41,6 +41,24 @@ Each section carries an impact tag (HIGH, MEDIUM or LOW) and sections run highes
 - Build test data with factories that give valid defaults and take overrides. No large shared fixtures that every test depends on.
 - Each test sets up what it reads. No test depends on another test's leftovers or on run order.
 
+## Titles and imports (MEDIUM)
+
+These apply where the repo's existing tests do not already follow another style.
+
+- A `describe` title opens with one `#` per nesting level: `# LoginForm` at the top, `## when the request fails` inside it, `###` one level deeper.
+- An `it` or `test` title opens with `should` and names the result a user or caller sees: `should show the error message`.
+- Import the file under test by its own path through the repo's path alias, such as `~/features/auth/components/login-form`. Not through a barrel `index`, and not through a `../` chain.
+
+```tsx
+import { LoginForm } from '~/features/auth/components/login-form';
+
+describe('# LoginForm', () => {
+  describe('## when the request fails', () => {
+    it('should show the error message', async () => {});
+  });
+});
+```
+
 ## End to end (LOW)
 
 - Keep end-to-end tests for the few journeys that would hurt most when broken, such as sign-in, checkout or publishing. The rest belongs in integration tests.
