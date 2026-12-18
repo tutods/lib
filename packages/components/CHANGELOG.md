@@ -1,3 +1,25 @@
+## 0.9.21 (2026-12-18)
+
+### 🩹 Fixes
+
+- **components:** drop the react-dom peer and mark the package side-effect free ([056fd0186e](https://github.com/tutods/lib/commit/056fd0186e))
+
+### 💅 Refactors
+
+- **components:** fix the conditional-container folder name ([f6f4e00f38](https://github.com/tutods/lib/commit/f6f4e00f38))
+
+### 📦 Build
+
+- **components:** ship unminified output and remove unused CSS config ([0ed4710141](https://github.com/tutods/lib/commit/0ed4710141))
+
+### 🧱 Updated Dependencies
+
+- Updated @tutods/typescript-config to 0.7.13
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.9.20 (2026-12-18)
 
 ### 🧱 Updated Dependencies
