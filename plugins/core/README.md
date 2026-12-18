@@ -1,0 +1,80 @@
+# core
+
+The plugin every repo installs. It carries the conventions that hold in any codebase, the review loop that takes a branch to a ready pull request, and the hooks that stop an agent before a dangerous command runs.
+
+```bash
+/plugin install core@tutods
+```
+
+Needs `jq` for the hooks, and `git` plus the GitHub CLI for the review loop. Install and update details are in the [plugins README](../README.md#install).
+
+## What is inside
+
+```mermaid
+flowchart LR
+    subgraph skills["Skills: loaded when the task matches"]
+        s1["Conventions"]
+        s2["review-loop"]
+    end
+    subgraph agents["Agents: fresh per round, read-only"]
+        a1["reviewer"]
+        a2["closing-reviewer"]
+    end
+    subgraph hooks["Hooks: run on every call"]
+        h1["Guards"]
+        h2["session-digest"]
+    end
+
+    s2 --> a1
+    s2 --> a2
+    h1 -. "keeps read-only" .-> agents
+```
+
+## Skills
+
+| Skill | Use it when |
+| --- | --- |
+| `git-conventions` | Creating a commit, pushing, branching, opening or merging a pull request, or when a commit type decides a release version |
+| `code-style` | Writing or editing code, or deciding whether a comment or docstring belongs |
+| `definition-of-done` | About to say work is complete, fixed or verified, or a bug report needs a root cause |
+| `repo-hygiene` | Changing build tooling or config, reverting work, writing docs or decision records, or choosing where a rule lives |
+| `security` | Touching a secret, API key, token or environment variable, or about to run a destructive or remote command |
+| `web-security` | Writing or reviewing an endpoint, a public form, a server-side fetch of a URL, response headers or a feature that calls a model |
+| `web-seo` | Writing page metadata, a sitemap, an `llms.txt`, JSON-LD or a paginated listing on a server-rendered site |
+| `unslop` | Prose a human reads as writing needs a careful pass: content, docs, commit bodies, pull request descriptions |
+| `review-loop` | You ask for it. Takes a feature branch through review rounds, pushed fixes, an optional UI walk and a closing review, recorded as pull request comments |
+
+## Agents
+
+| Agent | Job |
+| --- | --- |
+| `reviewer` | Runs one review round of the branch against its base. Dispatches a fresh sub-reviewer per responsibility, verifies the findings and returns one report |
+| `closing-reviewer` | The final review before the pull request leaves draft. Reads the issue and the diff blind, audits the earlier rounds, gives a verdict per acceptance criterion and runs the full CI command |
+
+Both never edit files. `review-loop` dispatches a fresh one per round. The [plugins README](../README.md#the-flow) draws the whole loop.
+
+## Hooks
+
+| Hook | Runs on | What it does |
+| --- | --- | --- |
+| `session-digest` | Session start, `/clear`, compaction | Prints the must-hold rules into the context |
+| `destructive-guard` | Bash | Asks before force push, `reset --hard`, recursive delete, `DROP`, `docker compose down -v`, and remote access such as `ssh` |
+| `secrets-guard` | Bash | Denies environment dumps and committing `.env` files |
+| `pnpm-only` | Bash | Denies `npm` and `yarn` dependency commands where `package.json` pins pnpm in `packageManager` |
+| `readonly-agent-guard` | Bash | Blocks the review agents from changing the repo or the pull request |
+| `worktree-guard` | Bash, worktree tool | Where Orca or `wt` manages worktrees, blocks raw `git worktree add`, `remove` and `move` |
+| `merge-gate` | Bash, merge tools | Off by default. With `CORE_MERGE_GATE_BRANCHES` set, an agent merges into those branches only after a `## Review loop: ready` comment on the head commit |
+
+A hook that fails to read its input allows the call, so a missing `jq` means no guard at all.
+
+## What your repo provides
+
+`review-loop` reads a `## Review` section in the repo's `AGENTS.md` or `CLAUDE.md`: the base branch, the gate and CI commands, the UI paths and the branches the loop refuses. The repo's own instructions win over anything in this plugin.
+
+## Checking a change
+
+```bash
+claude plugin validate ./plugins/core --strict
+bash scripts/test-core-hooks.sh
+claude plugin eval ./plugins/core --trust-plugin --no-publish --threshold 0.8 --model sonnet --judge-model haiku
+```

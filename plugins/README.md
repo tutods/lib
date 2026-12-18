@@ -1,6 +1,103 @@
 # Plugins
 
-The `tutods` Claude Code marketplace. Install steps are in the [root README](../README.md#agent-plugins). This page shows how the plugins work together on one piece of work, from a spec to a merged pull request. Plugins are never published to npm. Each plugin's private `package.json` only holds its version for `nx release`, which syncs it into `.claude-plugin/plugin.json`; consumers load the plugins from GitHub.
+The `tutods` Claude Code marketplace: shared skills, review agents and safety hooks that a repo enables instead of keeping its own copies. This page covers the plugins, how to install and update them, and how they work together on one piece of work, from a spec to a merged pull request.
+
+Plugins are never published to npm. Each plugin's private `package.json` only holds its version for `nx release`, which syncs it into `.claude-plugin/plugin.json`. Consumers load the plugins from GitHub.
+
+## The plugins
+
+| Plugin | For |
+| --- | --- |
+| [`core`](./core/README.md) | Every repo: git, code style, definition of done, security, technical SEO, the review loop and the guards below |
+| [`workflow`](./workflow/README.md) | Issue rules and `build-issue`, on top of `mattpocock-skills` |
+| [`react`](./react/README.md) | React and TypeScript, TanStack Start, the UI walk |
+| [`payload`](./payload/README.md) | Payload CMS conventions and the guards below |
+| [`nestjs`](./nestjs/README.md) | NestJS and Prisma backends |
+| [`tooling`](./tooling/README.md) | Adopting the `@tutods` Biome, TypeScript and Renovate presets, and the nx release flow |
+| [`content`](./content/README.md) | Writing rules for public copy: `pt-pt` with a pt-BR scanner script, `short-copy`, `short-video` and `claims-check` |
+| [`decisions`](./decisions/README.md) | The `llm-council` skill and workflow: isolated advisors, a blind peer review and a chairman's recommendation |
+| [`wordpress`](./wordpress/README.md) | Operating a live WordPress site through wp-admin (Elementor, Crocoblock, snippets, SEO, cache, content, social) and the `wp-site` agent. Needs the Orca browser CLI |
+
+```mermaid
+flowchart TD
+    mp["mattpocock-skills<br/>external marketplace"]
+    core["core<br/>conventions, review loop, guards"]
+    workflow["workflow<br/>build-issue, issue rules"]
+    react["react<br/>ui-walk"]
+    stack["payload, nestjs, tooling,<br/>content, decisions, wordpress"]
+
+    workflow -- "depends on" --> core
+    workflow -- "depends on" --> mp
+    workflow -. "build-issue runs" .-> core
+    core -. "review-loop runs ui-walk when the diff reaches the UI" .-> react
+    core -. "review-loop picks extra sub-reviews from installed skills" .-> stack
+```
+
+Solid arrows are declared plugin dependencies, installed with the plugin. Dotted arrows are calls at run time, which only happen when the other plugin is installed.
+
+## Install
+
+```bash
+/plugin marketplace add TutoDS/lib
+/plugin install core@tutods
+```
+
+Install `core` everywhere and add the plugins that match the repo. The hooks of `core` and `payload` read their input with `jq`. Without it every call passes unchecked, so install it first (`brew install jq`).
+
+`workflow` builds on [Matt Pocock's skills](https://github.com/mattpocock/skills) and installs `core` with it. Add that marketplace before installing it:
+
+```bash
+/plugin marketplace add mattpocock/skills
+/plugin install workflow@tutods
+```
+
+### Share the plugins with a whole repo
+
+Commit this in the repo's `.claude/settings.json`:
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "tutods": { "source": { "source": "github", "repo": "TutoDS/lib" } },
+    "mattpocock": { "source": { "source": "github", "repo": "mattpocock/skills" } }
+  },
+  "enabledPlugins": { "core@tutods": true }
+}
+```
+
+The setting enables a plugin and does not download it, so each clone still runs `claude plugin install core@tutods --scope project` once. The `mattpocock` entry is only needed with `workflow`.
+
+Three things to know about project scope:
+
+- `claude plugin install --scope project` rewrites the committed `.claude/settings.json`: it reorders keys and drops fields it does not know, such as a `sha` on a marketplace. Run `git diff .claude/settings.json` afterwards and revert the unrelated hunks.
+- Project scope binds to the checkout path, so a separate worktree needs its own install.
+- A headless `claude -p` run in a checkout where nobody ran the install prints `enabled in project settings but isn't installed` for each plugin. That is not an error of the plugin.
+
+### Other agents
+
+Skills install into Codex, OpenCode and Antigravity with `npx skills add TutoDS/lib`, plus `npx skills add mattpocock/skills` for the skills `workflow` builds on. Agents and hooks are Claude Code only.
+
+## Keeping plugins updated
+
+A third-party marketplace does not auto-update by default. A release here reaches an installed plugin only when you run:
+
+```bash
+claude plugin marketplace update tutods
+claude plugin update <name>@tutods --scope project
+```
+
+Pick one of two policies per repo:
+
+| Policy | Setting | Result |
+| --- | --- | --- |
+| Follow every release | `"autoUpdate": true` on the marketplace entry | After the first message of an interactive session, Claude Code waits a random delay of up to ten minutes, refreshes the marketplace and updates the installed plugins. The new version loads after `/reload-plugins` or on the next launch |
+| Control when a release arrives | `"ref": "<full commit sha>"` in the marketplace `source`, with `autoUpdate` off | The pinned commit never changes until you move it. Needs Claude Code 2.1.324 or later, and `sha` is ignored |
+
+```json
+"tutods": { "source": { "source": "github", "repo": "TutoDS/lib" }, "autoUpdate": true }
+```
+
+With `autoUpdate`, every session takes whatever this repo releases, guards included. It updates installed plugins only, so a fresh clone still runs the install once.
 
 ## The flow
 
@@ -104,21 +201,10 @@ The repo's own instructions win over a plugin's conventions. A repo that disagre
 | `core` | `secrets-guard` | Denies environment dumps and committing `.env` files |
 | `core` | `pnpm-only` | Denies `npm` and `yarn` dependency commands where `package.json` pins pnpm in `packageManager` |
 | `core` | `merge-gate` | Off by default. With `CORE_MERGE_GATE_BRANCHES` set, an agent merges into those branches only after a `## Review loop: ready` comment on the head commit |
+| `core` | `worktree-guard` | Where Orca or `wt` manages worktrees, blocks raw `git worktree add`, `remove` and `move`, and the built-in worktree tool |
+| `core` | `readonly-agent-guard` | Blocks the review agents (`reviewer`, `closing-reviewer`, `ui-walker`) from changing the repo or the pull request |
+| `core` | `session-digest` | Not a guard: prints the must-hold rules into the context at session start, after `/clear` and after compaction |
 | `payload` | `local-only-guard` | Payload CLI and database writes reach a local database only, and CMS writes over MCP reach a local CMS unless `PAYLOAD_MCP_LOCAL=1` is set on that machine |
 | `payload` | `new-migration-guard` | Denies a hand-written migration file unless `PAYLOAD_HAND_MIGRATIONS=1` is set |
 
 The hooks read their input with `jq`, so install it first.
-
-## The plugins
-
-| Plugin | For |
-| --- | --- |
-| `core` | Every repo: git, code style, definition of done, security, technical SEO, the review loop and the guards above |
-| `workflow` | Issue rules and `build-issue`, on top of `mattpocock-skills` |
-| `react` | React and TypeScript, TanStack Start, the UI walk |
-| `payload` | Payload CMS conventions and the guards above |
-| `nestjs` | NestJS and Prisma backends |
-| `tooling` | Adopting the `@tutods` Biome, TypeScript and Renovate presets, and the nx release flow |
-| `content` | Writing rules for public copy: `pt-pt` with a pt-BR scanner script, `short-copy`, `short-video` and `claims-check` |
-| `decisions` | The `llm-council` skill and workflow: isolated advisors, a blind peer review and a chairman's recommendation |
-| `wordpress` | Operating a live WordPress site through wp-admin (Elementor, Crocoblock, snippets, SEO, cache, content, social) and the `wp-site` agent. Needs the Orca browser CLI |
