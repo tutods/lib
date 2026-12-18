@@ -1,437 +1,136 @@
-# Release Process
+# Release process
 
-This document explains the automated release process for the TutoDS Lib monorepo.
+Releases are automatic. Conventional Commits decide the versions, Nx writes the changelogs, and two GitHub Actions workflows do the rest. You review and merge one pull request.
 
-## 📋 Table of Contents
+## The flow
 
-- [Overview](#overview)
-- [How It Works](#how-it-works)
-- [Triggering a Release](#triggering-a-release)
-- [Release Workflow](#release-workflow)
-- [Version Bumping Rules](#version-bumping-rules)
-- [Tag Format](#tag-format)
-- [Rollback Procedure](#rollback-procedure)
-- [FAQ](#faq)
+```mermaid
+sequenceDiagram
+    actor You
+    participant Main as main
+    participant RPR as release-pr.yaml
+    participant Next as release/next
+    participant Rel as release.yaml
+    participant Npm as npm
+    participant GH as GitHub
 
-## 🎯 Overview
-
-This monorepo uses **fully automated releases** powered by:
-
-- **NX Release** - Versioning and changelog generation
-- **Conventional Commits** - Semantic versioning
-- **GitHub Actions** - Automated CI/CD
-- **npm Registry** - Package publishing
-
-### Benefits
-
-✅ **No manual versioning** - Commits determine versions
-✅ **Automated changelogs** - Generated from commits
-✅ **Consistent releases** - Same process every time
-✅ **Traceability** - Every version linked to commits
-✅ **Safety** - Failed publishes don't leave orphaned tags
-
-## 🔄 How It Works
-
-### High-Level Flow
-
-```
-┌─────────────────┐
-│ Push to main    │
-│ (feat/fix/docs) │
-└────────┬────────┘
-         │
-         ▼
-┌─────────────────────────┐
-│ release-pr.yaml         │
-│ Runs nx release         │
-│ Creates release/next PR │
-└────────┬────────────────┘
-         │
-         ▼
-┌─────────────────────────┐
-│ Review & Merge PR       │
-│ (release/next → main)   │
-└────────┬────────────────┘
-         │
-         ▼
-┌─────────────────────────┐
-│ release.yaml            │
-│ Publishes to npm        │
-│ Creates git tags        │
-│ Creates GitHub release  │
-└─────────────────────────┘
+    You->>Main: Merge a pull request
+    Main->>RPR: Push touching packages, configs or plugins
+    RPR->>RPR: nx release --skip-publish
+    RPR->>Next: Force-push the version commit
+    RPR->>GH: Open or update the release PR
+    You->>Main: Merge the release PR
+    Main->>Rel: Pull request from release/next closed as merged
+    Rel->>Npm: Build, publish with provenance, set latest
+    Rel->>GH: Push version tags
+    Rel->>GH: Create one GitHub release
 ```
 
-### Workflows
+## Step 1: the release pull request
 
-#### 1. Release PR Workflow (`.github/workflows/release-pr.yaml`)
+`.github/workflows/release-pr.yaml` runs on every push to `main` that touches `packages/**`, `configs/**` or `plugins/**`, and on manual dispatch. It skips itself when the head commit message contains `[release]` or `release/next`, so a release never triggers another one.
 
-**Triggers:**
+1. Runs `nx release --skip-publish`. Nx reads the commits since each project's last tag, bumps `package.json` and writes the project's `CHANGELOG.md`.
+2. Commits the result as `chore(release): version packages [release]`.
+3. Runs `scripts/sync-plugin-versions.mjs` and amends the commit, so each plugin's `.claude-plugin/plugin.json` carries the same version as its `package.json`.
+4. Force-pushes the commit to `release/next`.
+5. Opens or updates the pull request `chore(release): version packages`, labelled `release` and `automated`, with the list of new versions.
 
-- Push to `main` branch
-- Changes in `packages/**`, `configs/**` or `plugins/**`
+When no commit since the last tags is releasable, the workflow stops with a notice and opens nothing.
 
-**What it does:**
+Before you merge, check that the version bumps match what you expect and that the changelogs read correctly. Merge with a merge commit.
 
-1. Runs `nx release --skip-publish`
-2. Analyzes commits since last release
-3. Bumps package versions based on commit types
-4. Generates `CHANGELOG.md` for each package
-5. Commits changes to `release/next` branch
-6. Creates/updates PR: `release/next → main`
+## Step 2: publish
 
-**When it runs:**
+`.github/workflows/release.yaml` runs when a pull request from `release/next` is merged into `main`, and on manual dispatch. Every job checks out the merge commit of the release pull request, so a commit that lands on `main` during the run is neither published nor tagged.
 
-- Automatically on every push to `main`
-- Manual dispatch via GitHub Actions UI
+```mermaid
+flowchart LR
+    A["build-and-publish"] -- success --> B["tag"]
+    B -- success --> C["github-releases"]
+    A -- failure --> X(["No tags, no release"])
 
-#### 2. Release Workflow (`.github/workflows/release.yaml`)
+    classDef stop stroke:#dc2626,stroke-width:2px
+    class X stop
+```
 
-**Triggers:**
+| Job                 | What it does                                                                                                                                                                                                                    |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `build-and-publish` | Builds everything, then runs `npm publish --provenance --access public` for each public package under `packages/` and `configs/`. A version already on npm is skipped. Then it points the `latest` dist-tag at the new versions |
+| `tag`               | Creates an annotated tag `<package name>@<version>` for every package, config and plugin, and pushes them. Existing tags are skipped                                                                                            |
+| `github-releases`   | Runs `scripts/create-github-release.sh`, which creates one GitHub release for the run                                                                                                                                           |
 
-- PR merge: `release/next → main`
-- Manual dispatch (for retry after failures)
+Tags come after the publish on purpose. A failed publish leaves no tag behind, so Nx never anchors the next release on a version that does not exist on npm.
 
-**What it does:**
+### npm authentication
 
-1. Builds all packages
-2. Publishes to npm registry
-3. Creates git tags: `@tutods/package@version`
-4. Creates one GitHub release for the run
-5. Sets `latest` dist-tag on npm
+The publish step authenticates with the `NPM_ACCESS_TOKEN` repository secret. The job also holds `id-token: write`, which signs the provenance attestation. The token is written to a user-level npmrc in the runner's temp directory, because `npm publish` runs inside each package folder and ignores the root `.npmrc` there. Leave that setup as it is.
 
-**Jobs:**
+## Version rules
 
-- `build-and-publish` - Build and publish packages
-- `tag` - Create and push git tags (only after successful publish)
-- `github-releases` - Create the GitHub release (only after tags)
+Versions are independent per project. The rules come from `release.conventionalCommits` in `nx.json`:
 
-## 🚀 Triggering a Release
+| Commit type                                                   | Bump                                          |
+| ------------------------------------------------------------- | --------------------------------------------- |
+| `feat`                                                        | Minor, or patch while the project is on `0.x` |
+| `fix`                                                         | Patch                                         |
+| `docs`, `refactor`, `style`, `build`, `ci`, `chore`, `revert` | Patch                                         |
+| `test`                                                        | None                                          |
+| Breaking change (`!` or a `BREAKING CHANGE` footer)           | Major, or minor while the project is on `0.x` |
 
-### Automatic Release
+Nx takes every commit since the project's last tag and applies the highest bump among them. A commit counts for a project when it touches that project's files.
 
-Any commit to `main` with a conventional commit type triggers the process:
+Two things follow from this:
+
+- A mislabeled commit ships the wrong version. Pick the type with the release in mind.
+- A change to `nx.json` or the lockfile can make every project look affected, which patch-bumps all of them once.
+
+## Tags and GitHub releases
+
+Version tags follow `releaseTag.pattern` in `nx.json`, `{projectName}@{version}`:
+
+```
+@tutods/components@0.9.9
+@tutods/biome-config@0.15.16
+@tutods/plugin-core@0.2.27
+```
+
+Only the release workflow creates them. `nx release` itself commits and does not tag or push.
+
+Each run also creates one GitHub release, tagged `release-<date>-<short sha>`. That name never matches the version pattern, so Nx does not read it as a version. The release notes hold one section per bumped project, taken from its changelog. Preview the notes locally with:
 
 ```bash
-# Minor version bump
-git commit -m "feat(components): add Button component"
-
-# Patch version bump
-git commit -m "fix(components): resolve onClick handler bug"
-
-# Patch version bump
-git commit -m "docs: update README with examples"
+DRY_RUN=1 bash scripts/create-github-release.sh
 ```
 
-### Manual Dispatch
+## Plugins in the pipeline
 
-You can also trigger workflows manually:
+Plugins are private packages that never reach npm, and they still get versions and tags:
 
-#### Trigger Release PR
+- `release.projects` in `nx.json` lists `plugins/*`, because Nx skips private projects unless they are listed.
+- The version lands in `plugins/<name>/package.json` and is synced into `plugin.json`, which is the version consumers see.
+- The publish and dist-tag loops read only `packages/*` and `configs/*`.
+- The tag loop includes `plugins/*`, because the tag anchors the next release.
 
-1. Go to: https://github.com/tutods/lib/actions/workflows/release-pr.yaml
-2. Click "Run workflow"
-3. Select `main` branch
-4. Click "Run workflow"
+## Running it by hand
 
-#### Trigger Release
+| You want to                                     | Do this                                                                          |
+| ----------------------------------------------- | -------------------------------------------------------------------------------- |
+| Rebuild the release pull request                | `gh workflow run release-pr.yaml`                                                |
+| Retry a publish that failed part-way            | `gh workflow run release.yaml`. Published versions and existing tags are skipped |
+| See the next versions without changing anything | `pnpm exec nx release --skip-publish --dry-run`                                  |
 
-1. Go to: https://github.com/tutods/lib/actions/workflows/release.yaml
-2. Click "Run workflow"
-3. Click "Run workflow"
+## When something goes wrong
 
-**Note:** Use manual dispatch only for:
+| Situation                                         | What happened                                                                      | What to do                                                                                                            |
+| ------------------------------------------------- | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Publish failed                                    | No tags were pushed and no release was created                                     | Read the job log, fix the cause, then run `release.yaml` again                                                        |
+| A bad version is on npm                           | The version is permanent                                                           | Ship a `fix` commit. Do not unpublish: the same version can never be published again and consumers break              |
+| The release pull request was merged by accident   | The versions are published and tagged                                              | If the content is fine, accept it. If not, ship a fix                                                                 |
+| The release pull request shows an unexpected bump | A commit carried the wrong type, or a shared file made every project look affected | Decide whether the bump is acceptable. The next push to `main` rebuilds `release/next`, so nothing is lost by waiting |
 
-- Retrying failed releases
-- Emergency releases
-- Testing (with caution)
+## Related
 
-## 📊 Release Workflow
-
-### Step-by-Step Process
-
-#### 1. Make Changes
-
-```bash
-# Create a feature branch
-git checkout -b feature/new-component
-
-# Make your changes
-# ...
-
-# Commit with conventional commit
-pnpm commit  # Uses Commitizen CLI
-
-# Push and create PR
-git push origin feature/new-component
-```
-
-#### 2. Review and Merge
-
-- Create PR from your branch to `main`
-- Get reviews and address feedback
-- Merge PR to `main`
-
-#### 3. Release PR Created
-
-Within minutes of merging:
-
-- `release-pr.yaml` workflow runs
-- A new PR is created: `release/next → main`
-- PR contains version bumps and changelogs
-
-#### 4. Review Release PR
-
-The release PR includes:
-
-**Updated files:**
-
-- `packages/*/package.json` - Bumped versions
-- `configs/*/package.json` - Bumped versions
-- `packages/*/CHANGELOG.md` - Generated changelogs
-- `configs/*/CHANGELOG.md` - Generated changelogs
-- `plugins/*/package.json`, `plugins/*/.claude-plugin/plugin.json` and `plugins/*/CHANGELOG.md` - Plugin versions (plugins are tagged, never published to npm)
-
-**Review checklist:**
-
-- [ ] Version bumps look correct
-- [ ] Changelogs are accurate
-- [ ] No unexpected changes
-
-#### 5. Merge Release PR
-
-- Click "Merge pull request"
-- Use "Squash and merge" or "Merge commit"
-- **Do not use "Rebase and merge"** (can break conventional commit detection)
-
-#### 6. Automatic Publish
-
-After merging the release PR:
-
-- `release.yaml` workflow runs
-- Packages are published to npm
-- Git tags are created
-- One GitHub release is created
-
-**Timeline:**
-
-- Build: ~1-2 minutes
-- Publish: ~30 seconds per package
-- Total: ~2-3 minutes
-
-## 🔢 Version Bumping Rules
-
-NX Release uses **Conventional Commits** to determine version increments. The table is for `1.x` and later; on a `0.x` version a minor type bumps patch.
-
-| Commit Type | Bump      | Example       |
-| ----------- | --------- | ------------- |
-| `feat`      | **Minor** | 0.8.0 → 0.9.0 |
-| `fix`       | **Patch** | 0.8.0 → 0.8.1 |
-| `docs`      | **Patch** | 0.8.0 → 0.8.1 |
-| `refactor`  | **Patch** | 0.8.0 → 0.8.1 |
-| `chore`     | **Patch** | 0.8.0 → 0.8.1 |
-| `ci`        | **Patch** | 0.8.0 → 0.8.1 |
-| `style`     | **Patch** | 0.8.0 → 0.8.1 |
-| `perf`      | **Minor** | 0.8.0 → 0.9.0 |
-| `test`      | **None**  | Ignored       |
-
-### Examples
-
-```bash
-# Triggers minor bump: 0.8.0 → 0.9.0
-git commit -m "feat(components): add Modal component"
-
-# Triggers patch bump: 0.8.0 → 0.8.1
-git commit -m "fix(components): resolve Button onClick bug"
-
-# Triggers patch bump: 0.8.0 → 0.8.1
-git commit -m "docs: update README with new examples"
-
-# No version bump
-git commit -m "test: add unit tests for Button"
-```
-
-### Multiple Commits
-
-NX Release looks at **all commits since the last release** and determines the highest bump needed:
-
-```bash
-# Last release: 0.8.0
-
-git commit -m "fix(biome-config): resolve Tailwind sorting"  # patch
-git commit -m "feat(components): add Input component"        # minor
-git commit -m "docs: update contributing guide"              # patch
-
-# Result: 0.8.0 → 0.9.0 (minor wins)
-```
-
-## 🏷️ Tag Format
-
-Git tags follow the format: `{package-name}@{version}`
-
-### Examples
-
-```
-@tutods/components@0.8.3
-@tutods/biome-config@0.13.5
-@tutods/typescript-config@0.7.1
-```
-
-### Viewing Tags
-
-```bash
-# List all tags
-git tag
-
-# Fetch all tags
-git fetch --tags --force
-
-# Show tag details
-git show @tutods/components@0.8.3
-```
-
-### GitHub Releases
-
-Each release run has one GitHub release, created by `scripts/create-github-release.sh`:
-
-- **Release title**: the date of the release commit
-- **Release tag**: `release-<date>-<short sha>`, which never matches the version tags Nx reads
-- **Release notes**: one section per bumped package, from its changelog
-- **Assets**: None (packages published to npm)
-
-## 🔄 Rollback Procedure
-
-If a release fails or has issues:
-
-### 1. Failed Publish
-
-If `release.yaml` fails during publish:
-
-- No git tags are pushed (fail-safe design)
-- No packages are published to npm
-- The `release/next` branch still exists
-
-**Solution:**
-
-1. Check the failure reason in workflow logs
-2. Fix the issue
-3. Push a commit to `main` or manually re-run the workflow
-
-### 2. Published Bad Version
-
-If a bad version was published:
-
-```bash
-# DO NOT unpublish (npm best practice)
-# Instead, publish a fix immediately
-
-# Create a fix commit
-git commit -m "fix(components): resolve critical bug"
-
-# This will trigger a new patch release
-# Example: 0.8.3 → 0.8.4
-```
-
-**Why not unpublish?**
-
-- Breaking change for users
-- Cannot republish same version
-- Against npm best practices
-
-### 3. Accidental Release PR Merge
-
-If the release PR was merged by accident:
-
-- Packages are published (can't undo)
-- Tags are created
-- GitHub releases exist
-
-**Solution:**
-
-- Evaluate if the release is actually harmful
-- If yes, publish a fix immediately (see #2)
-- If no, accept the early release
-
-## ❓ FAQ
-
-### Q: Can I publish manually?
-
-**A:** Not recommended. The automated process ensures:
-
-- Consistent versioning
-- Generated changelogs
-- Proper git tags
-- GitHub releases
-
-### Q: How long does a release take?
-
-**A:** Typically 2-3 minutes:
-
-- Build: 1-2 minutes
-- Publish: 30 seconds per package
-- Tags/releases: 30 seconds
-
-### Q: What if the workflow fails?
-
-**A:** Check the logs:
-
-- **Build failure**: Fix build errors and push new commit
-- **Publish failure**: Check npm token and permissions, then re-run manually
-- **Tag failure**: Rare, but can retry manually
-
-### Q: Can I skip the release PR?
-
-**A:** No, the release PR is required for:
-
-- Reviewing version bumps
-- Checking changelogs
-- Ensuring quality
-
-### Q: How do I change the version manually?
-
-**A:** You don't. Versions are determined by:
-
-1. Conventional commit types
-2. Automated analysis by NX Release
-3. No manual intervention needed
-
-### Q: What's the difference between `release-pr.yaml` and `release.yaml`?
-
-**A:**
-
-- **`release-pr.yaml`**: Creates the release PR (version bumps + changelogs)
-- **`release.yaml`**: Publishes packages and creates tags/releases
-
-### Q: Can I release a specific package?
-
-**A:** Not directly. The release process:
-
-1. Analyzes all packages
-2. Bumps versions for changed packages only
-3. Publishes all changed packages
-
-### Q: How do I know what version will be published?
-
-**A:** Check the release PR:
-
-1. Open the `release/next` PR
-2. Look at the `package.json` changes
-3. The version in the PR will be published
-
-## 📚 Related Documentation
-
-- [CONTRIBUTING.md](../CONTRIBUTING.md) - Contribution guidelines
-- [nx.json](../nx.json) - NX release configuration
-- [.github/workflows/release-pr.yaml](../.github/workflows/release-pr.yaml) - Release PR workflow
-- [.github/workflows/release.yaml](../.github/workflows/release.yaml) - Release workflow
-
-## 📧 Support
-
-If you have questions or issues with the release process:
-
-- **GitHub Issues**: [tutods/lib/issues](https://github.com/tutods/lib/issues)
-- **Email**: [daniel.sousa.tutods@gmail.com](mailto:daniel.sousa.tutods@gmail.com)
-
----
-
-_Happy releasing! 🚀_
+- [CONTRIBUTING.md](../CONTRIBUTING.md) for commit types and scopes
+- [ADDING_PACKAGES.md](./ADDING_PACKAGES.md) for the first release of a new package
+- [nx.json](../nx.json) for the release configuration

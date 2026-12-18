@@ -1,0 +1,45 @@
+# react
+
+Conventions for React 19 and TypeScript code, extra rules for TanStack Start, and a UI walk that checks changed screens in a real browser.
+
+```bash
+/plugin install react@tutods
+```
+
+## Skills
+
+| Skill | Use it when |
+| --- | --- |
+| `react-components` | Writing, editing, moving or reviewing any component, hook or props type: component shape, state placement, effects, exports, file naming, folder structure, JSDoc |
+| `react-data-and-errors` | Loading or mutating server data, building a form, handling errors or fixing re-render and load performance. Has labelled sections for TanStack Query, Form and Router |
+| `react-ui-quality` | Building or reviewing markup, forms, layouts, styles and user-facing text: WCAG 2.2 AA, responsive layout, internationalization, with a Tailwind CSS and shadcn section |
+| `react-testing` | Writing or reviewing tests in a repo that already has a test setup. Advisory: it never tells you to add tests |
+| `tanstack-start` | Editing routes, loaders, search params or `createServerFn` code in a project that depends on `@tanstack/react-start`. Not for plain React apps |
+| `ui-walk` | After a user interface change and before calling it done, or when asked to visually check a page |
+
+## The UI walk
+
+```mermaid
+flowchart LR
+    A["ui-walk"] --> B["ui-walker<br/>desktop"]
+    B --> C["ui-walker<br/>mobile and tablet"]
+    C --> D{"Findings?"}
+    D -- yes --> E["Separate fixer"]
+    E --> B
+    D -- no --> F(["Clean"])
+```
+
+`ui-walk` dispatches the `ui-walker` agent, a fresh one per walk. The agent walks named routes of the running app at given widths and themes and returns findings. It never edits files: a separate agent fixes, then the walk repeats until it is clean.
+
+The walk needs a browser automation tool that can set the viewport, take screenshots and read console and network activity. `core:review-loop` runs it by itself when a diff reaches the repo's UI paths.
+
+## What your repo provides
+
+`ui-walk` reads a `## UI walk` section in the repo's `AGENTS.md` or `CLAUDE.md`: the browser tool, the dev server and base URLs, the theme switch and how to sign in.
+
+## Checking a change
+
+```bash
+claude plugin validate ./plugins/react --strict
+claude plugin eval ./plugins/react --trust-plugin --no-publish --threshold 0.8 --model sonnet --judge-model haiku
+```
