@@ -120,20 +120,7 @@ git push origin @tutods/my-config@0.0.1
 
 ## How Autopublishing Works
 
-```mermaid
-flowchart TD
-    A["feat commit lands on main"] --> B["release-pr.yaml<br/>nx release --skip-publish"]
-    B --> C["Versions bumped, changelogs written"]
-    C --> D["release/next pushed, release PR opened"]
-    D --> E[/"You merge the release PR"/]
-    E --> F["release.yaml"]
-    F --> G["npm publish with provenance"]
-    G --> H["Git tags"]
-    H --> I["One GitHub release"]
-
-    classDef you stroke:#d97706,stroke-width:2px
-    class E you
-```
+![A push to main runs release-pr.yaml, which opens the release PR. Merging it runs release.yaml, which publishes to npm, pushes version tags and creates one GitHub release](./diagrams/release-flow.svg)
 
 - **Version bumps** are determined entirely by conventional commits since the last tag.
 - **Changelogs** are auto-generated from commit messages.

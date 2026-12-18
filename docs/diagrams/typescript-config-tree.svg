@@ -1,0 +1,64 @@
+<svg width="560" height="312" viewBox="0 0 560 312" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="typescript-config-tree-title typescript-config-tree-desc">
+  <title id="typescript-config-tree-title">TypeScript config inheritance</title>
+  <desc id="typescript-config-tree-desc">react.json and node.json extend base.json. tanstack-start.json extends react.json, and nestjs.json extends node.json.</desc>
+  <style>
+    .paper { fill: #f5f5f5; }
+    .box { fill: #ffffff; stroke: #2d3142; stroke-width: 1; }
+    .store { fill: #ececec; stroke: #4f5d75; stroke-width: 1; }
+    .focal { fill: #f6e7e2; stroke: #bf4520; stroke-width: 1.2; }
+    .ghost { fill: #f0f0f0; stroke: #8a8f9c; stroke-width: 1; stroke-dasharray: 4 3; }
+    .group { fill: none; stroke: #bfc0c0; stroke-width: 1; stroke-dasharray: 4 3; }
+    .line { fill: none; stroke: #4f5d75; stroke-width: 1; }
+    .dashed { stroke-dasharray: 5 4; }
+    .link { stroke: #2e5aa8; }
+    .head { fill: #4f5d75; }
+    .head-link { fill: #2e5aa8; }
+    .name { fill: #2d3142; font: 600 14px ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+    .sub { fill: #4f5d75; font: 400 11px ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+    .eyebrow { fill: #5a6580; font: 500 10px ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.14em; }
+    .label { fill: #5a6580; font: 400 10px ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.06em; }
+    .accent { fill: #bf4520; }
+    .label-link { fill: #2e5aa8; }
+    @media (prefers-color-scheme: dark) {
+      .paper { fill: #2d3142; }
+      .box { fill: #393e53; stroke: #f5f5f5; }
+      .store { fill: #343a4e; stroke: #bfc0c0; }
+      .focal { fill: #4a3f47; stroke: #f08a59; }
+      .ghost { fill: #313649; stroke: #949eb2; }
+      .group { stroke: #5f667c; }
+      .line { stroke: #bfc0c0; }
+      .link { stroke: #739fdf; }
+      .head { fill: #bfc0c0; }
+      .head-link { fill: #739fdf; }
+      .name { fill: #f5f5f5; }
+      .sub { fill: #bfc0c0; }
+      .eyebrow, .label { fill: #949eb2; }
+      .accent { fill: #f08a59; }
+      .label-link { fill: #739fdf; }
+    }
+  </style>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="head" points="0 0, 8 3, 0 6"/></marker>
+    <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="head-link" points="0 0, 8 3, 0 6"/></marker>
+  </defs>
+  <rect class="paper" width="100%" height="100%" rx="8"/>
+  <path class="line" d="M240 80 L240 96 Q240 104 232 104 L148 104 Q140 104 140 112 L140 128" marker-end="url(#arrow)"/>
+  <path class="line" d="M320 80 L320 96 Q320 104 328 104 L412 104 Q420 104 420 112 L420 128" marker-end="url(#arrow)"/>
+  <path class="line" d="M140 184 L140 232" marker-end="url(#arrow)"/>
+  <path class="line" d="M420 184 L420 232" marker-end="url(#arrow)"/>
+  <rect class="focal" x="180" y="24" width="200" height="56" rx="6"/>
+  <text class="name" x="280" y="48" text-anchor="middle">base.json</text>
+  <text class="sub" x="280" y="68" text-anchor="middle">strict defaults</text>
+  <rect class="box" x="40" y="128" width="200" height="56" rx="6"/>
+  <text class="name" x="140" y="152" text-anchor="middle">react.json</text>
+  <text class="sub" x="140" y="172" text-anchor="middle">apps and libraries</text>
+  <rect class="box" x="320" y="128" width="200" height="56" rx="6"/>
+  <text class="name" x="420" y="152" text-anchor="middle">node.json</text>
+  <text class="sub" x="420" y="172" text-anchor="middle">apps and packages</text>
+  <rect class="box" x="40" y="232" width="200" height="56" rx="6"/>
+  <text class="name" x="140" y="256" text-anchor="middle">tanstack-start.json</text>
+  <text class="sub" x="140" y="276" text-anchor="middle">TanStack Start apps</text>
+  <rect class="box" x="320" y="232" width="200" height="56" rx="6"/>
+  <text class="name" x="420" y="256" text-anchor="middle">nestjs.json</text>
+  <text class="sub" x="420" y="276" text-anchor="middle">NestJS backends</text>
+</svg>
