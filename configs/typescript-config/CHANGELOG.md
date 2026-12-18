@@ -1,3 +1,13 @@
+## 0.7.11 (2026-12-18)
+
+### 📖 Documentation
+
+- **typescript-config:** add the config inheritance diagram ([1d46433503](https://github.com/tutods/lib/commit/1d46433503))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.7.10 (2026-12-14)
 
 This was a version bump only for @tutods/typescript-config to align it with other projects, there were no code changes.
