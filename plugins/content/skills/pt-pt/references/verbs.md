@@ -38,4 +38,4 @@ The forms that go wrong most in pt-PT copy and scripts. Pick the column for the 
 - **Future in speech is *ir* + infinitive**: "vais receber", "vamos enviar". The one-word future ("receberás") is correct and sounds formal.
 - **After *se*, *quando* and *enquanto* about the future, use the future subjunctive**: "Se tiveres dúvidas", "Quando chegares", "Se quiser saber mais". Not "Se tens dúvidas" for a future case, and never "Se você ter".
 - **Wishes and doubt take the subjunctive**: "Espero que gostes", "Talvez seja melhor", "Para que possas escolher".
-- ***Estar a* + infinitive for something in progress**: "Estás a ver", "Está a carregar". The simple present for habits and facts: "O telemóvel carrega em uma hora".
+- ***Estar a* + infinitive for something in progress**: "Estás a ver", "Está a carregar". The simple present for habits and facts: "O telemóvel carrega numa hora".
