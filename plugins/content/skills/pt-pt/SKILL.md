@@ -100,7 +100,7 @@ Label an email address **Email**, and write *email* in sentences. *Correio eletr
 - Quotes « », nested " ". If a site already uses " " throughout, keep it.
 - No em dash or en dash in running text: use a comma, colon or full stop. Hyphens stay where the language needs them (*verifica-se*, *pequeno-almoço*).
 - No comma before *e* in a list; no space before ? ! : ;
-- In body copy, no semicolons: a bullet that is a sentence ends with a full stop, and a bullet that is a fragment takes no punctuation. Numbered steps that are sentences each end with a full stop. An item that ends in a command or an address takes no punctuation, so nobody copies it by mistake. Menus, buttons and table cells take none.
+- In body copy, every bullet ends with *;* and the last with a full stop, even when the bullets are full sentences. The second to last bullet ends with *;* alone, with no *e* or *ou* after it. Numbered steps that are sentences each end with a full stop. An item that ends in a command or an address takes no punctuation, so nobody copies it by mistake. Menus, buttons and table cells take none.
 - Sentence case for headings, buttons, menus and SEO titles: "Serviços ao munícipe", not "Serviços Ao Munícipe".
 
 ## Copy that reads as written in Portugal
@@ -123,7 +123,7 @@ Run it on your own draft before showing it, not only when asked to review. Item 
 2. No gerund progressive; clitics placed by the rules above; no sentence-initial pronoun.
 3. No pt-BR vocabulary or spelling; one spelling norm; English words match the register and the three lists.
 4. Numbers, dates, money and ordinals in pt-PT format.
-5. Quotes « »; no em or en dashes in prose; no semicolons in body copy; bullets end with a full stop when they are sentences and take no punctuation when they are fragments; sentence case headings.
+5. Quotes « »; no em or en dashes in prose; bullets end with *;* and the last with a full stop, with no *e* or *ou* before the last; sentence case headings.
 6. No filler, no calques, concrete facts; project terms used exactly.
 7. Each sentence read with the one before it: the link is clear and the connector means what it should.
 8. Read aloud: would someone at a Portuguese front desk say this?
