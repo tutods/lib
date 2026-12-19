@@ -1,3 +1,17 @@
+## 0.1.20 (2026-12-19)
+
+### 🚀 Features
+
+- **content:** cover spoken pt-PT and verb forms by form of address ([ceaeb29dcc](https://github.com/tutods/lib/commit/ceaeb29dcc))
+
+### 🩹 Fixes
+
+- **content:** contract em uma to numa in the verbs example ([d16a8616f7](https://github.com/tutods/lib/commit/d16a8616f7))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.1.19 (2026-12-18)
 
 ### 🚀 Features
