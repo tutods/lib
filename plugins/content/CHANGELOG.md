@@ -1,3 +1,17 @@
+## 0.1.22 (2026-12-19)
+
+### 📖 Documentation
+
+- **content:** open tutorials and tips on the reader's situation ([e1a84c13c6](https://github.com/tutods/lib/commit/e1a84c13c6))
+- **content:** restore semicolon ends on pt-pt body bullets ([2f691843b9](https://github.com/tutods/lib/commit/2f691843b9))
+- **content:** drop semicolons from body-copy bullets in pt-pt ([44746fed0f](https://github.com/tutods/lib/commit/44746fed0f))
+- **content:** check list lead-ins, table cells and empty cells ([5763903063](https://github.com/tutods/lib/commit/5763903063))
+- **content:** open comparisons on the reader's situation ([4bf5ac78fd](https://github.com/tutods/lib/commit/4bf5ac78fd))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.1.21 (2026-12-19)
 
 This was a version bump only for @tutods/plugin-content to align it with other projects, there were no code changes.
