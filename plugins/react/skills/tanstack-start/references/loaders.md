@@ -9,7 +9,6 @@ export const Route = createFileRoute('/items/')({
 
     return { items, categories };
   },
-  pendingComponent: ItemsSkeleton,
   component: ItemsPage,
 });
 ```
@@ -18,5 +17,21 @@ export const Route = createFileRoute('/items/')({
 - Without `loaderDeps`, the loader does not re-run when search values change.
 - Environment-dependent work goes in a server function that the loader calls.
 - Read loader data from the route. Never copy it into state.
-- Let the server function throw `notFound()` for a missing record, so the loader needs no null check. Throw it in the loader only for route-level conditions, such as a page past the last one.
+- A server function throws the app's not-found error for a missing record and never imports the router, so a server route or a script can call it too. The loader maps that error to `notFound()` and rethrows the rest:
+
+```tsx
+loader: async ({ params }) => {
+  try {
+    return await getPostBySlug({ data: { slug: params.slug } });
+  } catch (error) {
+    if (isAppError(error, 'NOT_FOUND')) {
+      throw notFound();
+    }
+
+    throw error;
+  }
+},
+```
+
+- Throw `notFound()` directly in the loader for route-level conditions, such as a page past the last one.
 - For non-critical data, return the promise unawaited and render it with `Await` inside `Suspense`.

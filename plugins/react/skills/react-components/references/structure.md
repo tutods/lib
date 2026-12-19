@@ -17,7 +17,18 @@ shared and lib -> app-wide components, hooks and providers -> features -> routes
 - `lib/utils` holds pure functions only: no side effects, no React, no CMS or network runtime imports. A type-only import is fine. A file there that exports a constant with no function around it belongs in a `constants/` folder.
 - Role folders named `enums/`, `types/`, `schemas/` and `constants/` exist at the shared level and, created on demand, inside a feature. A label map sits in the same file as its enum.
 - A feature's requests default to an `api/` folder with one request per file and its pure helpers to `helpers/`. A repo may use one `api.ts` per feature and a `utils/` folder instead. For barrels, see [exports-imports.md](exports-imports.md).
+- A request or server function the whole app uses, such as site settings or navigation, lives in a top-level `src/api/` folder under the same rules as a feature's `api/`. A feature may import it. It never imports a feature.
+- Only the data layer (`api/` folders and the configured client) imports the CMS or backend SDK. Components, hooks and routes call a request function. A check enforces it.
+- A feature's skeletons live in its `skeletons/` folder and its stores in `stores/`.
+- Feature folders, files and identifiers stay in the codebase's language, even when the route URL is in the site's language: `routes/noticias/$slug.tsx` renders `features/news/`.
+- Never edit a generated file by hand, such as `routeTree.gen.ts` or generated CMS types. Change the source and run the generator.
 - Enforce the layer bans with lint rules where the linter can express them. For the cross-feature ban, which most linters cannot express, run `node scripts/check-feature-imports.mjs` from this skill's folder in the repo's gate. It takes `--features <dir>` (default `src/features`) and `--alias <prefix>` (default `@/features`, repeat it for each alias that reaches the features folder, such as `~/features`) and exits 1 listing each offending import.
+
+## Enforcement
+
+- A convention a pattern can detect gets a check, never only a sentence in the docs: a lint rule first, a script in the repo's gate when the linter cannot express it.
+- The size limits below run as a check with a baseline of the files already over. The baseline only shrinks.
+- In Biome, an override replaces a rule's whole options object. An override that adds one name to `noRestrictedImports` repeats every name the base config bans, or the base bans stop applying to those files.
 
 ## Promotion
 

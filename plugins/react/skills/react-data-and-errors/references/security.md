@@ -9,6 +9,8 @@
 - Validate at every client trust boundary: URL params, form input, storage reads.
 - Only variables declared in one env module reach the bundle. Adding one is a deliberate choice.
 - Wrap storage calls in `try` and `catch`, because browsers can block storage.
+- A third-party script, embed or tracker renders only behind a consent check, with a placeholder that says what will load. A consent value that is missing, malformed or unreadable counts as not granted.
+- A server function, action or endpoint reads the session and checks the permission in its own body, before it reads or writes anything. A `beforeLoad` guard, a layout or middleware protects the page, not the endpoint behind it.
 
 ## TanStack Router
 

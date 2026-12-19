@@ -26,20 +26,23 @@ Each section carries an impact tag (CRITICAL, HIGH, MEDIUM or LOW) and sections 
 
 - No `dangerouslySetInnerHTML` without a sanitizer.
 - Session tokens stay in `HttpOnly` cookies, never in web storage or a store.
-- Hiding a control is not authorization. The server checks every action.
+- Hiding a control is not authorization. Every server function, action and endpoint checks who is calling inside itself. A route guard, layout or middleware in front of it does not count.
+- A third-party script or embed loads only after the visitor's consent is read as granted. Consent that cannot be read counts as not granted.
 - No secret reaches the client bundle.
 
 ## Errors (HIGH)
 
 - Throw a typed error with a stable `code` and `status`, never a bare `new Error`.
 - Keep the original as `cause` only inside server-only code. At a server function boundary, log the cause and rethrow an error without it.
+- Narrow a caught error with one helper, `isAppError(error, code)`, on both sides of the server boundary. Never `instanceof`.
 - Catch only where you add context, map to a public response or clean up. No empty `catch`: a swallowed failure needs a body that handles it, such as setting an error state the interface shows.
 - Never show stack traces or internals to the user.
 - One failure produces one notification.
 
 ## Forms (MEDIUM)
 
-- One form library per app. Never add a second.
+- One form library per app. Never add a second. A new form in a repo with none uses TanStack Form with a Zod schema. A form with no client-side logic uses React 19 form actions.
+- The submit button is never `disabled`. While pending it shows that and ignores a second press.
 - Each form validates against a schema, shared with the server where both are in the repo.
 - The server validates again. Client validation is only feedback.
 

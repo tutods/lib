@@ -1,6 +1,6 @@
 # TanStack Query
 
-- Request functions have no React import. `useQuery` and `useMutation` wrappers live in hooks.
+- The request function and its `queryOptions` share one file in the feature's `api/` folder, with no `react` import, so a loader or server code can import them. `useQuery` and `useMutation` wrappers live in the feature's `hooks/` folder.
 - Each feature has one hierarchical key factory. No ad-hoc key arrays.
 
 ```ts

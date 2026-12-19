@@ -6,12 +6,23 @@ A base `AppError` carries `code` (stable, machine-readable) and `status`. Throw 
 
 ## Catching
 
-- Catch `unknown`. Inside one process narrow with `instanceof AppError` or a typed guard such as `isAppError(error, code)`. Across a server function or HTTP boundary a class instance does not survive serialisation, so narrow on the stable `code` the response carries.
+- Catch `unknown` and narrow with one helper, `isAppError(error, code)`, everywhere. A class instance does not survive a server function or HTTP boundary, so `instanceof` works on one side only. The helper reads the stable `code`, which works on both.
+
+```ts
+function isAppError(error: unknown, code?: ErrorCode): error is AppError {
+  if (!(error instanceof Error) || !('code' in error)) {
+    return false;
+  }
+
+  return code === undefined || error.code === code;
+}
+```
+
 - Re-throw an `AppError` unchanged and wrap only raw errors. This helper is server-internal: at a server function boundary, log the cause and rethrow an error without it.
 
 ```ts
 function toUpstreamError(error: unknown, message: string): AppError {
-  if (error instanceof AppError) {
+  if (isAppError(error)) {
     return error;
   }
 
