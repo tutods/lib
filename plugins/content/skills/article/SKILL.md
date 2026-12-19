@@ -17,6 +17,7 @@ A reader arrives with one question and leaves when it is answered or when the te
 ## Structure
 
 - **Lead with the answer.** The first two sentences give the verdict, the result or what changed. No scene-setting, no history, no "neste artigo vamos ver".
+- **Comparisons open on the reader's situation and a hook.** The first paragraph names no products, licences or systems. Those facts go in the table, and the body moves to them after the hook.
 - **The title names the task or the fact**, not the genre: "Como repor a palavra-passe do router", not "Guia completo de routers". It keeps its promise in the first paragraph.
 - **The summary is one or two sentences** saying what the reader can decide or do after reading. It does not repeat the title and does not list the sections.
 - **A heading says what its section answers.** A reader who only reads the headings still gets the outline. Never skip a heading level.
@@ -29,6 +30,9 @@ A reader arrives with one question and leaves when it is answered or when the te
 - Steps in order are a numbered list, one action per step, in the order the reader does them. The result of a step goes in the same item.
 - Warn before the step that can lose data or money, never after it.
 - A table is for comparing the same attributes across options. Every column has a heading and every cell a value, or a dash where none exists.
+- A lead-in that asks one question takes only items that answer it. A lead-in that asks two needs two lists, or the items split by question.
+- A cell holds a value a reader can act on. Working status such as "Não verificado" is a note for the author: resolve it before publishing, never leave it in a cell.
+- Public copy does not end list items with semicolons. Use a full sentence with a full stop, or a fragment with no punctuation.
 
 ## Links and images
 
@@ -54,7 +58,7 @@ A notice, an error or an empty state says what happened and what the reader does
 
 ## Check before showing
 
-1. Does the first paragraph answer the title?
+1. Does the first paragraph answer the title? If the piece compares products, does it avoid naming them there?
 2. Read only the headings: is the outline complete and in order?
 3. Is every expiring fact dated and every claim attributed? (`claims-check`)
 4. Does every link text and every alt text work when read alone?
