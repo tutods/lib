@@ -1,6 +1,6 @@
 ---
 name: pt-pt
-description: European Portuguese (pt-PT) rules for any text read in Portugal. Load it before writing, translating or reviewing Portuguese for readers in Portugal, or when the variety is not named, even one sentence or a button label, because default Portuguese drifts to Brazilian forms. Covers site pages, articles, SEO titles and descriptions, UI labels, form, confirmation and error messages, emails and social posts, and fixing Brazilian forms in existing text. Not for Brazilian Portuguese (pt-BR).
+description: European Portuguese (pt-PT) rules for any text read in Portugal. Load it before writing, translating or reviewing Portuguese for readers in Portugal, or when the variety is not named, even one sentence or a button label, because default Portuguese drifts to Brazilian forms. Covers site pages, articles, SEO titles and descriptions, UI labels, form, confirmation and error messages, emails and social posts, scripts for narration or a synthetic voice, and fixing Brazilian forms in existing text. Not for Brazilian Portuguese (pt-BR).
 license: MIT
 ---
 
@@ -16,7 +16,7 @@ Decide before writing, then hold it for the whole site or brand.
 
 - **Polite, no pronoun (default)**: third-person verb, no subject. "Pode consultar os horários." "Receberá um email de confirmação." Possessive *seu/sua*, object *o/a/lhe*, stressed *si/consigo*: "Isto é para si", "Falamos consigo". Use for businesses, public bodies, services, anything unsure.
 - **o senhor / a senhora**: direct formal letters or replies to a named person.
-- **tu**: only when the brand chooses it (youth, lifestyle, some social accounts): "Descobre", "Junta-te a nós". Full second-person forms: *tu estás, tu foste*, never *tu foi*.
+- **tu**: only when the brand chooses it (youth, lifestyle, some social accounts): "Descobre", "Junta-te a nós". Full second-person forms: *tu estás, tu foste*, never *tu foi*. A negative order takes the subjunctive: "Não faças", never "Não faz". Irregular forms for *tu* and for the polite order are in [references/verbs.md](references/verbs.md).
 - **Never *você*** to address the reader: in Portugal it reads distant or rude. Never *a gente* for *nós*.
 - Plural *vocês* takes a third-person plural verb, with object *vos* and possessive *vosso*: "Enviamos-vos o programa."
 - The reader keeps one form for every action they take. Don't switch to *quem* for the same person: "Também tem de iniciar sessão" or "Também tens de iniciar sessão", not "Quem controla também tem de iniciar sessão". *Quem* is for someone else, for comparing two roles, or for naming an audience: "para quem trabalha em casa".
@@ -127,6 +127,10 @@ Run it on your own draft before showing it, not only when asked to review. Item 
 6. No filler, no calques, concrete facts; project terms used exactly.
 7. Each sentence read with the one before it: the link is clear and the connector means what it should.
 8. Read aloud: would someone at a Portuguese front desk say this?
+
+## Text that will be spoken
+
+For a script a person or a synthetic voice will say (narration, voiceover, podcast, video), read [references/spoken.md](references/spoken.md) first. It covers the voice and locale to pick, writing numbers and symbols as words, how pt-PT sounds, the words a voice gets wrong and the check to hand to the listener. You cannot hear audio: never report it as correct.
 
 Before the manual read, run the scanner on the text: `python3 -I scripts/ptbr-scan.py <files>` from this skill's folder (stdin works too). It always exits 0, so read the output. Hits are candidates only: it also flags valid pt-PT words such as *ótimo*, *aliás*, *detalhe* and *colocar*. A `GERUND` hit is *estar, ficar, andar* or *continuar* followed by a gerund, which is the Brazilian progressive; other gerunds are not flagged. A `FILLER` hit is a brochure or urgency phrase to replace with a fact.
 

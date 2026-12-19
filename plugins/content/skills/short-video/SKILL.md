@@ -35,6 +35,7 @@ Steps 3, 4 and 6 are stops. Building past them is where most rework comes from.
 - If the small logo becomes the full one at the end, move the same element there. Never hide one and show another elsewhere.
 - Music the brand already used is the first choice. Put the cuts on its beat, measured from the file.
 - Ask about sound effects and voice before adding them. The video must work muted.
+- A voice needs its own script, written for the ear, and a person who listens before it ships. For Portuguese, `pt-pt` has the rules in its spoken reference.
 
 ## Check
 
