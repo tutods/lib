@@ -1,6 +1,6 @@
 {
   "name": "@tutods/hooks",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "description": "Dependency-free React hooks for media queries, debounced inputs and scroll reveal",
   "license": "MIT",
   "publishConfig": {
