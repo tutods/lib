@@ -34,10 +34,14 @@ function Layout({ children }: { children: ReactNode }) {
 - `loading="lazy"` and `decoding="async"` on images below the fold, not on the main above-the-fold image.
 - Set dimensions or an aspect ratio to avoid layout shift.
 - Modern formats, and `srcset` when display sizes really vary.
+- Serve the smallest pre-generated size that covers the rendered width. Never send the original and let the browser scale it down.
+- `sizes` describes the real layout at each breakpoint, such as `(min-width: 1024px) 33vw, 100vw` for a three-column grid. Never a blanket `100vw`.
 
 ## Code splitting
 
 - Third-party scripts that the first paint does not need, such as analytics, chat and error reporting, load after hydration, never in the entry bundle.
 - A module only one feature uses, such as an editor, a chart library or a large locale file, loads with a dynamic `import()` when the feature is activated. Preload it on hover or focus of the control that opens it.
+
+- A change that grows the client bundle by more than 30% says why in the pull request, or loads the new code on demand.
 
 When the router already splits by route, add no `React.lazy` around individual feature components. The exception is a heavy component that few visits need, such as an editor or a chart library.

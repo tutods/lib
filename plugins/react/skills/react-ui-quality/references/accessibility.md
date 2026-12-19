@@ -20,6 +20,7 @@
 ## Focus
 
 - Never remove the focus outline without an equal replacement.
+- Focus styles come from one shared utility, such as a `focus-ring` class defined once in the global CSS. Never rebuild ring classes at the call site.
 - Closing an overlay or inline form returns focus to its trigger.
 - When activating a control unmounts it, move focus to what it revealed.
 - Programmatic focus needs a `:focus` style, because `:focus-visible` may not match.
@@ -50,3 +51,4 @@
 - Tab through every changed page.
 - Run a screen reader over forms: labels, errors and success are announced.
 - Run an automated audit such as Lighthouse accessibility and aim for 95 or higher.
+- Where the repo has end-to-end tests, an axe scan runs in them and in CI, so a regression fails the build.
