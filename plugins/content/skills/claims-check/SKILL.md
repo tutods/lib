@@ -16,8 +16,8 @@ Every fact a reader could act on gets a source or leaves the text. The repo's ow
    - licence terms, prices and limits;
    - security and privacy;
    - versions, dates and compatibility.
-3. **Open the source.** Use the page of whoever decides the fact: the vendor's terms or documentation, the standard, the law, the advisory. A search result, a forum, another article or your own memory only tells you where to look.
-4. **Compare the wording.** The source has to support the claim as written. "Free for personal use" does not support "free". A page that is silent does not support a "no".
+3. **Open the source.** Use the page of whoever decides the fact: the vendor's terms or documentation, the standard, the law, the advisory. A search result, a forum, another article or your own memory only tells you where to look. If a fetch is refused or the text does not come through, open the page in a browser and read it there.
+4. **Compare the wording.** The source has to support the claim as written. "Free for personal use" does not support "free". A page that is silent does not support a "no". Empty cells count as claims too: "Não tem" in a price or licence column needs a source that says there is no fee. A silent page leaves the cell unconfirmed, not "Não tem".
 5. **Set a status** for each claim and fix the text to match.
 
 | Status | Meaning | In the text |
@@ -53,7 +53,7 @@ Return the table, then the edits:
 | Claim | Source | Checked on | Status |
 |---|---|---|---|
 
-- Name the exact page, not the site.
+- Name the exact page, not the site, and the tool that read it.
 - List what you could not open. Never report a claim as confirmed from a page you did not read.
 - Without web access, mark every claim that the supplied material does not support as unconfirmed.
 
