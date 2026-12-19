@@ -44,8 +44,8 @@
     "test": "tsc --noEmit -p tests && vitest run"
   },
   "devDependencies": {
-    "@rslib/core": "^1.1.2",
-    "@tutods/typescript-config": "^0.7.8",
+    "@rslib/core": "^1.1.3",
+    "@tutods/typescript-config": "^0.7.14",
     "vitest": "^5.1.2"
   }
 }
