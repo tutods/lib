@@ -17,6 +17,7 @@ A reader arrives with one question and leaves when it is answered or when the te
 ## Structure
 
 - **Lead with the answer.** The first two sentences give the verdict, the result or what changed. No scene-setting, no history, no "neste artigo vamos ver".
+- **Tutorials and tips open on the reader's situation and a hook.** One sentence says who needs what and when, and the next says why it matters. The answer comes in the second paragraph. Reviews and news keep their verdict or news first.
 - **Comparisons open on the reader's situation and a hook.** The first paragraph names no products, licences or systems. Those facts go in the table, and the body moves to them after the hook.
 - **The title names the task or the fact**, not the genre: "Como repor a palavra-passe do router", not "Guia completo de routers". It keeps its promise in the first paragraph.
 - **The summary is one or two sentences** saying what the reader can decide or do after reading. It does not repeat the title and does not list the sections.
