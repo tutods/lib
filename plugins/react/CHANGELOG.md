@@ -1,3 +1,14 @@
+## 0.1.23 (2026-12-19)
+
+### 🚀 Features
+
+- **react:** split a typescript skill out of react-components ([36e025db7d](https://github.com/tutods/lib/commit/36e025db7d))
+- **react:** align conventions with the decisions and add shared rules ([b376648bfc](https://github.com/tutods/lib/commit/b376648bfc))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.1.22 (2026-12-19)
 
 This was a version bump only for @tutods/plugin-react to align it with other projects, there were no code changes.
