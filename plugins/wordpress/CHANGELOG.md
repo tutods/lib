@@ -1,3 +1,7 @@
+## 0.1.10 (2026-12-19)
+
+This was a version bump only for @tutods/plugin-wordpress to align it with other projects, there were no code changes.
+
 ## 0.1.9 (2026-12-18)
 
 This was a version bump only for @tutods/plugin-wordpress to align it with other projects, there were no code changes.

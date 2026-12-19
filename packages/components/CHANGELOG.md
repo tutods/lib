@@ -1,3 +1,13 @@
+## 0.9.23 (2026-12-19)
+
+### 🏡 Chore
+
+- **deps:** Update all non-major dependencies ([87c81ff740](https://github.com/tutods/lib/commit/87c81ff740))
+
+### 🧱 Updated Dependencies
+
+- Updated @tutods/typescript-config to 0.7.15
+
 ## 0.9.22 (2026-12-18)
 
 ### 🧱 Updated Dependencies

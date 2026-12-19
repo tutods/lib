@@ -1,3 +1,7 @@
+## 0.2.32 (2026-12-19)
+
+This was a version bump only for @tutods/plugin-core to align it with other projects, there were no code changes.
+
 ## 0.2.31 (2026-12-18)
 
 This was a version bump only for @tutods/plugin-core to align it with other projects, there were no code changes.
