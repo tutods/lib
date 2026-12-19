@@ -10,7 +10,8 @@ Conventions for React 19 and TypeScript code, extra rules for TanStack Start, an
 
 | Skill | Use it when |
 | --- | --- |
-| `react-components` | Writing, editing, moving or reviewing any component, hook or props type: component shape, state placement, effects, exports, file naming, folder structure, JSDoc |
+| `typescript` | Writing, editing or reviewing any `.ts` or `.tsx` file, including server-only code, CMS config and shared packages: exports, imports, file naming, functions, loops, types, enums, JSDoc |
+| `react-components` | Writing, editing, moving or reviewing any component, hook or props type: component shape, composition, conditional rendering, state placement, effects, folder structure |
 | `react-data-and-errors` | Loading or mutating server data, building a form, handling errors or fixing re-render and load performance. Has labelled sections for TanStack Query, Form and Router |
 | `react-ui-quality` | Building or reviewing markup, forms, layouts, styles and user-facing text: WCAG 2.2 AA, responsive layout, internationalization, with a Tailwind CSS and shadcn section |
 | `react-testing` | Writing or reviewing tests in a repo that already has a test setup. Advisory: it never tells you to add tests |
