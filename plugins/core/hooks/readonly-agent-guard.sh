@@ -21,16 +21,27 @@ deny() {
 
 segment_start='(^|[;&|(`]|\$\()[[:space:]]*((env|command|sudo|nohup|time)[[:space:]]+)*'
 
-if printf '%s' "$cmd" | grep -Eq "${segment_start}git[[:space:]]+(-[Cc][[:space:]]+[^[:space:]]+[[:space:]]+)*(add|am|apply|branch[[:space:]]+-[dDmM]|checkout|cherry-pick|clean|commit|merge|mv|pull|push|rebase|reset|restore|revert|rm|switch|tag[[:space:]]+[^-])([[:space:]]|$)"; then
+# Global options dropped so the patterns below see `git <subcommand>`, the same way destructive-guard.sh does it.
+gitcmd=$(printf '%s' "$cmd" | sed -E 's/(^|[^[:alnum:]_-])git([[:space:]]+(-[Cc][[:space:]]+[^[:space:]]+|--no-pager|--(git-dir|work-tree)(=|[[:space:]]+)[^[:space:]]+))+/\1git/g') || gitcmd=$cmd
+
+if printf '%s' "$gitcmd" | grep -Eq "${segment_start}git[[:space:]]+(add|am|apply|branch[[:space:]]+(-[dDmMcCf]|--(delete|move|copy|force))|checkout|cherry-pick|clean|commit|merge|mv|pull|push|rebase|reset|restore|revert|rm|switch|tag[[:space:]]+[^-]|update-ref)([[:space:]]|$)"; then
   deny "This agent is read-only: no git command that changes the working tree, the index, a branch or a remote."
 fi
 
 # `git stash` alone saves, `git stash list` and `git worktree list` read.
-if printf '%s' "$cmd" | grep -Eq "${segment_start}git[[:space:]]+(-[Cc][[:space:]]+[^[:space:]]+[[:space:]]+)*(stash([[:space:]]*($|[;&|)])|[[:space:]]+(push|pop|apply|drop|clear|save|create|store)([[:space:]]|$))|worktree[[:space:]]+(add|remove|move|prune|lock|unlock|repair)([[:space:]]|$))"; then
+if printf '%s' "$gitcmd" | grep -Eq "${segment_start}git[[:space:]]+(stash([[:space:]]*($|[;&|)])|[[:space:]]+(push|pop|apply|drop|clear|save|create|store)([[:space:]]|$))|worktree[[:space:]]+(add|remove|move|prune|lock|unlock|repair)([[:space:]]|$))"; then
   deny "This agent is read-only: no git command that changes the working tree, the index, a branch or a remote."
 fi
 
-if printf '%s' "$cmd" | grep -Eq "${segment_start}gh[[:space:]]+(pr[[:space:]]+(comment|create|edit|merge|ready|close|reopen|review)|issue[[:space:]]+(comment|create|edit|close)|api[[:space:]]+[^;&|]*(-X|--method)[[:space:]]*(POST|PUT|PATCH|DELETE))"; then
+while IFS= read -r call; do
+  [ -n "$call" ] || continue
+  printf '%s' "$call" | grep -Eq "git[[:space:]]+config([[:space:]]+--(global|local|system|worktree))*[[:space:]]+(--get[a-z-]*|--list|-l|get|list)([[:space:]]|$)" ||
+    deny "This agent is read-only: git config only with --get or --list right after config."
+done <<EOF
+$(printf '%s' "$gitcmd" | grep -Eo "${segment_start}git[[:space:]]+config([[:space:]][^;&|]*)?")
+EOF
+
+if printf '%s' "$cmd" | grep -Eq "${segment_start}gh[[:space:]]+(pr[[:space:]]+(checkout|comment|create|edit|lock|merge|ready|close|reopen|review|unlock|update-branch)|issue[[:space:]]+(comment|create|edit|close)|api[[:space:]]+[^;&|]*(-X|--method)[[:space:]=]*(POST|PUT|PATCH|DELETE))"; then
   deny "This agent is read-only: the conductor posts to the pull request, never a reviewer or walker."
 fi
 
@@ -47,11 +58,30 @@ done <<EOF
 $(printf '%s' "$cmd" | grep -Eo "${segment_start}gh[[:space:]]+api[[:space:]][^;&|]*")
 EOF
 
-if printf '%s' "$cmd" | grep -Eq "${segment_start}(rm|mv|cp|mkdir|touch|chmod|ln|truncate|install|tee)[[:space:]]|sed[[:space:]]+(-[a-zA-Z]*i|--in-place)|perl[[:space:]]+-[a-zA-Z]*i"; then
-  # Writes under a temporary directory (screenshots, scratch files) stay allowed.
-  if ! printf '%s' "$cmd" | grep -Eq '(^|[[:space:]])(/tmp/|/private/tmp/|/var/folders/|\$TMPDIR|\$\{TMPDIR\})'; then
-    deny "This agent is read-only: no command that creates, moves, edits or deletes a file outside a temporary directory."
-  fi
+# A write passes only when the paths it names are under a temporary directory (screenshots, scratch files). `cp`, `ln` and `install` may read from the repo, so only their last argument counts.
+if ! printf '%s\n' "$cmd" | sed -E 's/[0-9]*>>?[[:space:]]*[^[:space:];&|]*//g' | tr ';&|(`' '\n\n\n\n\n' | awk '
+  BEGIN { tmp = "^[\"\x27]?(/tmp/|/private/tmp/|/var/folders/|\\$TMPDIR|\\$\\{TMPDIR\\})" }
+  {
+    i = 1
+    while ($i ~ /^(env|command|sudo|nohup|time)$/) i++
+    tool = $i
+    inplace = $0 ~ /(sed[[:space:]]+(-[a-zA-Z]*i|--in-place)|perl[[:space:]]+-[a-zA-Z]*i)/
+    if (tool == "xargs" || tool == "find")
+      for (j = i + 1; j <= NF; j++) if ($j ~ /^(rm|mv|cp|mkdir|touch|chmod|ln|truncate|install|tee|-delete)$/) bad = 1
+    if (tool !~ /^(rm|mv|cp|mkdir|touch|chmod|ln|truncate|install|tee)$/ && !inplace) next
+    last_only = tool ~ /^(cp|ln|install)$/ || inplace
+    skip = tool == "chmod"
+    last_ok = 1
+    for (j = i + 1; j <= NF; j++) {
+      if ($j ~ /^-/) continue
+      if (skip) { skip = 0; continue }
+      last_ok = $j ~ tmp
+      if (!last_ok && !last_only) bad = 1
+    }
+    if (!last_ok) bad = 1
+  }
+  END { exit bad }'; then
+  deny "This agent is read-only: no command that creates, moves, edits or deletes a file outside a temporary directory."
 fi
 
 if printf '%s' "$cmd" | grep -Eq "${segment_start}(curl|wget|http|https|xh)[[:space:]]([^;&|]*[[:space:]])?(-X[[:space:]]*(POST|PUT|PATCH|DELETE)|--request[[:space:]=]+(POST|PUT|PATCH|DELETE)|-d[[:space:]=]*[^[:space:]]|--data[a-z-]*|-F[[:space:]]*[^[:space:]]|--form[a-z-]*|-T[[:space:]]|--upload-file|--post-data|--post-file|--method[[:space:]=]+(POST|PUT|PATCH|DELETE))"; then
@@ -59,11 +89,27 @@ if printf '%s' "$cmd" | grep -Eq "${segment_start}(curl|wget|http|https|xh)[[:sp
 fi
 
 # Redirects: /dev/null, file descriptors and temporary directories are fine, any other target writes a file.
+# A `>` inside quotes is text (`rg 'Promise<void>'`, `jq '.a > 1'`), unless a shell re-reads the string.
+scan=$cmd
+if ! printf '%s' "$cmd" | grep -Eq '(^|[^[:alnum:]_])(bash|sh|zsh|eval)[[:space:]]'; then
+  scan=$(printf '%s\n' "$cmd" | awk '{
+    out = ""
+    for (i = 1; i <= length($0); i++) {
+      c = substr($0, i, 1)
+      if (c == "\\" && q != "\x27") { out = out c substr($0, ++i, 1); continue }
+      if (q == "") { if (c == "\"" || c == "\x27") q = c }
+      else if (c == q) q = ""
+      else if (c == ">") continue
+      out = out c
+    }
+    print out
+  } END { exit q != "" }') || scan=$cmd
+fi
 while IFS= read -r target; do
   case "$target" in
     '' | '&'* | /dev/null | /tmp/* | /private/tmp/* | /var/folders/* | '$TMPDIR'* | '${TMPDIR}'*) ;;
     *) deny "This agent is read-only: a redirect writes $target. Write only under a temporary directory." ;;
   esac
-done < <(printf '%s' "$cmd" | grep -Eo '[0-9]*>>?[[:space:]]*[^[:space:];&|)]*' | sed -E 's/^[0-9]*>>?[[:space:]]*//')
+done < <(printf '%s' "$scan" | grep -Eo '[0-9]*>>?[[:space:]]*[^[:space:];&|)]*' | sed -E 's/^[0-9]*>>?[[:space:]]*//')
 
 exit 0
