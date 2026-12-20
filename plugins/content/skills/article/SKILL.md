@@ -24,6 +24,7 @@ A reader arrives with one question and leaves when it is answered or when the te
 - **A heading says what its section answers.** A reader who only reads the headings still gets the outline. Never skip a heading level.
 - **The first sentence of a section stands without its heading**, because readers land in the middle from a search.
 - **End when the answer is complete.** No closing paragraph that repeats the text, and no question added only to invite comments.
+- **Second pass.** Once the draft is complete, run the `unslop` skill (the `core` plugin) over it when it is installed.
 
 ## Lists, steps and tables
 
