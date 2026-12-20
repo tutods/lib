@@ -23,7 +23,7 @@ Each section carries an impact tag (CRITICAL, HIGH, MEDIUM or LOW) and sections 
 - State, handlers and constants live next to their single consumer. Promote on the second consumer.
 - No `useEffect`, `useLayoutEffect` or `useInsertionEffect` unless nothing else works, and then one comment says why.
 - Server data is never copied into `useState`, context or a store.
-- An optional element renders through `Show` from `@tutods/components`, never `{condition && <X />}` or `condition ? <X /> : null`.
+- An optional element never renders through `{condition && <X />}` or `condition ? <X /> : null`. Use `Show` when `@tutods/components` is a dependency of the package, otherwise a named component with an early return.
 - Never nest ternaries. A non-trivial branch becomes a named component with early returns.
 - Import `lucide-react` icons by their `Icon`-suffixed names.
 - Every table column has header text. An actions column's is visually hidden (`sr-only`), never empty.
@@ -32,9 +32,9 @@ Each section carries an impact tag (CRITICAL, HIGH, MEDIUM or LOW) and sections 
 
 The rules on exports, imports, file naming, functions, loops, types, enums and JSDoc live in the `typescript` skill. Load it with this one. The ones that shape every component file:
 
-- Named exports only, grouped at the bottom: `export type { }` first, then `export { }`. Default exports only where a framework requires one.
+- Exports and types follow the `typescript` skill: named exports grouped at the bottom, and `type` over `interface`.
 - Import React members by name. No `import * as React`, no `React.X`.
-- `type`, not `interface`. Filenames are kebab-case.
+- Filenames are kebab-case.
 - A component's JSDoc documents each prop on the `Props` field and adds an `@example`.
 
 ## References
