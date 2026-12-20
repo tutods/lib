@@ -1,3 +1,13 @@
+## 0.7.17 (2026-12-20)
+
+### 🩹 Fixes
+
+- **typescript-config:** drop baseUrl from the examples and fix package metadata ([8568e7d](https://github.com/tutods/lib/commit/8568e7d))
+
+### ❤️ Thank You
+
+- Daniel Sousa
+
 ## 0.7.16 (2026-12-20)
 
 This was a version bump only for @tutods/typescript-config to align it with other projects, there were no code changes.

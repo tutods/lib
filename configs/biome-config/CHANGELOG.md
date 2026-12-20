@@ -1,3 +1,13 @@
+## 0.15.22 (2026-12-20)
+
+### 📖 Documentation
+
+- **biome-config:** match the README to the presets ([ff4b36f](https://github.com/tutods/lib/commit/ff4b36f))
+
+### ❤️ Thank You
+
+- Daniel Sousa
+
 ## 0.15.21 (2026-12-20)
 
 This was a version bump only for @tutods/biome-config to align it with other projects, there were no code changes.
