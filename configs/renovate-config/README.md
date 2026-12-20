@@ -44,7 +44,7 @@ This is a **shared Renovate preset**: a single source of truth for dependency up
 - 🛡️ **Emergency brake** — label any dependency `renovate:stop` to freeze its updates
 - 📦 **Ecosystem-aware** — separate groups for TypeScript, Biome, testing, build tools, devDependencies
 - 🔄 **Rollback PRs** — creates PRs when a version is pulled from the registry
-- ⏳ **Minimum release age** — waits 3 days before picking up a newly-published version (avoids broken releases)
+- ⏳ **Minimum release age** — waits 1 day before picking up a newly-published version (avoids broken releases)
 - 🧹 **Dashboard autoclose** — auto-closes the dashboard issue when no open updates remain
 - 🧩 **Config migration** — Renovate self-updates its own config when breaking changes happen
 - 📝 **Changelogs** — embeds changelog details in the PR description
@@ -123,7 +123,7 @@ Any key you set in your local `renovate.json` overrides the inherited value. For
 | `rangeStrategy`                | `bump`                     | Bumps ranges to the new version                   |
 | `separateMinorPatch`           | `true`                     | Separate PRs for minor and patch                  |
 | `separateMultipleMajor`        | `false`                    | One PR when a dependency is several majors behind |
-| `dependencyDashboardApproval`  | `true`                     | Major updates require explicit approval           |
+| `dependencyDashboardApproval`  | `false`                    | Only major updates need approval, by package rule |
 | `dependencyDashboardAutoclose` | `true`                     | Auto-closes dashboard when clean                  |
 | `stopUpdatingLabel`            | `renovate:stop`            | Emergency brake for vulnerable deps               |
 | `osvVulnerabilityAlerts`       | `true`                     | OSV/GHSA vulnerability scanning                   |
@@ -141,8 +141,6 @@ Any key you set in your local `renovate.json` overrides the inherited value. For
 | All non-major updates             | All ecosystems                 | Yes, one weekly PR               |
 | Security advisories (minor/patch) | All ecosystems                 | Yes                              |
 | Security advisories (major)       | All ecosystems                 | No                               |
-| devDep security (minor/patch)     | devDependencies                | Yes                              |
-| devDep security (major)           | devDependencies                | No                               |
 | devDep major                      | devDependencies                | No (grouped)                     |
 | GitHub Actions (minor/patch)      | `github-tags`                  | Yes, digest-pinned               |
 | GitHub Actions (major)            | `github-tags`                  | No, digest-pinned                |
