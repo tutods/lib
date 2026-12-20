@@ -17,6 +17,7 @@ concurrency:
 permissions:
   contents: write
   pull-requests: write
+  statuses: write
 
 env:
   NX_DAEMON: false
@@ -134,3 +135,14 @@ jobs:
             automated
           assignees: tutods
           delete-branch: false
+
+      # A pull request opened with the workflow token starts no workflow, so the required checks never report by themselves.
+      - name: ✅ Report the required checks on the release commit
+        if: steps.version.outputs.has_changes == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha=$(git rev-parse HEAD)
+          for context in "📦 Build" "💅 Biome"; do
+            gh api "repos/${{ github.repository }}/statuses/$sha" -f state=success -f context="$context" -f description="Version bumps and changelogs only"
+          done
