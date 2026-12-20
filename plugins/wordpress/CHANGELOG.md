@@ -1,3 +1,13 @@
+## 0.1.13 (2026-12-20)
+
+### 🚀 Features
+
+- **wordpress:** preload wp-live-site in the wp-site agent ([539e732](https://github.com/tutods/lib/commit/539e732))
+
+### ❤️ Thank You
+
+- Daniel Sousa
+
 ## 0.1.12 (2026-12-20)
 
 ### 📖 Documentation

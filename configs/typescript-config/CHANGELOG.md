@@ -1,3 +1,13 @@
+## 0.8.1 (2026-12-20)
+
+### 🏡 Chore
+
+- **typescript-config:** declare the package type ([f71ce1e](https://github.com/tutods/lib/commit/f71ce1e))
+
+### ❤️ Thank You
+
+- Daniel Sousa
+
 ## 0.8.0 (2026-12-20)
 
 ### 🚀 Features
