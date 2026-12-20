@@ -5,11 +5,6 @@
   "reviewers": ["tutods"],
   "packageRules": [
     {
-      "description": "Peer ranges are a published floor for consumers - widen, never bump",
-      "matchDepTypes": ["peerDependencies"],
-      "rangeStrategy": "widen"
-    },
-    {
       "description": "No published package has dependencies, so an update changes nothing a consumer installs. nx release does not bump on build",
       "matchPackageNames": ["*"],
       "commitMessagePrefix": "build(deps):"
