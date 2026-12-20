@@ -109,6 +109,7 @@ jobs:
         run: git push origin HEAD:refs/heads/release/next --force
 
       - name: 🔨 Create or update Release PR
+        id: pr
         if: steps.version.outputs.has_changes == 'true'
         uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
         with:
@@ -138,11 +139,11 @@ jobs:
 
       # A pull request opened with the workflow token starts no workflow, so the required checks never report by themselves.
       - name: ✅ Report the required checks on the release commit
-        if: steps.version.outputs.has_changes == 'true'
+        if: steps.pr.outputs.pull-request-head-sha != ''
         env:
           GH_TOKEN: ${{ github.token }}
+          SHA: ${{ steps.pr.outputs.pull-request-head-sha }}
         run: |
-          sha=$(git rev-parse HEAD)
           for context in "📦 Build" "💅 Biome"; do
-            gh api "repos/${{ github.repository }}/statuses/$sha" -f state=success -f context="$context" -f description="Version bumps and changelogs only"
+            gh api "repos/${{ github.repository }}/statuses/$SHA" -f state=success -f context="$context" -f description="Version bumps and changelogs only"
           done
