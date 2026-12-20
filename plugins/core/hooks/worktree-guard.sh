@@ -3,7 +3,7 @@
 # No `set -e`: every failure path must exit 0 (allow).
 set -uo pipefail
 
-git_wt='git([[:space:]]+-C[[:space:]]+[^[:space:]]+)?[[:space:]]+worktree[[:space:]]+(add|remove|move)'
+git_wt='(^|[;&|(])[[:space:]]*git([[:space:]]+-C[[:space:]]+[^[:space:]]+)?[[:space:]]+worktree[[:space:]]+(add|remove|move)'
 
 if [ -n "${ORCA_CLI_COMMAND:-}${ORCA_TERMINAL_HANDLE:-}" ]; then
   remove="orca worktree rm"
