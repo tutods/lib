@@ -1,3 +1,13 @@
+## 0.0.26 (2026-12-20)
+
+### 📖 Documentation
+
+- **renovate-config:** correct release age and approval rows ([197f3fc](https://github.com/tutods/lib/commit/197f3fc))
+
+### ❤️ Thank You
+
+- Daniel Sousa
+
 ## 0.0.25 (2026-12-20)
 
 ### 📖 Documentation
