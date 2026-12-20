@@ -1,3 +1,13 @@
+## 0.2.36 (2026-12-20)
+
+### 🚀 Features
+
+- **core:** preload definition-of-done in the closing reviewer ([d4fac24](https://github.com/tutods/lib/commit/d4fac24))
+
+### ❤️ Thank You
+
+- Daniel Sousa
+
 ## 0.2.35 (2026-12-20)
 
 ### 📖 Documentation
