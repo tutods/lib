@@ -6,16 +6,17 @@
   "branchConcurrentLimit": 3,
   "prConcurrentLimit": 10,
   "prHourlyLimit": 2,
-  "dependencyDashboardTitle": "📋 Dependency Dashboard",
-  "dependencyDashboardHeader": "This dashboard provides an overview of all dependency updates for this repository.",
-  "dependencyDashboardAutoclose": true,
+  "dependencyDashboard": {
+    "title": "📋 Dependency Dashboard",
+    "header": "This dashboard provides an overview of all dependency updates for this repository.",
+    "autoclose": true
+  },
   "dependencyDashboardApproval": false,
   "prTitleStrict": true,
   "stopUpdatingLabel": "renovate:stop",
   "rebaseWhen": "conflicted",
   "minimumReleaseAge": "1 day",
   "platformAutomerge": true,
-  "automergeType": "branch",
   "osvVulnerabilityAlerts": true,
   "vulnerabilityAlerts": {
     "labels": ["dependencies", "renovate", "security", "priority-high"],
@@ -62,6 +63,16 @@
     }
   ],
   "packageRules": [
+    {
+      "description": "A malicious npm release is usually pulled within three days",
+      "matchDatasources": ["npm"],
+      "minimumReleaseAge": "3 days"
+    },
+    {
+      "description": "Peer ranges are a published floor for consumers - widen, never bump",
+      "matchDepTypes": ["peerDependencies"],
+      "rangeStrategy": "widen"
+    },
     {
       "description": "Major updates - manual review required",
       "matchUpdateTypes": ["major"],
@@ -246,6 +257,14 @@
       "commitMessagePrefix": "chore(deps):",
       "labels": ["dependencies", "renovate"],
       "automerge": true
+    },
+    {
+      "description": "SemVer lets a 0.x minor break, so it leaves the weekly group and waits for approval. This rule is after the group rule so it wins.",
+      "matchCurrentVersion": "/^0\\./",
+      "matchUpdateTypes": ["minor"],
+      "groupName": null,
+      "automerge": false,
+      "dependencyDashboardApproval": true
     }
   ],
   "ignorePaths": ["**/node_modules/**", "**/dist/**", "**/build/**", "**/.next/**", "**/coverage/**"],
