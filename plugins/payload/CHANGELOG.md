@@ -1,3 +1,7 @@
+## 0.1.23 (2026-12-20)
+
+This was a version bump only for @tutods/plugin-payload to align it with other projects, there were no code changes.
+
 ## 0.1.22 (2026-12-19)
 
 This was a version bump only for @tutods/plugin-payload to align it with other projects, there were no code changes.

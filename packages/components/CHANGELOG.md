@@ -1,3 +1,17 @@
+## 0.9.24 (2026-12-20)
+
+### 🩹 Fixes
+
+- **components:** let require resolve the package entry ([6fa0d03](https://github.com/tutods/lib/commit/6fa0d03))
+
+### 🧱 Updated Dependencies
+
+- Updated @tutods/typescript-config to 0.7.16
+
+### ❤️ Thank You
+
+- Daniel Sousa
+
 ## 0.9.23 (2026-12-19)
 
 ### 🏡 Chore

@@ -1,3 +1,7 @@
+## 0.1.12 (2026-12-20)
+
+This was a version bump only for @tutods/plugin-nestjs to align it with other projects, there were no code changes.
+
 ## 0.1.11 (2026-12-19)
 
 This was a version bump only for @tutods/plugin-nestjs to align it with other projects, there were no code changes.

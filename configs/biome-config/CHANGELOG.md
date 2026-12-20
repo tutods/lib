@@ -1,3 +1,7 @@
+## 0.15.21 (2026-12-20)
+
+This was a version bump only for @tutods/biome-config to align it with other projects, there were no code changes.
+
 ## 0.15.20 (2026-12-19)
 
 This was a version bump only for @tutods/biome-config to align it with other projects, there were no code changes.
