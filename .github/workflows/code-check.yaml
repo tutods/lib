@@ -30,6 +30,9 @@ jobs:
       - name: 📦 Check package exports
         run: pnpm publint
 
+      - name: 📥 Install the packed packages as a consumer
+        run: ./scripts/consumer-check.sh
+
       - name: 🧪 Run tests
         run: pnpm test
 
