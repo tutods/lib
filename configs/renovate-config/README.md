@@ -27,13 +27,13 @@ This is a **shared Renovate preset**: a single source of truth for dependency up
 
 | Area                                        | Behavior                                                                         |
 | ------------------------------------------- | -------------------------------------------------------------------------------- |
-| **Minor & patch**                           | Auto-merged via PR                                                               |
+| **Minor & patch**                           | One weekly PR for every non-major update, auto-merged                            |
 | **Major**                                   | Requires dashboard approval                                                      |
 | **Security advisories**                     | Instantly processed, auto-merged (minor/patch), grouped with `fix(deps):` prefix |
 | **GitHub Actions**                          | Digest-pinned, minor/patch auto-merged                                           |
 | **Docker images**                           | Digest-pinned, minor/patch auto-merged                                           |
-| **devDependencies**                         | Grouped by minor/patch and major                                                 |
-| **TypeScript, Biome, Testing, Build tools** | Dedicated groups with appropriate commit prefixes                                |
+| **devDependencies**                         | Major updates grouped                                                            |
+| **TypeScript, Biome, Testing, Build tools** | Dedicated groups and commit prefixes for major updates                           |
 | **pnpm**                                    | Runs `pnpm dedupe` post-update                                                   |
 | **Lockfile**                                | Monthly maintenance PR                                                           |
 
@@ -138,23 +138,20 @@ Any key you set in your local `renovate.json` overrides the inherited value. For
 | Rule                              | Scope                          | Automerge                        |
 | --------------------------------- | ------------------------------ | -------------------------------- |
 | Major updates                     | All ecosystems                 | No (dashboard approval required) |
-| Minor & patch updates             | All ecosystems                 | Yes                              |
+| All non-major updates             | All ecosystems                 | Yes, one weekly PR               |
 | Security advisories (minor/patch) | All ecosystems                 | Yes                              |
 | Security advisories (major)       | All ecosystems                 | No                               |
 | devDep security (minor/patch)     | devDependencies                | Yes                              |
 | devDep security (major)           | devDependencies                | No                               |
-| devDep minor & patch              | devDependencies                | Yes (grouped)                    |
 | devDep major                      | devDependencies                | No (grouped)                     |
 | GitHub Actions (minor/patch)      | `github-tags`                  | Yes, digest-pinned               |
 | GitHub Actions (major)            | `github-tags`                  | No, digest-pinned                |
-| Pin digest updates                | All                            | Yes                              |
-| Digest updates                    | All                            | Yes                              |
 | Docker (minor/patch)              | `docker`                       | Yes, digest-pinned               |
 | Docker (major)                    | `docker`                       | No, digest-pinned                |
-| TypeScript packages               | TS ecosystem                   | Grouped                          |
-| Biome packages                    | Biome ecosystem                | Grouped                          |
-| Testing packages                  | Jest, Vitest, Testing Library  | Grouped                          |
-| Build tools                       | Webpack, Vite, Rollup, esbuild | Grouped                          |
+| TypeScript packages (major)       | TS ecosystem                   | No (grouped)                     |
+| Biome packages (major)            | Biome ecosystem                | No (grouped)                     |
+| Testing packages (major)          | Jest, Vitest, Testing Library  | No (grouped)                     |
+| Build tools (major)               | Webpack, Vite, Rollup, esbuild | No (grouped)                     |
 ## 📋 Compatibility
 
 - **Renovate** v38+

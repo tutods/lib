@@ -76,21 +76,6 @@
       "enabled": false
     },
     {
-      "description": "Minor and patch updates - auto-merge enabled",
-      "matchUpdateTypes": ["minor", "patch"],
-      "labels": ["dependencies", "renovate", "minor-patch-update", "priority-low"],
-      "automerge": true
-    },
-    {
-      "description": "Development dependencies - group minor & patch",
-      "matchDepTypes": ["devDependencies"],
-      "matchUpdateTypes": ["minor", "patch"],
-      "labels": ["renovate", "dev-dependencies", "priority-low"],
-      "automerge": true,
-      "commitMessagePrefix": "chore(deps-dev):",
-      "groupName": "Dev dependencies"
-    },
-    {
       "description": "Major development dependencies - manual review",
       "matchDepTypes": ["devDependencies"],
       "matchUpdateTypes": ["major"],
@@ -118,18 +103,6 @@
       "pinDigests": true
     },
     {
-      "description": "Pin digest updates",
-      "matchUpdateTypes": ["pinDigest"],
-      "labels": ["dependencies", "renovate", "pin-digest", "priority-low"],
-      "automerge": true
-    },
-    {
-      "description": "Digest updates",
-      "matchUpdateTypes": ["digest"],
-      "labels": ["dependencies", "renovate", "digest-update", "priority-low"],
-      "automerge": true
-    },
-    {
       "description": "Docker images - auto-merge minor & patch, pin digests",
       "matchDatasources": ["docker"],
       "matchUpdateTypes": ["minor", "patch"],
@@ -148,14 +121,6 @@
       "commitMessagePrefix": "chore(docker):"
     },
     {
-      "description": "TypeScript and related packages",
-      "matchPackageNames": ["typescript", "@types/*", "ts-node", "tsx", "@rslib/*", "@rsbuild/*"],
-      "matchUpdateTypes": ["minor", "patch"],
-      "labels": ["dependencies", "renovate", "typescript", "priority-medium"],
-      "commitMessagePrefix": "chore(typescript):",
-      "groupName": "TypeScript packages"
-    },
-    {
       "description": "Major TypeScript and related packages - manual review",
       "matchPackageNames": ["typescript", "@types/*", "ts-node", "tsx", "@rslib/*", "@rsbuild/*"],
       "matchUpdateTypes": ["major"],
@@ -163,14 +128,6 @@
       "automerge": false,
       "commitMessagePrefix": "chore(typescript):",
       "groupName": "Major TypeScript packages"
-    },
-    {
-      "description": "Biome packages",
-      "matchPackageNames": ["@biomejs/biome", "@biomejs/cli-*", "biome"],
-      "matchUpdateTypes": ["minor", "patch"],
-      "labels": ["dependencies", "renovate", "biome", "priority-medium"],
-      "commitMessagePrefix": "chore(biome):",
-      "groupName": "Biome packages"
     },
     {
       "description": "Major Biome packages - manual review",
@@ -182,14 +139,6 @@
       "groupName": "Major Biome packages"
     },
     {
-      "description": "Testing packages",
-      "matchPackageNames": ["jest", "vitest", "@testing-library/*", "@jest/*", "jest-*"],
-      "matchUpdateTypes": ["minor", "patch"],
-      "labels": ["dependencies", "renovate", "testing", "priority-medium"],
-      "commitMessagePrefix": "chore(test):",
-      "groupName": "Testing packages"
-    },
-    {
       "description": "Major testing packages - manual review",
       "matchPackageNames": ["jest", "vitest", "@testing-library/*", "@jest/*", "jest-*"],
       "matchUpdateTypes": ["major"],
@@ -197,14 +146,6 @@
       "automerge": false,
       "commitMessagePrefix": "chore(test):",
       "groupName": "Major testing packages"
-    },
-    {
-      "description": "Build tools and bundlers",
-      "matchPackageNames": ["webpack", "vite", "rollup", "esbuild", "parcel", "@vitejs/*", "@rollup/*", "webpack-*"],
-      "matchUpdateTypes": ["minor", "patch"],
-      "labels": ["dependencies", "renovate", "build-tools", "priority-medium"],
-      "commitMessagePrefix": "chore(build):",
-      "groupName": "Build tools"
     },
     {
       "description": "Major build tools and bundlers - manual review",
