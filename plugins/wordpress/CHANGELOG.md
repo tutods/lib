@@ -1,3 +1,13 @@
+## 0.1.12 (2026-12-20)
+
+### 📖 Documentation
+
+- **wordpress:** apply the single-unit rule only where the project says so ([78cc095](https://github.com/tutods/lib/commit/78cc095))
+
+### ❤️ Thank You
+
+- Daniel Sousa
+
 ## 0.1.11 (2026-12-20)
 
 This was a version bump only for @tutods/plugin-wordpress to align it with other projects, there were no code changes.

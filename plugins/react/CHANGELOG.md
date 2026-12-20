@@ -1,3 +1,13 @@
+## 0.1.26 (2026-12-20)
+
+### 📖 Documentation
+
+- **react:** make Show conditional and let typescript own export rules ([40e12ce](https://github.com/tutods/lib/commit/40e12ce))
+
+### ❤️ Thank You
+
+- Daniel Sousa
+
 ## 0.1.25 (2026-12-20)
 
 ### 📖 Documentation
