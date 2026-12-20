@@ -1,3 +1,13 @@
+## 0.1.25 (2026-12-20)
+
+### 📖 Documentation
+
+- **content:** run unslop after the draft and drop a product name ([964e7ad](https://github.com/tutods/lib/commit/964e7ad))
+
+### ❤️ Thank You
+
+- Daniel Sousa
+
 ## 0.1.24 (2026-12-20)
 
 ### 📖 Documentation

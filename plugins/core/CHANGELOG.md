@@ -1,3 +1,13 @@
+## 0.2.35 (2026-12-20)
+
+### 📖 Documentation
+
+- **core:** make unslop a second pass and state the drive-by rule once ([94265c8](https://github.com/tutods/lib/commit/94265c8))
+
+### ❤️ Thank You
+
+- Daniel Sousa
+
 ## 0.2.34 (2026-12-20)
 
 ### 🚀 Features
