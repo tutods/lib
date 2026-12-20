@@ -91,6 +91,29 @@ Biome owns formatting: two spaces, single quotes, semicolons. Do not format by h
 
 A plugin lives in `plugins/<name>/` with `.claude-plugin/plugin.json`, its `skills/`, optional `agents/` and `hooks/`, and a private `package.json` that holds the version. Register a new plugin in `.claude-plugin/marketplace.json`.
 
+### Adding a skill
+
+1. Create `plugins/<plugin>/skills/<skill>/SKILL.md`. The folder name is the skill's `name`.
+2. Keep the frontmatter to `name`, `description` and `license`. The description says what the skill covers, when to use it and what it is not for, since it is all an agent reads before loading the skill.
+3. Write rules as one line each, with the reason where it is not obvious. Detail a reader needs only sometimes goes in `references/<topic>.md`, linked from a line that says when to read it.
+4. A rule lives in one skill of a plugin. Another skill of the same plugin points to it. Across plugins the rule is repeated, because each plugin installs alone.
+5. Add one case under `plugins/<plugin>/evals/<case>/`: a `prompt.md` and a `graders/criteria.md` that states what passes and what fails. Run it once without the skill in mind: a case that passes without the plugin proves nothing.
+6. List the skill in the plugin's README.
+
+A skill that runs a process, such as `build-issue`, uses these headings in this order, leaving out the ones it does not need:
+
+| Heading      | Holds                                                              |
+| ------------ | ------------------------------------------------------------------ |
+| `Input`      | What the run receives, and what stops it when missing              |
+| `Repo facts` | What it reads from the repo's `AGENTS.md` or `CLAUDE.md`           |
+| `Steps`      | The numbered run, each stop condition in the step where it applies |
+| `Limits`     | What the run never does, and when it stops for the user            |
+| `Report`     | What it hands back, as a fixed shape                               |
+
+An agent whose whole job is one skill lists it under `skills:` in its frontmatter, so the skill is in its context before the brief. It does not read the skill file by path.
+
+A rule changed for a reason that the text will not show gets a record in `docs/adr/`.
+
 | Check                                | Command                                                                     |
 | ------------------------------------ | --------------------------------------------------------------------------- |
 | Marketplace is valid                 | `claude plugin validate . --strict`                                         |
