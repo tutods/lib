@@ -39,8 +39,16 @@
       "!**/next-env.d.ts",
       "!**/src/codegen",
       "!**/vite.config.ts.timestamp-*.mjs",
-      "!**/configs/**/package.json",
-      "!**/packages/**/package.json"
+      "!**/.astro",
+      "!**/.nuxt",
+      "!**/.svelte-kit",
+      "!**/.tanstack",
+      "!**/.react-router",
+      "!**/.wrangler",
+      "!**/.cache",
+      "!**/.sanity",
+      "!**/playwright-report",
+      "!**/test-results"
     ]
   },
   "assist": {

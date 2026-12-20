@@ -42,7 +42,9 @@
     "test": "tsc --noEmit -p tests && vitest run"
   },
   "nx": {
-    "implicitDependencies": ["!@tutods/typescript-config"]
+    "implicitDependencies": [
+      "!@tutods/typescript-config"
+    ]
   },
   "devDependencies": {
     "@rslib/core": "^1.1.3",
