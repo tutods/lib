@@ -2,7 +2,7 @@
 
 [![Stargazers][stars-shield]][stars-url] [![Forks][forks-shield]][forks-url] ![License](https://img.shields.io/github/license/tutods/lib?style=for-the-badge)
 
-[![Code Check][code-check-badge]](../../actions/workflows/code-check.yaml) [![Commit Lint][commit-lint-badge]](../../actions/workflows/commit-lint.yaml) [![Release PR][release-pr-badge]](../../actions/workflows/release-pr.yaml) [![Release][release-badge]](../../actions/workflows/release.yaml)
+[![Release PR][release-pr-badge]](../../actions/workflows/release-pr.yaml) [![Release][release-badge]](../../actions/workflows/release.yaml)
 
 > Shared configs, React helpers and Claude Code plugins that keep every `@tutods` project set up the same way.
 
@@ -125,8 +125,6 @@ The commit type decides the version, so a mislabeled commit publishes the wrong 
 [![GitHub][github]](https://github.com/tutods) [![linkedin][linkedin]](https://linkedin.com/in/daniel-sousa-tutods) [![twitter][twitter]](https://twitter.com/dsousa_12) [![instagram][instagram]](https://instagram.com/dsousa_12)
 
 <!-- Badges -->
-[code-check-badge]: https://img.shields.io/github/actions/workflow/status/tutods/lib/code-check.yaml?branch=main&label=code%20check&logo=github&style=for-the-badge
-[commit-lint-badge]: https://img.shields.io/github/actions/workflow/status/tutods/lib/commit-lint.yaml?branch=main&label=commit%20lint&logo=github&style=for-the-badge
 [release-pr-badge]: https://img.shields.io/github/actions/workflow/status/tutods/lib/release-pr.yaml?branch=main&label=release%20pr&logo=github&style=for-the-badge
 [release-badge]: https://img.shields.io/github/actions/workflow/status/tutods/lib/release.yaml?branch=main&label=release&logo=github&style=for-the-badge
 [forks-shield]: https://img.shields.io/github/forks/tutods/lib?style=for-the-badge
