@@ -9,7 +9,8 @@ names separated by commas or spaces:
 
 With the gate on, a PR whose base is a gated branch needs a comment whose first line is `## Review loop: ready` and
 which holds the lines "- Head: `<full sha of the PR head>`" and "- Base: `<the branch the PR targets>`", as the `review-loop` skill posts them. A comment whose Base is not the PR's current base does not count, so a stacked PR that GitHub retargets to a gated branch needs a new loop. PRs into other
-branches and PRs opened by a bot account pass. The one merge that can be checked is a plain `gh pr merge <n>` as the
+branches and PRs opened by Renovate or Dependabot pass. The merge command must also carry
+`--match-head-commit <that sha>`, so GitHub refuses it when a commit was pushed after the check. The one merge that can be checked is a plain `gh pr merge <n>` as the
 whole command: any other shape of merge (a chain, a pipe, `gh api`, an MCP `merge_pull_request` tool) is denied
 whatever its base. A command or PR that cannot be read is denied with exit 2, and so is every Bash call of an opted-in
 repo on a machine without a working python3.
@@ -20,8 +21,7 @@ or a merge endpoint of `gh api` is seen: a shell wrapper (`bash -c`, `eval`, a p
 substitution standing for `gh` or its subcommand, a merge inside backticks or a quoted `$(...)`, a `gh` alias, a
 script, `curl` and a GraphQL query read from a file are not. A heredoc body is not read, and a quoted `<<X` hides the
 lines up to a line `X` the same way. An assignment in front of `gh` other than `GH_REPO=` is not read, and a tool
-other than Bash that runs a shell is not hooked. `git merge` plus `git push` is not seen. A commit pushed between the
-check and the merge is not seen, `--auto` included. The GitHub UI, a `!` command and a session that edits the settings
+other than Bash that runs a shell is not hooked. `git merge` plus `git push` is not seen. The GitHub UI, a `!` command and a session that edits the settings
 go around it. Branch protection on GitHub is the real boundary.
 
 Check: `python3 -I merge-gate.py --check`
@@ -36,6 +36,9 @@ import sys
 
 GATE_ENV = "CORE_MERGE_GATE_BRANCHES"
 READY = "## Review loop: ready"
+PIN = "--match-head-commit"
+# `gh` reports an app's login with this prefix. Any other bot is gated: an agent can open a PR through an app or a bot token.
+BOTS = ("app/renovate", "app/dependabot")
 VALUE_FLAGS = (
     "-R",
     "--repo",
@@ -84,12 +87,14 @@ def segments(command):
 
 
 def parse(words):
-    """The positionals, the flags and the `-R` repo of a `gh` call. A value flag takes the next word, once."""
-    names, flags, repo, taker = [], [], None, None
+    """The positionals, the flags, the `-R` repo and the pinned head of a `gh` call. A value flag takes the next word, once."""
+    names, flags, repo, pin, taker = [], [], None, None, None
     for word in words:
         if taker:
             if taker in ("-R", "--repo"):
                 repo = word
+            elif taker == PIN:
+                pin = word
             taker = None
         elif word.startswith("-"):
             flags.append(word)
@@ -97,20 +102,22 @@ def parse(words):
                 taker = word
             elif word.startswith("--repo="):
                 repo = word.removeprefix("--repo=")
+            elif word.startswith(PIN + "="):
+                pin = word.removeprefix(PIN + "=")
         else:
             names.append(word)
-    return names, flags, repo
+    return names, flags, repo, pin
 
 
 def classify(segment):
-    """`(selector, repo)` of a plain merge, OTHER for a merge that cannot be checked, or None."""
+    """`(selector, repo, pin)` of a plain merge, OTHER for a merge that cannot be checked, or None."""
     # A leading assignment is never the command, whatever its value ends in (`GH_CONFIG_DIR=~/.config/gh`).
     lead = next((i for i, word in enumerate(segment) if not ASSIGNMENT.match(word)), len(segment))
     start = next((i for i in range(lead, len(segment)) if os.path.basename(segment[i]) == "gh"), None)
     if start is None:
         return None
     call = segment[start + 1 :]
-    names, flags, repo = parse(call)
+    names, flags, repo, pin = parse(call)
     if names[:1] == ["api"]:
         # A bare GET of the merge endpoint only reads the merge state.
         writes = any(word.startswith(WRITE_FLAGS) for word in call) and any(map(ENDPOINT.fullmatch, names[1:]))
@@ -127,7 +134,7 @@ def classify(segment):
     if not all(ASSIGNMENT.match(word) for word in segment[:start]):
         return OTHER
     env = next((word.removeprefix("GH_REPO=") for word in reversed(segment[:start]) if word.startswith("GH_REPO=")), None)
-    return "".join(names[2:3]), repo or env
+    return "".join(names[2:3]), repo or env, pin
 
 
 def refusal(command, view, gated):
@@ -144,14 +151,18 @@ def refusal(command, view, gated):
         return None
     if OTHER in found or len(parts) > 1:
         return PLAIN
-    pr = view(*found[0])
-    if pr["baseRefName"] not in gated or pr["author"].get("is_bot"):
+    selector, repo, pin = found[0]
+    pr = view(selector, repo)
+    if pr["baseRefName"] not in gated or pr["author"].get("login") in BOTS:
         return None
     head = pr["headRefOid"]
     for comment in pr["comments"]:
         lines = comment["body"].splitlines()
         if lines[:1] == [READY] and f"- Head: `{head}`" in lines and f"- Base: `{pr['baseRefName']}`" in lines:
-            return None
+            if pin == head:
+                return None
+            # Without the pin, a commit pushed after this check would be merged unreviewed.
+            return f"The review loop ended ready on {head[:7]}. Merge that commit only: add `{PIN} {head}` to the command."
     return (
         f"PR #{pr['number']} targets `{pr['baseRefName']}` and has no `{READY}` comment for its head commit "
         f"{head[:7]} and this base: the review loop has not ended ready on this commit and base. Ask the user to run /core:review-loop."
@@ -174,11 +185,11 @@ def check():
     ready = f"{READY}\n\n- Head: `{head}`\n- Base: `main`\n- Rounds: 2 specialist"
     seen = []
 
-    def pr(comments, base="main", bot=False):
+    def pr(comments, base="main", login="someone"):
         return {
             "number": 7,
             "baseRefName": base,
-            "author": {"login": "someone", "is_bot": bot},
+            "author": {"login": login, "is_bot": login.startswith("app/")},
             "headRefOid": head,
             "comments": [{"body": body} for body in comments],
         }
@@ -191,10 +202,15 @@ def check():
         return refusal(command, view, {"main"}) is not None
 
     reviewed = pr(["## Review round 1: clean", ready])
-    assert not denied("gh pr merge 7 --merge --delete-branch", reviewed) and not denied("(gh pr merge 7)", reviewed)
-    assert denied("(gh pr merge 7)")
-    assert not denied("GH_REPO=o/r /usr/local/bin/gh pr merge 7", reviewed) and seen[-1] == ("7", "o/r")
-    assert not denied("gh pr merge 7", pr([], base="topic")) and not denied("gh pr merge 7", pr([], bot=True))
+    pinned = f"gh pr merge 7 {PIN} {head}"
+    assert not denied(f"{pinned} --merge --delete-branch", reviewed) and not denied(f"({pinned})", reviewed)
+    assert not denied(f"gh pr merge 7 {PIN}={head}", reviewed)
+    assert denied("gh pr merge 7", reviewed) and denied(f"gh pr merge 7 {PIN} {head[::-1]}", reviewed)
+    assert denied(f"gh pr merge 7 -b '{PIN} {head}'", reviewed)
+    assert denied(f"({pinned})")
+    assert not denied(f"GH_REPO=o/r /usr/local/bin/{pinned}", reviewed) and seen[-1] == ("7", "o/r")
+    assert not denied("gh pr merge 7", pr([], base="topic")) and not denied("gh pr merge 7", pr([], login="app/renovate"))
+    assert denied(pinned, pr([], login="app/some-agent"))
     for comments in (
         [],
         ["## Review round 1: findings"],
