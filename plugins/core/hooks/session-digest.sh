@@ -4,6 +4,8 @@ set -euo pipefail
 
 cat "${CLAUDE_PLUGIN_ROOT}/hooks/digest.md"
 
+command -v jq >/dev/null 2>&1 || echo "- Warning: jq is not installed, so the guard hooks allow every call unchecked. Tell the user to install jq."
+
 root=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
 if command -v graphify >/dev/null 2>&1 && [ -f "$root/graphify-out/graph.json" ]; then
   echo "- Graph: graphify is set up here. Answer structural questions (what calls X, what a change reaches, how A connects to B) with graphify affected, explain or path before searching; a one-symbol lookup stays on rg."
