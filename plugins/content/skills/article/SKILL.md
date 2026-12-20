@@ -33,7 +33,7 @@ A reader arrives with one question and leaves when it is answered or when the te
 - A table is for comparing the same attributes across options. Every column has a heading and every cell a value, or a dash where none exists.
 - A lead-in that asks one question takes only items that answer it. A lead-in that asks two needs two lists, or the items split by question.
 - A cell holds a value a reader can act on. Working status such as "Não verificado" is a note for the author: resolve it before publishing, never leave it in a cell.
-- Public copy does not end list items with semicolons. Use a full sentence with a full stop, or a fragment with no punctuation.
+- In European Portuguese, `pt-pt` sets how a list item ends. In any other language, a full sentence ends with a full stop and a fragment takes no punctuation.
 
 ## Links and images
 
