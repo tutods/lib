@@ -92,6 +92,15 @@ guard reviewer "jq '.a > 1' f.json" allow
 guard reviewer "rg 'a => b' src" allow
 guard reviewer 'echo x > "src/a.ts"' deny
 guard reviewer "bash -c 'echo x > src/a.ts'" deny
+guard reviewer "echo it\\'s > src/a.ts" deny
+guard reviewer "echo 'open > src/a.ts" deny
+guard reviewer "rg -l foo src | xargs sed -i 's/a/b/'" deny
+guard reviewer 'rg -l foo src | xargs rm' deny
+guard reviewer 'find src -name "*.bak" -delete' deny
+guard reviewer 'find src -name "*.ts"' allow
+guard reviewer 'git config core.hooksPath x; git config --list' deny
+guard reviewer 'git config user.name list' deny
+guard reviewer 'git config --global --get user.name' allow
 guard reviewer 'curl -X POST https://example.com/x' deny
 guard reviewer 'curl -d a=1 https://example.com' deny
 guard ui-walker 'curl --upload-file a.png https://example.com' deny

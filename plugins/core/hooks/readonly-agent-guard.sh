@@ -33,10 +33,13 @@ if printf '%s' "$gitcmd" | grep -Eq "${segment_start}git[[:space:]]+(stash([[:sp
   deny "This agent is read-only: no git command that changes the working tree, the index, a branch or a remote."
 fi
 
-if printf '%s' "$gitcmd" | grep -Eq "${segment_start}git[[:space:]]+config([[:space:]]|$)" &&
-  ! printf '%s' "$gitcmd" | grep -Eq "git[[:space:]]+config[[:space:]]+([^;&|]*[[:space:]])?(--get[a-z-]*|--list|-l|get|list)([[:space:]]|$)"; then
-  deny "This agent is read-only: git config only with --get or --list."
-fi
+while IFS= read -r call; do
+  [ -n "$call" ] || continue
+  printf '%s' "$call" | grep -Eq "git[[:space:]]+config([[:space:]]+--(global|local|system|worktree))*[[:space:]]+(--get[a-z-]*|--list|-l|get|list)([[:space:]]|$)" ||
+    deny "This agent is read-only: git config only with --get or --list right after config."
+done <<EOF
+$(printf '%s' "$gitcmd" | grep -Eo "${segment_start}git[[:space:]]+config([[:space:]][^;&|]*)?")
+EOF
 
 if printf '%s' "$cmd" | grep -Eq "${segment_start}gh[[:space:]]+(pr[[:space:]]+(checkout|comment|create|edit|lock|merge|ready|close|reopen|review|unlock|update-branch)|issue[[:space:]]+(comment|create|edit|close)|api[[:space:]]+[^;&|]*(-X|--method)[[:space:]=]*(POST|PUT|PATCH|DELETE))"; then
   deny "This agent is read-only: the conductor posts to the pull request, never a reviewer or walker."
@@ -62,7 +65,9 @@ if ! printf '%s\n' "$cmd" | sed -E 's/[0-9]*>>?[[:space:]]*[^[:space:];&|]*//g' 
     i = 1
     while ($i ~ /^(env|command|sudo|nohup|time)$/) i++
     tool = $i
-    inplace = (tool == "sed" || tool == "perl") && $0 ~ /[[:space:]](-[a-zA-Z]*i|--in-place)/
+    inplace = $0 ~ /(sed[[:space:]]+(-[a-zA-Z]*i|--in-place)|perl[[:space:]]+-[a-zA-Z]*i)/
+    if (tool == "xargs" || tool == "find")
+      for (j = i + 1; j <= NF; j++) if ($j ~ /^(rm|mv|cp|mkdir|touch|chmod|ln|truncate|install|tee|-delete)$/) bad = 1
     if (tool !~ /^(rm|mv|cp|mkdir|touch|chmod|ln|truncate|install|tee)$/ && !inplace) next
     last_only = tool ~ /^(cp|ln|install)$/ || inplace
     skip = tool == "chmod"
@@ -91,13 +96,14 @@ if ! printf '%s' "$cmd" | grep -Eq '(^|[^[:alnum:]_])(bash|sh|zsh|eval)[[:space:
     out = ""
     for (i = 1; i <= length($0); i++) {
       c = substr($0, i, 1)
+      if (c == "\\" && q != "\x27") { out = out c substr($0, ++i, 1); continue }
       if (q == "") { if (c == "\"" || c == "\x27") q = c }
       else if (c == q) q = ""
       else if (c == ">") continue
       out = out c
     }
     print out
-  }') || scan=$cmd
+  } END { exit q != "" }') || scan=$cmd
 fi
 while IFS= read -r target; do
   case "$target" in
