@@ -17,7 +17,6 @@ concurrency:
 permissions:
   contents: write
   pull-requests: write
-  id-token: write
 
 env:
   NX_DAEMON: false
@@ -49,14 +48,6 @@ jobs:
         with:
           fetch-depth: 0
           token: ${{ github.token }}
-
-      - name: 💾 Cache git objects
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: .git/objects
-          key: git-${{ runner.os }}-${{ github.sha }}
-          restore-keys: |
-            git-${{ runner.os }}-
 
       - name: 🏷️ Fetch all tags
         run: git fetch --tags --force

@@ -10,7 +10,7 @@ runs:
   steps:
     - name: 📦 Install PNPM
       uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
-      # Reads packageManager field from package.json — pnpm@10.33.0
+      # Reads the packageManager field from package.json
 
     - name: 🟢 Install Node.js
       uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -27,7 +27,8 @@ runs:
         path: |
           node_modules
           packages/*/node_modules
-          apps/*/node_modules
+          configs/*/node_modules
+          plugins/*/node_modules
         key: node-modules-${{ runner.os }}-${{ hashFiles('.nvmrc', 'pnpm-lock.yaml') }}
 
     - name: 📥 Install dependencies
