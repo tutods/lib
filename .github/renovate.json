@@ -10,9 +10,15 @@
       "rangeStrategy": "widen"
     },
     {
-      "description": "Published packages have no dependencies and open-ended peer ranges, so an update here changes nothing a consumer installs. nx release does not bump on build",
+      "description": "No published package has dependencies, so an update changes nothing a consumer installs. nx release does not bump on build",
       "matchPackageNames": ["*"],
       "commitMessagePrefix": "build(deps):"
+    },
+    {
+      "description": "A Biome update rewrites the $schema of the published presets, so it leaves the weekly group and keeps a type that releases",
+      "matchPackageNames": ["@biomejs/biome"],
+      "groupName": "Biome",
+      "commitMessagePrefix": "fix(deps):"
     }
   ],
   "lockFileMaintenance": {
