@@ -1,6 +1,6 @@
 {
   "name": "@tutods/utils",
-  "version": "0.0.3",
+  "version": "0.0.4",
   "description": "Dependency-free TypeScript helpers for text, pagination and formatting",
   "license": "MIT",
   "publishConfig": {

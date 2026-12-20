@@ -1,3 +1,13 @@
+## 0.2.33 (2026-12-20)
+
+### 🩹 Fixes
+
+- **core:** warn at session start when jq is missing ([142e50e](https://github.com/tutods/lib/commit/142e50e))
+
+### ❤️ Thank You
+
+- Daniel Sousa
+
 ## 0.2.32 (2026-12-19)
 
 This was a version bump only for @tutods/plugin-core to align it with other projects, there were no code changes.

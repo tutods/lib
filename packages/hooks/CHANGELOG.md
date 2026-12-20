@@ -1,3 +1,17 @@
+## 0.0.4 (2026-12-20)
+
+### 🩹 Fixes
+
+- **hooks:** let require resolve the package entry ([3b83986](https://github.com/tutods/lib/commit/3b83986))
+
+### 🧱 Updated Dependencies
+
+- Updated @tutods/typescript-config to 0.7.16
+
+### ❤️ Thank You
+
+- Daniel Sousa
+
 ## 0.0.3 (2026-12-19)
 
 ### 🏡 Chore

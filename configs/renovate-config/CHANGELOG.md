@@ -1,3 +1,13 @@
+## 0.0.25 (2026-12-20)
+
+### 📖 Documentation
+
+- **renovate-config:** match the settings table to the preset ([5035ca4](https://github.com/tutods/lib/commit/5035ca4))
+
+### ❤️ Thank You
+
+- Daniel Sousa
+
 ## 0.0.24 (2026-12-19)
 
 This was a version bump only for @tutods/renovate-config to align it with other projects, there were no code changes.
