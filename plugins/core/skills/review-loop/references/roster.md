@@ -2,7 +2,7 @@
 
 ## Default sub-reviewers
 
-The first three run on every diff and need no third-party plugin. `security` runs only when the diff reaches its triggers.
+`correctness` and `standards` run on every diff and need no third-party plugin. `simplicity` is the fallback for a checkout without `ponytail:ponytail-review`. `security` runs only when the diff reaches its triggers.
 
 ### Later rounds
 
@@ -38,7 +38,13 @@ A doc finding cites the line that is wrong and quotes the repo fact that contrad
 
 ### simplicity
 
+Runs only when `ponytail:ponytail-review` is not among the installed skills: its row in the table below does this job, and one diff never gets both.
+
 Find what the diff could delete: code reimplementing the standard library, the platform or a helper already in the repo; a dependency a few lines replace; an abstraction with one implementation; configuration nobody sets; dead or speculative code. One finding per cut, naming the replacement. Never cut validation at a trust boundary, error handling that prevents data loss, security or accessibility.
+
+### unused code
+
+Not a sub-reviewer: the reviewer runs it beside the gate. When the root `package.json` has a `knip` script, run it. Each unused file, export or dependency the diff added is a `minor` finding in area `Cleanup`, and one that was there before the diff is a `follow-up`. No `knip` script: list `skipped: knip: no script`.
 
 ### security
 
@@ -55,6 +61,7 @@ One table serves every repo. Each row that matches a changed file is one more su
 | Changed file                                                                                     | Skills                                                                                                                                            |
 | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | any                                                                                              | `ponytail:ponytail-review`                                                                                                                        |
+| a `.ts` or `.tsx` file                                                                           | `react:typescript`                                                                                                                                |
 | a component, hook, store or data fetching file in a package on `react`                           | `react:react-components`, `react:react-ui-quality`, `react:react-data-and-errors`, `vercel-react-best-practices`                                  |
 | a route, loader, server function or router file in a package on `@tanstack/react-start`          | `react:tanstack-start`, `tanstack-start:tanstack-start`, `tanstack-router:tanstack-router`                                                        |
 | a page, layout or component a site visitor sees, never an admin screen                           | `core:web-seo`, `web-quality-skills:accessibility`, `web-quality-skills:seo`, `web-quality-skills:performance`, `frontend-a11y`                   |

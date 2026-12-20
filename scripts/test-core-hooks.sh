@@ -70,6 +70,8 @@ guard reviewer 'ls > /dev/null 2>&1' allow
 guard ui-walker 'mkdir -p /tmp/walk && cp shot.png /tmp/walk/a.png' allow
 guard ui-walker 'echo x > /tmp/walk/log.txt' allow
 guard ui-walker 'git commit -m x' deny
+guard core:sub-reviewer 'git commit -m x' deny
+guard core:sub-reviewer 'git diff origin/main...HEAD -- src' allow
 guard reviewer 'git --no-pager commit -m x' deny
 guard reviewer 'git --no-pager log -3' allow
 guard reviewer 'git branch -f main HEAD~1' deny
@@ -167,6 +169,8 @@ wt_case none EnterWorktree '' allow
 wt_case wt Bash 'git worktree add ../x -b x' deny
 wt_case wt Bash 'git -C repo worktree remove ../x' deny
 wt_case wt Bash 'git worktree list' allow
+wt_case wt Bash 'git commit -m "docs: no git worktree add here" -- f' allow
+wt_case wt Bash 'cd repo && git worktree add ../x' deny
 wt_case wt Bash 'wt switch --create feat' allow
 wt_case wt EnterWorktree '' deny
 wt_case orca Bash 'git worktree add ../x' deny
@@ -234,7 +238,8 @@ stale=$(pr_json main ffffffffffffffffffffffffffffffffffffffff)
 gate 'off by default' '' Bash 'gh pr merge 7' "$stale" '' allow
 [ ! -s "$tmp/log" ] || { echo "FAIL merge-gate: gh called while off"; fail=1; }
 gate 'off, mcp tool' '' mcp__github__merge_pull_request '' "$stale" '' allow
-gate 'ready on head' main Bash 'gh pr merge 7 --squash' "$ready" '' allow
+gate 'ready on head' main Bash "gh pr merge 7 --squash --match-head-commit $head_sha" "$ready" '' allow
+gate 'ready, head not pinned' main Bash 'gh pr merge 7 --squash' "$ready" '' deny
 gate 'stale head' main Bash 'gh pr merge 7' "$stale" '' deny
 gate 'second listed branch' 'dev, main' Bash 'gh pr merge 7' "$stale" '' deny
 gate 'base not gated' main Bash 'gh pr merge 7' "$(pr_json topic ffff)" '' allow

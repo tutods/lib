@@ -27,10 +27,10 @@ Follow "Repo facts" in the `core:review-loop` skill for the base branch and the 
 - Board: project 1 of `my-org`, field `Status`, set `In Progress` on claim
 - Triage label: `ready-for-agent`, removed on claim
 - Review status: `In Review`, set when the review loop ends
-- Merge: `gh pr merge <n> --merge`
+- Merge: `gh pr merge <n> --merge --match-head-commit <head sha>`
 ```
 
-The review loop's `## Review` section decides which sub-reviews run: a `ponytail:ponytail-review` row for the simplicity review, a row for a security review, and `UI paths` for the UI walk. This skill adds none of them.
+The review loop's roster decides which sub-reviews run, and the repo's `## Review` section gives the `UI paths` for the UI walk. This skill adds none of them.
 
 ## Steps
 
@@ -53,7 +53,7 @@ An interrupted run is started again the same way: each step first checks whether
 7. **PR.** `git push -u origin <branch>`, then `gh pr create --draft --base <base>` with the body per the repo's PR rules, linking the issue. Post the plan as the first PR comment.
 8. **Review.** Run the `core:review-loop` skill from its step 2 on this branch.
 9. **Report.** The PR link, ready or draft, the commits, the review loop's final comment, what never ran and what is left for the user. Work found on the way that the spec never asked for is drafted as follow-up issues per the `issue-rules` skill, created only after the user's yes.
-10. **Board and merge.** Confirm the loop ended `ready` from the PR, not from memory: the latest comment that starts `## Review loop:` must start `## Review loop: ready` and its `Head` line must equal `gh pr view <n> --json headRefOid`. A missing, stopped or stale comment means it did not end ready. When it did, set the board status from `## Planning` and comment the result on the issue. Then check the PR: CI green, mergeable, every acceptance criterion from the plan proven with its command or walk named, and nothing left under "never ran" that the spec needs. Everything holds: ask the user for the merge in a question of its own, naming the PR and the merge command. Only an explicit yes runs the `Merge` command from `## Planning` (default `gh pr merge <n> --merge`), as a plain command so a merge gate can read it. Something does not hold, or the loop stopped: report what, ask no merge question. A user who merges it themselves says so; confirm with `gh pr view <n> --json state`.
+10. **Board and merge.** Confirm the loop ended `ready` from the PR, not from memory: the latest comment that starts `## Review loop:` must start `## Review loop: ready` and its `Head` line must equal `gh pr view <n> --json headRefOid`. A missing, stopped or stale comment means it did not end ready. When it did, set the board status from `## Planning` and comment the result on the issue. Then check the PR: CI green, mergeable, every acceptance criterion from the plan proven with its command or walk named, and nothing left under "never ran" that the spec needs. Everything holds: ask the user for the merge in a question of its own, naming the PR and the merge command. Only an explicit yes runs the `Merge` command from `## Planning` (default `gh pr merge <n> --merge --match-head-commit <head sha>`, the sha of the `Head` line, so a commit pushed since the review is never merged), as a plain command so a merge gate can read it. Something does not hold, or the loop stopped: report what, ask no merge question. A user who merges it themselves says so; confirm with `gh pr view <n> --json state`.
 11. **Cleanup.** Only after the PR is merged. List exactly what would go and ask once: the work branch on origin and locally (only when `git branch --merged origin/<base>` lists it, with `git branch -d`), the worktrees this run created and any part worktree left behind, dev servers this run started, and notes or screenshot files this run wrote outside the repo. A yes removes those and nothing else. Anything that refuses to go (unmerged commits, a dirty worktree) is left in place and reported. Never `--force` or `-D`. Then pull the base branch in the user's main checkout only if it is clean and on the base branch.
 
 ## Part worktrees
