@@ -42,7 +42,7 @@ Composable configurations. Extend only what you need:
 | **`react.json`**        | React rules — hooks, fragments, a11y, `noReactForwardRef`. Uses the `react` domain (auto-activates when `react` is in `package.json`). `useSemanticElements` is off in `components/ui` folders.                                                                                 |
 | **`nextjs.json`**       | Next.js rules — uses the `next` and `react` domains (auto-activates when `next >= 14` is detected). Includes App Router overrides (`noDefaultExport` off for pages/layouts/routes). Use together with `react.json` for additional a11y/fragment rules.                          |
 | **`tailwind.json`**     | Tailwind CSS utility class sorting via `nursery.useTailwindSortedClasses` (Tailwind v4 order). The top-level `tailwind` section covers `className`, `class`, `classList`, `classNames`, `css`, merge functions `clsx`, `cn`, `tw`, `twMerge` and variant functions `cva`, `tv`. |
-| **`nestjs.json`**       | NestJS — enables unsafe parameter decorators, disables a11y rules, turns off rules that conflict with NestJS patterns. Auto-enables test domain rules (Jest).                                                                                                                   |
+| **`nestjs.json`**       | NestJS — enables unsafe parameter decorators, turns off rules that conflict with NestJS patterns. Auto-enables test domain rules (Jest).                                                                                                                                        |
 | **`solidjs.json`**      | SolidJS — uses the `solid` domain. Includes SolidStart entry point overrides.                                                                                                                                                                                                   |
 | **`sanity.json`**       | Sanity CMS — uses the `react` domain. Includes overrides for `sanity.config.*`, `sanity.cli.*`, schema and studio directories (default exports allowed).                                                                                                                        |
 | **`strict.json`**       | Opt-in code style rules written as [GritQL plugins](https://biomejs.dev/linter/plugins/). See [Strict rules](#strict-rules).                                                                                                                                                    |
@@ -91,7 +91,7 @@ Edit your `biome.json` to extend the configs you need:
 
 ```json
 {
-  "$schema": "https://biomejs.dev/schemas/2.6.6/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
   "extends": ["@tutods/biome-config"]
 }
 ```
@@ -115,7 +115,7 @@ Add lint scripts to your `package.json`:
 
 ```json
 {
-  "$schema": "https://biomejs.dev/schemas/2.6.6/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
   "extends": ["@tutods/biome-config", "@tutods/biome-config/react"]
 }
 ```
@@ -124,7 +124,7 @@ Add lint scripts to your `package.json`:
 
 ```json
 {
-  "$schema": "https://biomejs.dev/schemas/2.6.6/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
   "extends": ["@tutods/biome-config", "@tutods/biome-config/react", "@tutods/biome-config/tailwind"]
 }
 ```
@@ -135,7 +135,7 @@ Next.js projects extend **both** `react` and `nextjs`. The `nextjs` config inclu
 
 ```json
 {
-  "$schema": "https://biomejs.dev/schemas/2.6.6/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
   "extends": ["@tutods/biome-config", "@tutods/biome-config/react", "@tutods/biome-config/nextjs"]
 }
 ```
@@ -144,7 +144,7 @@ Next.js projects extend **both** `react` and `nextjs`. The `nextjs` config inclu
 
 ```json
 {
-  "$schema": "https://biomejs.dev/schemas/2.6.6/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
   "extends": [
     "@tutods/biome-config",
     "@tutods/biome-config/react",
@@ -159,7 +159,7 @@ Next.js projects extend **both** `react` and `nextjs`. The `nextjs` config inclu
 
 ```json
 {
-  "$schema": "https://biomejs.dev/schemas/2.6.6/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
   "extends": ["@tutods/biome-config", "@tutods/biome-config/nestjs"]
 }
 ```
@@ -168,7 +168,7 @@ Next.js projects extend **both** `react` and `nextjs`. The `nextjs` config inclu
 
 ```json
 {
-  "$schema": "https://biomejs.dev/schemas/2.6.6/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
   "extends": ["@tutods/biome-config", "@tutods/biome-config/solidjs"]
 }
 ```
@@ -179,7 +179,7 @@ Just the base — no framework, no UI rules.
 
 ```json
 {
-  "$schema": "https://biomejs.dev/schemas/2.6.6/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
   "extends": ["@tutods/biome-config"]
 }
 ```
@@ -275,7 +275,7 @@ The root `biome.json` extends the base config:
 
 ```json
 {
-  "$schema": "https://biomejs.dev/schemas/2.6.6/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
   "vcs": {
     "enabled": true,
     "clientKind": "git",
@@ -330,7 +330,7 @@ When using CSS selectors with single quotes (like `class*='size-'`) in JSX attri
 This configuration package is tested with:
 
 - **Biome** v2.6.x
-- **Peer dependency** `@biomejs/biome >=2.6.6` (2.6 renamed `useSortedClasses` to `useTailwindSortedClasses` and moved its options to the top-level `tailwind` section, so older Biome versions reject `tailwind.json`)
+- **Peer dependency** `@biomejs/biome >=2.6.11` (2.6 renamed `useSortedClasses` to `useTailwindSortedClasses` and moved its options to the top-level `tailwind` section, so older Biome versions reject `tailwind.json`)
 - **Node.js** v20+
 
 Uses Biome v2 features:
