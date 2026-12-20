@@ -41,6 +41,9 @@
     "build": "rslib build",
     "test": "tsc --noEmit -p tests && vitest run"
   },
+  "nx": {
+    "implicitDependencies": ["!@tutods/typescript-config"]
+  },
   "devDependencies": {
     "@rslib/core": "^1.1.3",
     "@tutods/typescript-config": "^0.7.14",
