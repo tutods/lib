@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installs the packed packages in an empty project, as a consumer would, then imports each from Node and typechecks one file against the shipped types. Run after `pnpm build`.
+# Installs the packed packages in an empty project, as a consumer would, then imports each from Node, typechecks one file against the shipped types and resolves every TypeScript preset by its package path. Run after `pnpm build`.
 set -euo pipefail
 
 root=$(cd "$(dirname "$0")/.." && pwd)
@@ -33,4 +33,15 @@ for (const name of ['components', 'hooks', 'utils']) {
   if (Object.keys(mod).length === 0) throw new Error(name + ' exports nothing');
 }
 "
+
+(cd "$root/configs/typescript-config" && pnpm pack --pack-destination "$work/ts" >/dev/null)
+npm install --silent --no-audit --no-fund ./ts/*.tgz
+for preset in "$root"/configs/typescript-config/*.json; do
+  name=$(basename "$preset")
+  [ "$name" = package.json ] && continue
+  # tsc falls back to the file path, so only Node proves the exports map lists the preset
+  node -e 'require.resolve(process.argv[1])' "@tutods/typescript-config/$name"
+  printf '{"extends":"@tutods/typescript-config/%s","files":["use.tsx"]}\n' "$name" >tsconfig.json
+  "$root/node_modules/.bin/tsc" --showConfig -p . >/dev/null
+done
 echo "consumer check passed"
