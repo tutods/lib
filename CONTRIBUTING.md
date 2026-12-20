@@ -52,11 +52,11 @@ commitlint checks every commit message locally, and the `Conventional Commit (PR
 
 The type is a release decision, because it picks the version that ships:
 
-| Type                                                                 | Version bump                                  |
-| -------------------------------------------------------------------- | --------------------------------------------- |
-| `feat`                                                               | Minor, or patch while the package is on `0.x` |
-| `fix`, `docs`, `refactor`, `style`, `build`, `ci`, `chore`, `revert` | Patch                                         |
-| `test`                                                               | None                                          |
+| Type                                                        | Version bump                                  |
+| ----------------------------------------------------------- | --------------------------------------------- |
+| `feat`                                                      | Minor, or patch while the package is on `0.x` |
+| `fix`, `docs`, `refactor`, `style`, `ci`, `chore`, `revert` | Patch                                         |
+| `test`, `build`                                             | None                                          |
 
 Use the package or plugin as the scope: `components`, `biome-config`, `typescript-config`, `renovate-config`, `core`, `react` and so on.
 

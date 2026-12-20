@@ -42,13 +42,13 @@ The publish step authenticates with the `NPM_ACCESS_TOKEN` repository secret. Th
 
 Versions are independent per project. The rules come from `release.conventionalCommits` in `nx.json`:
 
-| Commit type                                                   | Bump                                          |
-| ------------------------------------------------------------- | --------------------------------------------- |
-| `feat`                                                        | Minor, or patch while the project is on `0.x` |
-| `fix`                                                         | Patch                                         |
-| `docs`, `refactor`, `style`, `build`, `ci`, `chore`, `revert` | Patch                                         |
-| `test`                                                        | None                                          |
-| Breaking change (`!` or a `BREAKING CHANGE` footer)           | Major, or minor while the project is on `0.x` |
+| Commit type                                          | Bump                                          |
+| ---------------------------------------------------- | --------------------------------------------- |
+| `feat`                                               | Minor, or patch while the project is on `0.x` |
+| `fix`                                                | Patch                                         |
+| `docs`, `refactor`, `style`, `ci`, `chore`, `revert` | Patch                                         |
+| `test`, `build`                                      | None                                          |
+| Breaking change (`!` or a `BREAKING CHANGE` footer)  | Major, or minor while the project is on `0.x` |
 
 Nx takes every commit since the project's last tag and applies the highest bump among them. A commit counts for a project when it touches that project's files.
 

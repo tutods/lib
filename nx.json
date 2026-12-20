@@ -29,7 +29,7 @@
         "docs": true,
         "refactor": true,
         "style": true,
-        "build": true,
+        "build": false,
         "revert": true,
         "test": false,
         "ci": true,
