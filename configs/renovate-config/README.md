@@ -44,7 +44,7 @@ This is a **shared Renovate preset**: a single source of truth for dependency up
 - 🛡️ **Emergency brake** — label any dependency `renovate:stop` to freeze its updates
 - 📦 **Ecosystem-aware** — separate groups for TypeScript, Biome, testing, build tools, devDependencies
 - 🔄 **Rollback PRs** — creates PRs when a version is pulled from the registry
-- ⏳ **Minimum release age** — waits 1 day before picking up a newly-published version (avoids broken releases)
+- ⏳ **Minimum release age** — waits 3 days for an npm release and 1 day for anything else before picking it up (avoids broken and malicious releases)
 - 🧹 **Dashboard autoclose** — auto-closes the dashboard issue when no open updates remain
 - 🧩 **Config migration** — Renovate self-updates its own config when breaking changes happen
 - 📝 **Changelogs** — embeds changelog details in the PR description
@@ -111,27 +111,27 @@ Any key you set in your local `renovate.json` overrides the inherited value. For
 
 ### Core settings
 
-| Setting                        | Value                      | Why                                               |
-| ------------------------------ | -------------------------- | ------------------------------------------------- |
-| `schedule`                     | `before 3am every weekday` | Runs outside working hours                        |
-| `timezone`                     | `Europe/Lisbon`            | Consistent timezone reference                     |
-| `prHourlyLimit`                | `2`                        | Prevents PR floods                                |
-| `prConcurrentLimit`            | `10`                       | Keeps the PR list manageable                      |
-| `branchConcurrentLimit`        | `3`                        | Limits parallel branch noise                      |
-| `minimumReleaseAge`            | `1 day`                    | Avoids broken releases                            |
-| `rebaseWhen`                   | `conflicted`               | Only force-push when needed                       |
-| `rangeStrategy`                | `bump`                     | Bumps ranges to the new version                   |
-| `separateMinorPatch`           | `true`                     | Separate PRs for minor and patch                  |
-| `separateMultipleMajor`        | `false`                    | One PR when a dependency is several majors behind |
-| `dependencyDashboardApproval`  | `false`                    | Only major updates need approval, by package rule |
-| `dependencyDashboardAutoclose` | `true`                     | Auto-closes dashboard when clean                  |
-| `stopUpdatingLabel`            | `renovate:stop`            | Emergency brake for vulnerable deps               |
-| `osvVulnerabilityAlerts`       | `true`                     | OSV/GHSA vulnerability scanning                   |
-| `fetchChangeLogs`              | `"pr"`                     | Embeds changelogs in PR body                      |
-| `rollbackPrs`                  | `true`                     | Creates rollback PRs for pulled releases          |
-| `configMigration`              | `true`                     | Auto-migrates config on breaking Renovate changes |
-| `postUpdateOptions`            | `["pnpmDedupe"]`           | Dedupes pnpm lockfile after updates               |
-| `lockFileMaintenance`          | Monthly, auto-merged       | Keeps the lockfile healthy                        |
+| Setting                         | Value                      | Why                                               |
+| ------------------------------- | -------------------------- | ------------------------------------------------- |
+| `schedule`                      | `before 3am every weekday` | Runs outside working hours                        |
+| `timezone`                      | `Europe/Lisbon`            | Consistent timezone reference                     |
+| `prHourlyLimit`                 | `2`                        | Prevents PR floods                                |
+| `prConcurrentLimit`             | `10`                       | Keeps the PR list manageable                      |
+| `branchConcurrentLimit`         | `3`                        | Limits parallel branch noise                      |
+| `minimumReleaseAge`             | `1 day`, `3 days` for npm  | Avoids broken and malicious releases              |
+| `rebaseWhen`                    | `conflicted`               | Only force-push when needed                       |
+| `rangeStrategy`                 | `bump`                     | Bumps ranges to the new version                   |
+| `separateMinorPatch`            | `true`                     | Separate PRs for minor and patch                  |
+| `separateMultipleMajor`         | `false`                    | One PR when a dependency is several majors behind |
+| `dependencyDashboardApproval`   | `false`                    | Only major updates need approval, by package rule |
+| `dependencyDashboard.autoclose` | `true`                     | Auto-closes dashboard when clean                  |
+| `stopUpdatingLabel`             | `renovate:stop`            | Emergency brake for vulnerable deps               |
+| `osvVulnerabilityAlerts`        | `true`                     | OSV/GHSA vulnerability scanning                   |
+| `fetchChangeLogs`               | `"pr"`                     | Embeds changelogs in PR body                      |
+| `rollbackPrs`                   | `true`                     | Creates rollback PRs for pulled releases          |
+| `configMigration`               | `true`                     | Auto-migrates config on breaking Renovate changes |
+| `postUpdateOptions`             | `["pnpmDedupe"]`           | Dedupes pnpm lockfile after updates               |
+| `lockFileMaintenance`           | Monthly, auto-merged       | Keeps the lockfile healthy                        |
 
 ### Package rules
 
@@ -139,6 +139,8 @@ Any key you set in your local `renovate.json` overrides the inherited value. For
 | --------------------------------- | ------------------------------ | -------------------------------- |
 | Major updates                     | All ecosystems                 | No (dashboard approval required) |
 | All non-major updates             | All ecosystems                 | Yes, one weekly PR               |
+| Minor update of a `0.x` version   | All ecosystems                 | No (dashboard approval required) |
+| Peer dependency ranges            | `peerDependencies`             | Widened, never bumped            |
 | Security advisories (minor/patch) | All ecosystems                 | Yes                              |
 | Security advisories (major)       | All ecosystems                 | No                               |
 | devDep major                      | devDependencies                | No (grouped)                     |

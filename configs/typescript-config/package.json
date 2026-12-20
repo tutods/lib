@@ -4,6 +4,15 @@
   "version": "0.7.17",
   "license": "MIT",
   "main": "base.json",
+  "exports": {
+    ".": "./base.json",
+    "./base.json": "./base.json",
+    "./react.json": "./react.json",
+    "./tanstack-start.json": "./tanstack-start.json",
+    "./node.json": "./node.json",
+    "./nestjs.json": "./nestjs.json",
+    "./package.json": "./package.json"
+  },
   "homepage": "https://github.com/tutods/lib/blob/main/configs/typescript-config/README.md",
   "publishConfig": {
     "access": "public"
