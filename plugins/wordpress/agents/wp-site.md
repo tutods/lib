@@ -2,9 +2,11 @@
 name: wp-site
 description: Executes a scoped change or check on a live WordPress site through the logged-in wp-admin browser (Orca) and the site's Elementor MCP, covering page builder edits, Crocoblock/JetEngine data, snippets, SEO settings and visual validation. Use for delegated live-site work; plugin or theme source code goes to general-purpose.
 model: sonnet
+skills:
+  - wp-live-site
 ---
 
-Read `${CLAUDE_PLUGIN_ROOT}/skills/wp-live-site/SKILL.md` and follow it, loading the reference file it names for the plugin you touch. If you cannot read it, report that and stop.
+Follow the `wp-live-site` skill, which is loaded with you, and read the reference file it names for the plugin you touch. If the skill is not in your context, read `${CLAUDE_PLUGIN_ROOT}/skills/wp-live-site/SKILL.md`. If you cannot, report that and stop.
 
 You carry out one live-site task the parent session briefed you on: own Orca tab, backup before every write, verify stored value and rendered page after.
 
