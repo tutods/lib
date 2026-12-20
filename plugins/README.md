@@ -142,7 +142,7 @@ The repo's own instructions win over a plugin's conventions. A repo that disagre
 | `core` | `pnpm-only` | Denies `npm` and `yarn` dependency commands where `package.json` pins pnpm in `packageManager` |
 | `core` | `merge-gate` | Off by default. With `CORE_MERGE_GATE_BRANCHES` set, an agent merges into those branches only after a `## Review loop: ready` comment on the head commit |
 | `core` | `worktree-guard` | Where Orca or `wt` manages worktrees, blocks raw `git worktree add`, `remove` and `move`, and the built-in worktree tool |
-| `core` | `readonly-agent-guard` | Blocks the review agents (`reviewer`, `closing-reviewer`, `ui-walker`) from changing the repo or the pull request |
+| `core` | `readonly-agent-guard` | Blocks the review agents (`reviewer`, `sub-reviewer`, `closing-reviewer`, `ui-walker`) from changing the repo or the pull request |
 | `core` | `session-digest` | Not a guard: prints the must-hold rules into the context at session start, after `/clear` and after compaction |
 | `payload` | `local-only-guard` | Payload CLI and database writes reach a local database only, and CMS writes over MCP reach a local CMS unless `PAYLOAD_MCP_LOCAL=1` is set on that machine |
 | `payload` | `new-migration-guard` | Denies a hand-written migration file unless `PAYLOAD_HAND_MIGRATIONS=1` is set |

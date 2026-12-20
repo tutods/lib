@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# PreToolUse(Bash): the read-only review agents (reviewer, closing-reviewer, ui-walker) never change the repo or the PR. Their "never edits" rule is prose; this makes it a block.
+# PreToolUse(Bash): the read-only review agents (reviewer, sub-reviewer, closing-reviewer, ui-walker) never change the repo or the PR. Their "never edits" rule is prose; this makes it a block.
 # Needs `agent_type` in the hook input. Without it (main session, or a Claude Code that does not send the field) every command is allowed, so check in a live run that the field arrives. No `set -e`: every failure path must exit 0.
 set -uo pipefail
 
 input=$(cat) || exit 0
 agent=$(printf '%s' "$input" | jq -r '.agent_type // ""' 2>/dev/null) || exit 0
 case "${agent##*:}" in
-  reviewer | closing-reviewer | ui-walker) ;;
+  reviewer | sub-reviewer | closing-reviewer | ui-walker) ;;
   *) exit 0 ;;
 esac
 

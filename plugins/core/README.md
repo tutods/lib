@@ -31,6 +31,7 @@ Needs `jq` for the hooks, and `git` plus the GitHub CLI for the review loop. Ins
 | Agent | Job |
 | --- | --- |
 | `reviewer` | Runs one review round of the branch against its base. Dispatches a fresh sub-reviewer per responsibility, verifies the findings and returns one report |
+| `sub-reviewer` | Reviews one responsibility of the diff for the reviewer. No edit tools, and the read-only guard covers its Bash calls |
 | `closing-reviewer` | The final review before the pull request leaves draft. Reads the issue and the diff blind, audits the earlier rounds, gives a verdict per acceptance criterion and runs the full CI command |
 
 Both never edit files. `review-loop` dispatches a fresh one per round. The [plugins README](../README.md#the-flow) draws the whole loop.
@@ -45,7 +46,7 @@ Both never edit files. `review-loop` dispatches a fresh one per round. The [plug
 | `pnpm-only` | Bash | Denies `npm` and `yarn` dependency commands where `package.json` pins pnpm in `packageManager` |
 | `readonly-agent-guard` | Bash | Blocks the review agents from changing the repo or the pull request |
 | `worktree-guard` | Bash, worktree tool | Where Orca or `wt` manages worktrees, blocks raw `git worktree add`, `remove` and `move` |
-| `merge-gate` | Bash, merge tools | Off by default. With `CORE_MERGE_GATE_BRANCHES` set, an agent merges into those branches only after a `## Review loop: ready` comment on the head commit |
+| `merge-gate` | Bash, merge tools | Off by default. With `CORE_MERGE_GATE_BRANCHES` set, an agent merges into those branches only after a `## Review loop: ready` comment on the head commit, with `--match-head-commit` naming that commit. Only Renovate and Dependabot PRs pass without one |
 
 A hook that fails to read its input allows the call, so a missing `jq` means no guard at all.
 
