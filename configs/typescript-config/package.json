@@ -3,6 +3,7 @@
   "description": "Package to store common TypeScript configurations for projects, like React, Node.js, etc.",
   "version": "0.8.0",
   "license": "MIT",
+  "type": "module",
   "main": "base.json",
   "exports": {
     ".": "./base.json",
