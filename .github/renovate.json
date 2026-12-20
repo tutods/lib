@@ -8,6 +8,14 @@
       "description": "Peer ranges are a published floor for consumers - widen, never bump",
       "matchDepTypes": ["peerDependencies"],
       "rangeStrategy": "widen"
+    },
+    {
+      "description": "Published packages have no dependencies and open-ended peer ranges, so an update here changes nothing a consumer installs. nx release does not bump on build",
+      "matchPackageNames": ["*"],
+      "commitMessagePrefix": "build(deps):"
     }
-  ]
+  ],
+  "lockFileMaintenance": {
+    "commitMessagePrefix": "build(deps):"
+  }
 }
