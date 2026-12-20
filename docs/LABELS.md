@@ -10,13 +10,13 @@ The automation in this repo applies labels by name. A label that does not exist 
 
 From `configs/renovate-config/default.json`. Every repository that extends the preset needs these too.
 
-| Group       | Labels                                                                                              |
-| ----------- | --------------------------------------------------------------------------------------------------- |
-| Always      | `dependencies`, `renovate`                                                                          |
-| Update type | `major-update`, `minor-patch-update`, `security`, `pin-digest`, `digest-update`, `dev-dependencies` |
-| Priority    | `priority-high`, `priority-medium`, `priority-low`                                                  |
-| Tooling     | `github-actions`, `docker`, `typescript`, `biome`, `testing`, `build-tools`, `dev-tooling`          |
-| Stack       | `react`, `tanstack`, `nestjs`, `prisma`, `payload`, `sanity`, `better-auth`, `fontsource`, `ui`     |
+| Group       | Labels                                                                                          |
+| ----------- | ----------------------------------------------------------------------------------------------- |
+| Always      | `dependencies`, `renovate`                                                                      |
+| Update type | `major-update`, `security`, `dev-dependencies`                                                  |
+| Priority    | `priority-high`, `priority-medium`                                                              |
+| Tooling     | `github-actions`, `docker`, `typescript`, `biome`, `testing`, `build-tools`, `dev-tooling`      |
+| Stack       | `react`, `tanstack`, `nestjs`, `prisma`, `payload`, `sanity`, `better-auth`, `fontsource`, `ui` |
 
 ## Applied by the pull request title check
 
