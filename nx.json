@@ -13,15 +13,7 @@
         "runtime": "pnpm --version"
       }
     ],
-    "production": [
-      "default",
-      "!{projectRoot}/**/*.spec.ts",
-      "!{projectRoot}/**/*.spec.tsx",
-      "!{projectRoot}/**/*.test.ts",
-      "!{projectRoot}/**/*.test.tsx",
-      "!{projectRoot}/**/*.stories.ts",
-      "!{projectRoot}/**/*.stories.tsx"
-    ]
+    "production": ["default", "!{projectRoot}/tests/**/*"]
   },
   "release": {
     "projectsRelationship": "independent",
@@ -66,17 +58,6 @@
       "dependsOn": ["^build"],
       "cache": true,
       "outputs": ["{projectRoot}/dist"]
-    },
-    "lint": {
-      "cache": true,
-      "inputs": [
-        "default",
-        "{workspaceRoot}/biome.json",
-        "{projectRoot}/biome.json",
-        {
-          "externalDependencies": ["@biomejs/biome"]
-        }
-      ]
     }
   },
   "analytics": false,
