@@ -46,3 +46,4 @@ Each section carries an impact tag (CRITICAL, HIGH, MEDIUM or LOW) and sections 
 - Read [loaders.md](references/loaders.md) when writing a loader or handling search params.
 - Read [server-functions.md](references/server-functions.md) when writing server functions or server-only or client-only code.
 - Read [server-routes.md](references/server-routes.md) when writing an HTTP endpoint for outside callers, such as a webhook.
+- Read [bundlers.md](../tanstack-router/references/bundlers.md) when touching the bundler config, an environment variable, a path alias, Tailwind setup or an SVG import, in Vite or in Rsbuild and Rspack.

@@ -16,6 +16,8 @@ Conventions for React 19 and TypeScript code, extra rules for TanStack Start, an
 | `react-ui-quality` | Building or reviewing markup, forms, layouts, styles and user-facing text: WCAG 2.2 AA, responsive layout, internationalization, with a Tailwind CSS and shadcn section |
 | `react-testing` | Writing or reviewing tests in a repo that already has a test setup. Advisory: it never tells you to add tests |
 | `tanstack-start` | Editing routes, loaders, search params or `createServerFn` code in a project that depends on `@tanstack/react-start`. Not for plain React apps |
+| `tanstack-router` | Editing routes, the router setup, loaders or route guards in a client-only app on `@tanstack/react-router` without TanStack Start. Holds the Vite and Rsbuild reference |
+| `payload-admin` | Editing collections, hooks, endpoints, access or custom admin components in a Payload CMS app hosted on Next.js. Not for a public Next.js site |
 | `ui-walk` | After a user interface change and before calling it done, or when asked to visually check a page |
 
 ## The UI walk
