@@ -70,6 +70,28 @@ guard reviewer 'ls > /dev/null 2>&1' allow
 guard ui-walker 'mkdir -p /tmp/walk && cp shot.png /tmp/walk/a.png' allow
 guard ui-walker 'echo x > /tmp/walk/log.txt' allow
 guard ui-walker 'git commit -m x' deny
+guard reviewer 'git --no-pager commit -m x' deny
+guard reviewer 'git --no-pager log -3' allow
+guard reviewer 'git branch -f main HEAD~1' deny
+guard reviewer 'git branch --list' allow
+guard reviewer 'git update-ref -d refs/heads/x' deny
+guard reviewer 'git config user.name x' deny
+guard reviewer 'git config --get user.name' allow
+guard reviewer 'gh api --method=DELETE repos/o/r/git/refs/heads/x' deny
+guard reviewer 'gh pr checkout 5' deny
+guard reviewer 'gh pr update-branch 5' deny
+guard reviewer 'rm -rf src && ls /tmp/x' deny
+guard reviewer 'rm -rf /tmp/x src' deny
+guard reviewer 'mv src/a.ts /tmp/a.ts' deny
+guard reviewer 'rm -f /tmp/x 2>/dev/null; chmod +x /tmp/run.sh' allow
+guard reviewer "sed -i 's/a/b/' /tmp/a.ts" allow
+guard reviewer 'pnpm test | tee /tmp/out.txt' allow
+guard reviewer 'pnpm test | tee out.txt' deny
+guard reviewer "rg 'Promise<void>' src" allow
+guard reviewer "jq '.a > 1' f.json" allow
+guard reviewer "rg 'a => b' src" allow
+guard reviewer 'echo x > "src/a.ts"' deny
+guard reviewer "bash -c 'echo x > src/a.ts'" deny
 guard reviewer 'curl -X POST https://example.com/x' deny
 guard reviewer 'curl -d a=1 https://example.com' deny
 guard ui-walker 'curl --upload-file a.png https://example.com' deny
