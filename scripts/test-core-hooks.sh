@@ -153,6 +153,13 @@ rm -r "$tools"
 
 digest=$(CLAUDE_PLUGIN_ROOT="$hooks/.." "$hooks/session-digest.sh")
 [ "${#digest}" -le 2500 ] || { echo "FAIL digest over 2500 chars: ${#digest}"; fail=1; }
+case "$digest" in *'jq is not installed'*) echo "FAIL digest warns about jq while jq is installed"; fail=1 ;; esac
+
+nojq=$(mktemp -d)
+for t in bash cat; do ln -s "$(command -v "$t")" "$nojq/$t"; done
+digest=$(PATH="$nojq" CLAUDE_PLUGIN_ROOT="$hooks/.." "$hooks/session-digest.sh" 2>/dev/null)
+case "$digest" in *'jq is not installed'*) ;; *) echo "FAIL digest silent without jq"; fail=1 ;; esac
+rm -r "$nojq"
 
 python3 -I "$hooks/merge-gate.py" --check >/dev/null || { echo "FAIL merge-gate.py --check"; fail=1; }
 

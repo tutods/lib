@@ -39,7 +39,7 @@ jobs:
         run: node scripts/sync-plugin-versions.mjs --check
 
       - name: 🤖 Install Claude Code
-        run: npm install --global @anthropic-ai/claude-code
+        run: npm install --global @anthropic-ai/claude-code@2.1.353
 
       - name: ✅ Validate marketplace and plugins
         run: |
@@ -49,4 +49,4 @@ jobs:
           done
 
       - name: 📋 Skills discoverable by npx skills
-        run: npx --yes skills add . --list
+        run: npx --yes skills@1.11.0 add . --list

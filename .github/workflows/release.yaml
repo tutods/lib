@@ -25,8 +25,9 @@ jobs:
   # (head.ref == 'release/next'), not a commit message — works correctly for
   # regular merge commits, squash merges, and rebase merges alike.
   #
-  # Authenticates to npm via OIDC (Trusted Publishing — no stored token needed).
-  # Builds all packages, publishes to npm with provenance, and sets the `latest`
+  # Authenticates to npm with the NPM_ACCESS_TOKEN secret; id-token: write signs
+  # the provenance attestation. Builds all packages without the Nx cache,
+  # publishes to npm with provenance, and sets the `latest`
   # dist-tag on each package.
   #
   # Tags are intentionally NOT created here — they are pushed in the `tag` job
@@ -55,14 +56,6 @@ jobs:
           ref: ${{ github.event.pull_request.merge_commit_sha || github.ref }}
           fetch-depth: 1
 
-      - name: 💾 Cache git objects
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: .git/objects
-          key: git-${{ runner.os }}-${{ github.sha }}
-          restore-keys: |
-            git-${{ runner.os }}-
-
       - name: 🔧 Setup Node and install dependencies
         uses: ./.github/actions/node-setup-and-install
 
@@ -79,23 +72,12 @@ jobs:
           EOF
           echo "NPM_CONFIG_USERCONFIG=$npmrc" >> "$GITHUB_ENV"
 
-      - name: 💾 Cache build outputs
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            packages/*/dist
-            configs/*/dist
-          key: build-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.run_id }}
-          restore-keys: |
-            build-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
-            build-${{ runner.os }}-
-
       - name: 📤 Publish to npm
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_ACCESS_TOKEN }}
         run: |
-          # Build packages first
-          pnpm nx run-many -t build
+          # Build packages first, never from a restored Nx cache: the tarball carries a provenance attestation.
+          pnpm nx run-many -t build --skipNxCache
 
           # Track failures
           FAILED=""
@@ -169,14 +151,6 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.merge_commit_sha || github.ref }}
           fetch-depth: 0
-
-      - name: 💾 Cache git objects
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: .git/objects
-          key: git-${{ runner.os }}-${{ github.sha }}
-          restore-keys: |
-            git-${{ runner.os }}-
 
       - name: 🏷️ Fetch all tags
         run: git fetch --tags --force

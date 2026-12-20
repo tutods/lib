@@ -48,7 +48,7 @@ jobs:
         env:
           VERSION: ${{ steps.biome-version.outputs.version }}
         run: |
-          FILES="configs/biome-config/base.json configs/biome-config/react.json configs/biome-config/nextjs.json configs/biome-config/nestjs.json configs/biome-config/solidjs.json configs/biome-config/tailwind.json configs/biome-config/sanity.json biome.json"
+          FILES="configs/biome-config/*.json biome.json"
           FILES="$FILES $(find packages -maxdepth 2 -name 'biome.json' 2>/dev/null)"
 
           for f in $FILES; do

@@ -117,12 +117,12 @@ Any key you set in your local `renovate.json` overrides the inherited value. For
 | `timezone`                     | `Europe/Lisbon`            | Consistent timezone reference                     |
 | `prHourlyLimit`                | `2`                        | Prevents PR floods                                |
 | `prConcurrentLimit`            | `10`                       | Keeps the PR list manageable                      |
-| `branchConcurrentLimit`        | `5`                        | Limits parallel branch noise                      |
-| `minimumReleaseAge`            | `3 days`                   | Avoids broken releases                            |
+| `branchConcurrentLimit`        | `3`                        | Limits parallel branch noise                      |
+| `minimumReleaseAge`            | `1 day`                    | Avoids broken releases                            |
 | `rebaseWhen`                   | `conflicted`               | Only force-push when needed                       |
 | `rangeStrategy`                | `bump`                     | Bumps ranges to the new version                   |
 | `separateMinorPatch`           | `true`                     | Separate PRs for minor and patch                  |
-| `separateMultipleMajor`        | `true`                     | Separate PRs per major dependency                 |
+| `separateMultipleMajor`        | `false`                    | One PR when a dependency is several majors behind |
 | `dependencyDashboardApproval`  | `true`                     | Major updates require explicit approval           |
 | `dependencyDashboardAutoclose` | `true`                     | Auto-closes dashboard when clean                  |
 | `stopUpdatingLabel`            | `renovate:stop`            | Emergency brake for vulnerable deps               |
