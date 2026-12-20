@@ -1,3 +1,13 @@
+## 0.1.24 (2026-12-20)
+
+### 📖 Documentation
+
+- **content:** let pt-pt own list endings and leave short lists bare ([effc23a](https://github.com/tutods/lib/commit/effc23a))
+
+### ❤️ Thank You
+
+- Daniel Sousa
+
 ## 0.1.23 (2026-12-20)
 
 This was a version bump only for @tutods/plugin-content to align it with other projects, there were no code changes.

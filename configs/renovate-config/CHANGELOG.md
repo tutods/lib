@@ -1,3 +1,13 @@
+## 0.0.27 (2026-12-20)
+
+### 🚀 Features
+
+- **renovate-config:** hold 0.x minors for approval and automerge through pull requests ([c808210](https://github.com/tutods/lib/commit/c808210))
+
+### ❤️ Thank You
+
+- Daniel Sousa
+
 ## 0.0.26 (2026-12-20)
 
 ### 📖 Documentation

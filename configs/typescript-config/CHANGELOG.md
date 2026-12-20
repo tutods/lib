@@ -1,3 +1,28 @@
+## 0.8.0 (2026-12-20)
+
+### 🚀 Features
+
+- ⚠️  **typescript-config:** add an exports map ([2047ce0](https://github.com/tutods/lib/commit/2047ce0))
+- ⚠️  **typescript-config:** move node.json to NodeNext and ES2023 ([98b63bc](https://github.com/tutods/lib/commit/98b63bc))
+- ⚠️  **typescript-config:** enable noUncheckedIndexedAccess and noImplicitOverride ([bfac273](https://github.com/tutods/lib/commit/bfac273))
+
+### 🩹 Fixes
+
+- **typescript-config:** turn verbatimModuleSyntax off in nestjs.json ([08100bd](https://github.com/tutods/lib/commit/08100bd))
+
+### ⚠️  Breaking Changes
+
+- **typescript-config:** add an exports map  ([2047ce0](https://github.com/tutods/lib/commit/2047ce0))
+  only the five presets and package.json can be imported from the package.
+- **typescript-config:** move node.json to NodeNext and ES2023  ([98b63bc](https://github.com/tutods/lib/commit/98b63bc))
+  node.json and nestjs.json use module NodeNext and target ES2023, which needs Node 20 or later.
+- **typescript-config:** enable noUncheckedIndexedAccess and noImplicitOverride  ([bfac273](https://github.com/tutods/lib/commit/bfac273))
+  an index read on an array or record is now T | undefined, and a method that overrides a base class member needs the override keyword. To keep the old behaviour, set noUncheckedIndexedAccess or noImplicitOverride to false in your own tsconfig.
+
+### ❤️ Thank You
+
+- Daniel Sousa
+
 ## 0.7.17 (2026-12-20)
 
 ### 🩹 Fixes

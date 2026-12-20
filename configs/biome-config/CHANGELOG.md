@@ -1,3 +1,14 @@
+## 0.15.23 (2026-12-20)
+
+### 🩹 Fixes
+
+- **biome-config:** allow default exports in every Next.js file that needs one ([b498724](https://github.com/tutods/lib/commit/b498724))
+- **biome-config:** ignore more output folders and drop repo-specific paths ([7f46ac9](https://github.com/tutods/lib/commit/7f46ac9))
+
+### ❤️ Thank You
+
+- Daniel Sousa
+
 ## 0.15.22 (2026-12-20)
 
 ### 📖 Documentation
