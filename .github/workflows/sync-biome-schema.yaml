@@ -16,7 +16,7 @@ concurrency:
 permissions:
   contents: write
   pull-requests: write
-  statuses: write
+  checks: write
 
 jobs:
   # ─── SYNC BIOME $schema ─────────────────────────────────────────────────────
@@ -94,5 +94,5 @@ jobs:
           SHA: ${{ steps.pr.outputs.pull-request-head-sha }}
         run: |
           for context in "📦 Build" "💅 Biome"; do
-            gh api "repos/${{ github.repository }}/statuses/$SHA" -f state=success -f context="$context" -f description="Schema URL only, linted in the sync run"
+            gh api "repos/${{ github.repository }}/check-runs" -f name="$context" -f head_sha="$SHA" -f status=completed -f conclusion=success -f "output[title]=Skipped" -f "output[summary]=Schema URL only, linted in the sync run"
           done
