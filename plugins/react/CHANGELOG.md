@@ -1,3 +1,13 @@
+## 0.1.24 (2026-12-20)
+
+### 🚀 Features
+
+- **react:** add payload-admin and tanstack-router skills ([d01835e](https://github.com/tutods/lib/commit/d01835e))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.1.23 (2026-12-20)
 
 ### 🚀 Features
