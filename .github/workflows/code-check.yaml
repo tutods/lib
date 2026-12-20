@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 jobs:
-  # The release PR only bumps versions and changelogs. A skipped job reports success, so a required check never hangs.
+  # The release PR only bumps versions and changelogs. These jobs skip it when a person pushes to it; release-pr.yaml reports the two required checks for the commit it creates.
   build:
     name: 📦 Build
     if: github.head_ref != 'release/next'
