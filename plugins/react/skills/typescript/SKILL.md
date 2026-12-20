@@ -38,7 +38,7 @@ Each section carries an impact tag (HIGH, MEDIUM or LOW) and sections run highes
 
 ## Public API (LOW)
 
-- Every exported symbol has a multiline JSDoc block. Add `@param` only when there is more than one parameter and the signature does not explain the contract.
+- A symbol a consumer imports from a package has a multiline JSDoc block. An export used only inside the app has none. Add `@param` only when there is more than one parameter and the signature does not explain the contract.
 
 ## References
 

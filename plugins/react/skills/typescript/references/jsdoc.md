@@ -2,8 +2,8 @@
 
 ## When
 
-- Every export: components, hooks, helpers, constants, enums, types.
-- A private helper only when it has complex logic or an important constraint.
+- Every export a consumer imports from a package: components, hooks, helpers, constants, enums, types.
+- An export used only inside the app, or a private helper, only when it has complex logic or an important constraint.
 - Vendored code is exempt.
 
 ## Format
