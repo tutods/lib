@@ -30,6 +30,6 @@ license: MIT
 ## Scope
 
 - Touch only files the task or the approved plan names. An extra file is listed and asked about, not edited.
-- Smallest diff that works. No drive-by refactors.
+- Smallest diff that works.
 - When something breaks, run `git status` and `git diff` first, show the diff, and offer a revert before trying a second fix.
 - The same failure twice means stop and ask.
