@@ -1,17 +1,17 @@
 {
   "name": "@tutods/typescript-config",
-  "description": "Package to store common TypeScript configurations for porjects, like React, Node.js, etc.",
+  "description": "Package to store common TypeScript configurations for projects, like React, Node.js, etc.",
   "version": "0.7.16",
   "license": "MIT",
   "main": "base.json",
-  "homepage": "https://github.com/tutods/lib/blob/main/config/typescript-config/README.md",
+  "homepage": "https://github.com/tutods/lib/blob/main/configs/typescript-config/README.md",
   "publishConfig": {
     "access": "public"
   },
   "repository": {
     "type": "git",
     "url": "git+ssh://git@github.com/tutods/lib.git",
-    "directory": "packages/configs/typescript-config"
+    "directory": "configs/typescript-config"
   },
   "keywords": [
     "typescript",

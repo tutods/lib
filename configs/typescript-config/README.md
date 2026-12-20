@@ -72,7 +72,6 @@ Create a `tsconfig.json` file in your project root and extend the configuration 
 {
   "extends": "@tutods/typescript-config/react.json",
   "compilerOptions": {
-    "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"]
     }
@@ -87,7 +86,6 @@ Create a `tsconfig.json` file in your project root and extend the configuration 
 {
   "extends": "@tutods/typescript-config/tanstack-start.json",
   "compilerOptions": {
-    "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"]
     }
@@ -102,7 +100,6 @@ Create a `tsconfig.json` file in your project root and extend the configuration 
 {
   "extends": "@tutods/typescript-config/node.json",
   "compilerOptions": {
-    "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"]
     }
@@ -117,7 +114,6 @@ Create a `tsconfig.json` file in your project root and extend the configuration 
 {
   "extends": "@tutods/typescript-config/nestjs.json",
   "compilerOptions": {
-    "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"],
       "@common/*": ["./src/common/*"],
