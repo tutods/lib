@@ -1,3 +1,14 @@
+## 0.1.25 (2026-12-20)
+
+### 📖 Documentation
+
+- **react:** match the JSDoc reference to the narrowed rule ([03daa19](https://github.com/tutods/lib/commit/03daa19))
+- **react:** limit JSDoc to what a consumer imports ([e5707cf](https://github.com/tutods/lib/commit/e5707cf))
+
+### ❤️ Thank You
+
+- Daniel Sousa
+
 ## 0.1.24 (2026-12-20)
 
 ### 🚀 Features

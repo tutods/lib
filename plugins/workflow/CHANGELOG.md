@@ -1,3 +1,13 @@
+## 0.2.21 (2026-12-20)
+
+### 📖 Documentation
+
+- **workflow:** pin the default merge command and drop the ponytail row request ([acd2d32](https://github.com/tutods/lib/commit/acd2d32))
+
+### ❤️ Thank You
+
+- Daniel Sousa
+
 ## 0.2.20 (2026-12-20)
 
 This was a version bump only for @tutods/plugin-workflow to align it with other projects, there were no code changes.

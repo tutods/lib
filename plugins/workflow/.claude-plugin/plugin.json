@@ -1,6 +1,6 @@
 {
   "name": "workflow",
-  "version": "0.2.20",
+  "version": "0.2.21",
   "description": "Issue rules and building an issue to a ready pull request, on top of mattpocock-skills",
   "author": { "name": "TutoDS" },
   "repository": "https://github.com/tutods/lib",

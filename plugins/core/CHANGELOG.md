@@ -1,3 +1,21 @@
+## 0.2.34 (2026-12-20)
+
+### 🚀 Features
+
+- **core:** one simplicity review, a knip check and a TypeScript roster row ([56b8827](https://github.com/tutods/lib/commit/56b8827))
+- **core:** add a guarded sub-reviewer agent ([5ae8de4](https://github.com/tutods/lib/commit/5ae8de4))
+- **core:** pin the gated merge to the reviewed commit and gate unknown bots ([71fc1a5](https://github.com/tutods/lib/commit/71fc1a5))
+
+### 🩹 Fixes
+
+- **core:** anchor the worktree guard to the start of a command ([c897166](https://github.com/tutods/lib/commit/c897166))
+- **core:** check git config per call and deny in-place edits through xargs and find ([8a601fa](https://github.com/tutods/lib/commit/8a601fa))
+- **core:** close read-only agent guard bypasses and quoted redirect false denials ([bb41915](https://github.com/tutods/lib/commit/bb41915))
+
+### ❤️ Thank You
+
+- Daniel Sousa
+
 ## 0.2.33 (2026-12-20)
 
 ### 🩹 Fixes

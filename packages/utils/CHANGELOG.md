@@ -1,3 +1,13 @@
+## 0.0.5 (2026-12-20)
+
+### 🎨 Styles
+
+- **utils:** format package.json ([b044b2a](https://github.com/tutods/lib/commit/b044b2a))
+
+### ❤️ Thank You
+
+- Daniel Sousa
+
 ## 0.0.4 (2026-12-20)
 
 ### 🩹 Fixes
