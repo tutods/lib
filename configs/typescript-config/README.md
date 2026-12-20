@@ -30,7 +30,7 @@ This package includes TypeScript configurations for:
 - **`react.json`**: Configuration optimized for React projects with JSX support
 - **`tanstack-start.json`**: `react.json` with `verbatimModuleSyntax` off, as TanStack Start recommends to keep server code out of client bundles
 - **`node.json`**: Configuration optimized for Node.js projects
-- **`nestjs.json`**: Configuration optimized for NestJS backend applications
+- **`nestjs.json`**: `node.json` with decorators on and `verbatimModuleSyntax` off, because a NestJS project emits CommonJS
 
 ## ✨ Features
 
