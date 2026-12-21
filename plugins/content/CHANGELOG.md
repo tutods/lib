@@ -1,3 +1,13 @@
+## 0.1.26 (2026-12-21)
+
+### 📖 Documentation
+
+- **content:** illustrate download phrasing in informal Portuguese ([11fa7bc](https://github.com/tutods/lib/commit/11fa7bc))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.1.25 (2026-12-20)
 
 ### 📖 Documentation
