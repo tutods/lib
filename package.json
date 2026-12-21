@@ -28,7 +28,7 @@
     "@commitlint/config-conventional": "^21.3.0",
     "@nx/js": "24.1.1",
     "@swc-node/register": "~1.12.1",
-    "@swc/core": "~1.16.31",
+    "@swc/core": "~1.16.32",
     "@swc/helpers": "~0.5.24",
     "@tutods/biome-config": "workspace:*",
     "@tutods/renovate-config": "workspace:*",
