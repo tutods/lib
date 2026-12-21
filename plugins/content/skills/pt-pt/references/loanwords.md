@@ -11,6 +11,7 @@ Portuguese readers use these and a translation reads as invented.
 | Keep | Not |
 |---|---|
 | software, hardware, firmware | programas informáticos, equipamento informático |
+| open source | código aberto; código fechado for the opposite (write *não é open source*) |
 | online, offline | em linha, fora de linha |
 | site | sítio, sítio web |
 | Wi-Fi, Bluetooth, USB, HDMI | rede sem fios (when it means Wi-Fi) |
@@ -24,6 +25,7 @@ Portuguese readers use these and a translation reads as invented.
 | gaming, gamer | jogatina |
 | marketing, design, layout | mercadologia, desenho (for design) |
 
+- *Código aberto* may appear only as a search keyword or tag a brief asks for, never in prose, headings, tables or captions.
 - Names of products, protocols, licences and commands keep their original spelling and capitals.
 - An English word takes Portuguese grammar: article and gender (*o router, a newsletter*), plural in *-s* (*os sites, as apps*), no italics and no quotes.
 - A literal label from a third-party interface stays as the screen shows it, with the Portuguese meaning beside it the first time if the reader may not know it.
