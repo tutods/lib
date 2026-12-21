@@ -1,3 +1,13 @@
+## 0.2.37 (2026-12-21)
+
+### 🚀 Features
+
+- **core:** route editorial changes to content reviewers ([a4376c2](https://github.com/tutods/lib/commit/a4376c2))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.2.36 (2026-12-20)
 
 ### 🚀 Features

@@ -36,7 +36,7 @@ Formal copy (public bodies, services, legal and institutional text) uses the Por
 
 | Formal | Informal may also use |
 |---|---|
-| descarregar, transferência | download |
+| descarregar um ficheiro, transferência | fazer download de um ficheiro, download |
 | carregar, enviar | upload |
 | palavra-passe | password |
 | iniciar sessão, terminar sessão | login, logout |
@@ -56,6 +56,7 @@ Formal copy (public bodies, services, legal and institutional text) uses the Por
 | correio eletrónico (only in legal text) | email |
 
 - *Email* is the everyday word in both registers. Hyphenated *E-mail* is also valid: pick one spelling per project.
+- Keep the publication's wording in search titles and body copy. If readers search for *baixar*, keep that variant in keyword research instead of explaining it as a synonym in the introduction.
 - In a formal text, an English term the reader will meet on screen is given once in brackets: "cópia de segurança (backup)".
 
 ## Replace in every text

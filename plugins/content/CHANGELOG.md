@@ -1,3 +1,33 @@
+## 0.1.28 (2026-12-21)
+
+### 🚀 Features
+
+- **content:** write articles for search intent and preserve caption feedback ([b01eb17](https://github.com/tutods/lib/commit/b01eb17))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
+## 0.1.27 (2026-12-21)
+
+### 🩹 Fixes
+
+- **content:** keep open source in English in pt-PT copy ([e762ae5](https://github.com/tutods/lib/commit/e762ae5))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
+## 0.1.26 (2026-12-21)
+
+### 📖 Documentation
+
+- **content:** illustrate download phrasing in informal Portuguese ([11fa7bc](https://github.com/tutods/lib/commit/11fa7bc))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.1.25 (2026-12-20)
 
 ### 📖 Documentation
