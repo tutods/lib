@@ -13,6 +13,7 @@ A reader arrives with one question and leaves when it is answered or when the te
 1. Write the reader's question in one sentence, and the answer in one or two. If the answer is not known yet, the text is not ready to be written.
 2. Read the project's voice guide for the form of address and the terms it fixed. Hold both for the whole text.
 3. List the facts the text will state, with source and date.
+4. For a list of tools, apps or services, check today that each one still does what the title promises. Older articles, listicles and package names go stale, and a tool that stopped supporting the task is cut before the first sentence is written.
 
 ## Structure
 
@@ -33,6 +34,9 @@ A reader arrives with one question and leaves when it is answered or when the te
 - Warn before the step that can lose data or money, never after it.
 - A table is for comparing the same attributes across options. Every column has a heading and every cell a value, or a dash where none exists.
 - A lead-in that asks one question takes only items that answer it. A lead-in that asks two needs two lists, or the items split by question.
+- A comparison table has a column that says what each option is for, such as "Escolhe se queres…", so the table alone answers the choice.
+- Every option in a recommendation list is one the reader can use today. A product whose support ended is not a peer in the table. When readers probably still have it, give it its own section titled as the question they would search ("O X 4.x ainda tem suporte?"), answer it first with the date, and point to the current version.
+- When each option repeats a label pattern ("Escolhe se:", "A ter em conta:"), a label holds one idea. A second, unrelated fact, such as a paid feature and a setup error, gets its own label.
 - A cell holds a value a reader can act on. Working status such as "Não verificado" is a note for the author: resolve it before publishing, never leave it in a cell.
 - In European Portuguese, `pt-pt` sets how a list item ends. In any other language, a full sentence ends with a full stop and a fragment takes no punctuation.
 

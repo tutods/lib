@@ -13,6 +13,8 @@ Every fact a reader could act on gets a source or leaves the text. The repo's ow
 1. **List the claims.** One row per checkable statement, headings, tables, captions and metadata included. Split a sentence that makes two claims. Opinions labelled as opinions are not claims.
 2. **Check the riskiest first**, in this order:
    - absolutes: "free", "only", "never", "no account needed", "nothing to configure";
+   - comparatives and superlatives: "highest resolution", "fastest", "best". A maker's ceiling ("up to 8K") is not a lead over other options: write the ceiling, with its condition and whose claim it is;
+   - support: a tool listed for a task still supports it today, checked in its own service list, release notes or support notice;
    - licence terms, prices and limits;
    - security and privacy;
    - versions, dates and compatibility.
@@ -34,6 +36,7 @@ Every fact a reader could act on gets a source or leaves the text. The repo's ow
 The table is for the author. The reader only sees the sentence, so the sentence carries the proof.
 
 - **Date what expires.** A price, an offer, a deadline, a version or a patch state gets its date in the text, year included: "12,50 € a 3 de março de 2026", not "atualmente" or "por agora".
+- **A "consulted on" date is the day the source was opened.** Do not copy the date of the last edit or of the first check. After any later rewrite that touches a sourced claim, open the source again or keep the older date for that claim.
 - **Say whose claim it is, in the same sentence.** Your own test, the maker, another outlet and user reports each read differently: "medimos", "segundo o fabricante", "o site X noticiou", "há utilizadores a relatar". A maker's number is never written as a measured one.
 - **One result is not a rule.** Give the conditions of a test (device, version, settings, how many runs) and never turn a single observation into "always" or "every".
 - **A fact that changes by country is checked for the reader's country**: price, availability, warranty, plans and legal terms.
@@ -44,7 +47,8 @@ The table is for the author. The reader only sees the sentence, so the sentence 
 
 - who may use it, and whether work, paid support or helping another person counts as commercial;
 - which limits apply, such as duration, devices, storage or unattended use, and whether the vendor publishes them;
-- what needs an account, and who needs it when two people are involved, such as the one sharing and the one connecting.
+- what needs an account, and who needs it when two people are involved, such as the one sharing and the one connecting;
+- the licence, from the project's repository or the vendor's page. A page that names no licence supports "sem licença indicada no site", never "é open source" and never "não é open source".
 
 ## Report
 
