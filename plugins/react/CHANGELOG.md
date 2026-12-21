@@ -1,3 +1,19 @@
+## 0.1.27 (2026-12-21)
+
+### 🩹 Fixes
+
+- **react:** make every ui-walk walker dispatch carry the step 1 facts ([9278321](https://github.com/tutods/lib/commit/9278321))
+- **react:** tie the ui-walk touch-target exemption to the navigation breakpoint ([6d13e49](https://github.com/tutods/lib/commit/6d13e49))
+- **react:** keep default ui-walk touch-target widths and pass rule files to re-walks ([169fa60](https://github.com/tutods/lib/commit/169fa60))
+- **react:** walk repo touch-target widths in the ui-walk narrow pass ([40637d3](https://github.com/tutods/lib/commit/40637d3))
+- **react:** cover labels, edges and target size in the ui-walk probe ([a8cce82](https://github.com/tutods/lib/commit/a8cce82))
+- **react:** make the ui-walk tap-area probe runnable and list the new repo facts ([6fd0c6c](https://github.com/tutods/lib/commit/6fd0c6c))
+- **react:** measure ui-walk tap areas, not visible boxes ([50dc34e](https://github.com/tutods/lib/commit/50dc34e))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.1.26 (2026-12-20)
 
 ### 📖 Documentation
