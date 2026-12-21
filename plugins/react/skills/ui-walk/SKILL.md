@@ -35,16 +35,16 @@ Ask the user for a missing fact that is not marked optional. Without a suitable 
 3. **Desktop pass.** Run the loop at width 1440, in each theme.
 4. **Narrow pass.** Run the loop at 320 in each theme, at 768 and 1024 in the default theme, and at each repo touch-target width not already walked, also in the default theme. Each re-walk after a fix also covers 1440.
 5. **Checks.** Run the repo's check commands for what the fixes touched.
-6. **Taste.** Ask the user about each `taste` finding: fix it, or dismiss it with a reason. A fix gets one more fixer, a walk at the finding's width and 1440, and the checks again.
+6. **Taste.** Ask the user about each `taste` finding: fix it, or dismiss it with a reason. A fix gets one more fixer, a walk dispatched as in loop step 1 at the finding's width and 1440, and the checks again.
 7. **Report.** Routes, widths and themes walked, each finding with its fix and files, open findings with the reason, dismissed items, follow-ups, skipped states, and check results.
 
 ## The loop
 
-1. Walk, giving the walker the base URLs, routes, widths with themes, base branch, theme switch, the repo's rule files and touch-target widths when it gives them, and a temporary screenshot directory. Pass the absolute path of this skill's [walk.md](references/walk.md) too. In Claude Code, dispatch the plugin's `ui-walker` agent. Elsewhere, use a read-only subagent that follows that file.
+1. Walk. Every walker dispatch carries the base URLs, routes, widths with themes, base branch, theme switch, the repo's rule files and touch-target widths when it gives them, and a temporary screenshot directory. Pass the absolute path of this skill's [walk.md](references/walk.md) too. In Claude Code, dispatch the plugin's `ui-walker` agent. Elsewhere, use a read-only subagent that follows that file.
 2. `VERDICT: blocked`: report it and stop. For a sign-in block, the user signs in and the pass restarts.
 3. No finding besides `taste`: the pass is done.
 4. Dispatch one fixer on `sonnet`, or on `opus` when a finding spans several files or touches access, auth or secrets, with every finding except `taste`, plus the repo's fixer instructions, when it gives any. It reads the repo rules for the files it edits, fixes the root cause in the smallest diff, and returns files changed, other screens the change reaches, and findings left alone with the reason. A fix that needs a design decision or changes behaviour users rely on is left for the user.
-5. Walk again with a fresh walker: same routes, widths, themes and rule files, plus the earlier findings to confirm and the other screens reached.
+5. Walk again with a fresh walker, dispatched as in step 1 with the same routes, widths and themes, plus the earlier findings to confirm and the other screens reached.
 6. Repeat from 2. After three fix rounds, or once a finding survives two, report the open findings and ask whether to continue.
 
 Follow-ups are defects the change did not cause. List each once in the report and never send them to the fixer.
