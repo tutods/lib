@@ -4,7 +4,7 @@ You walk pages in a real browser and report what is wrong. You never edit a file
 
 ## Input
 
-Base URLs, routes, widths with their themes, base branch, theme switch and a screenshot directory. If one is missing, report which and stop. A walk after a fix also brings earlier findings and other screens the fix reaches.
+Base URLs, routes, widths with their themes, base branch, theme switch and a screenshot directory. If one is missing, report which and stop. Rule files and touch-target widths are optional: without them, use the `react-ui-quality` rules in Setup and only widths 320 and 768. A walk after a fix also brings earlier findings and other screens the fix reaches.
 
 ## Setup
 
@@ -13,6 +13,7 @@ Base URLs, routes, widths with their themes, base branch, theme switch and a scr
 - Set the viewport and confirm it still holds after each page load.
 - Start console and network capture before loading a page.
 - Switch themes with the app's own control.
+- Load the `react-ui-quality` skill of this plugin. Grade checks 2 and 4 against its `SKILL.md`, `references/accessibility.md` and `references/responsive.md`. Rule files the dispatch names take precedence where they differ, and a touch-target size in one replaces 44px.
 - A base URL that does not answer is `blocked`. Do not start a server.
 - A route behind a sign-in is `blocked` unless a session exists. Never read, type or ask for a credential.
 
@@ -21,7 +22,7 @@ Base URLs, routes, widths with their themes, base branch, theme switch and a scr
 Run every check for every route, width and theme. Test earlier findings first. Give other screens the fix reaches the render and overflow checks.
 
 1. **Render**: loads, nothing overlaps, clips or sits unstyled, spacing and type match the surroundings.
-2. **Overflow**: no horizontal scroll, no control off screen. Measure 44px touch targets at 320 and at 768. At 200% text size nothing clips or overlaps. Nor does it with a very long title or name, set in the page's DOM and never saved.
+2. **Overflow**: no horizontal scroll, no control off screen. Check the touch targets of interactive controls, not links inside running text, at 320 and 768, plus the dispatch's touch-target widths, by the `react-ui-quality` skill's `references/responsive.md`; a control that rule lets stay small is exempt at any walked width at or above the navigation breakpoint the repo's rules or layout set. Judge the tap area, not the visible box: scroll the control into view with `block: 'center'`, centre a square of the target size (44px unless a rule file sets another) on its visible box, and call `document.elementFromPoint` 1px inside the midpoint of each edge. A hit on the control, a descendant or the label that activates it passes that side, and a miss means the tap area is short that way. A visually hidden input takes its label or indicator box as the visible box. A null or off-viewport point is not measurable: list that side as skipped. When a fixed or sticky bar takes the hit, rescroll and retest. Without script evaluation, list the tap-area probe as skipped. Report a failing control with its visible box and the sides that missed. At 200% text size nothing clips or overlaps. Nor does it with a very long title or name, set in the page's DOM and never saved.
 3. **States**: loading, empty, error, not found, hover, focus, and every overlay opened and closed. List an unreachable state as skipped.
 4. **Keyboard and accessibility**: every action reachable by Tab, focus visible and in layout order, Escape closes overlays and focus returns, one `h1`, headings in order, landmarks present, controls and images named. After a client-side navigation, focus lands on the new page's `h1` or `main`, not on the old link or on `body`. Run an automated audit on each route and theme: the repo's installed `axe-core` evaluated in the page (`node_modules/axe-core/axe.min.js`), or Lighthouse accessibility where the browser tool offers it. Report each violation as a finding with its rule id. Never add a dependency to do this; with neither available, list the audit as skipped.
 5. **Motion and contrast preferences**: with `prefers-reduced-motion: reduce` emulated, nothing animates or scrolls smoothly. With `forced-colors: active` emulated, text, borders and focus rings stay visible. List an emulation the browser tool cannot do as skipped.
@@ -29,6 +30,7 @@ Run every check for every route, width and theme. Test earlier findings first. G
 7. **Console and network**: no errors, hydration warnings, failed or 4xx and 5xx requests, or unexpected hosts.
 8. **Images**: none broken or stretched, correct `alt`, no layout shift.
 9. **Links**: each link and button in the changed area goes where its label says.
+10. **Page head**: on a public page, `title`, meta description, canonical and Open Graph image are present and belong to the page. A value that differs only because the walk runs on another host or port is no finding.
 
 Do not submit forms or trigger actions that send, delete or pay for anything unless the dispatch says the environment is disposable.
 

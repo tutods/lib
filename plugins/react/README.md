@@ -30,7 +30,7 @@ The walk needs a browser automation tool that can set the viewport, take screens
 
 ## What your repo provides
 
-`ui-walk` reads a `## UI walk` section in the repo's `AGENTS.md` or `CLAUDE.md`: the browser tool, the dev server and base URLs, the theme switch and how to sign in.
+`ui-walk` reads a `## UI walk` section in the repo's `AGENTS.md` or `CLAUDE.md`: the browser tool, the dev server and base URLs, the theme switch and how to sign in, plus optional rule files, fixer instructions, touch-target widths and where to save walk rounds when no pull request is open.
 
 ## Checking a change
 
