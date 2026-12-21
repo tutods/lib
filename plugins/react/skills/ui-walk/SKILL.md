@@ -26,7 +26,7 @@ Read them from the repo's `AGENTS.md` or `CLAUDE.md`, from a `## UI walk` sectio
 - extra instructions for the fixer brief, optional
 - where to save walk rounds when no pull request is open, optional
 
-Ask the user for a missing fact. Without a suitable browser tool, report that and stop.
+Ask the user for a missing fact that is not marked optional. Without a suitable browser tool, report that and stop.
 
 ## Steps
 
