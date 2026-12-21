@@ -10,19 +10,19 @@ A reader arrives with one question and leaves when it is answered or when the te
 
 ## Before writing
 
-1. Write the reader's question in one sentence, and the answer in one or two. If the answer is not known yet, the text is not ready to be written.
+1. Name the task behind the search and write its answer in one or two sentences. Finding a saved Wi-Fi password and changing it need different guides.
 2. Read the project's voice guide for the form of address and the terms it fixed. Hold both for the whole text.
-3. List the facts the text will state, with source and date.
+3. List the facts the text will state, with source and date. Preserve the direction of a test: evidence that one outcome means “wait” doesn't establish when it's safe to proceed. Give the supported check and leave the other outcome open unless you can verify it.
+
+For a search-led piece, use reader questions from the brief or support material. When available, filter Search Console's Performance report (or its export) by page and target country and read the queries people used. For a new topic, search the candidate phrase in the reader's language and open relevant results. Look for an unanswered practical detail you can demonstrate with an example, a test or a primary source. Without search data, work from the brief and leave demand and traffic unquantified.
 
 ## Structure
 
-- **Lead with the answer.** The first two sentences give the verdict, the result or what changed. No scene-setting, no history, no "neste artigo vamos ver".
-- **Tutorials and tips open on the reader's situation and a hook.** One sentence says who needs what and when, and the next says why it matters. The answer comes in the second paragraph. Reviews and news keep their verdict or news first.
-- **Comparisons open on the reader's situation and a hook.** The first paragraph names no products, licences or systems. Those facts go in the table, and the body moves to them after the hook.
-- **The title names the task or the fact**, not the genre: "Como repor a palavra-passe do router", not "Guia completo de routers". It keeps its promise in the first paragraph.
+- **Tutorials and tips open on a recognisable problem.** A question or a statement can be the hook. If it fits an unrelated tutorial with one noun swapped, rewrite it. Give the practical answer in the same paragraph. “Quando alguém te pede a palavra-passe do Wi-Fi, ainda tens de ir procurar a etiqueta do router? Podes mudá-la nas definições da rede sem fios do router.”
+- **Reviews and news open with the verdict or what changed.** In a comparison, the first sentence recommends an option for a particular use. Keep background history out of the opening and save the list of specifications for the table.
+- **The title names the task or the fact** in the words the reader would search for. "Como mudar a palavra-passe do Wi-Fi" promises a specific answer. "Guia completo de routers" leaves the task unclear.
 - **The summary is one or two sentences** saying what the reader can decide or do after reading. It does not repeat the title and does not list the sections.
-- **A heading says what its section answers.** A reader who only reads the headings still gets the outline. Never skip a heading level.
-- **The first sentence of a section stands without its heading**, because readers land in the middle from a search.
+- **Give sections to follow-up questions that affect the reader's decision or next step.** Answer each under its heading. Keep any condition beside the answer so the first sentence makes sense when quoted alone. Never skip a heading level.
 - **End when the answer is complete.** No closing paragraph that repeats the text, and no question added only to invite comments.
 - **Second pass.** Once the draft is complete, run the `unslop` skill (the `core` plugin) over it when it is installed.
 
@@ -60,7 +60,7 @@ A notice, an error or an empty state says what happened and what the reader does
 
 ## Check before showing
 
-1. Does the first paragraph answer the title? If the piece compares products, does it avoid naming them there?
+1. Read the opening against the reader's question. Cut any background sentence whose removal leaves the answer, its evidence and its disclosures intact. In a tutorial, could the reader recognise the problem and explain the solution after the first paragraph?
 2. Read only the headings: is the outline complete and in order?
 3. Is every expiring fact dated and every claim attributed? (`claims-check`)
 4. Does every link text and every alt text work when read alone?
