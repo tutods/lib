@@ -1,3 +1,13 @@
+## 0.1.28 (2026-12-21)
+
+### 🚀 Features
+
+- **content:** write articles for search intent and preserve caption feedback ([b01eb17](https://github.com/tutods/lib/commit/b01eb17))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.1.27 (2026-12-21)
 
 ### 🩹 Fixes
