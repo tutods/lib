@@ -17,7 +17,6 @@ Conventions for React 19 and TypeScript code, extra rules for TanStack Start, an
 | `react-testing` | Writing or reviewing tests in a repo that already has a test setup. Advisory: it never tells you to add tests |
 | `tanstack-start` | Editing routes, loaders, search params or `createServerFn` code in a project that depends on `@tanstack/react-start`. Not for plain React apps |
 | `tanstack-router` | Editing routes, the router setup, loaders or route guards in a client-only app on `@tanstack/react-router` without TanStack Start. Holds the Vite and Rsbuild reference |
-| `payload-admin` | Editing collections, hooks, endpoints, access or custom admin components in a Payload CMS app hosted on Next.js. Not for a public Next.js site |
 | `ui-walk` | After a user interface change and before calling it done, or when asked to visually check a page |
 
 ## The UI walk
@@ -31,6 +30,21 @@ The walk needs a browser automation tool that can set the viewport, take screens
 ## What your repo provides
 
 `ui-walk` reads a `## UI walk` section in the repo's `AGENTS.md` or `CLAUDE.md`: the browser tool, the dev server and base URLs, the theme switch and how to sign in, plus optional rule files, fixer instructions, touch-target widths and where to save walk rounds when no pull request is open.
+
+## Loading skills by file path
+
+Skills load by task, not by the file being edited. The [`rules/`](rules) folder holds one small rule file per area (TypeScript, components, data layer, routes, tests, Payload CMS), each scoped to path patterns and telling the agent which skill to load. Copy the ones that fit into the repo's `.claude/rules/` and adjust the `paths` to its folders.
+
+## Checks for the gate
+
+Two scripts in `skills/react-components/scripts/` enforce what a linter cannot:
+
+| Script | Fails on |
+| --- | --- |
+| `check-feature-imports.mjs` | An import from one feature into another |
+| `check-file-size.mjs` | A component past 150 lines or a module past 250, outside a baseline file that only shrinks |
+
+The rest is lint: `@tutods/biome-config/react-strict` covers effects, arrow components, `interface`, React namespace imports and barrel files, and the base preset covers file names, default exports and `../../` imports.
 
 ## Checking a change
 

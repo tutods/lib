@@ -28,6 +28,16 @@
 - A failed write returns a clear editor-facing error with no internal detail.
 - Cleanup that must hold for every delete path goes in `beforeDelete` or `afterDelete`, not in the admin UI.
 - Nested Local API calls inside a hook pass `req`, so they join the transaction. A hook that writes its own collection sets a `context` flag and returns early on it.
+- Namespace the `context` key, since every hook shares `context`.
+
+## Server actions and endpoints
+
+- A server action called from the admin starts with `payload.auth({ headers: await headers() })`, then checks the role the action needs, then writes with `overrideAccess: false` and `user`.
+- It returns a discriminated result, `{ ok: true }` or `{ ok: false, message }`, and never throws to the client. The message the editor sees is a fixed sentence.
+- An endpoint file parses params and body with a schema (400), checks `req.user` and the permission (401 or 403), calls the work in the owner's `helpers/` and maps the result. It holds no business logic.
+- A public or expensive endpoint has a rate limit and a body size cap.
+- A read that may miss uses `disableErrors: true` and handles `null`, where a missing record is expected.
+- Log through `req.payload.logger` with a message and fields. Log the error's name and a stable code, never the whole error object, a request body or a credential.
 
 ## Auth and admin
 

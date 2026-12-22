@@ -24,6 +24,10 @@
   ],
   "linter": {
     "rules": {
+      "performance": {
+        "noBarrelFile": "warn",
+        "noReExportAll": "warn"
+      },
       "style": {
         "useConsistentTypeDefinitions": {
           "level": "error",

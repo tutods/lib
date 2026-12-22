@@ -27,7 +27,8 @@ shared and lib -> app-wide components, hooks and providers -> features -> routes
 ## Enforcement
 
 - A convention a pattern can detect gets a check, never only a sentence in the docs: a lint rule first, a script in the repo's gate when the linter cannot express it.
-- The size limits below run as a check with a baseline of the files already over. The baseline only shrinks.
+- The size limits below run as a check with a baseline of the files already over. The baseline only shrinks. Run `node scripts/check-file-size.mjs` from this skill's folder in the repo's gate. It takes `--root <glob>` (default `src`, repeat it in a monorepo, such as `apps/*/src`), `--baseline <file>` (default `scripts/file-size-baseline.txt`, one path per line), `--component-limit` and `--module-limit`. It exits 1 for a file over its limit and for a baseline line that is gone or back within the limit.
+- Barrel files are a lint rule: Biome's `noBarrelFile` and `noReExportAll`. File names are `useFilenamingConvention`.
 - In Biome, an override replaces a rule's whole options object. An override that adds one name to `noRestrictedImports` repeats every name the base config bans, or the base bans stop applying to those files.
 
 ## Promotion

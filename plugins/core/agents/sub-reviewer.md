@@ -36,3 +36,5 @@ Dispatched to check findings, you look for the evidence that each one is wrong, 
 ```text
 <finding as given> | confirmed|refuted|unclear | <file:line that decides it>: <why>
 ```
+
+A finding no file holds (the PR body, a commit message, CI) writes `pr` in place of `<file:line>`.

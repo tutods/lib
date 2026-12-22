@@ -1,3 +1,29 @@
+## 0.1.29 (2026-12-22)
+
+### 💅 Refactors
+
+- ⚠️  **react:** fold payload-admin into payload:payload-conventions ([591757a](https://github.com/tutods/lib/commit/591757a))
+
+### ⚠️  Breaking Changes
+
+- **react:** fold payload-admin into payload:payload-conventions  ([591757a](https://github.com/tutods/lib/commit/591757a))
+  the react:payload-admin skill is removed. Load
+  payload:payload-conventions from the payload plugin.
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
+## 0.1.28 (2026-12-22)
+
+### 🚀 Features
+
+- **react:** add a file size check and path-scoped rule stubs ([5f9e360](https://github.com/tutods/lib/commit/5f9e360))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.1.27 (2026-12-21)
 
 ### 🩹 Fixes
