@@ -27,6 +27,8 @@ Detail: [references/collections-and-fields.md](references/collections-and-fields
 
 - Custom admin UI uses Tailwind without preflight and pins the scale to pixels under one scope class.
 - A single-theme admin sets `admin.theme` and ships no second palette.
+- An admin component is a server component by default. Add `'use client'` only to the file that uses state, a handler or a Payload client hook, and keep those client parts in `partials/` beside the server shell.
+- `'use server'` and `'use client'` appear only in admin components and their actions. Hooks, endpoints, access functions and config are plain server modules.
 - `getNavGroups` and `admin.dashboard` are internal or experimental, so recheck them on every upgrade. A widget passes `req` with `overrideAccess: false`.
 
 Detail: [references/admin-ui.md](references/admin-ui.md)
@@ -36,8 +38,9 @@ Detail: [references/admin-ui.md](references/admin-ui.md)
 - Access functions live in one module. Collections import them, no inline `access` callbacks.
 - Every draft-enabled collection sets `access.readVersions`. Undefined means any logged-in user reads every draft through the versions endpoints.
 - Local API calls for a user pass `overrideAccess: false`, `req`, and on updates `overrideLock: false` (it defaults to `true`).
-- Sensitive fields get field-level access.
-- A custom admin view or endpoint checks the session itself.
+- Sensitive fields get field-level access that sets `read` as well as `update`. `update` alone still returns the value.
+- A custom admin view, server action or endpoint authenticates itself (`payload.auth` with the request headers, or `req.user`) and checks the role it needs. A signed-in user is not enough, since every role reaches the admin, and the admin route guard does not cover it.
+- Input to a server action or endpoint is `unknown` until a schema parses it.
 - First-user registration is open while the users collection is empty. Bootstrap the admin before the CMS is public.
 
 ## Drafts and hooks
