@@ -1,3 +1,13 @@
+## 0.1.28 (2026-12-22)
+
+### 🚀 Features
+
+- **react:** add a file size check and path-scoped rule stubs ([5f9e360](https://github.com/tutods/lib/commit/5f9e360))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.1.27 (2026-12-21)
 
 ### 🩹 Fixes

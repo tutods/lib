@@ -1,3 +1,13 @@
+## 0.15.24 (2026-12-22)
+
+### 🚀 Features
+
+- **biome-config:** warn on barrel files in react-strict ([8135bfa](https://github.com/tutods/lib/commit/8135bfa))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.15.23 (2026-12-20)
 
 ### 🩹 Fixes
