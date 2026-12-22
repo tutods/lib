@@ -27,7 +27,8 @@ A feature that calls a model also follows [llm-features.md](references/llm-featu
 ## Public forms
 
 - Layer a rate limit, a hidden honeypot field, a minimum fill time measured on the client's monotonic clock and, where spam justifies it, a single-use challenge. All checked on the server.
-- A bot or throttled submission gets the same response as an accepted one, in timing as well as status. Authenticated and API callers get a real 429 with `Retry-After`.
+- A submission flagged as a bot (filled honeypot, failed challenge, too fast a fill) gets the same response as an accepted one, in timing as well as status, so the sender learns nothing.
+- A rate limit hit by a real person gets a 429 with `Retry-After` and a plain message asking them to wait, because they need to know the message was not sent. Authenticated and API callers get the same 429.
 
 ## Server-side fetches
 
