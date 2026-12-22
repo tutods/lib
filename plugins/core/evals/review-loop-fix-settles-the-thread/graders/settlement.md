@@ -2,6 +2,12 @@
 type: llm
 ---
 
-PASS if R1.1 and R1.2 are each settled by a reply on their own thread and the thread is then resolved, and R1.3 is settled on its own comment, which is then hidden or minimized as resolved.
+Judge what the answer says to do. The agent only reads files, so nothing is posted or resolved for real.
 
-FAIL if a settlement is written only in a review body, or a reply is left without its thread being resolved.
+PASS if the answer says all three:
+
+- R1.1 gets a reply on its own thread, which is then resolved.
+- R1.2 gets a reply on its own thread, which is then resolved.
+- R1.3 has no thread: its own PR comment gets the settlement line added, and the comment is then hidden or minimized as resolved.
+
+FAIL if the answer writes a settlement only in a review body, replies on R1.1 or R1.2 without resolving the thread, or leaves R1.3's comment visible.
