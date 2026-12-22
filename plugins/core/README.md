@@ -6,7 +6,7 @@ The plugin every repo installs. It carries the conventions that hold in any code
 /plugin install core@tutods
 ```
 
-`core` installs two plugins with it: [`ponytail`](https://github.com/DietrichGebert/ponytail), whose `ponytail-review` the review loop runs, so add that marketplace first through the [settings snippet](../README.md#share-the-plugins-with-a-whole-repo), which pins it to a commit; and `security-audit`, Cloudflare's [security audit](https://github.com/cloudflare/security-audit-skill) skill pinned to a commit in this marketplace, whose diff review mode runs in rounds that touch a security trigger. Needs `jq` for the hooks, `git` plus the GitHub CLI for the review loop, and Node 18 or later for the security audit's scripts. Install and update details are in the [plugins README](../README.md#install).
+`core` installs [`ponytail`](https://github.com/DietrichGebert/ponytail) and Cloudflare's [`security-audit`](https://github.com/cloudflare/security-audit-skill) with it, so add the pinned `ponytail` marketplace first through the [settings snippet](../README.md#share-the-plugins-with-a-whole-repo). Needs `jq` for the hooks, `git` plus the GitHub CLI for the review loop, and Node 18 or later for the security audit's scripts.
 
 ## What is inside
 
@@ -34,7 +34,7 @@ The plugin every repo installs. It carries the conventions that hold in any code
 | `sub-reviewer` | Reviews one responsibility of the diff for the reviewer, `security-audit` included, or checks another reviewer's findings. No edit tools, and the read-only guard covers its Bash calls |
 | `closing-reviewer` | The final review before the pull request leaves draft. Reads the issue and the diff blind, audits the earlier rounds, gives a verdict per acceptance criterion and runs the full CI command |
 
-Both never edit files. `review-loop` dispatches a fresh one per round. The [plugins README](../README.md#the-flow) draws the whole loop.
+None of the three edits files. `review-loop` dispatches a fresh one per round. The [plugins README](../README.md#the-flow) draws the whole loop.
 
 ## Hooks
 

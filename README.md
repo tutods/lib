@@ -62,6 +62,8 @@ Each package README covers its own setup and options.
 
 ### Use the plugins
 
+Add the pinned `ponytail` marketplace first, through the [settings snippet](plugins/README.md#share-the-plugins-with-a-whole-repo), then:
+
 ```bash
 /plugin marketplace add TutoDS/lib
 /plugin install core@tutods

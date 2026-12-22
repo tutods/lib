@@ -24,12 +24,14 @@ Solid arrows are declared plugin dependencies, installed with the plugin. Dashed
 
 ## Install
 
+`core` installs [`ponytail`](https://github.com/DietrichGebert/ponytail) with it, which the review loop runs, so its marketplace comes first: add it through the settings snippet in [Share the plugins with a whole repo](#share-the-plugins-with-a-whole-repo), which pins it to a commit. Then:
+
 ```bash
 /plugin marketplace add TutoDS/lib
 /plugin install core@tutods
 ```
 
-`core` installs [`ponytail`](https://github.com/DietrichGebert/ponytail) with it, which the review loop runs, so its marketplace comes first: add it through the settings snippet in [Share the plugins with a whole repo](#share-the-plugins-with-a-whole-repo), which pins it to a commit. It also installs `security-audit`, Cloudflare's [security audit](https://github.com/cloudflare/security-audit-skill) skill, which this marketplace lists pinned to a commit. Install `core` everywhere and add the plugins that match the repo. The hooks of `core` and `payload` read their input with `jq`. Without it every call passes unchecked, so install it first (`brew install jq`).
+`core` also installs `security-audit`, Cloudflare's [security audit](https://github.com/cloudflare/security-audit-skill) skill, which this marketplace lists pinned to a commit. Install `core` everywhere and add the plugins that match the repo. The hooks of `core` and `payload` read their input with `jq`. Without it every call passes unchecked, so install it first (`brew install jq`).
 
 `workflow` builds on [Matt Pocock's skills](https://github.com/mattpocock/skills) and installs `core` with it. Add that marketplace before installing it:
 
@@ -55,7 +57,7 @@ Commit this in the repo's `.claude/settings.json`:
 
 The setting enables a plugin and does not download it, so each clone still runs `claude plugin install core@tutods --scope project` once. The `ponytail` entry is needed with `core`, the `mattpocock` entry only with `workflow`.
 
-The `ponytail` entry pins its hooks and skills through `ref`, which takes the full commit sha and needs Claude Code 2.1.324 or later. The shared Renovate preset raises a pull request for each bump of a pinned marketplace and never automerges it. A `ponytail` marketplace someone added by hand at user scope is not pinned by this snippet.
+The `ponytail` entry pins its hooks and skills through `ref`, which takes the full commit sha and needs Claude Code 2.1.324 or later. The sha shown is the one current at writing: `.claude/settings.json` in this repo holds the live pin, which Renovate bumps. The shared Renovate preset raises a pull request for each bump of a pinned marketplace and never automerges it. A `ponytail` marketplace someone added by hand at user scope is not pinned by this snippet.
 
 Three things to know about project scope:
 

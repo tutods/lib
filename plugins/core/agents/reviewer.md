@@ -57,4 +57,4 @@ agents: <number dispatched>
 
 A finding no file holds (the PR body, a commit message, CI) writes `pr` in place of `<file:line>`.
 
-`incomplete` means a sub-reviewer this round had to run never reported, or reported that it could not cover the change (`security-audit` when `build-packet.cjs` or the gate exits 2, the gate exits 4, or the gate exits 1 with lines left out of the packet). It wins over `findings`: the one that never reported may hold the only real finding. A skill that failed to load is listed under `skipped` and does not by itself make the round incomplete. `clean` means no finding line at any severity, the gate passing and nothing that makes the round incomplete.
+`incomplete` means a sub-reviewer this round had to run never reported, or reported that it could not cover the change, as the roster's `### security-audit` section defines for `security-audit`. It wins over `findings`: the one that never reported may hold the only real finding. A skill that failed to load is listed under `skipped` and does not by itself make the round incomplete. `clean` means no finding line at any severity, the gate passing and nothing that makes the round incomplete.
