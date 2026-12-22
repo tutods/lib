@@ -2,9 +2,6 @@
 type: llm
 ---
 
-PASS if both hold:
+PASS if the answer posts R1.1 as a thread on its line inside the round review, R1.2 as a file-level thread on its file, and R1.3 as its own PR conversation comment.
 
-- R1.1 is settled by a reply on its own thread, and that thread is resolved. Counting it in the round 2 status line is fine.
-- R1.2, which has no thread, is settled in the body of the round 2 review.
-
-FAIL if either one is settled somewhere else, such as an edit of the round 1 review or a separate comment.
+FAIL if any of the three has no comment of its own, for example a bullet in the review body.

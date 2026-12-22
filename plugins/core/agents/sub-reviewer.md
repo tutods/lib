@@ -29,3 +29,5 @@ follow-up: <file:line>: <problem older than the diff>
 clean: <checks that came back clean>
 skipped: <skill>: <reason>
 ```
+
+A finding no file holds (the PR body, a commit message, CI) writes `pr` in place of `<file:line>`.
