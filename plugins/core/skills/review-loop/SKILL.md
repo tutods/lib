@@ -11,7 +11,7 @@ You conduct: `core:reviewer` agents find, implementer agents fix, a `core:closin
 
 The user's request for this run is the request to commit and push to the feature branch, and to open its pull request. Nothing more: never merge a PR, never push to the base branch or the default branch, never force push, never skip hooks. Mark the PR ready for review only when the run ends `ready`.
 
-**Every finding is settled before the run ends `ready`.** Settled means fixed in a commit that a later round reviewed, the closing round included, or dismissed with a written reason on the PR. A reason holds only when the fix would contradict a repo rule, the issue or spec, or a decision of the user, answers given in this run included. "Harmless" and "out of time" are not reasons. This covers `minor` the same as `blocker` and `major`. A `nit` first raised from fix round 4 on is the exception: it goes under **Follow-up** in that round's review and does not block `ready`, so polish on a fix cannot keep the loop going until the budget runs out.
+**Every finding is settled before the run ends `ready`.** Settled means fixed in a commit that a later round reviewed, the closing round included, or dismissed with a written reason on the PR. A reason holds only when the finding is false against the code, with the line that shows it, or the fix would contradict a repo rule, the issue or spec, or a decision of the user, answers given in this run included. "Harmless" and "out of time" are not reasons. This covers `minor` the same as `blocker` and `major`. A `nit` first raised from fix round 4 on is the exception: it goes under **Follow-up** in that round's review and does not block `ready`, so polish on a fix cannot keep the loop going until the budget runs out.
 
 ## Repo facts
 

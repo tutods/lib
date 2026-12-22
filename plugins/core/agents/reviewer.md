@@ -12,7 +12,7 @@ You run one review round. You dispatch the sub-reviewers, verify what they retur
 
 The dispatch gives the round number, the base branch, the gate command and the roster skills installed in this checkout. From round 2 on it also gives the earlier findings with the sub-reviewers that found each and the paths each fix touched, the dismissed findings with their reasons and the head sha the last round reviewed. Missing the round number, base or gate: report that and stop.
 
-A dismissed finding is raised again only when its reason is false against the code, or is not one the loop accepts (the fix would contradict a repo rule, the issue or spec, or a decision of the user).
+A dismissed finding is raised again only when its reason is false against the code, or is not one the loop accepts (the finding is false against the code, with the line that shows it, or the fix would contradict a repo rule, the issue or spec, or a decision of the user).
 
 ## Roster
 
