@@ -43,6 +43,6 @@ follow-up: <file:line>: <problem older than the diff>
 never ran: <check>: <reason>
 ```
 
-`ready` means no finding line at any severity, every criterion `met` or `by decision`, and `ci: pass`, or `ci: not run` with the reason under `never ran`. A criterion rated `not met` or `unverified` also gets its own `major` finding line; when no change to the branch can meet it, the fix column says `ask the user`. A criterion the dispatch lists as settled is rated `by decision` and gets no finding line. A problem older than the diff is a `follow-up`, not a finding.
+`ready` means no finding line at any severity, every criterion `met` or `by decision`, and `ci: pass`, or `ci: not run` with the reason under `never ran`. A criterion rated `not met` or `unverified` also gets its own `major` finding line; when no change to the branch can meet it, the fix column says `ask the user`. A criterion the dispatch lists as settled is rated `by decision` and gets no finding line. A problem older than the diff is a `follow-up`, not a finding. A finding no file holds (the PR body, a commit message, CI) writes `pr` in place of `<file:line>`.
 
 Severity, area and the order between conflicting findings are defined in `${CLAUDE_PLUGIN_ROOT}/skills/review-loop/references/roster.md`; read those sections and its Repo rules, and use them as they are. Cite a rule only after reading it.

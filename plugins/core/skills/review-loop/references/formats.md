@@ -1,6 +1,6 @@
 # PR record formats
 
-A round is one GitHub review: a short body a human scans in seconds, and one inline thread per finding on the line it is about. The next round answers each thread and resolves it, so nothing is repeated. The UI walk is one comment, updated as it goes. The run ends with one final comment.
+A round is one GitHub review: a short body a human scans in seconds, and one comment per finding, a thread on its line wherever GitHub allows one. The next round answers each finding's comment and resolves it, so nothing is repeated. The UI walk is one comment, updated as it goes. The run ends with one final comment.
 
 Write for the person opening the PR cold: short sentences, the file name without its folders as link text, no finding restated in two places.
 
@@ -28,19 +28,6 @@ Post it with `gh api repos/{owner}/{repo}/pulls/<n>/reviews --input <file>`, the
 
 - **R<n>.1 · <area>** <problem in one line, no fix here>. [`<file name>:<line>`](<permalink>)
 
-<details><summary>Outside the diff (<n>)</summary>
-
-- **R<n>.3** Fix: <fix>. Found by <sub-reviewers>.
-
-</details>
-
-<details><summary>Settled from round <n-1> (<n>)</summary>
-
-- **R<n-1>.3** fixed in `<sha>`: <files changed>
-- **R<n-1>.4** dismissed: <the written reason>
-
-</details>
-
 <details><summary>Dropped by verification (<n>)</summary>
 
 - <finding a sub-reviewer raised that did not hold>: <why>
@@ -63,19 +50,33 @@ Post it with `gh api repos/{owner}/{repo}/pulls/<n>/reviews --input <file>`, the
 </details>
 ```
 
-- A finding's id is `R<round>.<k>`, counted from the first bullet to the last. It never changes and names the finding in every later round, thread reply and the final comment.
-- Findings are grouped under `### 🔴 Blocker`, `### 🟠 Major`, `### 🟡 Minor` and `### 🔵 Nit`, in that order, then sorted by file. The bullet is one line; the full problem and the fix live in the thread. More than five nits go in a `<details>` block under their heading.
+- A finding's id is `R<round>.<k>`, counted from the first bullet to the last. It never changes and names the finding in every later round, reply and the final comment.
+- Findings are grouped under `### 🔴 Blocker`, `### 🟠 Major`, `### 🟡 Minor` and `### 🔵 Nit`, in that order, then sorted by file. The bullet is one line; the full problem and the fix live in the finding's comment. More than five nits go in a `<details>` block under their heading.
 - The area comes from the reviewer's line. Emoji mark severity and result only, always next to the word, and never open a bullet. ✅ titles a clean or `ready` round, 🔍 one with findings or `not ready`, ⚠️ an incomplete one.
 - A permalink is `https://github.com/<owner>/<repo>/blob/<full sha>/<path>#L<line>`.
 - Leave out a heading, a count or a `<details>` block with nothing in it. A clean round is the title, the status line and `Roster and checks`.
-- **Outside the diff** holds a finding whose line no hunk of the PR touches, which GitHub refuses as a thread (HTTP 422). Take the changed lines from `git diff -U0 origin/<base>...HEAD -- <file>`. Such a finding still gets its bullet, and the block adds the fix a thread would have held. It is settled in the next round's **Settled** block, the only place a settlement is written out in a body: every other finding is settled on its thread and only counted in the status line.
+- A finding with no file (`pr` in the reviewer's line) drops the link from its bullet.
+- A settlement is never written in a body: it goes on the finding's own comment and is only counted in the status line.
 - A review, once posted, is never edited.
 - A retried round is titled `Review round <n> (retry)`.
-- A closing round adds, under the status line, `ci: <pass | fail: step | not run: reason>` and a table of the acceptance criteria (`Criterion`, `Verdict`, `Evidence`), gives each finding's source tag (`blind`, `audit`, `reopened`) in its thread, and lists what never ran in a `Never ran` block.
+- A closing round adds, under the status line, `ci: <pass | fail: step | not run: reason>` and a table of the acceptance criteria (`Criterion`, `Verdict`, `Evidence`), gives each finding's source tag (`blind`, `audit`, `reopened`) in its comment, and lists what never ran in a `Never ran` block.
 
-### Thread
+### Finding comment
 
-One per finding, on the line it is about:
+Every finding gets its own comment, in the first place that takes it:
+
+1. **Line thread**, when a hunk of the PR touches the line: an entry of the review's `comments` array. Take the changed lines from `git diff -U0 origin/<base>...HEAD -- <file>`; GitHub refuses any other line (HTTP 422).
+2. **File thread**, when the file is in the diff but the line is not: posted right after the review, with `Line <line>:` opening the problem.
+
+   ```bash
+   gh api repos/{owner}/{repo}/pulls/<n>/comments -f commit_id=<full sha> -f path=<file> -f subject_type=file -F body=@<file>
+   ```
+
+3. **PR comment**, when the finding has no file in the diff (a file the PR does not change, the PR body, a commit message, CI): one conversation comment per finding, posted right after the review.
+
+   ```bash
+   gh api repos/{owner}/{repo}/issues/<n>/comments -F body=@<file>
+   ```
 
 ```markdown
 <🔴 | 🟠 | 🟡 | 🔵> **R<n>.<k> · <severity> · <area>**
@@ -89,21 +90,31 @@ One per finding, on the line it is about:
 
 Problem and fix are the reviewer's, unchanged.
 
-### Settling a thread
+### Settling a finding
 
-The round after a fix answers every open thread of the loop, then resolves it. List the threads with:
+A finding is settled when its fix commit is pushed and a later review confirms it, or when it is dismissed. Settle it before the next review or the final comment is posted. List the threads, line and file ones alike, with:
 
 ```bash
 gh api graphql -F o='{owner}' -F r='{repo}' -F n=<n> -f query='query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r){pullRequest(number:$n){reviewThreads(first:100){nodes{id isResolved comments(first:1){nodes{databaseId body}}}}}}}'
 ```
 
-Match a thread to its finding by the `R<n>.<k>` id on the first line of its first comment. Then, per thread:
+Match a thread to its finding by the `R<n>.<k>` id on the first line of its first comment. Then, per thread, reply and resolve in one command, so a reply never stands without its resolve:
 
 ```bash
-gh api repos/{owner}/{repo}/pulls/<n>/comments/<databaseId>/replies -f body='Fixed in `<sha>`: <what changed>'
-gh api graphql -F id=<thread id> -f query='mutation($id:ID!){resolveReviewThread(input:{threadId:$id}){thread{isResolved}}}'
+gh api --silent repos/{owner}/{repo}/pulls/<n>/comments/<databaseId>/replies -f body='Fixed in `<sha>`: <what changed>' && gh api graphql -F id=<thread id> -f query='mutation($id:ID!){resolveReviewThread(input:{threadId:$id}){thread{isResolved}}}' --jq '.data.resolveReviewThread.thread.isResolved'
 ```
 
+List the finding PR comments with the query below, matched the same way. A PR comment has no thread: append the settlement as its last line and hide it as resolved.
+
+```bash
+gh api graphql -F o='{owner}' -F r='{repo}' -F n=<n> -f query='query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r){pullRequest(number:$n){comments(first:100){nodes{id databaseId isMinimized body}}}}}'
+```
+
+```bash
+gh api --silent -X PATCH repos/{owner}/{repo}/issues/comments/<databaseId> -F body=@<file> && gh api graphql -F id=<id> -f query='mutation($id:ID!){minimizeComment(input:{subjectId:$id,classifier:RESOLVED}){minimizedComment{isMinimized}}}' --jq '.data.minimizeComment.minimizedComment.isMinimized'
+```
+
+- Each command must print `true`. Anything else is retried once, then reported as open.
 - A dismissed finding gets `Dismissed: <the written reason>` and is resolved the same way.
 - A finding the new round shows is not fixed gets `Still open in round <n>: <what the round saw>` and stays unresolved. It is not raised again under a new id.
 - Never resolve a thread a human opened, or one a human answered after the finding was posted: reply and leave it to them.
