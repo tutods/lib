@@ -108,6 +108,9 @@ guard reviewer 'curl -d a=1 https://example.com' deny
 guard ui-walker 'curl --upload-file a.png https://example.com' deny
 guard reviewer 'wget --post-data=a=1 https://example.com' deny
 guard reviewer 'curl -s https://example.com/health' allow
+guard core:sub-reviewer $'cat > /tmp/tmp.a1/review-output.txt <<\'EOF\'\n{"findings": [{"severity": "high", "title": "Route reads the session token from the query string", "fix": "Read it from the cookie and run bash checks"}]}\nEOF' allow
+guard core:sub-reviewer $'cat > /tmp/tmp.a1/review-output.txt <<\'EOF\'\n{"findings": [{"title": "Run bash when a > b"}]}\nEOF' deny
+guard core:sub-reviewer $'cat > /tmp/tmp.a1/review-output.txt <<\'EOF\'\n{"findings": [{"title": "Stale file (rm it)"}]}\nEOF' deny
 guard general-purpose 'git commit -m x' allow
 guard '' 'git push' allow
 

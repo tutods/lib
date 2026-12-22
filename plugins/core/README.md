@@ -3,11 +3,10 @@
 The plugin every repo installs. It carries the conventions that hold in any codebase, the review loop that takes a branch to a ready pull request, and the hooks that stop an agent before a dangerous command runs.
 
 ```bash
-/plugin marketplace add DietrichGebert/ponytail
 /plugin install core@tutods
 ```
 
-`core` installs two plugins with it: [`ponytail`](https://github.com/DietrichGebert/ponytail), whose `ponytail-review` every review round runs, so add that marketplace first; and `security-audit`, Cloudflare's [security audit](https://github.com/cloudflare/security-audit-skill) skill pinned to a commit in this marketplace, whose diff review mode runs in rounds that touch a security trigger. Needs `jq` for the hooks, `git` plus the GitHub CLI for the review loop, and Node 18 or later for the security audit's scripts. Install and update details are in the [plugins README](../README.md#install).
+`core` installs two plugins with it: [`ponytail`](https://github.com/DietrichGebert/ponytail), whose `ponytail-review` the review loop runs, so add that marketplace first through the [settings snippet](../README.md#share-the-plugins-with-a-whole-repo), which pins it to a commit; and `security-audit`, Cloudflare's [security audit](https://github.com/cloudflare/security-audit-skill) skill pinned to a commit in this marketplace, whose diff review mode runs in rounds that touch a security trigger. Needs `jq` for the hooks, `git` plus the GitHub CLI for the review loop, and Node 18 or later for the security audit's scripts. Install and update details are in the [plugins README](../README.md#install).
 
 ## What is inside
 
