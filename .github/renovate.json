@@ -16,6 +16,18 @@
       "commitMessagePrefix": "fix(deps):"
     }
   ],
+  "customManagers": [
+    {
+      "description": "A marketplace entry that wraps a third-party repo is pinned to a commit. Its scripts run in every consumer's review, so each bump is a PR to read",
+      "customType": "jsonata",
+      "fileFormat": "json",
+      "managerFilePatterns": ["/^\\.claude-plugin/marketplace\\.json$/"],
+      "matchStrings": [
+        "plugins[source.source = 'git-subdir' and $exists(source.sha)].{ 'depName': name, 'packageName': source.url, 'currentValue': source.ref, 'currentDigest': source.sha }"
+      ],
+      "datasourceTemplate": "git-refs"
+    }
+  ],
   "lockFileMaintenance": {
     "commitMessagePrefix": "build(deps):"
   }
