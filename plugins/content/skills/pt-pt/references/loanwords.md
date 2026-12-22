@@ -11,7 +11,7 @@ Portuguese readers use these and a translation reads as invented.
 | Keep | Not |
 |---|---|
 | software, hardware, firmware | programas informáticos, equipamento informático |
-| open source | código aberto; código fechado for the opposite (write *não é open source*) |
+| open source | código aberto, código fechado, código-fonte fechado (the opposite is written *não é open source*) |
 | online, offline | em linha, fora de linha |
 | site | sítio, sítio web |
 | Wi-Fi, Bluetooth, USB, HDMI | rede sem fios (when it means Wi-Fi) |

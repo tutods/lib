@@ -21,7 +21,7 @@ Decide before writing, then hold it for the whole site or brand.
 - Plural *vocês* takes a third-person plural verb, with object *vos* and possessive *vosso*: "Enviamos-vos o programa."
 - The reader keeps one form for every action they take. Don't switch to *quem* for the same person: "Também tem de iniciar sessão" or "Também tens de iniciar sessão", not "Quem controla também tem de iniciar sessão". *Quem* is for someone else, for comparing two roles, or for naming an audience: "para quem trabalha em casa".
 - Buttons and labels use the infinitive, which avoids the choice: "Guardar", "Enviar pedido", "Ver mais".
-- **The register also decides the English words.** Formal copy (public bodies, services, legal text) writes the Portuguese term: *descarregar, palavra-passe, iniciar sessão, cópia de segurança*. An informal *tu* brand may write *download, password, login, backup* where they read more naturally. Some words stay English in both (*software, online, site, streaming*) and some are replaced in both (*display, laptop, reboot, free*). For licensing, use *é open source* and *não é open source* in both registers. Avoid the literal translations *código aberto* and *código fechado*. Before writing about technology, read [references/loanwords.md](references/loanwords.md) for the three lists.
+- **The register also decides the English words.** Formal copy (public bodies, services, legal text) writes the Portuguese term: *descarregar, palavra-passe, iniciar sessão, cópia de segurança*. An informal *tu* brand may write *download, password, login, backup* where they read more naturally. Some words stay English in both (*software, online, site, streaming*) and some are replaced in both (*display, laptop, reboot, free*). For licensing, use *é open source* and *não é open source* in both registers. Avoid the literal translations *código aberto*, *código fechado* and *código-fonte fechado*. Before writing about technology, read [references/loanwords.md](references/loanwords.md) for the three lists.
 - Avoid gendered greetings when the reader is unknown: "Boas-vindas" or "Damos-lhe as boas-vindas" rather than "Bem-vindo/a". No *todes*, *x* or *@* endings.
 
 ## Grammar
@@ -123,7 +123,7 @@ Run it on your own draft before showing it, not only when asked to review. Item 
 2. No gerund progressive; clitics placed by the rules above; no sentence-initial pronoun.
 3. No pt-BR vocabulary or spelling; one spelling norm; English words match the register and the three lists.
 4. Numbers, dates, money and ordinals in pt-PT format.
-5. Quotes « »; no em or en dashes in prose; bullets end with *;* and the last with a full stop, with no *e* or *ou* before the last, unless every item is one to three words; sentence case headings.
+5. Quotes « »; no em or en dashes in prose; bullets end with *;* and the last with a full stop, with no *e* or *ou* before the last, unless every item is one to three words with no verb; sentence case headings.
 6. No filler, no calques, concrete facts; project terms used exactly.
 7. Each sentence read with the one before it: the link is clear and the connector means what it should.
 8. Read aloud: would someone at a Portuguese front desk say this?
