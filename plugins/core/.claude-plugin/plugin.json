@@ -4,5 +4,6 @@
   "description": "Repo-agnostic conventions: git, code style, definition of done, security, and safety hooks",
   "author": { "name": "TutoDS" },
   "repository": "https://github.com/tutods/lib",
-  "license": "MIT"
+  "license": "MIT",
+  "dependencies": ["ponytail@ponytail", "security-audit"]
 }

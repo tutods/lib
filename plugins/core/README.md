@@ -3,10 +3,11 @@
 The plugin every repo installs. It carries the conventions that hold in any codebase, the review loop that takes a branch to a ready pull request, and the hooks that stop an agent before a dangerous command runs.
 
 ```bash
+/plugin marketplace add DietrichGebert/ponytail
 /plugin install core@tutods
 ```
 
-Needs `jq` for the hooks, and `git` plus the GitHub CLI for the review loop. Install and update details are in the [plugins README](../README.md#install).
+`core` installs two plugins with it: [`ponytail`](https://github.com/DietrichGebert/ponytail), whose `ponytail-review` every review round runs, so add that marketplace first; and `security-audit`, Cloudflare's [security audit](https://github.com/cloudflare/security-audit-skill) skill pinned to a commit in this marketplace, whose diff review mode runs in rounds that touch a security trigger. Needs `jq` for the hooks, `git` plus the GitHub CLI for the review loop, and Node 18 or later for the security audit's scripts. Install and update details are in the [plugins README](../README.md#install).
 
 ## What is inside
 
@@ -56,8 +57,10 @@ A hook that fails to read its input allows the call, so a missing `jq` means no 
 
 ## Checking a change
 
+The eval sandbox installs no dependencies, so this plugin does not load there on its own. Use the wrapper, which strips `dependencies` from a temporary copy:
+
 ```bash
 claude plugin validate ./plugins/core --strict
 bash scripts/test-core-hooks.sh
-claude plugin eval ./plugins/core --trust-plugin --no-publish --threshold 0.8 --model sonnet --judge-model haiku
+scripts/eval-plugin.sh core --threshold 0.8 --model sonnet --judge-model haiku
 ```

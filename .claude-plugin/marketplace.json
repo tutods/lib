@@ -4,7 +4,7 @@
   "metadata": {
     "description": "Shared skills, agents and hooks for TutoDS repositories"
   },
-  "allowCrossMarketplaceDependenciesOn": ["mattpocock"],
+  "allowCrossMarketplaceDependenciesOn": ["mattpocock", "ponytail"],
   "plugins": [
     {
       "name": "content",
@@ -50,6 +50,20 @@
       "name": "wordpress",
       "source": "./plugins/wordpress",
       "description": "Operating a live WordPress site through wp-admin: page builders, snippets, SEO, cache, content and social"
+    },
+    {
+      "name": "security-audit",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/cloudflare/security-audit-skill.git",
+        "path": "skills/security-audit",
+        "ref": "main",
+        "sha": "ff8913ca900023b4b50b7d0db54fb9c321d7d29f"
+      },
+      "description": "Cloudflare's security audit skill, pinned to a commit. core runs its diff review mode in review rounds",
+      "author": { "name": "Cloudflare" },
+      "homepage": "https://github.com/cloudflare/security-audit-skill",
+      "license": "MIT"
     }
   ]
 }
