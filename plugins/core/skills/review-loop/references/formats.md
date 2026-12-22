@@ -13,7 +13,7 @@ Post it with `gh api repos/{owner}/{repo}/pulls/<n>/reviews --input <file>`, the
   "commit_id": "<full sha of the head reviewed>",
   "event": "COMMENT",
   "body": "<the body below>",
-  "comments": [{ "path": "<file>", "line": 45, "side": "RIGHT", "body": "<the thread below>" }]
+  "comments": [{ "path": "<file>", "line": 45, "side": "RIGHT", "body": "<the finding comment below>" }]
 }
 ```
 
@@ -72,7 +72,7 @@ Every finding gets its own comment, in the first place that takes it:
    gh api repos/{owner}/{repo}/pulls/<n>/comments -f commit_id=<full sha> -f path=<file> -f subject_type=file -F body=@<file>
    ```
 
-3. **PR comment**, when the finding has no file in the diff (a file the PR does not change, the PR body, a commit message, CI): one conversation comment per finding, posted right after the review.
+3. **PR comment**, when the finding has no file in the diff (a file the PR does not change, the PR body, a commit message, CI): one conversation comment per finding, posted right after the review, with `<file>:<line>:` opening the problem when the finding has a file.
 
    ```bash
    gh api repos/{owner}/{repo}/issues/<n>/comments -F body=@<file>
