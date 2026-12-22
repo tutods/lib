@@ -1,3 +1,17 @@
+## 0.1.29 (2026-12-22)
+
+### 🩹 Fixes
+
+- **content:** drop unsupported options and check claims for comparisons ([f1bad75](https://github.com/tutods/lib/commit/f1bad75))
+
+### 📖 Documentation
+
+- **content:** document how consumers copy the skills ([c7491d9](https://github.com/tutods/lib/commit/c7491d9))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.1.28 (2026-12-21)
 
 ### 🚀 Features
