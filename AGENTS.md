@@ -118,7 +118,7 @@ Plugins ride the same pipeline without touching npm: `nx.json` `release.projects
 
 ## Plugins
 
-`.claude/settings.json` enables `core` (git, code style, definition of done, safety hooks and the review loop, with `ponytail` installed as its dependency), `tooling` (the `nx-release-oidc` skill for the release workflows, plus the `@tutods` config presets) and `workflow` (`build-issue` and issue rules), with `mattpocock-skills` underneath. This repo is the `tutods` marketplace itself, so edits to `plugins/` change what every consumer gets. Each clone runs `claude plugin install core@tutods --scope project`, `claude plugin install tooling@tutods --scope project` and `claude plugin install workflow@tutods --scope project` once.
+`.claude/settings.json` enables `core` (git, code style, definition of done, safety hooks and the review loop, with `ponytail` and `security-audit` installed as its dependencies), `tooling` (the `nx-release-oidc` skill for the release workflows, plus the `@tutods` config presets) and `workflow` (`build-issue` and issue rules), with `mattpocock-skills` underneath. It also registers the `ponytail` marketplace and enables `security-audit@tutods`. This repo is the `tutods` marketplace itself, so edits to `plugins/` change what every consumer gets. Each clone runs `claude plugin install core@tutods --scope project`, `claude plugin install tooling@tutods --scope project` and `claude plugin install workflow@tutods --scope project` once.
 
 ## Planning
 

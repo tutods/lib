@@ -31,8 +31,8 @@ The plugin every repo installs. It carries the conventions that hold in any code
 
 | Agent | Job |
 | --- | --- |
-| `reviewer` | Runs one review round of the branch against its base. Dispatches a fresh sub-reviewer per responsibility, verifies the findings and returns one report |
-| `sub-reviewer` | Reviews one responsibility of the diff for the reviewer. No edit tools, and the read-only guard covers its Bash calls |
+| `reviewer` | Runs one review round of the branch against its base. Dispatches a fresh sub-reviewer per responsibility, verifies the findings, has every `blocker` and `major` checked by an agent that did not find it and returns one report |
+| `sub-reviewer` | Reviews one responsibility of the diff for the reviewer, `security-audit` included, or checks another reviewer's findings. No edit tools, and the read-only guard covers its Bash calls |
 | `closing-reviewer` | The final review before the pull request leaves draft. Reads the issue and the diff blind, audits the earlier rounds, gives a verdict per acceptance criterion and runs the full CI command |
 
 Both never edit files. `review-loop` dispatches a fresh one per round. The [plugins README](../README.md#the-flow) draws the whole loop.

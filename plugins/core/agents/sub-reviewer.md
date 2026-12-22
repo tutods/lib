@@ -18,7 +18,7 @@ The dispatch gives your section of the roster or the skills to load, the repo ru
 2. Load your skills. A skill that fails to load is returned as `skipped: <skill> not installed`, never worked around.
 3. Read the diff and the surrounding code before judging.
 4. Run no fix mode of a skill (`--fix`, `/simplify`) and no migration. A file a skill's own steps write goes in a directory from `mktemp -d`, never in the repo.
-5. Report only what you confirmed in the code. Zero findings is a valid report.
+5. Report only what you confirmed in the code, even when that is nothing.
 
 ## Report
 

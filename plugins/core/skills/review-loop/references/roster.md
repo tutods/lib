@@ -2,7 +2,7 @@
 
 ## Default sub-reviewers
 
-`correctness` and `standards` run on every diff and need no third-party plugin. `ponytail`, the first row of the table below, runs on every diff too: `core` installs the `ponytail` plugin with it. `security` and `security-audit` run only when the diff reaches the security triggers.
+`correctness`, `standards` and the first table row run on every diff: `core` installs the `ponytail` plugin that row loads. `security` and `security-audit` run only when the diff reaches the security triggers.
 
 ### Later rounds
 
@@ -22,7 +22,7 @@ Where the diff touches an entry point, auth, access control, secrets, environmen
 - input is validated where it crosses a trust boundary;
 - no secret is printed, logged, committed or sent to a client, and a missing secret fails closed.
 
-Read the history of each changed hunk with `git log -L <start>,<end>:<file> origin/<base>` before judging it. A change that undoes an earlier fix, or breaks what a past commit message or a comment says the code must keep, is a finding that quotes that commit.
+Read the history of each changed hunk with `git log -L <start>,<end>:<file> origin/<base>` before judging it, taking the range from the hunk's old side (`@@ -a,b`: start `a`, end `a+b-1`, or `a` when `b` is 0). A file the diff adds has no history and is skipped. A change that undoes an earlier fix, or breaks what a past commit message or a comment says the code must keep, is a finding that quotes that commit.
 
 For each changed condition, branch or return value that a test covers, name the test that would fail if the change were reversed. When no test would, that is a `minor` finding in area `Tests`, or a `major` one when the code guards data, money or access. Only for code the repo already tests: a package with no tests gets no such finding.
 
@@ -52,14 +52,14 @@ Every security finding, from this sub-reviewer, `security-audit` or a row, names
 
 ### security-audit
 
-Runs beside `security`, on the same triggers. It loads Cloudflare's [security audit](https://github.com/cloudflare/security-audit-skill) skill, `security-audit:security-audit` from the plugin `core` installs, or `security-audit` where it was installed on its own. It runs that skill's diff review mode in its own session, as the skill's `DIFF-REVIEW.md` describes for an agent, with `SKILL_DIR` set to the directory the skill loaded from:
+Runs beside `security`, on the same triggers. It loads Cloudflare's [security audit](https://github.com/cloudflare/security-audit-skill) skill, `security-audit:security-audit` from the plugin `core` installs, or `security-audit` where it was installed on its own. It runs that skill's diff review mode in its own session, as the skill's `DIFF-REVIEW.md` describes for an agent. `<skill>` below is the base directory the Skill tool prints when it loads `security-audit`, and `<out>` is the absolute path `mktemp -d` prints. Write both out literally in every command: the read-only hook lets a redirect through only when its target starts with a temporary directory, so `"$OUT/..."` is blocked.
 
-1. `OUT=$(mktemp -d)`, then build the packet with `$SKILL_DIR/diff-review/build-packet.cjs`, `--base origin/<base> --head HEAD`, writing `review-packet.md` and `review-meta.json` to `$OUT`. Exit 10 means nothing to review: report `clean: security-audit: nothing to review`.
-2. Follow the packet as the reviewer, with read-only tools only, and write the JSON reply to `$OUT/review-output.txt`.
-3. Run `$SKILL_DIR/diff-review/gate.cjs` with `--input`, `--meta`, `--repo .` and `--json "$OUT/review-result.json"`. Exit 0 and 1 both give a result. The skill's own second check is left out: the reviewer's independent check of every `blocker` and `major` does that job.
-4. Map each finding of `review-result.json` to one report line in area `Security`: `critical`, or `high` with confidence `medium` or more, is a `blocker`; any other `high` and `medium` are `major`; `low` is `minor`. The skill's attacker, path and missing control go in the problem, its fix in the fix.
+1. Run `mktemp -d` once on its own. Then build the packet: `node <skill>/diff-review/build-packet.cjs --base origin/<base> --head HEAD --out <out>/review-packet.md --meta <out>/review-meta.json`. Exit 10 means nothing to review: report `clean: security-audit: nothing to review`. Exit 2 means the packet was not built: go to the not-covered case below.
+2. Read `<out>/review-packet.md` and answer it yourself as the reviewer, with read-only tools and no sub-agent, in the JSON format the packet's `## Output` section gives. Write that JSON with `cat > <out>/review-output.txt <<'EOF'`, the JSON, then `EOF`.
+3. Run `node <skill>/diff-review/gate.cjs --input <out>/review-output.txt --meta <out>/review-meta.json --repo . --json <out>/review-result.json`. Exit 0, 1 and 4 write `review-result.json`. The skill's own second check is left out: the reviewer's independent check of every `blocker` and `major` does that job.
+4. Map each finding of `review-result.json` to one report line in area `Security`, starting from this severity: `critical`, or `high` with confidence `medium` or more, is a `blocker`; any other `high` and `medium` are `major`; `low` is `minor`. The impact ceiling above can lower it. The skill's attacker, path and missing control go in the problem, its fix in the fix.
 
-Gate exit 2 or 4 means the review did not cover the change: report it as `skipped: security-audit: <exit reason>`, which makes the round `incomplete`, never as no findings. Neither skill loadable, as in a harness without plugins: `skipped: security-audit: not installed (npx skills add cloudflare/security-audit-skill)`, which does not.
+The review did not cover the change when `build-packet.cjs` or the gate exits 2, or when the gate exits 4. It also did not when the gate exits 1 and `summary.coverage` in `review-result.json` names lines the packet left out. On exit 4 and that exit 1, report the findings of step 4 first. Then, in every one of these cases, report `skipped: security-audit: <exit reason>`, which makes the round `incomplete`, never as no findings. Neither skill loadable, as in a harness without plugins: `skipped: security-audit: not installed (npx skills add cloudflare/security-audit-skill)`, which does not.
 
 ## Diff scope
 
