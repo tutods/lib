@@ -115,7 +115,7 @@ gh api --silent -X PATCH repos/{owner}/{repo}/issues/comments/<databaseId> -F bo
 ```
 
 - Each command must print `true`. Anything else is retried once, then reported as open.
-- A dismissed finding gets `Dismissed: <the written reason>` and is resolved the same way, unless a later review reopened it.
+- A dismissed finding gets `Dismissed: <the written reason>` and is resolved the same way; one a later review reopened keeps its `R<n>.<k>` id, gets `Still open: <reason>` as a thread reply or as the last line of its PR comment, and stays open: a thread already resolved is unresolved with `unresolveReviewThread`, a hidden PR comment is unhidden with `unminimizeComment`.
 - A finding the new round shows is not fixed gets `Still open in round <n>: <what the round saw>` and stays unresolved. It is not raised again under a new id.
 - Never resolve a thread a human opened, or one a human answered after the finding was posted: reply and leave it to them.
 
