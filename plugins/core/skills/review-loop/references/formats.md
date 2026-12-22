@@ -107,14 +107,14 @@ gh api --silent repos/{owner}/{repo}/pulls/<n>/comments/<databaseId>/replies -f 
 List the finding PR comments with the query below, matched the same way. A PR comment has no thread: append the settlement as its last line and hide it as resolved.
 
 ```bash
-gh api graphql -F o='{owner}' -F r='{repo}' -F n=<n> -f query='query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r){pullRequest(number:$n){comments(first:100){nodes{id databaseId isMinimized body}}}}}'
+gh api graphql -F o='{owner}' -F r='{repo}' -F n=<n> -f query='query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r){pullRequest(number:$n){comments(last:100){nodes{id databaseId isMinimized body}}}}}'
 ```
 
 ```bash
 gh api --silent -X PATCH repos/{owner}/{repo}/issues/comments/<databaseId> -F body=@<file> && gh api graphql -F id=<id> -f query='mutation($id:ID!){minimizeComment(input:{subjectId:$id,classifier:RESOLVED}){minimizedComment{isMinimized}}}' --jq '.data.minimizeComment.minimizedComment.isMinimized'
 ```
 
-- Each command must print `true`. Anything else is retried once, then reported as open.
+- Each command must print `true`. Anything else is retried once, then reported as open. When a thread's reply posted but its resolve failed, retry only the `resolveReviewThread` call, so the thread never gets a second reply.
 - A dismissed finding gets `Dismissed: <the written reason>` and is resolved the same way; one a later review reopened keeps its `R<n>.<k>` id, gets `Still open in round <n>: <reason>` as a thread reply or as the last line of its PR comment, and stays open: a thread already resolved is unresolved with `unresolveReviewThread`, a hidden PR comment is unhidden with `unminimizeComment`.
 - A finding the new round shows is not fixed gets `Still open in round <n>: <what the round saw>` and stays unresolved. It is not raised again under a new id.
 - Never resolve a thread a human opened, or one a human answered after the finding was posted: reply and leave it to them.
