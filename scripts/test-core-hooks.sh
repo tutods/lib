@@ -124,6 +124,13 @@ guard reviewer 'npx tsx -e x' deny
 guard reviewer 'ts-node -e x' deny
 guard reviewer "php -r 'x'" deny
 guard reviewer 'php -l a.php' allow
+guard reviewer $'bash <<\'EOF\'\nnode -e x\nEOF' deny
+guard reviewer $'cat <<\'EOF\' | bash\nnode -e x\nEOF' deny
+guard reviewer $'rg \'<<EOF\' f\nnode -e x' deny
+guard reviewer $'jq . <<< foo\nnode -e x' deny
+guard reviewer "env FOO=1 sh -c 'node -p 1'" deny
+guard reviewer $'cat <<END-1\nx\nEND-1\nnode -e x' deny
+guard reviewer $'cat <<-EOF\n\tnode -e x\n\tEOF\nrg foo' allow
 guard reviewer 'echo x | python3' deny
 guard reviewer 'n"o"de -e x' deny
 guard reviewer 'git log --grep=node -p' allow

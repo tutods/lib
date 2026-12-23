@@ -86,26 +86,44 @@ if ! printf '%s\n' "$cmd" | sed -E 's/[0-9]*>>?[[:space:]]*[^[:space:];&|]*//g' 
   deny "This agent is read-only: no command that creates, moves, edits or deletes a file outside a temporary directory, and a path with \`..\` is never inside one."
 fi
 
-# A tripwire for mistakes, not a sandbox: an inline, stdin or piped interpreter script is denied in command position; quoted arguments are blanked unless a shell re-reads them.
+# A tripwire for mistakes, not a sandbox: an inline, stdin or piped interpreter script is denied in command position; quoted arguments are blanked unless a shell re-reads them, and a heredoc body counts only when a shell reads it or, unquoted, for its substitutions.
 code=$(printf '%s\n' "$cmd" | awk '
   delim != "" {
     line = $0
     if (strip) sub(/^\t+/, "", line)
     if (line == delim) { delim = ""; next }
-    if (!quoted && $0 ~ /\$\(|`/) print
+    if (feed || (!quoted && $0 ~ /\$\(|`/)) print
     next
   }
   { print }
-  match($0, /<<-?[[:space:]]*["\x27]?[A-Za-z_][A-Za-z0-9_]*/) {
-    d = substr($0, RSTART, RLENGTH)
-    strip = d ~ /^<<-/
-    sub(/^<<-?[[:space:]]*/, "", d)
+  {
+    bare = ""
+    for (i = 1; i <= length($0); i++) {
+      c = substr($0, i, 1)
+      if (c == "\"" || c == "\x27") {
+        j = index(substr($0, i + 1), c)
+        if (j == 0) break
+        s = substr($0, i, j + 1)
+        if (substr($0, i - 2, 2) == "<<" || substr($0, i - 3, 3) == "<<-") bare = bare s
+        else bare = bare "_"
+        i += j
+        continue
+      }
+      bare = bare c
+    }
+  }
+  match(bare, /(^|[^<])<<-?[[:space:]]*["\x27]?[A-Za-z_][A-Za-z0-9_.-]*/) {
+    d = substr(bare, RSTART, RLENGTH)
+    sub(/^[^<]*<</, "", d)
+    strip = d ~ /^-/
+    sub(/^-?[[:space:]]*/, "", d)
     quoted = d ~ /^["\x27]/
     gsub(/["\x27]/, "", d)
     delim = d
+    feed = bare ~ /(^|[;&|({`]|\$\()[[:space:]]*(((sudo|env|xargs|command|exec|nohup|time)[[:space:]]+(-[^[:space:]]*[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*)*)([^[:space:]]*\/)?(bash|sh|zsh|eval)([[:space:]]|$)/ || substr(bare, RSTART + RLENGTH) ~ /\|/
   }') || code=$cmd
 reread=0
-printf '%s' "$code" | grep -Eq '(^|[;&|({`]|\$\()[[:space:]]*(((sudo|env|xargs|command|exec|nohup|time)[[:space:]]+(-[^[:space:]]*[[:space:]]+)*)*)([^[:space:]]*/)?(bash|sh|zsh|eval)([[:space:]]|$)|\$\(|`' && reread=1
+printf '%s' "$code" | grep -Eq '(^|[;&|({`]|\$\()[[:space:]]*(((sudo|env|xargs|command|exec|nohup|time)[[:space:]]+(-[^[:space:]]*[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*)*)([^[:space:]]*/)?(bash|sh|zsh|eval)([[:space:]]|$)|\$\(|`' && reread=1
 words=$(printf '%s' "$code" | sed -E -e ':a' -e '/\\$/N; s/\\\n//; ta' | tr '\n' ';' | awk -v reread="$reread" '{
   out = ""
   for (i = 1; i <= length($0); i++) {
