@@ -1,3 +1,13 @@
+## 0.1.33 (2026-12-23)
+
+### 🩹 Fixes
+
+- **content:** keep cooler in English in the pt-PT loanwords ([38f9244](https://github.com/tutods/lib/commit/38f9244))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.1.32 (2026-12-23)
 
 ### 🩹 Fixes
