@@ -66,6 +66,89 @@ guard reviewer 'rm src/a.ts' deny
 guard reviewer "sed -i 's/a/b/' src/a.ts" deny
 guard reviewer 'echo x > src/a.ts' deny
 guard reviewer 'cat a >> notes.md' deny
+guard reviewer $'true # it\'s\necho x > README.md # \'' deny
+guard reviewer 'echo x > /tmp/../repo/README.md' deny
+guard reviewer 'cp /tmp/a /tmp/../repo/README.md' deny
+guard reviewer "node -e \"require('fs').writeFileSync('README.md','x')\"" deny
+guard reviewer "python3 -c \"open('README.md','w').write('x')\"" deny
+guard reviewer 'echo a\ #b > README.md' deny
+guard reviewer 'echo ${x:- #} > README.md' deny
+guard reviewer $'cat <<EOF\n# $(echo hi > o3)\nEOF' deny
+guard reviewer 'echo x > /tmp/".."/x' deny
+guard reviewer 'echo x > /tmp/..' deny
+guard reviewer 'touch /tmp/".."/x' deny
+guard reviewer 'cp a /tmp/.\./x' deny
+guard reviewer "node -e \"console.log(require('./package.json').version)\"" deny
+guard reviewer "node -e'x'" deny
+guard reviewer 'node --eval="x"' deny
+guard reviewer "node -pe '1'" deny
+guard reviewer "/usr/bin/python3 -c 'import os'" deny
+guard reviewer "pnpm exec node -e 'x'" deny
+guard reviewer "FOO=1 node -e 'x'" deny
+guard reviewer $'python3 - <<EOF\nprint(1)\nEOF' deny
+guard reviewer "echo 'x' | node" deny
+guard reviewer "perl -ne 'print'" deny
+guard reviewer "ruby -e 'x'" deny
+guard reviewer "bun -e 'x'" deny
+guard reviewer "deno eval 'x'" deny
+guard reviewer "echo \"\$(node -e 'x y')\"" deny
+guard reviewer "bash -c \"node -e 'x'\"" deny
+guard reviewer 'node -r fs -e x' deny
+guard reviewer 'python3 -W ignore -c x' deny
+guard reviewer 'perl -E x' deny
+guard reviewer 'deno run -A -' deny
+guard reviewer 'node /dev/stdin <<<x' deny
+guard reviewer 'node <(echo x)' deny
+guard reviewer 'cat f | sudo node' deny
+guard reviewer 'echo x | /usr/bin/env node' deny
+guard reviewer 'echo x | { node; }' deny
+guard reviewer $'echo x |\nnode' deny
+guard reviewer 'n\ode -e x' deny
+guard reviewer 'NODE -e x' deny
+guard reviewer 'node${IFS}-e${IFS}x' deny
+guard reviewer 'rg -n node -c src' allow
+guard reviewer "rg -n 'node -e|python3 -c' plugins" allow
+guard reviewer "rg -n '(node|python)' plugins" allow
+guard reviewer $'cat > /tmp/x/o.txt <<\'EOF\'\n{"title": "node -e can write"}\nEOF' allow
+guard reviewer 'git diff | python3 -m json.tool' allow
+guard reviewer 'rg -l foo | xargs node --check' allow
+guard reviewer 'node -c a.js' allow
+guard reviewer 'python3 -m pytest -p no:cacheprovider' allow
+guard reviewer 'python3 -u a.py -c x' allow
+guard reviewer "rg 'a; node -e' x.sh | head" allow
+guard reviewer $'cat > /tmp/x/o.txt <<\'EOF\'\n{"problem": "the hook lets `node -e x` through"}\nEOF' allow
+guard reviewer $'cat > /tmp/x.md <<EOF\nnode -e foo\nEOF' allow
+guard reviewer $'cat <<EOF\n$(node -e x)\nEOF' deny
+guard reviewer "xargs sh -c 'node -e x'" deny
+guard reviewer 'npx tsx -e x' deny
+guard reviewer 'ts-node -e x' deny
+guard reviewer "php -r 'x'" deny
+guard reviewer 'php -l a.php' allow
+guard reviewer $'bash <<\'EOF\'\nnode -e x\nEOF' deny
+guard reviewer $'cat <<\'EOF\' | bash\nnode -e x\nEOF' deny
+guard reviewer $'rg \'<<EOF\' f\nnode -e x' deny
+guard reviewer $'jq . <<< foo\nnode -e x' deny
+guard reviewer "env FOO=1 sh -c 'node -p 1'" deny
+guard reviewer $'cat <<END-1\nx\nEND-1\nnode -e x' deny
+guard reviewer $'cat <<-EOF\n\tnode -e x\n\tEOF\nrg foo' allow
+guard reviewer $'cat << \'EOF\'\nhi\nEOF\nnode -e x' deny
+guard reviewer $'cat <<- \'EOF\'\n\thi\n\tEOF\nnode -e x' deny
+guard reviewer $'cat << \'EOF\'\nnode -e x\nEOF' allow
+guard reviewer "git diff \$(git merge-base origin/main HEAD) | rg -n 'eval|node -e'" allow
+guard reviewer "cd \$(git rev-parse --show-toplevel) && rg -n 'x|node -e' plugins" allow
+guard reviewer $'true # see cat <<EOF in the skill\nnode -e x' deny
+guard reviewer $'# count\njq \'[.[] | select(.n > 1)] | length\' /tmp/x.json' allow
+guard reviewer 'echo `node -e x`' deny
+guard reviewer "FOO=1 bash -c 'node -e x'" deny
+guard reviewer $'FOO=1 bash <<EOF\nnode -e x\nEOF' deny
+guard reviewer 'echo x | python3' deny
+guard reviewer 'n"o"de -e x' deny
+guard reviewer 'git log --grep=node -p' allow
+guard reviewer "rg -n 'node -e' src" allow
+guard reviewer 'node scripts/foo.mjs -p 1; git log --grep=rename' allow
+guard reviewer 'python3 -m json.tool /tmp/x.json' allow
+guard reviewer 'node --version' allow
+guard reviewer 'node /tmp/sa/build-packet.cjs --out /tmp/p' allow
 guard reviewer 'ls > /dev/null 2>&1' allow
 guard ui-walker 'mkdir -p /tmp/walk && cp shot.png /tmp/walk/a.png' allow
 guard ui-walker 'echo x > /tmp/walk/log.txt' allow
