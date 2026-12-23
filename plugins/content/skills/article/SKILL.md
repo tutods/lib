@@ -23,11 +23,11 @@ Before proposing a new article, check the publication's existing pages or suppli
 
 - **Tutorials and tips open on a recognisable problem.** A question or a statement can be the hook. If it fits an unrelated tutorial with one noun swapped, rewrite it. Give the practical answer in the same paragraph. “Quando alguém te pede a palavra-passe do Wi-Fi, ainda tens de ir procurar a etiqueta do router? Podes mudá-la nas definições da rede sem fios do router.”
 - **Reviews and news open with the verdict or what changed.** In a review, make the observation that matters most for the reader's intended use the basis for the opening verdict. When the test notes cover different uses relevant to the intended audience, put the observations together in the opening. Add secondary specifications afterwards and name their sources. In a comparison, the first sentence recommends an option for a particular use. Keep background history out of the opening and save the list of specifications for the table.
-- **Write a signed review in the author's voice.** Keep the author's own testing separate from group results and outside sources. For Portuguese verb forms follow `pt-pt`. If the notes leave a question open, ask the author to check before drawing a wider conclusion.
+- **Write a signed review in the author's voice.** Start with a concrete observation from the author's test and put any related joint result beside it. Name who took part in the joint test. For Portuguese verb forms follow `pt-pt`. If the notes leave a question open, ask the author to check before drawing a wider conclusion.
 - **Explainers answer why.** Start with something the reader can observe, then trace it back to its cause. When the evidence overturns a reasonable expectation, show the observation and explain the difference.
 - **The title names the task or the fact** in the words the reader would search for. "Como mudar a palavra-passe do Wi-Fi" promises a specific answer. In a how-to, name the result someone wants before they know which controls to use. Introduce the control labels in the opening, where the reader can act on them. If the reader actually searched for a named control, keep its name in the title.
 - **The summary is one or two sentences** saying what the reader can decide or do after reading. It does not repeat the title and does not list the sections.
-- **After the opening, answer the next question the reader still has.** If the opening already gives the action, explain why it works, when the choice changes or how to check the result. Pick the detail that matters for this task. Give each distinct follow-up its own heading and keep any condition beside the answer. Never skip a heading level.
+- **After the opening, answer the next question the reader still has.** If the opening already gives the action, explain why it works, when the choice changes or how to check the result. Pick the detail that matters for this task. In a short guide, use a paragraph when the reader can make the choice without a table. Give each distinct follow-up its own heading and keep any condition beside the answer. Never skip a heading level.
 - **Show what changes for the reader.** When two options look alike on paper, follow one concrete example through both. Name the detail that changes the choice and explain its consequence. Use the brief or label a hypothetical example clearly. Only describe a test or a reader's experience as real when the source documents it.
 - **End when the answer is complete.** No closing paragraph that repeats the text, and no question added only to invite comments.
 - **Second pass.** Once the draft is complete, run the `unslop` skill (the `core` plugin) over it when it is installed.
@@ -37,7 +37,7 @@ Before proposing a new article, check the publication's existing pages or suppli
 - A list is for separate items of the same kind, introduced by a sentence. Cause and consequence stay in prose, where the connector carries the meaning.
 - Steps in order are a numbered list, one action per step, in the order the reader does them. The result of a step goes in the same item.
 - Warn before the step that can lose data or money, never after it.
-- A table is for comparing the same attributes across options. Every column has a heading and every cell a value, or a dash where none exists.
+- A table compares the same attributes across options. Use a dash for an attribute that does not apply. If the source names no licence, write “Licença não indicada”. A missing statement does not establish a licence status.
 - A lead-in that asks one question takes only items that answer it. A lead-in that asks two needs two lists, or the items split by question.
 - A comparison table has a column that says what each option is for, such as "Escolhe se queres…", so the table alone answers the choice.
 - Every option in a recommendation list is one the reader can use today. A product whose support ended is not a peer in the table. When readers probably still have it, give it its own section titled as the question they would search ("O X 4.x ainda tem suporte?"), answer it first with the date, and point to the current version.
@@ -69,7 +69,7 @@ A notice, an error or an empty state says what happened and what the reader does
 
 ## Check before showing
 
-1. Read the opening against the reader's question. Cut any background sentence whose removal leaves the answer, its evidence and its disclosures intact. In a tutorial, could the reader recognise the problem and explain the solution after the first paragraph?
+1. Read the opening against the reader's question. Cut any background sentence whose removal leaves the answer, its evidence and its disclosures intact. In a tutorial, could the reader recognise the problem and explain the solution after the first paragraph? When the brief lists the parts to deliver, stop after the last requested part.
 2. Read only the headings: is the outline complete and in order?
 3. Is every expiring fact dated and every claim attributed? (`claims-check`)
 4. Does every link text and every alt text work when read alone?
