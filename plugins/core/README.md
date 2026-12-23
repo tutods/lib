@@ -6,7 +6,7 @@ The plugin every repo installs. It carries the conventions that hold in any code
 /plugin install core@tutods
 ```
 
-`core` installs [`ponytail`](https://github.com/DietrichGebert/ponytail) and Cloudflare's [`security-audit`](https://github.com/cloudflare/security-audit-skill) with it, so add the pinned `ponytail` marketplace first through the [settings snippet](../README.md#share-the-plugins-with-a-whole-repo). Needs `jq` for the hooks, `git` plus the GitHub CLI for the review loop, and Node 18 or later for the security audit's scripts.
+`core` installs [`ponytail`](https://github.com/DietrichGebert/ponytail) and Cloudflare's [`security-audit`](https://github.com/cloudflare/security-audit-skill) with it, so add the pinned `ponytail` marketplace first through the [settings snippet](../README.md#share-the-plugins-with-a-whole-repo). A repo that updates `core` without that marketplace loses `core`, its hooks included, until the marketplace is added. Needs `jq` for the hooks, `git` plus the GitHub CLI for the review loop, and Node 18 or later for the security audit's scripts.
 
 ## What is inside
 
