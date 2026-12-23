@@ -97,7 +97,7 @@ CI <✅ pass | ❌ fail: step | ⏭️ not run: reason> · 🔴 <n> blocker · �
 </details>
 ```
 
-- `<c> of <max>` counts closing rounds: `<c>` is this closing round, `<max>` the closing rounds allowed. The run allows two, and a third the user approves makes it `3 of 3`.
+- `<c> of <max>` counts closing rounds: `<c>` is this closing round, `<max>` the closing rounds allowed, two per run.
 - Every round, specialist or closing, takes the next number after the last round of any kind, so no two rounds share a number and no finding id `R<r>.<k>` is reused.
 - The status line drops a zero count, as a round's does. `settled` counts the findings settled since the last review.
 - The criteria marks are ✅ met, ❌ not met, ❔ unverified and 🤝 by decision. A 🤝 row's evidence is the user's reason. A ❌ or ❔ criterion also has its finding under its severity heading.
