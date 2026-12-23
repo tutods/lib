@@ -107,6 +107,16 @@ guard reviewer 'n\ode -e x' deny
 guard reviewer 'NODE -e x' deny
 guard reviewer 'node${IFS}-e${IFS}x' deny
 guard reviewer 'rg -n node -c src' allow
+guard reviewer "rg -n 'node -e|python3 -c' plugins" allow
+guard reviewer "rg -n '(node|python)' plugins" allow
+guard reviewer $'cat > /tmp/x/o.txt <<\'EOF\'\n{"title": "node -e can write"}\nEOF' allow
+guard reviewer 'git diff | python3 -m json.tool' allow
+guard reviewer 'rg -l foo | xargs node --check' allow
+guard reviewer 'node -c a.js' allow
+guard reviewer 'python3 -m pytest -p no:cacheprovider' allow
+guard reviewer 'python3 -u a.py -c x' allow
+guard reviewer 'echo x | python3' deny
+guard reviewer 'n"o"de -e x' deny
 guard reviewer 'git log --grep=node -p' allow
 guard reviewer "rg -n 'node -e' src" allow
 guard reviewer 'node scripts/foo.mjs -p 1; git log --grep=rename' allow
