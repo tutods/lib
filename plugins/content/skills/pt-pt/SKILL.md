@@ -123,7 +123,7 @@ Run it on your own draft before showing it, not only when asked to review. Item 
 2. No gerund progressive; clitics placed by the rules above; no sentence-initial pronoun.
 3. No pt-BR vocabulary or spelling; one spelling norm; English words match the register and the three lists.
 4. Numbers, dates, money and ordinals in pt-PT format.
-5. Bold interface labels in formatted prose, double quotation marks for speech and no guillemets. No em or en dashes in prose; bullets end with *;* and the last with a full stop, with no *e* or *ou* before the last, unless every item is one to three words with no verb; sentence case headings.
+5. Bold interface labels in formatted prose, double quotation marks for quotations and no guillemets. No em or en dashes in prose; bullets end with *;* and the last with a full stop, with no *e* or *ou* before the last, unless every item is one to three words with no verb; sentence case headings.
 6. No filler, no calques, concrete facts; project terms used exactly.
 7. Each sentence read with the one before it: the link is clear and the connector means what it should.
 8. Read aloud: would someone at a Portuguese front desk say this?

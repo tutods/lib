@@ -10,7 +10,7 @@ Short lines have no room to hide. A correct line still fails if nobody would say
 
 For a first wording edit, return one replacement line in the original language and keep the same point. If the author rejects the idea itself, follow “When a line is rejected”. Give an explanation or alternatives only on request.
 
-For a new standalone caption, draft from a supplied fact and audience when you have no voice sample. Without a voice sample, give two versions unless the author requests one. In the first, state what the reader can do and name the feature. In the second, put the same fact into a situation the reader recognises.
+For a new standalone caption, a supplied fact and audience are enough to draft. Without a voice sample, give two versions unless the author requests one. In the first, state what the reader can do and name the feature. In the second, put the same fact into a situation the reader recognises.
 
 ## 1. Read before you draft
 
