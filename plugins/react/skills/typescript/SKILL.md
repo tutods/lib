@@ -34,6 +34,7 @@ Each section carries an impact tag (HIGH, MEDIUM or LOW) and sections run highes
 - Named `function` declarations for every named function. Arrows only for callbacks and inline expressions.
 - Iterate with array methods (`map`, `filter`, `reduce`, `forEach`). A `for` or `while` loop is the last resort, for work no array method expresses.
 - Early returns over nesting. A ternary picks between two plain values and is never nested.
+- One `??` or `||` per expression, with a plain fallback (literal, variable or property read). A second fallback, or one that calls a function, goes in an `if` with an early return.
 - Name parameters after their value: `event`, `error`, `index`, never `e`, `err`, `i`. Short names are only for standard terms such as `id` and `url` and conventional callback names such as `accumulator`.
 
 ## Public API (LOW)

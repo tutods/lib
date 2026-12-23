@@ -18,6 +18,8 @@ cn('rounded-md border px-3', { 'object-contain': fitted, 'object-cover': !fitted
 ```
 
 - No ternary inside `cn()`, and no bare `className={condition && 'x'}`.
+- Argument order is base classes, then variant and condition classes, then the `className` prop last, so the caller wins a conflict.
+- A variant picks its classes from a map object, `variantClass[variant]`. A ternary that picks a plain value for a variant function, `buttonVariants({ variant: active ? 'outline' : 'ghost' })`, is not a class set and stays a ternary.
 - Arbitrary values are fine for layout, never for colour. Opacity modifiers on a token are fine once contrast holds.
 - Never name a theme token with a core size key such as `--container-sm` or `--container-lg`: it overrides `max-w-sm` and `w-lg` across the app. Use semantic names.
 - In Tailwind v4, tokens that change per theme map through `@theme inline`: define the raw value under `:root` and each theme selector, then map it as `--color-<name>: var(--<name>)`. Plain `@theme` resolves `var()` once at `:root`, so overrides under a theme selector are ignored.
