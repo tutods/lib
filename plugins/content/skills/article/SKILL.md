@@ -39,7 +39,7 @@ Before proposing a new article, check the publication's existing pages or suppli
 - Warn before the step that can lose data or money, never after it.
 - A table compares the same attributes across options. Give every column a heading. Use a dash for an attribute that does not apply. When a source names no licence, use `claims-check` for the wording in the licence cell.
 - A lead-in that asks one question takes only items that answer it. A lead-in that asks two needs two lists, or the items split by question.
-- A comparison table has a column that says what each option is for, such as "Escolhe se queres…", so the table alone answers the choice.
+- A comparison table has a column that says what each option is for, such as "Escolhe se queres…", so the table alone answers the choice. When the options differ in licence, price or terms, the table also has a column for it, and a source that states none gets "sem licença indicada no site", not a blank or a guess.
 - Every option in a recommendation list is one the reader can use today. A product whose support ended is not a peer in the table. When readers probably still have it, give it its own section titled as the question they would search ("O X 4.x ainda tem suporte?"), answer it first with the date, and point to the current version.
 - When each option repeats a label pattern ("Escolhe se:", "A ter em conta:"), a label holds one idea. A second, unrelated fact, such as a paid feature and a setup error, gets its own label.
 - A cell holds a value a reader can act on. Working status such as "Não verificado" is a note for the author: resolve it before publishing, never leave it in a cell.
