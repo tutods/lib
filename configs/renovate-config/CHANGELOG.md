@@ -1,3 +1,19 @@
+## 0.0.28 (2026-12-23)
+
+### 🩹 Fixes
+
+- **renovate-config:** open pinned marketplace bumps without waiting on a release date ([4475932](https://github.com/tutods/lib/commit/4475932))
+- **core:** pin ponytail in the consumer docs and keep the audit reply past the read-only guard ([95aa314](https://github.com/tutods/lib/commit/95aa314))
+- **core:** make the security-audit step runnable, pin ponytail, never automerge pinned bumps ([9261945](https://github.com/tutods/lib/commit/9261945))
+
+### 📖 Documentation
+
+- **renovate-config:** note that pinned marketplace commits skip the release-age wait ([952049c](https://github.com/tutods/lib/commit/952049c))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.0.27 (2026-12-20)
 
 ### 🚀 Features
