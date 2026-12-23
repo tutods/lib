@@ -84,6 +84,10 @@ jobs:
               echo "::error::A specifier needs projects, or it would apply to every project."
               exit 1
             fi
+            if ! [[ $SPECIFIER =~ ^(major|minor|patch|[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?)$ ]] || [[ $PROJECTS == -* ]]; then
+              echo "::error::specifier must be major, minor, patch or a version, and projects must not start with -."
+              exit 1
+            fi
             args=("$SPECIFIER" "--projects=$PROJECTS")
           fi
           BEFORE=$(git rev-parse HEAD)
@@ -96,7 +100,7 @@ jobs:
 
           if [ "$BEFORE" = "$AFTER" ]; then
             echo "has_changes=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::No version changes detected — no releasable commits since last tags. Skipping."
+            echo "::notice::No version changes detected: no releasable commits since the last tags, or the specifier matches the current version. Skipping."
           else
             echo "has_changes=true" >> "$GITHUB_OUTPUT"
 

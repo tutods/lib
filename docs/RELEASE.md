@@ -20,7 +20,13 @@ When no commit since the last tags is releasable, the workflow stops with a noti
 
 Before you merge, check that the version bumps match what you expect and that the changelogs read correctly. Merge with a merge commit.
 
-To set a version by hand, such as the minor a breaking change on `0.x` never gets, dispatch the workflow with `specifier` (`minor`, or an exact version like `0.3.0`) and `projects` (for example `@tutods/plugin-core`). That run versions only those projects. Merge its pull request before the next push to `main`: that push reruns the workflow without the specifier and force-pushes `release/next` over it.
+### Set a version by hand
+
+Dispatch `release-pr.yaml` manually with `specifier` and `projects` (for example `0.3.0` and `@tutods/plugin-core`). That run versions only those projects.
+
+- On `0.x`, only an exact version gives the minor: Nx shifts keywords down, so `minor` gives a patch and `major` gives a minor.
+- The changelog entry lists no commits, only "a version bump only". Edit it in the release pull request if it needs one.
+- Merge its pull request before the next push to `main`. That push reruns the workflow without the specifier and force-pushes `release/next` over it.
 
 ## Step 2: publish
 
@@ -50,7 +56,7 @@ Versions are independent per project. The rules come from `release.conventionalC
 | `fix`                                                | Patch                                         |
 | `docs`, `refactor`, `style`, `ci`, `chore`, `revert` | Patch                                         |
 | `test`, `build`                                      | None                                          |
-| Breaking change (`!` or a `BREAKING CHANGE` footer)  | Major, or patch while the project is on `0.x` |
+| Breaking change (`!` or a `BREAKING CHANGE` footer)  | Major, or minor while the project is on `0.x` |
 
 Nx takes every commit since the project's last tag and applies the highest bump among them. A commit counts for a project when it touches that project's files.
 
@@ -58,6 +64,7 @@ Two things follow from this:
 
 - A mislabeled commit ships the wrong version. Pick the type with the release in mind.
 - A change to `nx.json` or the lockfile can make every project look affected, which patch-bumps all of them once.
+- A plugin scope (`core`, `workflow`, `tooling` and the rest) matches no project name, since the projects are `@tutods/plugin-<name>`. Nx then bumps patch for every scoped plugin commit, `feat` and breaking included. To ship a plugin minor or major, set the version by hand.
 
 ## Tags and GitHub releases
 
