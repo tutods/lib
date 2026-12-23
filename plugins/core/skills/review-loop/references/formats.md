@@ -2,7 +2,7 @@
 
 A round is one GitHub review: a short body a human scans in seconds, and one comment per finding, a thread on its line wherever GitHub allows one. The next round answers each finding's comment and resolves it, so nothing is repeated. The UI walk is one comment, updated as it goes. The run ends with one final comment.
 
-Write for the person opening the PR cold: short sentences, the file name without its folders as link text, no finding restated in two places.
+Write for the person opening the PR cold: short sentences, the file name without its folders as link text, no finding restated in two places, one item per bullet, never joined by semicolons.
 
 ## Round review
 
@@ -20,7 +20,7 @@ Post it with `gh api repos/{owner}/{repo}/pulls/<n>/reviews --input <file>`, the
 ### Body
 
 ```markdown
-## <✅ | 🔍 | ⚠️> Review round <n>: <clean | <n> findings | incomplete | closing: ready | closing: not ready>
+## <✅ | 🔍 | ⚠️> Review round <n>: <clean | <n> findings | incomplete>
 
 🔴 <n> blocker · 🟠 <n> major · 🟡 <n> minor · 🔵 <n> nit · gate <✅ pass | ❌ fail: check> · <n> settled from round <n-1> · `<short sha>`
 
@@ -59,7 +59,50 @@ Post it with `gh api repos/{owner}/{repo}/pulls/<n>/reviews --input <file>`, the
 - A settlement is never written in a body: it goes on the finding's own comment and is only counted in the status line.
 - A review, once posted, is never edited.
 - A retried round is titled `Review round <n> (retry)`.
-- A closing round adds, under the status line, `ci: <pass | fail: step | not run: reason>` and a table of the acceptance criteria (`Criterion`, `Verdict`, `Evidence`), gives each finding's source tag (`blind`, `audit`, `reopened`) in its comment, and lists what never ran in a `Never ran` block.
+- A closing round uses the body below instead.
+
+### Closing review body
+
+```markdown
+## <✅ | 🔍> Closing review <c> of <max> (round <r>): <ready | not ready>
+
+CI <✅ pass | ❌ fail: step | ⏭️ not run: reason> · 🔴 <n> blocker · 🟠 <n> major · 🟡 <n> minor · 🔵 <n> nit · <n> settled · `<short sha>`
+
+### Acceptance criteria
+
+| | Criterion | Evidence |
+| --- | --- | --- |
+| <mark> | <criterion, in the issue's or PR body's words> | <one line, with a `file:line` link where one fits> |
+
+### 🟠 Major
+
+- **R<r>.1 · <area> · <blind | audit | reopened>** <problem in one line>. [`<file name>:<line>`](<permalink>)
+
+<details><summary>Never ran (<n>)</summary>
+
+- **<check>**: <reason>
+
+</details>
+
+<details><summary>Follow-up (<n>)</summary>
+
+- [`<file name>:<line>`](<permalink>): <problem older than the diff>
+
+</details>
+
+<details><summary>Audit</summary>
+
+- <what the closing reviewer checked in the earlier rounds and fix commits, and the result>
+
+</details>
+```
+
+- `<c> of <max>` counts closing rounds: `<c>` is this closing round, `<max>` the closing rounds allowed, two per run.
+- Every round, specialist or closing, takes the next number after the last round of any kind, so no two rounds share a number and no finding id `R<r>.<k>` is reused.
+- The status line drops a zero count, as a round's does. `settled` counts the findings settled since the last review.
+- The criteria marks are ✅ met, ❌ not met, ❔ unverified and 🤝 by decision. A 🤝 row's evidence is the user's reason. A ❌ or ❔ criterion also has its finding under its severity heading.
+- Findings follow the round review rules, with the source tag after the area.
+- Each closing block is built from the report lines of its name, one row or bullet per line: the criteria table from `criterion:`, `Never ran` from `never ran:`, `Follow-up` from `follow-up:` and `Audit` from `audit:`.
 
 ### Finding comment
 
@@ -88,7 +131,7 @@ Every finding gets its own comment, in the first place that takes it:
 <sub>Found by <sub-reviewers></sub>
 ```
 
-Problem and fix are the reviewer's, unchanged.
+Problem and fix are the reviewer's, unchanged. A closing finding's first line adds its source tag after the area: `**R<r>.<k> · <severity> · <area> · <blind | audit | reopened>**`, and its footer reads `<sub>Found by closing reviewer</sub>`.
 
 ### Settling a finding
 
@@ -176,19 +219,45 @@ Posted with `gh pr comment <n> --body-file <file>`. The first line, the `Head` l
 
 - Head: `<full sha of the PR head>`
 - Base: `<branch the PR targets, read from the PR>`
-- Rounds: <n> specialist, <n> fix, UI walk <ran | not needed | skipped | not run | open>, closing <ready | not ready | not reached>
-- Findings: <n> (<n> blocker, <n> major, <n> minor, <n> nit), <n> fixed, <n> dismissed, <n> dropped by verification
-- Open: <ids of findings not settled, each with the reason>
-- Follow-up: <problems older than the diff>
-- Never ran: <checks nobody ran, with the reason>
+
+<✅ Ready for a human review | ⛔ Stopped: <reason in a few words>>
+
+| Rounds | Findings | Settled |
+| --- | --- | --- |
+| <n> specialist · <n> fix · closing <closing result> (<c> of <max>) · UI walk <walk result> | 🔴 <n> · 🟠 <n> · 🟡 <n> · 🔵 <n> | <n> fixed · <n> dismissed · <n> dropped |
+
+### ⛔ Open
+
+- **R<n>.<k> · <severity>** <why it is not settled, and what it needs from the user>
+
+### 👉 Left for you
+
+- <the merge, a decision, a check to run by hand>
+
+<details><summary>Follow-up (<n>)</summary>
+
+- <problem older than the diff, or a late nit>
+
+</details>
+
+<details><summary>Never ran (<n>)</summary>
+
+- **<check>**: <reason>
+
+</details>
 
 <details><summary>Commits (<n>)</summary>
 
-- `<sha>` <subject>
+- `<short sha>` <subject>
 
 </details>
 
 <sub><n> agents dispatched</sub>
 ```
 
-A finding counts once, in the round that first raised it. Agents are the reviewers' `agents:` lines plus every dispatch of your own. Leave out `Open`, `Follow-up` or `Never ran` when it has nothing.
+- The first line, the `Head` line and the `Base` line keep their exact shape, with no emoji, since the hook compares them as text.
+- A finding counts once, in the round that first raised it. Agents are the reviewers' `agents:` lines plus every dispatch of your own.
+- A bullet that needs two sentences is two findings or one finding with too much in it.
+- Leave out `Open`, `Left for you`, `Follow-up` or `Never ran` when it has nothing. A `ready` run always has `Left for you`, since the merge is the user's.
+- The closing result is `ready`, `not ready` or `not reached`; the walk result is `ran`, `not needed`, `skipped`, `not run` or `open`. `<c> of <max>` is as in the closing title, and reads `0 of <max>` when the closing result is `not reached`.
+- A zero count in the table stays, so the row always reads the same way.
