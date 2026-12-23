@@ -1,6 +1,6 @@
 ---
 name: short-copy
-description: Writes and fixes short public copy so it sounds like a person said it. Covers on-screen video text, hooks, titles, social captions, video descriptions, pinned comments and calls to action. Use before drafting any of these, and when revising a line someone rejected as robotic, not human, generic or like an ad. Not for articles, documentation or interface labels.
+description: Write social captions, hooks, titles, on-screen video text, descriptions, pinned comments and calls to action. Use for a new caption or a wording edit such as “this sounds off”. For a first wording edit, return one replacement line in the original language.
 license: MIT
 ---
 
@@ -8,7 +8,9 @@ license: MIT
 
 Short lines have no room to hide. A correct line still fails if nobody would say it out loud. The repo's own voice guide wins over this skill. For Portuguese, load `pt-pt` too. In a video, `short-video` sets when the copy is approved.
 
-For a first wording edit, reply in the caption's language with the single replacement line. Keep the same point. Stop there unless the author asks for an explanation or alternatives.
+For a first wording edit, the replacement line is the whole reply. Keep the same point. Give an explanation or alternatives only on request.
+
+For a new standalone caption, a supplied fact and audience are enough. Without a voice sample, give two versions unless the author requests one. In the first, state what the reader can do and name the feature. In the second, put the same fact into a situation the reader recognises. Each version must make sense if published by itself.
 
 ## 1. Read before you draft
 
@@ -16,7 +18,7 @@ For a first wording edit, reply in the caption's language with the single replac
 2. **The reader's words.** Find how people ask this question in forums, comments and searches. Keep exact phrases with their source. If a source cannot be opened, say so and never invent a quote.
 3. **The facts.** List the prices, limits and dates the copy will state, with source and date.
 
-For a new standalone caption, a supplied fact and audience are enough to draft. Without a voice sample, offer two versions of that fact, direct first and conversational second, unless the person requested a single line. For an edit, follow “When a line is rejected” below. Ask for missing information when it would change what you can truthfully say. For a larger set, ask for the author's material when you cannot reach it.
+Ask for missing information when it would change what you can truthfully say. For a larger set, ask for the author's material when you cannot reach it.
 
 ## 2. Draft
 
@@ -33,7 +35,7 @@ Short does not mean clipped. If a sentence needs its article or its verb to soun
 
 1. Say it to a friend who asked you in a shop. Would you use these words?
 2. Could a competitor print it unchanged? Then it is empty.
-3. Is it true, and do the other lines agree with it?
+3. Check that the lines agree with each other and that each stands on its own. A headline, caption or video line that promises a benefit must carry the condition that makes it true. If space is tight, cut another word or choose a different supported fact.
 4. Do several lines share one mould? Change some.
 5. Does it fit? Count characters against a supplied limit, or measure the rendered width in the target template. Ask about space when it constrains the deliverable.
 
@@ -44,7 +46,7 @@ Short does not mean clipped. If a sentence needs its article or its verb to soun
 
 ## When a line is rejected
 
-Change the angle when the person rejects the idea or has already rejected a rewrite of the same point.
+Change the angle when the person rejects the idea or has already rejected a rewrite of the same point. Pick another fact before drafting. Turning the old observation into an instruction still leaves the reader thinking about the same thing.
 
 A new verb on the same fact is the same idea. "Traz leitor SD", "Tem leitor SD" and "Lê cartões SD" were rejected one after the other. The line that passed used another fact about the product: "Para fotos? O modelo base é suficiente".
 

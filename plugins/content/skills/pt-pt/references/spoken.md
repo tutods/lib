@@ -9,7 +9,7 @@ Read this before writing a script that a person or a synthetic voice will say: n
 - Generate one sentence first and have a person listen before generating the rest.
 - Transcribing the audio back to text catches a misread number, a skipped word or a Brazilian form such as *dezesseis*. It does not judge the accent, and a tool that returns only a transcript has not heard the audio.
 - A model that takes audio as input can help, with two conditions. Send the clip together with a reference clip of each variety and ask which one it matches, and never tell it which variety to expect. Asked about one clip alone, or told "this should be European Portuguese", such a model has agreed and described sounds that were not there. Its answer is a filter before the person listens, not a replacement.
-- You cannot hear the result. Say so, and hand the listener the checks under "Listening check". Never report audio as correct.
+- When delivering a script without a recording, say in the production note that the audio is unverified. Ask the producer to listen to the rendered voice before publication and name the detail that needs checking.
 
 ## Write for the ear
 
