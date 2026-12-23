@@ -26,7 +26,7 @@ The highlighted steps are yours. The run also stops and asks when the plan leave
 
 ## What your repo provides
 
-`build-issue` reads a `## Planning` section in the repo's `AGENTS.md` or `CLAUDE.md`: branch naming, the board and its statuses, the triage label, the review status and the merge command.
+`build-issue` reads a `## Planning` section in the repo's `AGENTS.md` or `CLAUDE.md`: branch naming, the board and its statuses, the triage label, the review status and the merge command. With no `Board` line, the issue and its PR still move on the GitHub project the issue or repo is on.
 
 ## Checking a change
 
