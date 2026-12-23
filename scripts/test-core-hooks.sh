@@ -194,6 +194,39 @@ guard reviewer 'curl -s https://example.com/health' allow
 guard core:sub-reviewer $'cat > /tmp/tmp.a1/review-output.txt <<\'EOF\'\n{"findings": [{"severity": "high", "title": "Route reads the session token from the query string", "fix": "Read it from the cookie and run bash checks"}]}\nEOF' allow
 guard core:sub-reviewer $'cat > /tmp/tmp.a1/review-output.txt <<\'EOF\'\n{"findings": [{"title": "Run bash when a > b"}]}\nEOF' deny
 guard core:sub-reviewer $'cat > /tmp/tmp.a1/review-output.txt <<\'EOF\'\n{"findings": [{"title": "Stale file (rm it)"}]}\nEOF' deny
+guard reviewer 'pnpm lint:fix' deny
+guard reviewer 'biome check --write .' deny
+guard reviewer 'prettier --write .' deny
+guard reviewer 'pnpm test -u' deny
+guard reviewer 'dd if=a of=b' deny
+guard reviewer 'sort -o out in' deny
+guard reviewer 'curl -o f https://example.com' deny
+guard reviewer 'wget https://example.com' deny
+guard reviewer 'tar xf a.tar' deny
+guard reviewer 'unzip a.zip' deny
+guard reviewer 'git archive -o a.zip HEAD' deny
+guard reviewer 'git diff --output=f' deny
+guard reviewer 'git branch new' deny
+guard reviewer 'git remote add x https://example.com' deny
+guard reviewer 'gh workflow run x' deny
+guard reviewer 'gh release create v1' deny
+guard reviewer 'gh run rerun 1' deny
+guard reviewer 'gh label create x' deny
+guard reviewer 'gh secret set X' deny
+guard reviewer 'curl -o /tmp/../repo/f https://x.io' deny
+guard reviewer 'curl -O https://x.io/f' deny
+guard reviewer 'pnpm lint' allow
+guard reviewer 'biome check .' allow
+guard reviewer 'git branch --show-current' allow
+guard reviewer 'git branch -a' allow
+guard reviewer 'git branch 2>/dev/null' allow
+guard reviewer 'curl -o /tmp/f https://example.com' allow
+guard reviewer "curl -s -o /dev/null -w '%{http_code}' https://x.io" allow
+guard reviewer 'wget -qO- https://x.io' allow
+guard reviewer 'tar tf a.tar' allow
+guard reviewer 'unzip -l a.zip' allow
+guard reviewer 'gh run view 1' allow
+guard core:sub-reviewer $'cat > /tmp/a/review-output.txt <<\'EOF\'\n{"title": "writes files (sort -o x)", "fix": "; wget it | tar xf a (prettier --write .)"}\nEOF' allow
 guard general-purpose 'git commit -m x' allow
 guard '' 'git push' allow
 

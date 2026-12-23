@@ -33,6 +33,15 @@ if printf '%s' "$gitcmd" | grep -Eq "${segment_start}git[[:space:]]+(stash([[:sp
   deny "This agent is read-only: no git command that changes the working tree, the index, a branch or a remote."
 fi
 
+# `git branch` with a name creates or moves it; a flag, a redirect or nothing after it lists.
+if printf '%s' "$gitcmd" | grep -Eq "${segment_start}git[[:space:]]+(branch(([[:space:]]+(-q|--quiet|-v|-vv|-t|--track(=[a-z]+)?|--no-track|--create-reflog))*[[:space:]]+[^-[:space:];&|<>()#\`0-9]|[^;&|]*[[:space:]](-u|--set-upstream-to|--unset-upstream|--edit-description))|remote([[:space:]]+(-v|--verbose))*[[:space:]]+(add|remove|rm|rename|set-url|set-head|set-branches|prune)([[:space:];&|)]|$))"; then
+  deny "This agent is read-only: no git branch or remote change. List with \`git branch -a\` or \`git remote -v\`, and report the ref the fix needs."
+fi
+
+if printf '%s' "$cmd" | grep -Eq "${segment_start}gh[[:space:]]+(workflow[[:space:]]+(run|enable|disable)|run[[:space:]]+(rerun|cancel|delete)|release[[:space:]]+(create|edit|delete|delete-asset|upload)|label[[:space:]]+(create|edit|delete|clone)|secret[[:space:]]+(set|delete|remove))([[:space:];&|)]|$)"; then
+  deny "This agent is read-only: no gh command that changes workflows, runs, releases, labels or secrets. Read with \`gh ... list\` or \`view\`, and report what needs changing."
+fi
+
 while IFS= read -r call; do
   [ -n "$call" ] || continue
   printf '%s' "$call" | grep -Eq "git[[:space:]]+config([[:space:]]+--(global|local|system|worktree))*[[:space:]]+(--get[a-z-]*|--list|-l|get|list)([[:space:]]|$)" ||
@@ -125,7 +134,7 @@ code=$(printf '%s\n' "$cmd" | awk '
   }') || code=$cmd
 reread=0
 printf '%s' "$code" | grep -Eq '(^|[;&|({`]|\$\()[[:space:]]*((((sudo|env|xargs|command|exec|nohup|time)[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)(-[^[:space:]]*[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*)*)([^[:space:]]*/)?(bash|sh|zsh|eval)([[:space:]]|$)' && reread=1
-words=$(printf '%s' "$code" | sed -E -e ':a' -e '/\\$/N; s/\\\n//; ta' | tr '\n' ';' | awk -v reread="$reread" '{
+cased=$(printf '%s' "$code" | sed -E -e ':a' -e '/\\$/N; s/\\\n//; ta' | tr '\n' ';' | awk -v reread="$reread" '{
   out = ""
   for (i = 1; i <= length($0); i++) {
     c = substr($0, i, 1)
@@ -140,7 +149,8 @@ words=$(printf '%s' "$code" | sed -E -e ':a' -e '/\\$/N; s/\\\n//; ta' | tr '\n'
     if (c != "\\") out = out c
   }
   print out
-}' | sed -E 's/\$\{?IFS\}?/ /g' | tr '[:upper:]' '[:lower:]') || words=$cmd
+}' | sed -E 's/\$\{?IFS\}?/ /g') || cased=$cmd
+words=$(printf '%s' "$cased" | tr '[:upper:]' '[:lower:]') || words=$cmd
 wrap='[[:space:]({]*(((/[^[:space:]]*/)?(env|command|exec|sudo|nohup|time|nice|xargs|npx|bunx|pnpm|yarn|npm|dlx|run|timeout|bash|sh|zsh|eval)|[0-9]+[smhd]?|[a-z_]+=[^[:space:]]*|-[^[:space:]]*)[[:space:]]+)*'
 lead="(^|[;&|({\`]|\\\$\\()${wrap}"
 word='([^[:space:];&|]*/)?(node|nodejs|bun|deno|tsx|ts-node|python[0-9.]*|perl|ruby)'
@@ -153,6 +163,89 @@ if printf '%s' "$words" | grep -Eq "${lead}${word}${flags}[[:space:]]+(-[a-z]*[e
   printf '%s' "$words" | grep -Eq "${lead}${word}${flags}[[:space:]]*<<" ||
   printf '%s' "$words" | grep -Eq "\|[[:space:];]*${wrap}${word}([[:space:]]+-)?[[:space:]]*($|[;&|)}])"; then
   deny "This agent is read-only: no inline or piped script for node, tsx, ts-node, python, perl, ruby, php, bun or deno. Run a script file, or read with cat, jq or rg."
+fi
+
+# Formatters and fixers rewrite repo files, so no path makes them safe.
+bin='([^[:space:];&|]*/)?'
+args='[[:space:]]+([^;&|]*[[:space:]])?'
+end='([[:space:];&|)}=]|$)'
+if printf '%s' "$words" | grep -Eq "${lead}${bin}biome${args}--(write|fix|apply|apply-unsafe)${end}" ||
+  printf '%s' "$words" | grep -Eq "${lead}${bin}prettier${args}(--write|-w)${end}" ||
+  printf '%s' "$words" | grep -Eq "${lead}${bin}eslint${args}--fix${end}" ||
+  printf '%s' "$words" | grep -Eq "${lead}[^[:space:];&|/]*:(fix|write)${end}" ||
+  printf '%s' "$words" | grep -Eq "${lead}(pnpm|npm|yarn|bun)([[:space:]]+-[^[:space:];&|]*)*[[:space:]]+(run[[:space:]]+)?test(:[^[:space:];&|]*)?${args}(-u|--update|--updatesnapshot)${end}" ||
+  printf '%s' "$words" | grep -Eq "${lead}${bin}(vitest|jest)${args}(-u|--update|--updatesnapshot)${end}"; then
+  deny "This agent is read-only: no formatter, fixer or snapshot update. Run the check form (\`biome check .\`, \`pnpm lint\`, \`pnpm test\`) and report what it flags."
+fi
+
+# Commands that write through a flag or by default. Same temporary-directory rule as a redirect; `-` and /dev/null write no file.
+if ! write=$(printf '%s\n' "$cased" | sed -E 's/[0-9]*>>?[[:space:]]*[^[:space:];&|]*//g' | tr ';&|(`' '\n\n\n\n\n' | awk '
+  BEGIN { tmp = "^(/tmp/|/private/tmp/|/var/folders/|\\$TMPDIR|\\$\\{TMPDIR\\})" }
+  function safe(t) { gsub(/["\x27\\)]/, "", t); return t == "-" || t == "/dev/null" || (t ~ tmp && t !~ /(^|\/)\.\.(\/|$)/) }
+  function check(t) { if (!safe(t)) bad = 1 }
+  function val(j, re,   v) { v = $j; sub(re, "", v); return v != "" ? v : $(j + 1) }
+  {
+    i = 1
+    while (i <= NF && ($i ~ /^(env|command|exec|sudo|nohup|time|nice|xargs|timeout|then|do|else|!|[{])$/ || $i ~ /^([0-9]+[smhd]?|[A-Za-z_][A-Za-z0-9_]*=.*)$/ || (i > 1 && $i ~ /^-/))) i++
+    tool = $i
+    sub(/.*\//, "", tool)
+    bad = 0
+    if (tool == "dd") {
+      for (j = i + 1; j <= NF; j++) if ($j ~ /^of=/) check(substr($j, 4))
+    } else if (tool == "sort") {
+      for (j = i + 1; j <= NF; j++) {
+        if ($j ~ /^--output(=|$)/) check(val(j, "^--output=?"))
+        else if ($j ~ /^-[bdfgiMhnRrVcCmsuz]*o/) check(val(j, "^-[bdfgiMhnRrVcCmsuz]*o"))
+      }
+    } else if (tool == "curl") {
+      remote = 0; dir = ""
+      for (j = i + 1; j <= NF; j++) {
+        if ($j ~ /^--output-dir(=|$)/) dir = val(j, "^--output-dir=?")
+        else if ($j ~ /^--output(=|$)/) check(val(j, "^--output=?"))
+        else if ($j ~ /^--remote-name(-all)?$/) remote = 1
+        else if ($j ~ /^-[sSLfkvqIiNgGJ#46]*o/) check(val(j, "^-[sSLfkvqIiNgGJ#46]*o"))
+        else if ($j ~ /^-[sSLfkvqIiNgGJ#46]*O/) remote = 1
+      }
+      if (remote) check(dir)
+    } else if (tool == "wget") {
+      dest = 0
+      for (j = i + 1; j <= NF; j++) {
+        if ($j ~ /^(--spider|--version|--help)$/) dest = 1
+        else if ($j ~ /^--(output-document|directory-prefix)(=|$)/) { dest = 1; check(val(j, "^--[a-z-]+=?")) }
+        else if ($j ~ /^-[a-zA-Z]*[OP]/) { dest = 1; check(val(j, "^-[a-zA-Z]*[OP]")) }
+        else if ($j ~ /^--(output|append)-(file|output)(=|$)/) check(val(j, "^--[a-z-]+=?"))
+        else if ($j ~ /^-[a-zA-Z]*[oa]/) check(val(j, "^-[a-zA-Z]*[oa]"))
+      }
+      if (!dest) bad = 1
+    } else if (tool == "tar") {
+      x = 0; out = 0; dir = ""
+      for (j = i + 1; j <= NF; j++) {
+        if ($j ~ /^(--extract|--get)$/ || $j ~ /^-[a-zA-Z]*x[a-zA-Z]*$/ || (j == i + 1 && $j ~ /^[a-zA-Z]*x[a-zA-Z]*$/)) x = 1
+        if ($j == "--to-stdout" || $j ~ /^-[a-zA-Z]*O[a-zA-Z]*$/ || (j == i + 1 && $j ~ /^[a-zA-Z]*O[a-zA-Z]*$/)) out = 1
+        if ($j ~ /^--directory(=|$)/) dir = val(j, "^--directory=?")
+        else if ($j ~ /^-[a-zA-Z]*C/) dir = val(j, "^-[a-zA-Z]*C")
+      }
+      if (x && !out) check(dir)
+    } else if (tool == "unzip") {
+      lists = 0; dir = ""
+      for (j = i + 1; j <= NF; j++) {
+        if ($j ~ /^-d/) dir = val(j, "^-d")
+        else if ($j ~ /^-[a-zA-Z]*[lvtpczZh]/) lists = 1
+      }
+      if (!lists) check(dir)
+    } else if (tool == "git") {
+      k = i + 1
+      while (k <= NF && $k ~ /^-/) { if ($k ~ /^(-[Cc]|--git-dir|--work-tree)$/) k++; k++ }
+      sc = $k
+      if (sc ~ /^(archive|diff|log|show)$/)
+        for (j = k + 1; j <= NF; j++) {
+          if ($j ~ /^--output(=|$)/) check(val(j, "^--output=?"))
+          else if (sc == "archive" && $j ~ /^-o/) check(val(j, "^-o"))
+        }
+    }
+    if (bad) { print tool; exit 1 }
+  }'); then
+  deny "This agent is read-only: ${write:-this command} would write a file outside a temporary directory. Send the output to stdout, or name a path under /tmp with no \`..\`."
 fi
 
 if printf '%s' "$cmd" | grep -Eq "${segment_start}(curl|wget|http|https|xh)[[:space:]]([^;&|]*[[:space:]])?(-X[[:space:]]*(POST|PUT|PATCH|DELETE)|--request[[:space:]=]+(POST|PUT|PATCH|DELETE)|-d[[:space:]=]*[^[:space:]]|--data[a-z-]*|-F[[:space:]]*[^[:space:]]|--form[a-z-]*|-T[[:space:]]|--upload-file|--post-data|--post-file|--method[[:space:]=]+(POST|PUT|PATCH|DELETE))"; then
