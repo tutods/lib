@@ -15,6 +15,11 @@
       "path": "./plugins/no-complex-ternary.grit",
       "resolutionKind": "config",
       "includes": ["**", "!**/components/ui/**"]
+    },
+    {
+      "path": "./plugins/no-unexplained-cast.grit",
+      "resolutionKind": "config",
+      "includes": ["**", "!**/components/ui/**", "!**/*.gen.ts", "!**/payload-types.ts"]
     }
   ]
 }

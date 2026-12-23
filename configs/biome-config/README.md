@@ -252,6 +252,9 @@ All rules report warnings and skip `components/ui` folders (vendored shadcn code
 | `no-chained-nullish`    | `a ?? b ?? c`                                              |
 | `no-conditional-spread` | `...(condition ? a : b)` and `...(condition && a)`         |
 | `no-complex-ternary`    | A ternary branch that calls a function or builds an object |
+| `no-unexplained-cast`   | An `as` cast other than `as const`                         |
+
+A plugin cannot read comments, so `no-unexplained-cast` reports every cast. Keep one by saying why it is safe: `// biome-ignore lint/plugin/no-unexplained-cast: <reason>`. Biome rejects that comment when the reason is missing. The rule skips `*.gen.ts` and `payload-types.ts`.
 
 Biome cannot turn off a single inherited plugin from your config. Silence one line with `// biome-ignore lint/plugin: <reason>`, or drop the variant from `extends`. This holds for every plugin variant above.
 
