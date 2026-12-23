@@ -25,6 +25,7 @@ Each section carries an impact tag (CRITICAL, HIGH, MEDIUM or LOW) and sections 
 - Server data is never copied into `useState`, context or a store.
 - An optional element never renders through `{condition && <X />}` or `condition ? <X /> : null`. Use `Show` when `@tutods/components` is a dependency of the package, otherwise a named component with an early return.
 - Never nest ternaries. A non-trivial branch becomes a named component with early returns.
+- A conditional class inside `cn()` uses the object form, `cn('base', { 'ring-2': isSelected }, className)`. Never `condition && 'class'` and never a ternary there, and the `className` prop goes last.
 - Import `lucide-react` icons by their `Icon`-suffixed names.
 - Every table column has header text. An actions column's is visually hidden (`sr-only`), never empty.
 

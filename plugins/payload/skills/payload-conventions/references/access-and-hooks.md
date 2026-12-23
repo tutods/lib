@@ -22,7 +22,7 @@
 
 ## Hooks
 
-- One responsibility per hook.
+- One responsibility per hook. A hook is deterministic: the same document and request give the same result, with no clock or random value read where the data could carry it.
 - Derive values in `beforeValidate` or `beforeChange`, so no second write is needed.
 - Avoid network calls inside the transaction unless the save depends on the answer.
 - A failed write returns a clear editor-facing error with no internal detail.

@@ -58,6 +58,8 @@ The type is a release decision, because it picks the version that ships:
 | `fix`, `docs`, `refactor`, `style`, `ci`, `chore`, `revert` | Patch                                         |
 | `test`, `build`                                             | None                                          |
 
+A releasable scoped plugin commit always bumps patch, breaking included. To ship a plugin minor or major, dispatch `release-pr.yaml` with `specifier` and `projects`, as "Pick the version with a specifier" in `docs/RELEASE.md` describes.
+
 Use the package or plugin as the scope: `components`, `biome-config`, `typescript-config`, `renovate-config`, `core`, `react` and so on.
 
 ```
@@ -140,7 +142,7 @@ Two rules keep the plugins usable everywhere. A `SKILL.md` uses only the portabl
 
 ## Releases
 
-You never bump a version or write a changelog by hand. Merging to `main` opens a release pull request, and merging that one publishes. [docs/RELEASE.md](docs/RELEASE.md) has the whole flow, and [docs/ADDING_PACKAGES.md](docs/ADDING_PACKAGES.md) covers a brand-new package.
+You never edit a version or a changelog in a commit: a release run writes both, and a specifier dispatch picks the version when commits can't. Merging to `main` opens a release pull request, and merging that one publishes. [docs/RELEASE.md](docs/RELEASE.md) has the whole flow, and [docs/ADDING_PACKAGES.md](docs/ADDING_PACKAGES.md) covers a brand-new package.
 
 ## Help
 

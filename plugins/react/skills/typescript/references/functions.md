@@ -10,10 +10,10 @@
 
 - Early returns over nesting.
 - A ternary picks between two plain values. A branch that builds an object or calls a function is an `if` with an early return. Never put one inside `cn()`, which takes the object form (see the styling reference).
-- One `??` per expression, with a plain fallback (literal, variable or property read).
+- One `??` per expression, with a plain fallback. A plain fallback is a literal (an empty `[]`, `{}` or `""` included), a variable or a property read. A fallback with a call, `new`, `await`, a spread or a non-empty object or array literal is not plain, and a second fallback is not allowed: both go in an `if` with an early return. A chain of `||` follows the same rule.
 - Prefer `const`. A `let` assigned inside an `if` becomes a small function that returns the value.
 - No conditional spread for optional keys: build the object, then add the key in an `if`.
-- Blank line between sibling blocks, and before a `return` that follows other statements.
+- Blank line between sibling blocks, and before a `return` that follows other statements. A run of related one-line statements has no blank lines inside it, and one between it and the next group.
 
 ## Iteration
 
