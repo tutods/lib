@@ -2,7 +2,7 @@
 
 ## Default sub-reviewers
 
-`correctness` and `standards` run on every diff and need no third-party plugin. `simplicity` is the fallback for a checkout without `ponytail:ponytail-review`. `security` runs only when the diff reaches its triggers.
+`correctness`, `standards` and the `ponytail:ponytail-review` row run on every diff in round 1 and in the first round after a base merge, and Later rounds narrows the set after that: `core` installs the `ponytail` plugin that row loads. `security` and `security-audit` run only when the diff reaches the security triggers.
 
 ### Later rounds
 
@@ -22,6 +22,10 @@ Where the diff touches an entry point, auth, access control, secrets, environmen
 - input is validated where it crosses a trust boundary;
 - no secret is printed, logged, committed or sent to a client, and a missing secret fails closed.
 
+Read the history of each changed hunk with `git log -L <start>,<end>:<file> origin/<base>` before judging it, taking the range from the hunk's old side (`@@ -a,b`: start `a`, end `a+b-1`, or `a` when `b` is 0; a missing `b` is 1). A file the diff adds has no history and is skipped. A change that undoes an earlier fix, or breaks what a past commit message or a comment says the code must keep, is a finding that quotes that commit.
+
+For each changed condition, branch or return value that a test covers, name the test that would fail if the change were reversed. When no test would, that is a `minor` finding in area `Tests`, or a `major` one when the code guards data, money or access. Only for code the repo already tests: a package with no tests gets no such finding.
+
 ### standards
 
 Read the repo's `AGENTS.md`, `CLAUDE.md`, the nested ones above each changed file and the rule docs they link. Load the `core:code-style` skill; the repo's own rules win over it. Cite the rule a finding breaks, after reading it.
@@ -36,12 +40,6 @@ Then check the docs against the diff:
 
 A doc finding cites the line that is wrong and quotes the repo fact that contradicts it. It is a `blocker` when the false line sits in a file agents act on (`AGENTS.md`, `CLAUDE.md`, a rule doc, a skill or an agent file), a `major` in any other doc and a `minor` for comment style.
 
-### simplicity
-
-Runs only when `ponytail:ponytail-review` is not among the installed skills: its row in the table below does this job, and one diff never gets both.
-
-Find what the diff could delete: code reimplementing the standard library, the platform or a helper already in the repo; a dependency a few lines replace; an abstraction with one implementation; configuration nobody sets; dead or speculative code. One finding per cut, naming the replacement. Never cut validation at a trust boundary, error handling that prevents data loss, security or accessibility.
-
 ### unused code
 
 Not a sub-reviewer: the reviewer runs it beside the gate. When the root `package.json` has a `knip` script, run it. Each unused file, export or dependency the diff added is a `minor` finding in area `Cleanup`, and one that was there before the diff is a `follow-up`. No `knip` script: list `skipped: knip: no script`.
@@ -49,6 +47,19 @@ Not a sub-reviewer: the reviewer runs it beside the gate. When the root `package
 ### security
 
 Runs when the diff touches an entry point, auth or access control, a public form, a server-side fetch of a supplied URL, response headers, a third-party script, a model call, secrets or environment handling, a new or bumped dependency (`package.json` or a lockfile), a CI or workflow file, a git hook or build script, a database migration or a raw query. Load the `core:web-security` and `core:security` skills and check the changed files against them. It repeats nothing `correctness` already checks: it applies the skills' rules, where `correctness` hunts bugs. A skill that is not installed is returned as `skipped`, never worked around.
+
+Every security finding, from this sub-reviewer, `security-audit` or a row, names the boundary it crosses: who the attacker is, the input they control, the control that is missing and what they gain. A finding that cannot name all four is dropped. A missing best practice with no attack behind it, or a gap another layer already closes, is a `nit` at most. Severity never goes above the impact the finding shows: `blocker` needs a control that is fully defeated, a weakened one is `major`.
+
+### security-audit
+
+Runs beside `security`, on the same triggers. It loads Cloudflare's [security audit](https://github.com/cloudflare/security-audit-skill) skill, `security-audit:security-audit` from the plugin `core` installs, or `security-audit` where it was installed on its own. It runs that skill's diff review mode in its own session, as the skill's `DIFF-REVIEW.md` describes for an agent. `<skill>` below is the base directory the Skill tool prints when it loads `security-audit`, and `<out>` is the absolute path `mktemp -d` prints. Write both out literally in every command: the read-only hook lets a redirect through only when its target starts with a temporary directory, so `"$OUT/..."` is blocked.
+
+1. Run `mktemp -d` once on its own. Then build the packet: `node <skill>/diff-review/build-packet.cjs --base origin/<base> --head HEAD --out <out>/review-packet.md --meta <out>/review-meta.json`. Exit 10 means nothing to review: report `clean: security-audit: nothing to review`. Exit 2 means the packet was not built: go to the not-covered case below. Otherwise read `<out>/review-meta.json`: when `coverage.complete` is `false`, the diff passed the default budget of 160000 bytes, so run the same command once more with `--max-diff-bytes 400000` added. The packet is partial only when `coverage.complete` is still `false` after that, and then step 3 reports it as the not-covered case.
+2. Read `<out>/review-packet.md` and answer it yourself as the reviewer, with read-only tools and no sub-agent, in the JSON format the packet's `## Output` section gives. Write that JSON with `cat > <out>/review-output.txt <<'EOF'`, the JSON, then `EOF`. The read-only hook scans the JSON as part of the command, so keep it free of `>`, of `sed -i`, `sed --in-place` and `perl -i`, and of any shell command word (`rm`, `tee`, `git`, `gh`, `curl`, `bash`, `sh`, `eval` and the like) right after a newline, `;`, `|`, `&`, `(` or backtick: reword instead, such as `greater than` for `>`.
+3. Run `node <skill>/diff-review/gate.cjs --input <out>/review-output.txt --meta <out>/review-meta.json --repo . --show-low low --json <out>/review-result.json`. Exit 0, 1 and 4 write `review-result.json`. The skill's own second check is left out: the reviewer's independent check of every `blocker` and `major` does that job.
+4. Map each finding of `review-result.json` to one report line in area `Security`, starting from this severity: `critical`, or `high` with confidence `medium` or more, is a `blocker`; any other `high` and `medium` are `major`; `low` is `minor`. The impact ceiling above can lower it. The skill's attacker, path and missing control go in the problem, its fix in the fix.
+
+The review did not cover the change when `build-packet.cjs` or the gate exits 2, or when the gate exits 4. It also did not when the gate exits 1 and `summary.coverage` in `review-result.json` names lines the packet left out, or when `dropped` in `review-result.json` is above 0, since the gate keeps only its first 30 findings. On exit 4, that exit 1 and a `dropped` count, report the findings of step 4 first. Then, in every one of these cases, report `skipped: security-audit: <exit reason>`, which makes the round `incomplete`, never as no findings. Neither skill loadable, as in a harness without plugins: `skipped: security-audit: not installed (npx skills add cloudflare/security-audit-skill)`, which does not.
 
 ## Diff scope
 
@@ -62,7 +73,8 @@ One table serves every repo. Each row that matches a changed file is one more su
 | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | any                                                                                              | `ponytail:ponytail-review`                                                                                                                        |
 | a `.ts` or `.tsx` file                                                                           | `react:typescript`                                                                                                                                |
-| a component, hook, store or data fetching file in a package on `react`                           | `react:react-components`, `react:react-ui-quality`, `react:react-data-and-errors`, `vercel-react-best-practices`                                  |
+| a component, hook, store or data fetching file in a package on `react`                           | `react:react-components`, `react:react-ui-quality`, `react:react-data-and-errors`, `vercel-react-best-practices`, `vercel-composition-patterns`   |
+| a test file in a package on `vitest`                                                             | `vitest`                                                                                                                                          |
 | a route, loader, server function or router file in a package on `@tanstack/react-start`          | `react:tanstack-start`, `tanstack-start:tanstack-start`, `tanstack-router:tanstack-router`                                                        |
 | a page, layout or component a site visitor sees, never an admin screen                           | `core:web-seo`, `web-quality-skills:accessibility`, `web-quality-skills:seo`, `web-quality-skills:performance`, `frontend-a11y`                   |
 | text a user reads, in a repo whose instructions or docs set European Portuguese                  | `content:pt-pt`                                                                                                                                   |
@@ -74,7 +86,7 @@ One table serves every repo. Each row that matches a changed file is one more su
 | a database schema or migration                                                                   | `database-migrations`                                                                                                                             |
 | sign-in, session or account code in a repo with a package on `better-auth`                       | `better-auth-security-best-practices`                                                                                                             |
 | a file under a folder that holds a `wrangler` config                                             | `cloudflare:workers-best-practices`, `cloudflare:wrangler`                                                                                        |
-| a CI workflow                                                                                    | `gha-security-review`, and `tooling:nx-release-oidc` when it releases packages with Nx                                                            |
+| a CI workflow                                                                                    | `gha-security-review`, `agentic-actions-auditor` when a step runs an AI agent, and `tooling:nx-release-oidc` when it releases packages with Nx    |
 | `turbo.json`, `pnpm-workspace.yaml` or a `package.json`, in a repo with a `turbo.json`           | `turborepo`                                                                                                                                       |
 | a skill, agent, hook, rule file, `AGENTS.md` or `CLAUDE.md`                                      | `mattpocock-skills:writing-for-agents`                                                                                                            |
 
@@ -105,4 +117,4 @@ Every finding carries one area, the first that fits: `Security`, `Accessibility`
 
 ## Conflicting findings
 
-When two findings ask for opposite changes, keep the one higher in this order and drop the other with the reason: repo rules, security, correctness, simplicity.
+When two findings ask for opposite changes, keep the one higher in this order and drop the other with the reason: repo rules, security, correctness, `ponytail`. Never cut validation at a trust boundary, error handling that prevents data loss, security or accessibility to make code smaller.

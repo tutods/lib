@@ -3,6 +3,7 @@
     "typescript-lsp@claude-plugins-official": true,
     "claude-code-setup@claude-plugins-official": true,
     "core@tutods": true,
+    "security-audit@tutods": true,
     "tooling@tutods": true,
     "workflow@tutods": true,
     "mattpocock-skills@mattpocock": true
@@ -19,6 +20,13 @@
       "source": {
         "source": "github",
         "repo": "mattpocock/skills"
+      }
+    },
+    "ponytail": {
+      "source": {
+        "source": "github",
+        "repo": "DietrichGebert/ponytail",
+        "ref": "4b36f09c2754e7663f93afe1ee8b79b684e59356"
       }
     }
   }

@@ -417,19 +417,23 @@ const diagrams = {
   },
 
   'plugin-map': {
-    h: 296,
+    h: 344,
     title: 'How the plugins relate',
-    desc: 'workflow depends on core and on the external mattpocock-skills marketplace. The review loop in core runs the react UI walk and picks extra sub-reviews from the other installed plugins.',
+    desc: 'workflow depends on core and on the external mattpocock-skills marketplace. core depends on the external ponytail marketplace and on security-audit, the Cloudflare skill this marketplace lists at a pinned commit. The review loop in core runs the react UI walk and picks extra sub-reviews from the other installed plugins.',
     nodes: {
       workflow: { x: 24, y: 136, w: 216, h: 64, name: 'workflow', sub: 'build-issue, issue rules' },
       matt: { x: 372, y: 24, w: 216, h: 64, name: 'mattpocock-skills', sub: 'external marketplace', kind: 'ghost' },
       core: { x: 372, y: 136, w: 216, h: 64, name: 'core', sub: 'conventions, review loop, guards', kind: 'focal' },
+      audit: { x: 264, y: 256, w: 200, h: 64, name: 'security-audit', sub: 'Cloudflare, pinned commit' },
+      pony: { x: 496, y: 256, w: 200, h: 64, name: 'ponytail', sub: 'external marketplace', kind: 'ghost' },
       react: { x: 720, y: 72, w: 216, h: 64, name: 'react', sub: 'ui-walk' },
       stack: { x: 720, y: 200, w: 216, h: 72, name: 'Stack plugins', sub: 'payload, nestjs, tooling, content…' },
     },
     edges: [
       { from: 'workflow', to: 'core', label: 'DEPENDS ON' },
       { from: 'workflow', to: 'matt', fs: 't', ts: 'l', label: 'DEPENDS ON' },
+      { from: 'core', to: 'audit', fs: 'b', ts: 't', fo: -64, tO: 52, label: 'DEPENDS ON' },
+      { from: 'core', to: 'pony', fs: 'b', ts: 't', fo: 64, tO: -52, label: 'DEPENDS ON' },
       { from: 'core', to: 'react', dashed: true, fo: -12, mid: 652, label: 'UI WALK', lx: 688, ly: 90 },
       { from: 'core', to: 'stack', dashed: true, fo: 12, mid: 652, label: 'SUB-REVIEWS', lx: 676, ly: 250 },
     ],

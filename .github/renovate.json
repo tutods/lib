@@ -14,6 +14,27 @@
       "matchPackageNames": ["@biomejs/biome"],
       "groupName": "Biome",
       "commitMessagePrefix": "fix(deps):"
+    },
+    {
+      "description": "Consumers read the marketplace from main, so a security-audit bump reaches every consumer on merge with no release. It leaves the weekly group and never automerges, so each bump is its own reviewed PR",
+      "matchManagers": ["custom.jsonata"],
+      "matchDepNames": ["security-audit"],
+      "groupName": "security-audit",
+      "automerge": false,
+      "minimumReleaseAgeBehaviour": "timestamp-optional",
+      "commitMessagePrefix": "build(deps):"
+    }
+  ],
+  "customManagers": [
+    {
+      "description": "A marketplace entry that wraps a third-party repo is pinned to a commit. Its scripts run in every consumer's review, so each bump is a PR to read",
+      "customType": "jsonata",
+      "fileFormat": "json",
+      "managerFilePatterns": ["/^\\.claude-plugin/marketplace\\.json$/"],
+      "matchStrings": [
+        "plugins[source.source = 'git-subdir' and $exists(source.sha)].{ 'depName': name, 'packageName': source.url, 'currentValue': source.ref, 'currentDigest': source.sha }"
+      ],
+      "datasourceTemplate": "git-refs"
     }
   ],
   "lockFileMaintenance": {

@@ -60,6 +60,16 @@
       ],
       "datasourceTemplate": "{{datasource}}",
       "depNameTemplate": "{{depName}}"
+    },
+    {
+      "description": "A Claude Code marketplace pinned to a commit in .claude/settings.json: its plugins' hooks run in every session, so each bump is a PR to read",
+      "customType": "jsonata",
+      "fileFormat": "json",
+      "managerFilePatterns": ["/(^|/)\\.claude/settings\\.json$/"],
+      "matchStrings": [
+        "$each(extraKnownMarketplaces, function($v, $k) { $v.source.source = 'github' and $exists($v.source.ref) and $match($v.source.ref, /^[0-9a-f]{40}$/) ? { 'depName': $k, 'packageName': 'https://github.com/' & $v.source.repo, 'currentDigest': $v.source.ref } })"
+      ],
+      "datasourceTemplate": "git-refs"
     }
   ],
   "packageRules": [
@@ -265,6 +275,14 @@
       "groupName": null,
       "automerge": false,
       "dependencyDashboardApproval": true
+    },
+    {
+      "description": "A pinned marketplace bump leaves the weekly group and never automerges. This rule is after the group rule so it wins. A git ref has no release date, so the age check is skipped instead of holding the bump on the dashboard.",
+      "matchFileNames": ["**/.claude/settings.json"],
+      "matchDatasources": ["git-refs"],
+      "groupName": null,
+      "automerge": false,
+      "minimumReleaseAgeBehaviour": "timestamp-optional"
     }
   ],
   "ignorePaths": ["**/node_modules/**", "**/dist/**", "**/build/**", "**/.next/**", "**/coverage/**"],

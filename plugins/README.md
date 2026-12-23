@@ -18,18 +18,20 @@ Plugins are never published to npm. Each plugin's private `package.json` only ho
 | [`decisions`](./decisions/README.md) | The `llm-council` skill and workflow: isolated advisors, a blind peer review and a chairman's recommendation |
 | [`wordpress`](./wordpress/README.md) | Operating a live WordPress site through wp-admin (Elementor, Crocoblock, snippets, SEO, cache, content, social) and the `wp-site` agent. Needs the Orca browser CLI |
 
-![workflow depends on core and on mattpocock-skills. The review loop in core runs the react UI walk and picks sub-reviews from the other installed plugins](../docs/diagrams/plugin-map.svg)
+![workflow depends on core and on mattpocock-skills, core depends on ponytail and security-audit. The review loop in core runs the react UI walk and picks sub-reviews from the other installed plugins](../docs/diagrams/plugin-map.svg)
 
 Solid arrows are declared plugin dependencies, installed with the plugin. Dashed arrows are calls at run time, which only happen when the other plugin is installed: the review loop runs `ui-walk` when a diff reaches the UI, and picks extra sub-reviews from the skills that are installed.
 
 ## Install
+
+`core` installs [`ponytail`](https://github.com/DietrichGebert/ponytail) with it, which the review loop runs, so its marketplace comes first: add it through the settings snippet in [Share the plugins with a whole repo](#share-the-plugins-with-a-whole-repo), which pins it to a commit. Then:
 
 ```bash
 /plugin marketplace add TutoDS/lib
 /plugin install core@tutods
 ```
 
-Install `core` everywhere and add the plugins that match the repo. The hooks of `core` and `payload` read their input with `jq`. Without it every call passes unchecked, so install it first (`brew install jq`).
+`core` also installs `security-audit`, Cloudflare's [security audit](https://github.com/cloudflare/security-audit-skill) skill, which this marketplace lists pinned to a commit. Install `core` everywhere and add the plugins that match the repo. The hooks of `core` and `payload` read their input with `jq`. Without it every call passes unchecked, so install it first (`brew install jq`).
 
 `workflow` builds on [Matt Pocock's skills](https://github.com/mattpocock/skills) and installs `core` with it. Add that marketplace before installing it:
 
@@ -46,13 +48,16 @@ Commit this in the repo's `.claude/settings.json`:
 {
   "extraKnownMarketplaces": {
     "tutods": { "source": { "source": "github", "repo": "TutoDS/lib" } },
+    "ponytail": { "source": { "source": "github", "repo": "DietrichGebert/ponytail", "ref": "4b36f09c2754e7663f93afe1ee8b79b684e59356" } },
     "mattpocock": { "source": { "source": "github", "repo": "mattpocock/skills" } }
   },
   "enabledPlugins": { "core@tutods": true }
 }
 ```
 
-The setting enables a plugin and does not download it, so each clone still runs `claude plugin install core@tutods --scope project` once. The `mattpocock` entry is only needed with `workflow`.
+The setting enables a plugin and does not download it, so each clone still runs `claude plugin install core@tutods --scope project` once. The `ponytail` entry is needed with `core`, the `mattpocock` entry only with `workflow`.
+
+The `ponytail` entry pins its hooks and skills through `ref`, which takes the full commit sha and needs Claude Code 2.1.324 or later. The sha shown is the one current at writing: `.claude/settings.json` in this repo holds the live pin, which Renovate bumps. The shared Renovate preset raises a pull request for each bump of a pinned marketplace and never automerges it. A `ponytail` marketplace someone added by hand at user scope is not pinned by this snippet.
 
 Three things to know about project scope:
 

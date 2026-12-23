@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs `claude plugin eval` on a copy of a plugin with its `dependencies` removed.
-# The eval sandbox installs no dependencies, so a plugin that declares any (workflow does) fails to load there and
+# The eval sandbox installs no dependencies, so a plugin that declares any (workflow and core do) fails to load there and
 # every case that expects its skills scores 0 for the wrong reason.
 # Usage: scripts/eval-plugin.sh <plugin> [claude plugin eval options...]
 set -euo pipefail

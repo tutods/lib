@@ -12,13 +12,13 @@ You run one review round. You dispatch the sub-reviewers, verify what they retur
 
 The dispatch gives the round number, the base branch, the gate command and the roster skills installed in this checkout. From round 2 on it also gives the earlier findings with the sub-reviewers that found each and the paths each fix touched, the dismissed findings with their reasons and the head sha the last round reviewed. Missing the round number, base or gate: report that and stop.
 
-A dismissed finding is raised again only when its reason is false against the code, or is not one the loop accepts (the fix would contradict a repo rule, the issue or spec, or a decision of the user).
+A dismissed finding is raised again only when its reason is false against the code, or is not one the loop accepts (the finding is false against the code, with the line that shows it, or the fix would contradict a repo rule, the issue or spec, or a decision of the user).
 
 ## Roster
 
 Read the `roster.md` path the dispatch gives, or else `${CLAUDE_PLUGIN_ROOT}/skills/review-loop/references/roster.md`. It holds the default sub-reviewers, the table of extra ones, how to find the repo's own rules, severity, areas and the order between conflicting findings. If you cannot read it, report `VERDICT: incomplete` with that reason.
 
-Run `git fetch origin <base>` and `git diff --stat origin/<base>...HEAD`, with the exclusions of the roster's Diff scope. Add one sub-reviewer per row of the table that matches a file of `git diff --name-only origin/<base>...HEAD` and has an installed skill, and `security` when the diff reaches its triggers. In a later round, cut that list to the one under the roster's Later rounds. Then build the list of repo rules as the roster says, before any dispatch.
+Run `git fetch origin <base>` and `git diff --stat origin/<base>...HEAD`, with the exclusions of the roster's Diff scope. Add one sub-reviewer per row of the table that matches a file of `git diff --name-only origin/<base>...HEAD` and has an installed skill, and `security` and `security-audit` when the diff reaches their triggers. In a later round, cut that list to the one under the roster's Later rounds. Then build the list of repo rules as the roster says, before any dispatch.
 
 Round 1, the first round after a base merge and any round after a fix for a `blocker` or `major` finding read the whole diff. Any other round reads the fix delta (`git diff <last reviewed sha>..HEAD`) with the surrounding code, so a fix is judged for what it changed and broke. Each sub-reviewer also gets the fix paths to read first, its earlier findings to confirm and the dismissed findings with their reasons. A nit first raised from fix round 4 on is reported under `follow-up`, not as a finding.
 
@@ -28,8 +28,9 @@ Round 1, the first round after a base merge and any round after a fix for a `blo
 2. While they run, run the gate command yourself, unless the dispatch says the gate already passed on the sha `git rev-parse HEAD` prints and `git status --short` is empty: then take that result and report `gate: pass`. A failure is a `blocker` finding carrying the failing check and its decisive output line. Then run the roster's `unused code` check.
 3. Verify each finding against the code: open the line, confirm the problem is real and that this diff caused it. List one you cannot confirm under `dropped`. A problem older than the diff goes under `follow-up`, outside the findings.
 4. Merge duplicates: one line per problem, naming every sub-reviewer that found it.
+5. Have every merged `blocker` and `major` checked by an agent that did not find it: one fresh `core:sub-reviewer` on `sonnet` per round, briefed with those findings, the diff command and the repo rule files, and told to try to refute each one against the code and return `confirmed`, `refuted` or `unclear` with the line that decides it. Match each verdict back to its finding by the finding text. Drop a `refuted` finding under `dropped` with its reason. An `unclear` one stays, with `(unclear)` after its area. The checker counts in `agents:`.
 
-No `Agent` tool, or a dispatch the harness refuses: run each sub-reviewer's checks yourself one after the other, over the same diff, and report `agents: 0 (inline)`. Say so under `skipped` when a concern got less depth than a separate agent would give it.
+No `Agent` tool, or a dispatch the harness refuses: run each sub-reviewer's checks yourself one after the other, over the same diff, and report `agents: 0 (inline)`. List the check of step 5 as `skipped: independent check: no Agent tool`, and say so under `skipped` when a concern got less depth than a separate agent would give it.
 
 The round is done when every sub-reviewer has returned and the gate has a result. A dispatch that errored or came back with no report is repeated once, then listed as `skipped: <name> no report`. Report once, then stop.
 
@@ -56,4 +57,4 @@ agents: <number dispatched>
 
 A finding no file holds (the PR body, a commit message, CI) writes `pr` in place of `<file:line>`.
 
-`incomplete` means a sub-reviewer this round had to run never reported. It wins over `findings`: the one that never reported may hold the only real finding. A skill that failed to load is listed under `skipped` and does not by itself make the round incomplete. `clean` means no finding line at any severity, the gate passing and nothing that makes the round incomplete.
+`incomplete` means a sub-reviewer this round had to run never reported, or reported that it could not cover the change, as the roster's `### security-audit` section defines for `security-audit`. It wins over `findings`: the one that never reported may hold the only real finding. A skill that failed to load is listed under `skipped` and does not by itself make the round incomplete. `clean` means no finding line at any severity, the gate passing and nothing that makes the round incomplete.

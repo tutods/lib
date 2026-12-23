@@ -2,6 +2,8 @@
 
 Takes one GitHub issue or written spec to a pull request that is ready for you to merge, and keeps issues written to one standard.
 
+Add the pinned `ponytail` marketplace that `core` needs first, through the [settings snippet](../README.md#share-the-plugins-with-a-whole-repo), then:
+
 ```bash
 /plugin marketplace add mattpocock/skills
 /plugin install workflow@tutods

@@ -1,6 +1,6 @@
-<svg width="960" height="296" viewBox="0 0 960 296" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="plugin-map-title plugin-map-desc">
+<svg width="960" height="344" viewBox="0 0 960 344" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="plugin-map-title plugin-map-desc">
   <title id="plugin-map-title">How the plugins relate</title>
-  <desc id="plugin-map-desc">workflow depends on core and on the external mattpocock-skills marketplace. The review loop in core runs the react UI walk and picks extra sub-reviews from the other installed plugins.</desc>
+  <desc id="plugin-map-desc">workflow depends on core and on the external mattpocock-skills marketplace. core depends on the external ponytail marketplace and on security-audit, the Cloudflare skill this marketplace lists at a pinned commit. The review loop in core runs the react UI walk and picks extra sub-reviews from the other installed plugins.</desc>
   <style>
     .paper { fill: #f5f5f5; }
     .box { fill: #ffffff; stroke: #2d3142; stroke-width: 1; }
@@ -48,6 +48,12 @@
   <path class="line" d="M132 136 L132 64 Q132 56 140 56 L372 56" marker-end="url(#arrow)"/>
   <rect class="paper" x="212" y="48" width="80" height="16"/>
   <text class="label" x="252" y="59.5" text-anchor="middle">DEPENDS ON</text>
+  <path class="line" d="M416 200 L416 256" marker-end="url(#arrow)"/>
+  <rect class="paper" x="376" y="220" width="80" height="16"/>
+  <text class="label" x="416" y="231.5" text-anchor="middle">DEPENDS ON</text>
+  <path class="line" d="M544 200 L544 256" marker-end="url(#arrow)"/>
+  <rect class="paper" x="504" y="220" width="80" height="16"/>
+  <text class="label" x="544" y="231.5" text-anchor="middle">DEPENDS ON</text>
   <path class="line dashed" d="M588 156 L644 156 Q652 156 652 148 L652 112 Q652 104 660 104 L720 104" marker-end="url(#arrow)"/>
   <text class="label" x="688" y="93.5" text-anchor="middle">UI WALK</text>
   <path class="line dashed" d="M588 180 L644 180 Q652 180 652 188 L652 228 Q652 236 660 236 L720 236" marker-end="url(#arrow)"/>
@@ -61,6 +67,12 @@
   <rect class="focal" x="372" y="136" width="216" height="64" rx="6"/>
   <text class="name" x="480" y="164" text-anchor="middle">core</text>
   <text class="sub" x="480" y="184" text-anchor="middle">conventions, review loop, guards</text>
+  <rect class="box" x="264" y="256" width="200" height="64" rx="6"/>
+  <text class="name" x="364" y="284" text-anchor="middle">security-audit</text>
+  <text class="sub" x="364" y="304" text-anchor="middle">Cloudflare, pinned commit</text>
+  <rect class="ghost" x="496" y="256" width="200" height="64" rx="6"/>
+  <text class="name" x="596" y="284" text-anchor="middle">ponytail</text>
+  <text class="sub" x="596" y="304" text-anchor="middle">external marketplace</text>
   <rect class="box" x="720" y="72" width="216" height="64" rx="6"/>
   <text class="name" x="828" y="100" text-anchor="middle">react</text>
   <text class="sub" x="828" y="120" text-anchor="middle">ui-walk</text>

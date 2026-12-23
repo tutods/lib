@@ -130,7 +130,7 @@ Evals run on your machine with your Claude login, never in CI. Run them when you
 claude plugin eval ./plugins/<name> --trust-plugin --no-publish --threshold 0.8 --model sonnet --judge-model haiku
 ```
 
-A plugin that declares `dependencies`, such as `workflow`, does not load in the eval sandbox. Use the wrapper for those:
+A plugin that declares `dependencies`, such as `core` and `workflow`, does not load in the eval sandbox. Use the wrapper for those:
 
 ```bash
 scripts/eval-plugin.sh workflow --threshold 0.8 --model sonnet --judge-model haiku

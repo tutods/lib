@@ -6,7 +6,7 @@ The plugin every repo installs. It carries the conventions that hold in any code
 /plugin install core@tutods
 ```
 
-Needs `jq` for the hooks, and `git` plus the GitHub CLI for the review loop. Install and update details are in the [plugins README](../README.md#install).
+`core` installs [`ponytail`](https://github.com/DietrichGebert/ponytail) and Cloudflare's [`security-audit`](https://github.com/cloudflare/security-audit-skill) with it, so add the pinned `ponytail` marketplace first through the [settings snippet](../README.md#share-the-plugins-with-a-whole-repo). A repo that updates `core` without that marketplace loses `core`, its hooks included, until the marketplace is added. Needs `jq` for the hooks, `git` plus the GitHub CLI for the review loop, and Node 18 or later for the security audit's scripts.
 
 ## What is inside
 
@@ -30,11 +30,11 @@ Needs `jq` for the hooks, and `git` plus the GitHub CLI for the review loop. Ins
 
 | Agent | Job |
 | --- | --- |
-| `reviewer` | Runs one review round of the branch against its base. Dispatches a fresh sub-reviewer per responsibility, verifies the findings and returns one report |
-| `sub-reviewer` | Reviews one responsibility of the diff for the reviewer. No edit tools, and the read-only guard covers its Bash calls |
+| `reviewer` | Runs one review round of the branch against its base. Dispatches a fresh sub-reviewer per responsibility, verifies the findings, has every `blocker` and `major` checked by an agent that did not find it and returns one report |
+| `sub-reviewer` | Reviews one responsibility of the diff for the reviewer, `security-audit` included, or checks another reviewer's findings. No edit tools, and the read-only guard covers its Bash calls |
 | `closing-reviewer` | The final review before the pull request leaves draft. Reads the issue and the diff blind, audits the earlier rounds, gives a verdict per acceptance criterion and runs the full CI command |
 
-Both never edit files. `review-loop` dispatches a fresh one per round. The [plugins README](../README.md#the-flow) draws the whole loop.
+None of the three edits files. `review-loop` dispatches a fresh one per round. The [plugins README](../README.md#the-flow) draws the whole loop.
 
 ## Hooks
 
@@ -56,8 +56,10 @@ A hook that fails to read its input allows the call, so a missing `jq` means no 
 
 ## Checking a change
 
+The eval sandbox installs no dependencies, so this plugin does not load there on its own. Use the wrapper, which strips `dependencies` from a temporary copy:
+
 ```bash
 claude plugin validate ./plugins/core --strict
 bash scripts/test-core-hooks.sh
-claude plugin eval ./plugins/core --trust-plugin --no-publish --threshold 0.8 --model sonnet --judge-model haiku
+scripts/eval-plugin.sh core --threshold 0.8 --model sonnet --judge-model haiku
 ```
