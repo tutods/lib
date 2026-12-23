@@ -99,7 +99,7 @@ You start it with the `workflow:build-issue` skill and an issue number or a spec
 
 The highlighted boxes are yours to decide, and the dashed box is where a run ends without a merge. A run also stops there when the spec is closed, blocked or already taken. An open design decision in the plan stops and asks you before the build starts.
 
-After the review loop ends `ready`, the run sets the board status and writes the result on the issue. The final checks are a green CI, a mergeable pull request and proof for every acceptance criterion. The merge uses the repo's own command, and the cleanup deletes the branch, worktrees, servers and temp files the run created.
+After the review loop ends `ready`, the run writes the result on the issue, and the board moves to the done status once the PR is merged. The final checks are a green CI, a mergeable pull request and proof for every acceptance criterion. The merge uses the repo's own command, and the cleanup deletes the branch, worktrees, servers and temp files the run created.
 
 The review loop is one box above. This is what runs inside it:
 
