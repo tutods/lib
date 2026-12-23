@@ -39,7 +39,7 @@ Decide before writing, then hold it for the whole site or brand.
 - Personal infinitive is idiomatic: "Obrigado por terem participado", "antes de sair**mos**".
 - A gerund in an adverbial clause is correct pt-PT and is never a finding: "Mantendo o botão premido, o telemóvel reinicia."
 - Place an adjective by its meaning: "um único servidor" (only one) is not "um servidor único" (exclusive). When in doubt, after the noun.
-- For signed reviews, follow `article` for attribution. Use Portuguese verb forms such as *testei* for the author's work and *testámos* for joint work.
+- Use the first person singular for one author's work (*testei*) and the first person plural for joint work (*testámos*).
 
 ## Spelling (AO1990 as applied in Portugal)
 
@@ -97,7 +97,7 @@ Label an email address **Email**, and write *email* in sentences. *Correio eletr
 
 ## Punctuation and headings
 
-- Use bold for interface labels in formatted prose, as in “Escolhe **Ajustar**”. In plain text, keep the label unadorned. Use double quotation marks for direct speech. Avoid guillemets.
+- Use bold for interface labels in formatted prose, as in “Escolhe **Ajustar**”. In plain text, keep the label unadorned. Use double quotation marks for quotations, and single quotation marks for a quote inside a quote. Avoid guillemets.
 - No em dash or en dash in running text: use a comma, colon or full stop. Hyphens stay where the language needs them (*verifica-se*, *pequeno-almoço*).
 - No comma before *e* in a list; no space before ? ! : ;
 - In body copy, every bullet ends with *;* and the last with a full stop, even when the bullets are full sentences. The second to last bullet ends with *;* alone, with no *e* or *ou* after it. Numbered steps that are sentences each end with a full stop. A list where every item is one to three words with no verb takes no punctuation at all: one longer item puts the whole list back on *;* and a full stop. An item that ends in a command or an address takes no punctuation, so nobody copies it by mistake. Menus, buttons and table cells take none.
