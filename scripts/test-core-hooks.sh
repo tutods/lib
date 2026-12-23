@@ -91,6 +91,23 @@ guard reviewer "perl -ne 'print'" deny
 guard reviewer "ruby -e 'x'" deny
 guard reviewer "bun -e 'x'" deny
 guard reviewer "deno eval 'x'" deny
+guard reviewer "echo \"\$(node -e 'x y')\"" deny
+guard reviewer "bash -c \"node -e 'x'\"" deny
+guard reviewer 'node -r fs -e x' deny
+guard reviewer 'python3 -W ignore -c x' deny
+guard reviewer 'perl -E x' deny
+guard reviewer 'deno run -A -' deny
+guard reviewer 'node /dev/stdin <<<x' deny
+guard reviewer 'node <(echo x)' deny
+guard reviewer 'cat f | sudo node' deny
+guard reviewer 'echo x | /usr/bin/env node' deny
+guard reviewer 'echo x | { node; }' deny
+guard reviewer $'echo x |\nnode' deny
+guard reviewer 'n\ode -e x' deny
+guard reviewer 'NODE -e x' deny
+guard reviewer 'node${IFS}-e${IFS}x' deny
+guard reviewer 'rg -n node -c src' allow
+guard reviewer 'git log --grep=node -p' allow
 guard reviewer "rg -n 'node -e' src" allow
 guard reviewer 'node scripts/foo.mjs -p 1; git log --grep=rename' allow
 guard reviewer 'python3 -m json.tool /tmp/x.json' allow

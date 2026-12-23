@@ -86,31 +86,16 @@ if ! printf '%s\n' "$cmd" | sed -E 's/[0-9]*>>?[[:space:]]*[^[:space:];&|]*//g' 
   deny "This agent is read-only: no command that creates, moves, edits or deletes a file outside a temporary directory, and a path with \`..\` is never inside one."
 fi
 
-# An inline or piped script can write without a redirect, and no word list catches every write API, so none runs. A script file still does.
-# Quoted text with a space is an argument (`rg 'node -e'`), so it is dropped; a quoted single word (`"node"`) keeps its letters.
-words=$(printf '%s\n' "$cmd" | awk '{
-  out = ""
-  for (i = 1; i <= length($0); i++) {
-    c = substr($0, i, 1)
-    if (c == "\"" || c == "\x27") {
-      j = index(substr($0, i + 1), c)
-      if (j == 0) { out = out substr($0, i + 1); break }
-      s = substr($0, i + 1, j - 1)
-      if (s !~ /[[:space:]]/) out = out " " s
-      i += j
-      continue
-    }
-    out = out c
-  }
-  print out
-}') || words=$cmd
+# A tripwire for mistakes, not a sandbox: an inline, stdin or piped interpreter script is denied in command position, after quotes, escapes, $IFS, line joins and case are normalized.
+words=$(printf '%s' "$cmd" | sed -E -e ':a' -e '/\\$/N; s/\\\n//; ta' | tr '\n' ';' | sed -E 's/\$\{?IFS\}?/ /g; s/["\\'\'']//g' | tr '[:upper:]' '[:lower:]') || words=$cmd
+wrap='[[:space:]({]*(((/[^[:space:]]*/)?(env|command|exec|sudo|nohup|time|nice|xargs|npx|bunx|pnpm|yarn|npm|dlx|run|timeout|bash|sh|zsh|eval)|[0-9]+[smhd]?|[a-z_]+=[^[:space:]]*|-[^[:space:]]*)[[:space:]]+)*'
+lead="(^|[;&|({\`]|\\\$\\()${wrap}"
 word='([^[:space:];&|]*/)?(node|nodejs|bun|deno|python[0-9.]*|perl|ruby)'
-interp="(^|[^[:alnum:]_.-])${word}"
-flags='([[:space:]]+-[^[:space:]]*)*'
-if printf '%s' "$words" | grep -Eq "${interp}${flags}[[:space:]]+(-[a-zA-Z]*[ecp]|--eval|--print|eval)([^[:alnum:]-]|$)" ||
-  printf '%s' "$words" | grep -Eq "${interp}${flags}[[:space:]]+-([[:space:]]|$)" ||
-  printf '%s' "$words" | grep -Eq "${interp}${flags}[[:space:]]*<<" ||
-  printf '%s' "$words" | grep -Eq "\|[[:space:]]*((env|command|exec|[A-Z_]+=[^[:space:]]*)[[:space:]]+)*${word}${flags}[[:space:]]*($|[;&|)])"; then
+flags='([[:space:]]+-[^[:space:]]*([[:space:]]+[^-[:space:];&|<][^[:space:];&|]*)?)*'
+if printf '%s' "$words" | grep -Eq "${lead}${word}${flags}[[:space:]]+(-[a-z]*[ecp]|--eval|--print|eval([^[:alnum:]-]|$))" ||
+  printf '%s' "$words" | grep -Eq "${lead}${word}${flags}([[:space:]]+run${flags})?[[:space:]]+(-([[:space:]]|$)|/dev/stdin|/dev/fd/|<\()" ||
+  printf '%s' "$words" | grep -Eq "${lead}${word}${flags}[[:space:]]*<<" ||
+  printf '%s' "$words" | grep -Eq "\|[[:space:];]*${wrap}${word}${flags}[[:space:]]*($|[;&|)}])"; then
   deny "This agent is read-only: no inline or piped script for node, python, perl, ruby, bun or deno. Run a script file, or read with cat, jq or rg."
 fi
 
