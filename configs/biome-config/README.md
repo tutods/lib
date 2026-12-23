@@ -258,6 +258,25 @@ A plugin cannot read comments, so `no-unexplained-cast` reports every cast. Keep
 
 Biome cannot turn off a single inherited plugin from your config. Silence one line with `// biome-ignore lint/plugin: <reason>`, or drop the variant from `extends`. This holds for every plugin variant above.
 
+### Checks a linter cannot express
+
+The package ships two commands for the repo's gate and CI. Both exit 1 and list what they found.
+
+| Command                        | Fails on                                                                                                   | Options                                                                                                                                                                |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tutods-check-feature-imports` | An import from one feature folder into another                                                             | `--features <dir>` (default `src/features`), `--alias <prefix>` (default `@/features`, repeatable)                                                                     |
+| `tutods-check-file-size`       | A component past 150 lines or a module past 250, and a baseline line that is gone or back within the limit | `--root <glob>` (default `src`, repeatable), `--baseline <file>` (default `scripts/file-size-baseline.txt`), `--component-limit`, `--module-limit`, `--exempt <regex>` |
+
+```json
+{
+  "scripts": {
+    "check:structure": "tutods-check-feature-imports && tutods-check-file-size"
+  }
+}
+```
+
+The baseline file lists one path per line for files already over the limit. It only shrinks: the check fails when a listed file is back within its limit, so the line gets removed.
+
 ## 🏗️ Monorepo Support
 
 All file inclusion/exclusion patterns use `**` globs that work at any directory depth. This means they work correctly in monorepo layouts like:

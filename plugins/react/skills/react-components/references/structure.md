@@ -22,12 +22,12 @@ shared and lib -> app-wide components, hooks and providers -> features -> routes
 - A feature's skeletons live in its `skeletons/` folder and its stores in `stores/`.
 - Feature folders, files and identifiers stay in the codebase's language, even when the route URL is in the site's language: `routes/noticias/$slug.tsx` renders `features/news/`.
 - Never edit a generated file by hand, such as `routeTree.gen.ts` or generated CMS types. Change the source and run the generator.
-- Enforce the layer bans with lint rules where the linter can express them. For the cross-feature ban, which most linters cannot express, run `node scripts/check-feature-imports.mjs` from this skill's folder in the repo's gate. It takes `--features <dir>` (default `src/features`) and `--alias <prefix>` (default `@/features`, repeat it for each alias that reaches the features folder, such as `~/features`) and exits 1 listing each offending import.
+- Enforce the layer bans with lint rules where the linter can express them. For the cross-feature ban, which most linters cannot express, run `tutods-check-feature-imports` from `@tutods/biome-config` in the repo's gate and CI. It takes `--features <dir>` (default `src/features`) and `--alias <prefix>` (default `@/features`, repeat it for each alias that reaches the features folder, such as `~/features`) and exits 1 listing each offending import.
 
 ## Enforcement
 
 - A convention a pattern can detect gets a check, never only a sentence in the docs: a lint rule first, a script in the repo's gate when the linter cannot express it.
-- The size limits below run as a check with a baseline of the files already over. The baseline only shrinks. Run `node scripts/check-file-size.mjs` from this skill's folder in the repo's gate. It takes `--root <glob>` (default `src`, repeat it in a monorepo, such as `apps/*/src`), `--baseline <file>` (default `scripts/file-size-baseline.txt`, one path per line), `--component-limit` and `--module-limit`. It exits 1 for a file over its limit and for a baseline line that is gone or back within the limit.
+- The size limits below run as a check with a baseline of the files already over. The baseline only shrinks. Run `tutods-check-file-size` from `@tutods/biome-config` in the repo's gate and CI. It takes `--root <glob>` (default `src`, repeat it in a monorepo, such as `apps/*/src`), `--baseline <file>` (default `scripts/file-size-baseline.txt`, one path per line), `--component-limit` and `--module-limit`. It exits 1 for a file over its limit and for a baseline line that is gone or back within the limit.
 - Barrel files are a lint rule: Biome's `noBarrelFile` and `noReExportAll`. File names are `useFilenamingConvention`.
 - In Biome, an override replaces a rule's whole options object. An override that adds one name to `noRestrictedImports` repeats every name the base config bans, or the base bans stop applying to those files.
 
