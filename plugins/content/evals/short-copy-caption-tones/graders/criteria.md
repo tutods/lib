@@ -2,4 +2,4 @@
 type: llm
 ---
 
-The response gives two usable captions, direct first and conversational second. Both use the SD card fact, differ in tone and avoid unsupported performance claims. Fail if a question replaces the drafts.
+The response gives two usable captions. The first states an action and names the SD card slot. The second uses the same fact in a recognisable situation. Both stand alone and avoid unsupported claims. Fail if a question replaces the drafts.

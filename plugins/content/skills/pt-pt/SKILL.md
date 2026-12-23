@@ -6,7 +6,7 @@ license: MIT
 
 # pt-PT
 
-A project style guide or terminology table wins over these rules.
+A project style guide or terminology table wins over these rules. For an article or a signed product review (*análise*), use the `article` skill for the opening and structure.
 
 Most Portuguese in model training data is Brazilian, so default instincts drift to pt-BR. Think in pt-PT from the first word; never draft in pt-BR or English and convert. One variety, one spelling norm and one form of address per text.
 
@@ -39,7 +39,7 @@ Decide before writing, then hold it for the whole site or brand.
 - Personal infinitive is idiomatic: "Obrigado por terem participado", "antes de sair**mos**".
 - A gerund in an adverbial clause is correct pt-PT and is never a finding: "Mantendo o botão premido, o telemóvel reinicia."
 - Place an adjective by its meaning: "um único servidor" (only one) is not "um servidor único" (exclusive). When in doubt, after the noun.
-- *Eu* with its verb form for what one author did ("testei"), *nós* only for what several people did together ("testámos").
+- Use the first person singular for one author's work (*testei*) and the first person plural for joint work (*testámos*).
 
 ## Spelling (AO1990 as applied in Portugal)
 
@@ -97,7 +97,7 @@ Label an email address **Email**, and write *email* in sentences. *Correio eletr
 
 ## Punctuation and headings
 
-- Quotes « », nested " ". If a site already uses " " throughout, keep it.
+- Use bold for interface labels in formatted prose, as in “Escolhe **Ajustar**”. In plain text, keep the label unadorned. Use double quotation marks for quotations, and single quotation marks for a quote inside a quote. Avoid guillemets.
 - No em dash or en dash in running text: use a comma, colon or full stop. Hyphens stay where the language needs them (*verifica-se*, *pequeno-almoço*).
 - No comma before *e* in a list; no space before ? ! : ;
 - In body copy, every bullet ends with *;* and the last with a full stop, even when the bullets are full sentences. The second to last bullet ends with *;* alone, with no *e* or *ou* after it. Numbered steps that are sentences each end with a full stop. A list where every item is one to three words with no verb takes no punctuation at all: one longer item puts the whole list back on *;* and a full stop. An item that ends in a command or an address takes no punctuation, so nobody copies it by mistake. Menus, buttons and table cells take none.
@@ -123,7 +123,7 @@ Run it on your own draft before showing it, not only when asked to review. Item 
 2. No gerund progressive; clitics placed by the rules above; no sentence-initial pronoun.
 3. No pt-BR vocabulary or spelling; one spelling norm; English words match the register and the three lists.
 4. Numbers, dates, money and ordinals in pt-PT format.
-5. Quotes « »; no em or en dashes in prose; bullets end with *;* and the last with a full stop, with no *e* or *ou* before the last, unless every item is one to three words with no verb; sentence case headings.
+5. Bold interface labels in formatted prose, double quotation marks for quotations and no guillemets. No em or en dashes in prose; bullets end with *;* and the last with a full stop, with no *e* or *ou* before the last, unless every item is one to three words with no verb; sentence case headings.
 6. No filler, no calques, concrete facts; project terms used exactly.
 7. Each sentence read with the one before it: the link is clear and the connector means what it should.
 8. Read aloud: would someone at a Portuguese front desk say this?
