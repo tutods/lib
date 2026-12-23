@@ -66,6 +66,14 @@ guard reviewer 'rm src/a.ts' deny
 guard reviewer "sed -i 's/a/b/' src/a.ts" deny
 guard reviewer 'echo x > src/a.ts' deny
 guard reviewer 'cat a >> notes.md' deny
+guard reviewer $'true # it\'s\necho x > README.md # \'' deny
+guard reviewer "rg 'a > b' src # don't" allow
+guard reviewer 'echo x > /tmp/../repo/README.md' deny
+guard reviewer 'cp /tmp/a /tmp/../repo/README.md' deny
+guard reviewer "node -e \"require('fs').writeFileSync('README.md','x')\"" deny
+guard reviewer "python3 -c \"open('README.md','w').write('x')\"" deny
+guard reviewer "node -e \"console.log(require('./package.json').version)\"" allow
+guard reviewer 'node /tmp/sa/build-packet.cjs --out /tmp/p' allow
 guard reviewer 'ls > /dev/null 2>&1' allow
 guard ui-walker 'mkdir -p /tmp/walk && cp shot.png /tmp/walk/a.png' allow
 guard ui-walker 'echo x > /tmp/walk/log.txt' allow

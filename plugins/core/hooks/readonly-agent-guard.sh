@@ -75,13 +75,18 @@ if ! printf '%s\n' "$cmd" | sed -E 's/[0-9]*>>?[[:space:]]*[^[:space:];&|]*//g' 
     for (j = i + 1; j <= NF; j++) {
       if ($j ~ /^-/) continue
       if (skip) { skip = 0; continue }
-      last_ok = $j ~ tmp
+      last_ok = $j ~ tmp && $j !~ /(^|\/)\.\.(\/|$)/
       if (!last_ok && !last_only) bad = 1
     }
     if (!last_ok) bad = 1
   }
   END { exit bad }'; then
   deny "This agent is read-only: no command that creates, moves, edits or deletes a file outside a temporary directory."
+fi
+
+if printf '%s' "$cmd" | grep -Eq "${segment_start}(node|nodejs|bun|deno|python[0-9.]*|perl|ruby)[[:space:]]+([^;&|]*[[:space:]])?(-e|--eval|-p|--print|-c)[[:space:]]" &&
+  printf '%s' "$cmd" | grep -Eq "(writeFile|appendFile|createWriteStream|unlink|rmSync|rmdir|rename|mkdir|copyFile|truncate|open\([^)]*[\"'][wax+]|\.write_text|\.write_bytes|os\.remove|shutil\.|File\.write|Bun\.write)"; then
+  deny "This agent is read-only: no inline script that writes, moves or deletes a file."
 fi
 
 if printf '%s' "$cmd" | grep -Eq "${segment_start}(curl|wget|http|https|xh)[[:space:]]([^;&|]*[[:space:]])?(-X[[:space:]]*(POST|PUT|PATCH|DELETE)|--request[[:space:]=]+(POST|PUT|PATCH|DELETE)|-d[[:space:]=]*[^[:space:]]|--data[a-z-]*|-F[[:space:]]*[^[:space:]]|--form[a-z-]*|-T[[:space:]]|--upload-file|--post-data|--post-file|--method[[:space:]=]+(POST|PUT|PATCH|DELETE))"; then
@@ -97,6 +102,7 @@ if ! printf '%s' "$cmd" | grep -Eq '(^|[^[:alnum:]_])(bash|sh|zsh|eval)[[:space:
     for (i = 1; i <= length($0); i++) {
       c = substr($0, i, 1)
       if (c == "\\" && q != "\x27") { out = out c substr($0, ++i, 1); continue }
+      if (q == "" && c == "#" && (i == 1 || substr($0, i - 1, 1) ~ /[[:space:];&|]/)) break
       if (q == "") { if (c == "\"" || c == "\x27") q = c }
       else if (c == q) q = ""
       else if (c == ">") continue
@@ -107,6 +113,7 @@ if ! printf '%s' "$cmd" | grep -Eq '(^|[^[:alnum:]_])(bash|sh|zsh|eval)[[:space:
 fi
 while IFS= read -r target; do
   case "$target" in
+    */../* | */..) deny "This agent is read-only: a redirect writes $target. Write only under a temporary directory." ;;
     '' | '&'* | /dev/null | /tmp/* | /private/tmp/* | /var/folders/* | '$TMPDIR'* | '${TMPDIR}'*) ;;
     *) deny "This agent is read-only: a redirect writes $target. Write only under a temporary directory." ;;
   esac
