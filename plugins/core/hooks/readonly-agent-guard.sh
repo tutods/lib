@@ -22,7 +22,11 @@ deny() {
 segment_start='(^|[;&|(`]|\$\()[[:space:]]*((env|command|sudo|nohup|time)[[:space:]]+)*'
 
 # Global options dropped so the patterns below see `git <subcommand>`, the same way destructive-guard.sh does it.
-gitcmd=$(printf '%s' "$cmd" | sed -E 's/(^|[^[:alnum:]_-])git([[:space:]]+(-[Cc][[:space:]]+[^[:space:]]+|--no-pager|--(git-dir|work-tree)(=|[[:space:]]+)[^[:space:]]+))+/\1git/g') || gitcmd=$cmd
+gitopts='s/(^|[^[:alnum:]_-])git([[:space:]]+(-[Cc][[:space:]]+[^[:space:]]+|--no-pager|--(git-dir|work-tree)(=|[[:space:]]+)[^[:space:]]+))+/\1git/g'
+gitcmd=$(printf '%s' "$cmd" | sed -E "$gitopts") || gitcmd=$cmd
+ghopts='s/(^|[^[:alnum:]_-])gh([[:space:]]+[a-z][a-z-]*)?([[:space:]]+(-R|--repo)(=|[[:space:]]+)[^[:space:]]+)+/\1gh\2/g'
+ghcmd=$(printf '%s' "$cmd" | sed -E "$ghopts") || ghcmd=$cmd
+redirects='s/[0-9]*>>?[[:space:]]*[^[:space:];&|]*//g'
 
 if printf '%s' "$gitcmd" | grep -Eq "${segment_start}git[[:space:]]+(add|am|apply|branch[[:space:]]+(-[dDmMcCf]|--(delete|move|copy|force))|checkout|cherry-pick|clean|commit|merge|mv|pull|push|rebase|reset|restore|revert|rm|switch|tag[[:space:]]+[^-]|update-ref)([[:space:]]|$)"; then
   deny "This agent is read-only: no git command that changes the working tree, the index, a branch or a remote."
@@ -33,13 +37,12 @@ if printf '%s' "$gitcmd" | grep -Eq "${segment_start}git[[:space:]]+(stash([[:sp
   deny "This agent is read-only: no git command that changes the working tree, the index, a branch or a remote."
 fi
 
-# `git branch` with a name creates or moves it; a flag, a redirect or nothing after it lists.
-if printf '%s' "$gitcmd" | grep -Eq "${segment_start}git[[:space:]]+(branch(([[:space:]]+(-q|--quiet|-v|-vv|-t|--track(=[a-z]+)?|--no-track|--create-reflog))*[[:space:]]+[^-[:space:];&|<>()#\`0-9]|[^;&|]*[[:space:]](-u|--set-upstream-to|--unset-upstream|--edit-description))|remote([[:space:]]+(-v|--verbose))*[[:space:]]+(add|remove|rm|rename|set-url|set-head|set-branches|prune)([[:space:];&|)]|$))"; then
-  deny "This agent is read-only: no git branch or remote change. List with \`git branch -a\` or \`git remote -v\`, and report the ref the fix needs."
+if printf '%s' "$gitcmd" | sed -E "$redirects" | grep -Eq "${segment_start}git[[:space:]]+(branch(([[:space:]]+(-q|--quiet|-v|-vv|-t|--track(=[a-z]+)?|--no-track|--create-reflog))*[[:space:]]+[^-[:space:];&|<>()#\`]|[^;&|]*[[:space:]](-u|--set-upstream-to|--unset-upstream|--edit-description))|remote([[:space:]]+(-v|--verbose))*[[:space:]]+(add|remove|rm|rename|set-url|set-head|set-branches|prune)([[:space:];&|)]|$))"; then
+  deny "This agent is read-only: no git branch or remote change. Pass the commit or ref straight to \`git log\`, \`git diff\` or \`git show\`, list with \`git branch -a\` or \`git remote -v\`, and report any change the fix needs."
 fi
 
-if printf '%s' "$cmd" | grep -Eq "${segment_start}gh[[:space:]]+(workflow[[:space:]]+(run|enable|disable)|run[[:space:]]+(rerun|cancel|delete)|release[[:space:]]+(create|edit|delete|delete-asset|upload)|label[[:space:]]+(create|edit|delete|clone)|secret[[:space:]]+(set|delete|remove))([[:space:];&|)]|$)"; then
-  deny "This agent is read-only: no gh command that changes workflows, runs, releases, labels or secrets. Read with \`gh ... list\` or \`view\`, and report what needs changing."
+if printf '%s' "$ghcmd" | grep -Eq "${segment_start}gh[[:space:]]+(workflow[[:space:]]+(run|enable|disable)|run[[:space:]]+(rerun|cancel|delete)|release[[:space:]]+(create|edit|delete|delete-asset|upload)|label[[:space:]]+(create|edit|delete|clone)|(secret|variable)[[:space:]]+(set|delete|remove)|cache[[:space:]]+delete|repo[[:space:]]+(create|delete|edit|rename|archive|unarchive|fork|sync|set-default))([[:space:];&|)]|$)"; then
+  deny "This agent is read-only: no gh command that changes workflows, runs, releases, labels, secrets, variables, caches or a repo. Read with \`gh <group> list\`, or \`gh <group> view\` for a workflow, run, release or repo, and report what needs changing."
 fi
 
 while IFS= read -r call; do
@@ -50,7 +53,7 @@ done <<EOF
 $(printf '%s' "$gitcmd" | grep -Eo "${segment_start}git[[:space:]]+config([[:space:]][^;&|]*)?")
 EOF
 
-if printf '%s' "$cmd" | grep -Eq "${segment_start}gh[[:space:]]+(pr[[:space:]]+(checkout|comment|create|edit|lock|merge|ready|close|reopen|review|unlock|update-branch)|issue[[:space:]]+(comment|create|edit|close)|api[[:space:]]+[^;&|]*(-X|--method)[[:space:]=]*(POST|PUT|PATCH|DELETE))"; then
+if printf '%s' "$ghcmd" | grep -Eq "${segment_start}gh[[:space:]]+(pr[[:space:]]+(checkout|comment|create|edit|lock|merge|ready|close|reopen|review|unlock|update-branch)|issue[[:space:]]+(comment|create|edit|close)|api[[:space:]]+[^;&|]*(-X|--method)[[:space:]=]*(POST|PUT|PATCH|DELETE))"; then
   deny "This agent is read-only: the conductor posts to the pull request, never a reviewer or walker."
 fi
 
@@ -68,8 +71,8 @@ $(printf '%s' "$cmd" | grep -Eo "${segment_start}gh[[:space:]]+api[[:space:]][^;
 EOF
 
 # A write passes only when the paths it names are under a temporary directory (screenshots, scratch files) and none has `..`. `cp`, `ln` and `install` may read from the repo, so only their last argument counts.
-if ! printf '%s\n' "$cmd" | sed -E 's/[0-9]*>>?[[:space:]]*[^[:space:];&|]*//g' | tr ';&|(`' '\n\n\n\n\n' | awk '
-  BEGIN { tmp = "^[\"\x27]?(/tmp/|/private/tmp/|/var/folders/|\\$TMPDIR|\\$\\{TMPDIR\\})" }
+intmp='function intmp(t) { gsub(/["\x27\\)]/, "", t); return t ~ /^(\/tmp\/|\/private\/tmp\/|\/var\/folders\/|\$TMPDIR|\$\{TMPDIR\})/ && t !~ /(^|\/)\.\.(\/|$)/ }'
+if ! printf '%s\n' "$cmd" | sed -E "$redirects" | tr ';&|(`' '\n\n\n\n\n' | awk "$intmp"'
   {
     i = 1
     while ($i ~ /^(env|command|sudo|nohup|time)$/) i++
@@ -84,9 +87,7 @@ if ! printf '%s\n' "$cmd" | sed -E 's/[0-9]*>>?[[:space:]]*[^[:space:];&|]*//g' 
     for (j = i + 1; j <= NF; j++) {
       if ($j ~ /^-/) continue
       if (skip) { skip = 0; continue }
-      t = $j
-      gsub(/["\x27\\]/, "", t)
-      last_ok = t ~ tmp && t !~ /(^|\/)\.\.(\/|$)/
+      last_ok = intmp($j)
       if (!last_ok && !last_only) bad = 1
     }
     if (!last_ok) bad = 1
@@ -104,9 +105,9 @@ code=$(printf '%s\n' "$cmd" | awk '
     if (feed || (!quoted && $0 ~ /\$\(|`/)) print
     next
   }
-  { print }
   {
     bare = ""
+    cut = length($0) + 1
     for (i = 1; i <= length($0); i++) {
       c = substr($0, i, 1)
       if (c == "\"" || c == "\x27") {
@@ -118,9 +119,10 @@ code=$(printf '%s\n' "$cmd" | awk '
         i += j
         continue
       }
-      if (c == "#" && (i == 1 || substr($0, i - 1, 1) ~ /[[:space:];&|]/)) break
+      if (c == "#" && (i == 1 || substr($0, i - 1, 1) ~ /[[:space:];&|]/)) { cut = i; break }
       bare = bare c
     }
+    print substr($0, 1, cut - 1)
   }
   match(bare, /(^|[^<])<<-?[[:space:]]*["\x27]?[A-Za-z_][A-Za-z0-9_.-]*/) {
     d = substr(bare, RSTART, RLENGTH)
@@ -133,7 +135,7 @@ code=$(printf '%s\n' "$cmd" | awk '
     feed = bare ~ /(^|[;&|({`]|\$\()[[:space:]]*((((sudo|env|xargs|command|exec|nohup|time)[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)(-[^[:space:]]*[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*)*)([^[:space:]]*\/)?(bash|sh|zsh|eval)([[:space:]]|$)/ || substr(bare, RSTART + RLENGTH) ~ /\|/
   }') || code=$cmd
 reread=0
-printf '%s' "$code" | grep -Eq '(^|[;&|({`]|\$\()[[:space:]]*((((sudo|env|xargs|command|exec|nohup|time)[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)(-[^[:space:]]*[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*)*)([^[:space:]]*/)?(bash|sh|zsh|eval)([[:space:]]|$)' && reread=1
+printf '%s' "$code" | grep -Eq '(^|[;&|({`]|\$\()[[:space:]]*((((sudo|env|xargs|command|exec|nohup|time)[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)(-[^[:space:]]*[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*)*)([^[:space:]]*/)?((bash|sh|zsh)(([[:space:]]+[-+][^[:space:]]*)*[[:space:]]*($|[;&|)<]|[0-9]*>)|[[:space:]]([^;&|]*[[:space:]])?-[a-z]*[cs]([[:space:]]|$)|[[:space:]][^;&|]*<)|eval([[:space:]]|$))' && reread=1
 cased=$(printf '%s' "$code" | sed -E -e ':a' -e '/\\$/N; s/\\\n//; ta' | tr '\n' ';' | awk -v reread="$reread" '{
   out = ""
   for (i = 1; i <= length($0); i++) {
@@ -143,6 +145,7 @@ cased=$(printf '%s' "$code" | sed -E -e ':a' -e '/\\$/N; s/\\\n//; ta' | tr '\n'
       if (j == 0) { out = out substr($0, i + 1); break }
       s = substr($0, i + 1, j - 1)
       if (reread || s !~ /[[:space:];&|()<>]/ || (c == "\"" && s ~ /\$\(|`/)) out = out s
+      else out = out "_"
       i += j
       continue
     }
@@ -151,7 +154,8 @@ cased=$(printf '%s' "$code" | sed -E -e ':a' -e '/\\$/N; s/\\\n//; ta' | tr '\n'
   print out
 }' | sed -E 's/\$\{?IFS\}?/ /g') || cased=$cmd
 words=$(printf '%s' "$cased" | tr '[:upper:]' '[:lower:]') || words=$cmd
-wrap='[[:space:]({]*(((/[^[:space:]]*/)?(env|command|exec|sudo|nohup|time|nice|xargs|npx|bunx|pnpm|yarn|npm|dlx|run|timeout|bash|sh|zsh|eval)|[0-9]+[smhd]?|[a-z_]+=[^[:space:]]*|-[^[:space:]]*)[[:space:]]+)*'
+valued='(--filter|--dir|-[fc])[[:space:]]+[^[:space:];&|]+'
+wrap="[[:space:]({]*(((/[^[:space:]]*/)?(env|command|exec|sudo|nohup|time|nice|xargs|npx|bunx|pnpm|yarn|npm|dlx|run|timeout|bash|sh|zsh|eval|if|elif|then|else|do|while|until|!)|[0-9]+[smhd]?|[a-z_]+=[^[:space:]]*|${valued}|-[^[:space:]]*)[[:space:]]+)*"
 lead="(^|[;&|({\`]|\\\$\\()${wrap}"
 word='([^[:space:];&|]*/)?(node|nodejs|bun|deno|tsx|ts-node|python[0-9.]*|perl|ruby)'
 flags='([[:space:]]+-([^m[:space:]][^[:space:]]*|m[^[:space:]]+)([[:space:]]+[^-[:space:];&|<./][^[:space:];&|./]*)?)*'
@@ -168,25 +172,28 @@ fi
 # Formatters and fixers rewrite repo files, so no path makes them safe.
 bin='([^[:space:];&|]*/)?'
 args='[[:space:]]+([^;&|]*[[:space:]])?'
-end='([[:space:];&|)}=]|$)'
+end='([[:space:];&|)}=,]|$)'
+pm="${lead}(pnpm|npm|yarn|bun)([[:space:]]+(${valued}|-[^[:space:];&|]*))*[[:space:]]+(run[[:space:]]+)?"
 if printf '%s' "$words" | grep -Eq "${lead}${bin}biome${args}--(write|fix|apply|apply-unsafe)${end}" ||
   printf '%s' "$words" | grep -Eq "${lead}${bin}prettier${args}(--write|-w)${end}" ||
   printf '%s' "$words" | grep -Eq "${lead}${bin}eslint${args}--fix${end}" ||
   printf '%s' "$words" | grep -Eq "${lead}[^[:space:];&|/]*:(fix|write)${end}" ||
-  printf '%s' "$words" | grep -Eq "${lead}(pnpm|npm|yarn|bun)([[:space:]]+-[^[:space:];&|]*)*[[:space:]]+(run[[:space:]]+)?test(:[^[:space:];&|]*)?${args}(-u|--update|--updatesnapshot)${end}" ||
+  printf '%s' "$words" | grep -Eq "${lead}${bin}nx${args}[^[:space:];&|]*:(fix|write)${end}" ||
+  printf '%s' "$words" | grep -Eq "${pm}lint(:[^[:space:];&|]*)?${args}--(write|fix)${end}" ||
+  printf '%s' "$words" | grep -Eq "${pm}test(:[^[:space:];&|]*)?${args}(-u|--update|--updatesnapshot)${end}" ||
   printf '%s' "$words" | grep -Eq "${lead}${bin}(vitest|jest)${args}(-u|--update|--updatesnapshot)${end}"; then
-  deny "This agent is read-only: no formatter, fixer or snapshot update. Run the check form (\`biome check .\`, \`pnpm lint\`, \`pnpm test\`) and report what it flags."
+  deny "This agent is read-only: no formatter, fixer or snapshot update. Run the check form (\`biome check .\`, \`prettier --check .\`, \`pnpm lint\`, \`pnpm test\`) and report what it flags."
 fi
 
 # Commands that write through a flag or by default. Same temporary-directory rule as a redirect; `-` and /dev/null write no file.
-if ! write=$(printf '%s\n' "$cased" | sed -E 's/[0-9]*>>?[[:space:]]*[^[:space:];&|]*//g' | tr ';&|(`' '\n\n\n\n\n' | awk '
-  BEGIN { tmp = "^(/tmp/|/private/tmp/|/var/folders/|\\$TMPDIR|\\$\\{TMPDIR\\})" }
-  function safe(t) { gsub(/["\x27\\)]/, "", t); return t == "-" || t == "/dev/null" || (t ~ tmp && t !~ /(^|\/)\.\.(\/|$)/) }
+if ! write=$(printf '%s\n' "$cased" | sed -E -e "$redirects" -e "$gitopts" -e "$ghopts" | tr ';&|(`' '\n\n\n\n\n' | awk "$intmp"'
+  function safe(t) { gsub(/["\x27\\)]/, "", t); return t == "-" || t == "/dev/null" || intmp(t) }
   function check(t) { if (!safe(t)) bad = 1 }
   function val(j, re,   v) { v = $j; sub(re, "", v); return v != "" ? v : $(j + 1) }
   {
     i = 1
-    while (i <= NF && ($i ~ /^(env|command|exec|sudo|nohup|time|nice|xargs|timeout|then|do|else|!|[{])$/ || $i ~ /^([0-9]+[smhd]?|[A-Za-z_][A-Za-z0-9_]*=.*)$/ || (i > 1 && $i ~ /^-/))) i++
+    while (i <= NF && ($i ~ /^(env|command|exec|sudo|nohup|time|nice|xargs|timeout|if|elif|then|do|else|while|until|bash|sh|zsh|eval|!|[{])$/ || $i ~ /^([0-9]+[smhd]?|[A-Za-z_][A-Za-z0-9_]*=.*)$/ || (i > 1 && $i ~ /^-/))) i++
+    for (j = 1; j < i; j++) if ($j == "command" && $(j + 1) ~ /^-[vV]$/) next
     tool = $i
     sub(/.*\//, "", tool)
     bad = 0
@@ -198,15 +205,19 @@ if ! write=$(printf '%s\n' "$cased" | sed -E 's/[0-9]*>>?[[:space:]]*[^[:space:]
         else if ($j ~ /^-[bdfgiMhnRrVcCmsuz]*o/) check(val(j, "^-[bdfgiMhnRrVcCmsuz]*o"))
       }
     } else if (tool == "curl") {
-      remote = 0; dir = ""
+      f = "^-[sSLfkvqIiNgGJRjlnpaBMZ#012346]*"
       for (j = i + 1; j <= NF; j++) {
-        if ($j ~ /^--output-dir(=|$)/) dir = val(j, "^--output-dir=?")
-        else if ($j ~ /^--output(=|$)/) check(val(j, "^--output=?"))
-        else if ($j ~ /^--remote-name(-all)?$/) remote = 1
-        else if ($j ~ /^-[sSLfkvqIiNgGJ#46]*o/) check(val(j, "^-[sSLfkvqIiNgGJ#46]*o"))
-        else if ($j ~ /^-[sSLfkvqIiNgGJ#46]*O/) remote = 1
+        if ($j ~ /^--(output|dump-header|cookie-jar|trace|trace-ascii)(=|$)/) check(val(j, "^--[a-z-]+=?"))
+        else if ($j ~ /^--remote-name(-all)?$/ || $j ~ f "O") bad = 1
+        else if ($j ~ f "[ocD]") check(val(j, f "[ocD]"))
       }
-      if (remote) check(dir)
+    } else if (tool == "gh") {
+      if ($(i + 1) ~ /^(run|release)$/ && $(i + 2) == "download") {
+        tool = "gh " $(i + 1) " download"
+        dest = 0
+        for (j = i + 3; j <= NF; j++) if ($j ~ /^(-[DO]|--(dir|output))/) { dest = 1; check(val(j, "^(-[DO]|--(dir|output)=?)")) }
+        if (!dest) bad = 1
+      }
     } else if (tool == "wget") {
       dest = 0
       for (j = i + 1; j <= NF; j++) {
@@ -235,8 +246,9 @@ if ! write=$(printf '%s\n' "$cased" | sed -E 's/[0-9]*>>?[[:space:]]*[^[:space:]
       if (!lists) check(dir)
     } else if (tool == "git") {
       k = i + 1
-      while (k <= NF && $k ~ /^-/) { if ($k ~ /^(-[Cc]|--git-dir|--work-tree)$/) k++; k++ }
+      while ($k ~ /^-/) k++
       sc = $k
+      tool = "git " sc " --output"
       if (sc ~ /^(archive|diff|log|show)$/)
         for (j = k + 1; j <= NF; j++) {
           if ($j ~ /^--output(=|$)/) check(val(j, "^--output=?"))

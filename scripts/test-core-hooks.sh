@@ -40,6 +40,12 @@ guard() {
   fi
 }
 
+says() {
+  local cmd=$1 text=$2 out
+  out=$(jq -cn --arg c "$cmd" '{agent_type: "reviewer", tool_input: {command: $c}}' | "$hooks/readonly-agent-guard.sh")
+  [[ $out == *"$text"* ]] || { echo "FAIL readonly-agent-guard: '$cmd' expected a reason with '$text', got '$out'"; fail=1; }
+}
+
 guard reviewer 'git diff --stat origin/main...HEAD' allow
 guard reviewer 'git fetch origin main' allow
 guard reviewer 'pnpm typecheck 2>&1 | tail -20' allow
@@ -227,6 +233,68 @@ guard reviewer 'tar tf a.tar' allow
 guard reviewer 'unzip -l a.zip' allow
 guard reviewer 'gh run view 1' allow
 guard core:sub-reviewer $'cat > /tmp/a/review-output.txt <<\'EOF\'\n{"title": "writes files (sort -o x)", "fix": "; wget it | tar xf a (prettier --write .)"}\nEOF' allow
+guard reviewer 'pnpm --filter x lint:fix' deny
+guard reviewer 'pnpm -C packages/hooks lint:fix' deny
+guard reviewer 'pnpm --filter x exec prettier --write .' deny
+guard reviewer 'pnpm --filter @tutods/hooks test -u' deny
+guard reviewer 'pnpm --filter @tutods/hooks test' allow
+guard reviewer 'pnpm lint --write' deny
+guard reviewer 'pnpm run lint --fix' deny
+guard reviewer 'pnpm nx run-many -t lint:fix' deny
+guard reviewer 'nx run hooks:lint:fix' deny
+guard reviewer 'nx run-many -t lint:fix,test' deny
+guard reviewer 'pnpm nx run-many -t lint' allow
+guard reviewer 'if ! curl -fsSo f https://x.io; then echo; fi' deny
+guard reviewer 'if true; then pnpm lint:fix; fi' deny
+guard reviewer 'for f in a b; do prettier --write $f; done' deny
+guard reviewer 'bash -c "curl -o f https://x.io"' deny
+guard reviewer 'command -v wget' allow
+guard reviewer 'command -V wget' allow
+guard reviewer "bash scripts/test-core-hooks.sh; rg -n 'lint|prettier --write' docs" allow
+guard reviewer 'bash scripts/test-core-hooks.sh && rg -n "foo|wget" .' allow
+guard reviewer "echo 'cd x && pnpm lint:fix' | bash 2>&1" deny
+guard reviewer $'bash -euo pipefail <<\'EOF\'\n# don\'t\nprettier --write .\n# it\'s\nEOF' deny
+guard reviewer $'# don\'t x\nprettier --write .\n# it\'s y' deny
+guard reviewer $'# don\'t x\nsort -o out in\n# it\'s y' deny
+guard reviewer 'sort -o "sorted names.txt" /tmp/in.txt' deny
+guard reviewer 'curl -D headers.txt https://x.io' deny
+guard reviewer 'curl -c jar https://x.io' deny
+guard reviewer 'curl -sRo f https://x.io' deny
+guard reviewer 'curl --trace-ascii t.txt https://x.io' deny
+guard reviewer 'curl -sD - https://x.io' allow
+guard reviewer 'curl -O --output-dir /tmp/x https://x.io/f' deny
+guard reviewer 'git branch 1100-fix' deny
+guard reviewer 'git branch --contains abc123' allow
+guard reviewer 'gh variable set X' deny
+guard reviewer 'gh repo delete o/r' deny
+guard reviewer 'gh repo edit' deny
+guard reviewer 'gh cache delete 1' deny
+guard reviewer 'gh run download 1' deny
+guard reviewer 'gh release download v1' deny
+guard reviewer 'gh -R tutods/lib release create v1' deny
+guard reviewer 'gh -R o/r pr comment 7 --body x' deny
+guard reviewer 'gh release -R tutods/lib create v1' deny
+guard reviewer 'gh run -R o/r download 1' deny
+guard reviewer 'gh run download 1 -D /tmp/run' allow
+guard reviewer 'gh -R o/r release download v1 --dir /tmp/rel' allow
+guard reviewer 'gh repo view' allow
+guard reviewer 'eslint --fix .' deny
+guard reviewer 'vitest -u' deny
+guard reviewer 'npx jest --updateSnapshot' deny
+guard reviewer 'git branch -u origin/main' deny
+guard reviewer 'git branch --set-upstream-to=origin/main' deny
+guard reviewer 'git branch --edit-description' deny
+guard reviewer 'tar -xf a.tar -C /tmp/x' allow
+guard reviewer 'unzip a.zip -d /tmp/x' allow
+guard reviewer 'wget -O /tmp/f https://x.io' allow
+guard reviewer 'wget -P /tmp/x https://x.io' allow
+guard reviewer 'sort --output=/tmp/o in' allow
+guard reviewer 'tar -xOf a.tar' allow
+guard reviewer 'git -C . diff --output=f' deny
+says 'gh label create x' 'gh <group> list'
+says 'git branch new' 'git log'
+says 'git diff --output=f' 'git diff --output'
+says 'prettier --write .' 'prettier --check .'
 guard general-purpose 'git commit -m x' allow
 guard '' 'git push' allow
 
