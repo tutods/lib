@@ -86,7 +86,7 @@ if ! printf '%s\n' "$cmd" | sed -E 's/[0-9]*>>?[[:space:]]*[^[:space:];&|]*//g' 
   deny "This agent is read-only: no command that creates, moves, edits or deletes a file outside a temporary directory, and a path with \`..\` is never inside one."
 fi
 
-# A tripwire for mistakes, not a sandbox: an inline, stdin or piped interpreter script is denied in command position; quoted arguments are blanked unless a shell re-reads them, and a heredoc body counts only when a shell reads it or, unquoted, for its substitutions.
+# A tripwire for mistakes, not a sandbox: an inline, stdin or piped interpreter script is denied in command position; a quoted argument with spaces or shell metacharacters is blanked unless a shell re-reads it, and a heredoc body counts only when a shell reads it or, unquoted, for its substitutions.
 code=$(printf '%s\n' "$cmd" | awk '
   delim != "" {
     line = $0
@@ -179,7 +179,7 @@ fi
 while IFS= read -r target; do
   target=${target//[\"\'\\]/}
   case "$target" in
-    ..* | */../* | */..) deny "This agent is read-only: a redirect to $target leaves the temporary directory through \`..\`." ;;
+    ..* | */../* | */..) deny "This agent is read-only: a redirect to $target leaves the temporary directory through \`..\`. Redirect to a path under a temporary directory with no \`..\`." ;;
     '' | '&'* | /dev/null | /tmp/* | /private/tmp/* | /var/folders/* | '$TMPDIR'* | '${TMPDIR}'*) ;;
     *) deny "This agent is read-only: a redirect writes $target. Write only under a temporary directory." ;;
   esac
