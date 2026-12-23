@@ -131,6 +131,9 @@ guard reviewer $'jq . <<< foo\nnode -e x' deny
 guard reviewer "env FOO=1 sh -c 'node -p 1'" deny
 guard reviewer $'cat <<END-1\nx\nEND-1\nnode -e x' deny
 guard reviewer $'cat <<-EOF\n\tnode -e x\n\tEOF\nrg foo' allow
+guard reviewer $'cat << \'EOF\'\nhi\nEOF\nnode -e x' deny
+guard reviewer $'cat <<- \'EOF\'\n\thi\n\tEOF\nnode -e x' deny
+guard reviewer $'cat << \'EOF\'\nnode -e x\nEOF' allow
 guard reviewer 'echo x | python3' deny
 guard reviewer 'n"o"de -e x' deny
 guard reviewer 'git log --grep=node -p' allow

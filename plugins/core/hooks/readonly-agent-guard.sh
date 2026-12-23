@@ -104,7 +104,7 @@ code=$(printf '%s\n' "$cmd" | awk '
         j = index(substr($0, i + 1), c)
         if (j == 0) break
         s = substr($0, i, j + 1)
-        if (substr($0, i - 2, 2) == "<<" || substr($0, i - 3, 3) == "<<-") bare = bare s
+        if (substr($0, 1, i - 1) ~ /<<-?[[:space:]]*$/) bare = bare s
         else bare = bare "_"
         i += j
         continue
