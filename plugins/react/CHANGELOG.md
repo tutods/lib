@@ -1,3 +1,13 @@
+## 0.1.30 (2026-12-23)
+
+### 🚀 Features
+
+- **biome-config:** warn on a cast that carries no reason ([5513e9b](https://github.com/tutods/lib/commit/5513e9b))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.1.29 (2026-12-22)
 
 ### 💅 Refactors
