@@ -54,15 +54,15 @@ const rows = git('diff', '--name-only', base, head, '--', '*/*/package.json')
     const dir = path.replace(/\/package\.json$/, '');
     const before = read(base, path);
     const after = read(head, path);
-    if (!(before && after) || before.version === after.version) {
+    if (!after || before?.version === after.version) {
       return null;
     }
     const notes = section(dir, after.version);
     return {
       name: after.name,
-      from: before.version,
+      from: before?.version ?? 'new',
       to: after.version,
-      bump: bumpOf(before.version, after.version),
+      bump: before ? bumpOf(before.version, after.version) : 'first release',
       breaking: notes.includes('Breaking Changes'),
       ships: shipsTo(dir, after),
       notes,
