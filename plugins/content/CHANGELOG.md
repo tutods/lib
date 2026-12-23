@@ -1,3 +1,13 @@
+## 0.1.31 (2026-12-23)
+
+### 🩹 Fixes
+
+- **content:** add a licence column to comparison tables when options differ ([03addf5](https://github.com/tutods/lib/commit/03addf5))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.1.30 (2026-12-23)
 
 ### 🚀 Features
