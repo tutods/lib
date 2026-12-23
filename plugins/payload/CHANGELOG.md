@@ -1,3 +1,19 @@
+## 0.1.24 (2026-12-22)
+
+### 💅 Refactors
+
+- ⚠️  **react:** fold payload-admin into payload:payload-conventions ([591757a](https://github.com/tutods/lib/commit/591757a))
+
+### ⚠️  Breaking Changes
+
+- **react:** fold payload-admin into payload:payload-conventions  ([591757a](https://github.com/tutods/lib/commit/591757a))
+  the react:payload-admin skill is removed. Load
+  payload:payload-conventions from the payload plugin.
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.1.23 (2026-12-20)
 
 This was a version bump only for @tutods/plugin-payload to align it with other projects, there were no code changes.

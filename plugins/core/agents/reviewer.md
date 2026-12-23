@@ -54,4 +54,6 @@ skipped: <sub-reviewer or skill>: <reason>
 agents: <number dispatched>
 ```
 
+A finding no file holds (the PR body, a commit message, CI) writes `pr` in place of `<file:line>`.
+
 `incomplete` means a sub-reviewer this round had to run never reported. It wins over `findings`: the one that never reported may hold the only real finding. A skill that failed to load is listed under `skipped` and does not by itself make the round incomplete. `clean` means no finding line at any severity, the gate passing and nothing that makes the round incomplete.
