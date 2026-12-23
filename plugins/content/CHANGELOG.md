@@ -1,3 +1,13 @@
+## 0.1.32 (2026-12-23)
+
+### 🩹 Fixes
+
+- **content:** let project guides set comparison openings and narrow the licence wording ([9abb783](https://github.com/tutods/lib/commit/9abb783))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.1.31 (2026-12-23)
 
 ### 🩹 Fixes
