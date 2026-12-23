@@ -1,3 +1,14 @@
+## 0.1.34 (2026-12-23)
+
+### 🩹 Fixes
+
+- **content:** accept refrigeração líquida and prefer water cooler ([1dca278](https://github.com/tutods/lib/commit/1dca278))
+- **content:** call a liquid cooler a water cooler in the pt-PT loanwords ([0eba9b8](https://github.com/tutods/lib/commit/0eba9b8))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.1.33 (2026-12-23)
 
 ### 🩹 Fixes
