@@ -1,0 +1,6 @@
+language js
+
+TsAsExpression() as $match where {
+  not $match <: `$_ as const`,
+  register_diagnostic(span=$match, message="A cast hides a type error. Fix the source type, or keep the cast and say why it is safe: // biome-ignore lint/plugin/no-unexplained-cast: <reason>", severity="warn")
+}
