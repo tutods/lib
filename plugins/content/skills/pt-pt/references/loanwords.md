@@ -21,7 +21,7 @@ Portuguese readers use these and a translation reads as invented.
 | hashtag, emoji, GIF | cardinal (as a tag) |
 | cookies (web) | testemunhos de conexão |
 | SSD, GPU, CPU, RAM | spelled-out acronyms nobody says |
-| cooler (for a CPU), water cooler (a liquid one) | arrefecedor, cooler líquido, cooler a água, refrigeração líquida |
+| cooler (for a CPU), water cooler (a liquid one; *refrigeração líquida* is also correct, but prefer water cooler) | arrefecedor, cooler líquido, cooler a água |
 | benchmark, driver, plugin | teste de referência, controlador (when the vendor calls it a driver) |
 | gaming, gamer | jogatina |
 | marketing, design, layout | mercadologia, desenho (for design) |
