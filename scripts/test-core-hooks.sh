@@ -115,6 +115,15 @@ guard reviewer 'rg -l foo | xargs node --check' allow
 guard reviewer 'node -c a.js' allow
 guard reviewer 'python3 -m pytest -p no:cacheprovider' allow
 guard reviewer 'python3 -u a.py -c x' allow
+guard reviewer "rg 'a; node -e' x.sh | head" allow
+guard reviewer $'cat > /tmp/x/o.txt <<\'EOF\'\n{"problem": "the hook lets `node -e x` through"}\nEOF' allow
+guard reviewer $'cat > /tmp/x.md <<EOF\nnode -e foo\nEOF' allow
+guard reviewer $'cat <<EOF\n$(node -e x)\nEOF' deny
+guard reviewer "xargs sh -c 'node -e x'" deny
+guard reviewer 'npx tsx -e x' deny
+guard reviewer 'ts-node -e x' deny
+guard reviewer "php -r 'x'" deny
+guard reviewer 'php -l a.php' allow
 guard reviewer 'echo x | python3' deny
 guard reviewer 'n"o"de -e x' deny
 guard reviewer 'git log --grep=node -p' allow

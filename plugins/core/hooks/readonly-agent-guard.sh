@@ -87,9 +87,26 @@ if ! printf '%s\n' "$cmd" | sed -E 's/[0-9]*>>?[[:space:]]*[^[:space:];&|]*//g' 
 fi
 
 # A tripwire for mistakes, not a sandbox: an inline, stdin or piped interpreter script is denied in command position; quoted arguments are blanked unless a shell re-reads them.
+code=$(printf '%s\n' "$cmd" | awk '
+  delim != "" {
+    line = $0
+    if (strip) sub(/^\t+/, "", line)
+    if (line == delim) { delim = ""; next }
+    if (!quoted && $0 ~ /\$\(|`/) print
+    next
+  }
+  { print }
+  match($0, /<<-?[[:space:]]*["\x27]?[A-Za-z_][A-Za-z0-9_]*/) {
+    d = substr($0, RSTART, RLENGTH)
+    strip = d ~ /^<<-/
+    sub(/^<<-?[[:space:]]*/, "", d)
+    quoted = d ~ /^["\x27]/
+    gsub(/["\x27]/, "", d)
+    delim = d
+  }') || code=$cmd
 reread=0
-printf '%s' "$cmd" | grep -Eq '(^|[^[:alnum:]_])(bash|sh|zsh|eval)[[:space:]]|\$\(|`' && reread=1
-words=$(printf '%s' "$cmd" | sed -E -e ':a' -e '/\\$/N; s/\\\n//; ta' | tr '\n' ';' | awk -v reread="$reread" '{
+printf '%s' "$code" | grep -Eq '(^|[;&|({`]|\$\()[[:space:]]*(((sudo|env|xargs|command|exec|nohup|time)[[:space:]]+(-[^[:space:]]*[[:space:]]+)*)*)([^[:space:]]*/)?(bash|sh|zsh|eval)([[:space:]]|$)|\$\(|`' && reread=1
+words=$(printf '%s' "$code" | sed -E -e ':a' -e '/\\$/N; s/\\\n//; ta' | tr '\n' ';' | awk -v reread="$reread" '{
   out = ""
   for (i = 1; i <= length($0); i++) {
     c = substr($0, i, 1)
@@ -107,15 +124,16 @@ words=$(printf '%s' "$cmd" | sed -E -e ':a' -e '/\\$/N; s/\\\n//; ta' | tr '\n' 
 }' | sed -E 's/\$\{?IFS\}?/ /g' | tr '[:upper:]' '[:lower:]') || words=$cmd
 wrap='[[:space:]({]*(((/[^[:space:]]*/)?(env|command|exec|sudo|nohup|time|nice|xargs|npx|bunx|pnpm|yarn|npm|dlx|run|timeout|bash|sh|zsh|eval)|[0-9]+[smhd]?|[a-z_]+=[^[:space:]]*|-[^[:space:]]*)[[:space:]]+)*'
 lead="(^|[;&|({\`]|\\\$\\()${wrap}"
-word='([^[:space:];&|]*/)?(node|nodejs|bun|deno|python[0-9.]*|perl|ruby)'
+word='([^[:space:];&|]*/)?(node|nodejs|bun|deno|tsx|ts-node|python[0-9.]*|perl|ruby)'
 flags='([[:space:]]+-([^m[:space:]][^[:space:]]*|m[^[:space:]]+)([[:space:]]+[^-[:space:];&|<./][^[:space:];&|./]*)?)*'
 py='([^[:space:];&|]*/)?python[0-9.]*'
 if printf '%s' "$words" | grep -Eq "${lead}${word}${flags}[[:space:]]+(-[a-z]*[ep]|--eval|--print|eval([^[:alnum:]-]|$))" ||
   printf '%s' "$words" | grep -Eq "${lead}${py}${flags}[[:space:]]+-[a-z]*c" ||
+  printf '%s' "$words" | grep -Eq "${lead}([^[:space:];&|]*/)?php${flags}[[:space:]]+-[a-z]*r" ||
   printf '%s' "$words" | grep -Eq "${lead}${word}${flags}([[:space:]]+run${flags})?[[:space:]]+(-([[:space:]]|$)|/dev/stdin|/dev/fd/|<\()" ||
   printf '%s' "$words" | grep -Eq "${lead}${word}${flags}[[:space:]]*<<" ||
   printf '%s' "$words" | grep -Eq "\|[[:space:];]*${wrap}${word}([[:space:]]+-)?[[:space:]]*($|[;&|)}])"; then
-  deny "This agent is read-only: no inline or piped script for node, python, perl, ruby, bun or deno. Run a script file, or read with cat, jq or rg."
+  deny "This agent is read-only: no inline or piped script for node, tsx, ts-node, python, perl, ruby, php, bun or deno. Run a script file, or read with cat, jq or rg."
 fi
 
 if printf '%s' "$cmd" | grep -Eq "${segment_start}(curl|wget|http|https|xh)[[:space:]]([^;&|]*[[:space:]])?(-X[[:space:]]*(POST|PUT|PATCH|DELETE)|--request[[:space:]=]+(POST|PUT|PATCH|DELETE)|-d[[:space:]=]*[^[:space:]]|--data[a-z-]*|-F[[:space:]]*[^[:space:]]|--form[a-z-]*|-T[[:space:]]|--upload-file|--post-data|--post-file|--method[[:space:]=]+(POST|PUT|PATCH|DELETE))"; then
