@@ -1,3 +1,27 @@
+## 0.2.40 (2026-12-23)
+
+### 🚀 Features
+
+- **workflow:** move the issue and PR on the repo's GitHub project board ([da27dd0](https://github.com/tutods/lib/commit/da27dd0))
+- **core:** lay out the closing review and final comment for a quick read ([37fd231](https://github.com/tutods/lib/commit/37fd231))
+
+### 🩹 Fixes
+
+- **core:** move the board for a PR the loop finds open too ([0b48c9c](https://github.com/tutods/lib/commit/0b48c9c))
+- **workflow:** treat a placeholder board line as absent in the board lookup ([a976488](https://github.com/tutods/lib/commit/a976488))
+- **workflow:** set Done after the merge and give board discovery one rule ([1d20071](https://github.com/tutods/lib/commit/1d20071))
+- **core:** number every review round in one sequence and name each closing block's source ([1070552](https://github.com/tutods/lib/commit/1070552))
+- **core:** give the closing audit a source and keep release body helpers plain ([494b81d](https://github.com/tutods/lib/commit/494b81d))
+
+### 📖 Documentation
+
+- **core:** keep the closing round count to the skill's budget ([4b5f42e](https://github.com/tutods/lib/commit/4b5f42e))
+- **core:** give the round number its own sentence ([06cec7c](https://github.com/tutods/lib/commit/06cec7c))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.2.39 (2026-12-23)
 
 ### 🚀 Features

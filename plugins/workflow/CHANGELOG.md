@@ -1,3 +1,19 @@
+## 0.2.23 (2026-12-23)
+
+### 🚀 Features
+
+- **workflow:** move the issue and PR on the repo's GitHub project board ([da27dd0](https://github.com/tutods/lib/commit/da27dd0))
+
+### 🩹 Fixes
+
+- **workflow:** let an absent review status take the board default ([f05068e](https://github.com/tutods/lib/commit/f05068e))
+- **workflow:** treat a placeholder board line as absent in the board lookup ([a976488](https://github.com/tutods/lib/commit/a976488))
+- **workflow:** set Done after the merge and give board discovery one rule ([1d20071](https://github.com/tutods/lib/commit/1d20071))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.2.22 (2026-12-23)
 
 ### 📖 Documentation
