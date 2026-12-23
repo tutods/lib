@@ -24,6 +24,7 @@ Keep the order. The blind read comes first so the earlier rounds cannot steer it
    - Each dismissed or dropped finding: is the reason true against the code, and is it one the loop accepts (the finding is false against the code, with the line that shows it, or the fix would contradict a repo rule, the issue or spec, or a decision of the user)? Reopen one that is missing, false or of another kind, at its severity.
    - The order: every round review precedes the commit that fixes its findings, and every fix commit is followed by a round that reviewed it (`gh pr view <n> --json reviews,commits`). The exception is the fix of a last round that held only nits: you are its review, so check each of those fixes yourself. Any other fix no round reviewed, an `incomplete` round with no completed retry of the same head, or a finding neither fixed nor dismissed is a `major`.
    - A problem you saw blind that no round raised is a finding.
+   - Write one `audit:` line per item you checked, with its result.
 3. **Run the CI.** The CI command, or the gate command when there is none. A failure is a `blocker` with the first failing step and its decisive output line. A step that cannot run on this machine goes under `never ran` with the reason, never counted as a pass. Never run a command that deploys or publishes.
 4. **Never ran.** List every check the issue, the repo's definition of done or the rounds call for that no one ran: a build, a browser walk, a state no walker reached, an end to end run.
 
@@ -39,6 +40,7 @@ criterion: <text> | met | not met | unverified | by decision | <file:line or rea
 
 <file:line> | blocker|major|minor|nit | <area> | <problem> | <fix> | <blind | audit | reopened>
 
+audit: <what was checked in the earlier rounds and fix commits>: <result>
 follow-up: <file:line>: <problem older than the diff>
 never ran: <check>: <reason>
 ```
