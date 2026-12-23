@@ -8,7 +8,16 @@ on:
       - "packages/**"
       - "configs/**"
       - "plugins/**"
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      specifier:
+        description: "Exact version or semver keyword (major, minor, patch) instead of the commit-driven bump; needs projects"
+        required: false
+        type: string
+      projects:
+        description: "Projects the specifier applies to, comma separated (e.g. @tutods/plugin-core)"
+        required: false
+        type: string
 
 concurrency:
   group: release-pr
@@ -65,10 +74,20 @@ jobs:
         id: version
         env:
           GH_TOKEN: ${{ github.token }}
+          SPECIFIER: ${{ inputs.specifier }}
+          PROJECTS: ${{ inputs.projects }}
         run: |
           set -o pipefail
+          args=()
+          if [ -n "$SPECIFIER" ]; then
+            if [ -z "$PROJECTS" ]; then
+              echo "::error::A specifier needs projects, or it would apply to every project."
+              exit 1
+            fi
+            args=("$SPECIFIER" "--projects=$PROJECTS")
+          fi
           BEFORE=$(git rev-parse HEAD)
-          if ! pnpm exec nx release --skip-publish --verbose 2>&1 | tee /tmp/version-output-raw.txt | sed 's/\x1b\[[0-9;]*m//g' > /tmp/version-output.txt; then
+          if ! pnpm exec nx release "${args[@]}" --skip-publish --verbose 2>&1 | tee /tmp/version-output-raw.txt | sed 's/\x1b\[[0-9;]*m//g' > /tmp/version-output.txt; then
             cat /tmp/version-output.txt
             echo "::error::nx release failed, see the output above."
             exit 1

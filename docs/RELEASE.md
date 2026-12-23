@@ -20,6 +20,8 @@ When no commit since the last tags is releasable, the workflow stops with a noti
 
 Before you merge, check that the version bumps match what you expect and that the changelogs read correctly. Merge with a merge commit.
 
+To set a version by hand, such as the minor a breaking change on `0.x` never gets, dispatch the workflow with `specifier` (`minor`, or an exact version like `0.3.0`) and `projects` (for example `@tutods/plugin-core`). That run versions only those projects. Merge its pull request before the next push to `main`: that push reruns the workflow without the specifier and force-pushes `release/next` over it.
+
 ## Step 2: publish
 
 `.github/workflows/release.yaml` runs when a pull request from `release/next` is merged into `main`, and on manual dispatch. Every job checks out the merge commit of the release pull request, so a commit that lands on `main` during the run is neither published nor tagged.
@@ -48,7 +50,7 @@ Versions are independent per project. The rules come from `release.conventionalC
 | `fix`                                                | Patch                                         |
 | `docs`, `refactor`, `style`, `ci`, `chore`, `revert` | Patch                                         |
 | `test`, `build`                                      | None                                          |
-| Breaking change (`!` or a `BREAKING CHANGE` footer)  | Major, or minor while the project is on `0.x` |
+| Breaking change (`!` or a `BREAKING CHANGE` footer)  | Major, or patch while the project is on `0.x` |
 
 Nx takes every commit since the project's last tag and applies the highest bump among them. A commit counts for a project when it touches that project's files.
 

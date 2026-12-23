@@ -57,6 +57,9 @@ The type is a release decision, because it picks the version that ships:
 | `feat`                                                      | Minor, or patch while the package is on `0.x` |
 | `fix`, `docs`, `refactor`, `style`, `ci`, `chore`, `revert` | Patch                                         |
 | `test`, `build`                                             | None                                          |
+| Breaking change (`!` or a `BREAKING CHANGE` footer)         | Major, or patch while the package is on `0.x` |
+
+A breaking change on `0.x` that should ship as a minor needs a manual release run, see `docs/RELEASE.md`.
 
 Use the package or plugin as the scope: `components`, `biome-config`, `typescript-config`, `renovate-config`, `core`, `react` and so on.
 
