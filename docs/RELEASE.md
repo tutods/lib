@@ -26,8 +26,8 @@ Dispatch `release-pr.yaml` manually with `specifier` and `projects` (for example
 
 - On `0.x`, only an exact version gives the minor: Nx shifts keywords down, so `minor` gives a patch and `major` gives a minor.
 - The changelog lists the commits that touched the project since its last tag, as a normal run does. It reads "a version bump only" when there are none.
-- The run replaces any open release pull request. Bumps pending for other projects drop out of it and come back on the next push to `main`.
-- Merge its pull request before the next push to `main`. That push reruns the workflow without the specifier and force-pushes `release/next` over it.
+- The run replaces any open release pull request. Bumps pending for other projects drop out of it and come back on the next push to `main` that touches a package, config or plugin, or on a plain `gh workflow run release-pr.yaml`.
+- Merge its pull request before the next such push. That push reruns the workflow without the specifier and force-pushes `release/next` over it.
 
 ## Step 2: publish
 
