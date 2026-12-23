@@ -16,16 +16,17 @@ Releases are automatic. Conventional Commits decide the versions, Nx writes the 
 4. Force-pushes the commit to `release/next`.
 5. Opens or updates the pull request `chore(release): version packages`, labelled `release` and `automated`, with the list of new versions.
 
-When no commit since the last tags is releasable, the workflow stops with a notice and opens nothing.
+When no commit since the last tags is releasable, or a specifier matches the current version, the workflow stops with a notice and opens nothing.
 
 Before you merge, check that the version bumps match what you expect and that the changelogs read correctly. Merge with a merge commit.
 
-### Set a version by hand
+### Pick the version with a specifier
 
 Dispatch `release-pr.yaml` manually with `specifier` and `projects` (for example `0.3.0` and `@tutods/plugin-core`). That run versions only those projects.
 
 - On `0.x`, only an exact version gives the minor: Nx shifts keywords down, so `minor` gives a patch and `major` gives a minor.
-- The changelog entry lists no commits, only "a version bump only". Edit it in the release pull request if it needs one.
+- The changelog lists the commits that touched the project since its last tag, as a normal run does. It reads "a version bump only" when there are none.
+- The run replaces any open release pull request. Bumps pending for other projects drop out of it and come back on the next push to `main`.
 - Merge its pull request before the next push to `main`. That push reruns the workflow without the specifier and force-pushes `release/next` over it.
 
 ## Step 2: publish
@@ -60,11 +61,11 @@ Versions are independent per project. The rules come from `release.conventionalC
 
 Nx takes every commit since the project's last tag and applies the highest bump among them. A commit counts for a project when it touches that project's files.
 
-Two things follow from this:
+Three things follow from this:
 
 - A mislabeled commit ships the wrong version. Pick the type with the release in mind.
 - A change to `nx.json` or the lockfile can make every project look affected, which patch-bumps all of them once.
-- A plugin scope (`core`, `workflow`, `tooling` and the rest) matches no project name, since the projects are `@tutods/plugin-<name>`. Nx then bumps patch for every scoped plugin commit, `feat` and breaking included. To ship a plugin minor or major, set the version by hand.
+- A plugin scope (`core`, `workflow`, `tooling` and the rest) matches no project name, since the projects are `@tutods/plugin-<name>`. Nx then bumps patch for every releasable scoped plugin commit, `feat` and breaking included. To ship a plugin minor or major, pick the version with a specifier.
 
 ## Tags and GitHub releases
 
@@ -97,11 +98,12 @@ Plugins are private packages that never reach npm, and they still get versions a
 
 ## Running it by hand
 
-| You want to                                     | Do this                                                                          |
-| ----------------------------------------------- | -------------------------------------------------------------------------------- |
-| Rebuild the release pull request                | `gh workflow run release-pr.yaml`                                                |
-| Retry a publish that failed part-way            | `gh workflow run release.yaml`. Published versions and existing tags are skipped |
-| See the next versions without changing anything | `pnpm exec nx release --skip-publish --dry-run`                                  |
+| You want to                                     | Do this                                                                                                                       |
+| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Rebuild the release pull request                | `gh workflow run release-pr.yaml`                                                                                             |
+| Pick a version for one project                  | `gh workflow run release-pr.yaml -f specifier=0.3.0 -f projects=@tutods/plugin-core`, see "Pick the version with a specifier" |
+| Retry a publish that failed part-way            | `gh workflow run release.yaml`. Published versions and existing tags are skipped                                              |
+| See the next versions without changing anything | `pnpm exec nx release --skip-publish --dry-run`                                                                               |
 
 ## When something goes wrong
 
