@@ -75,34 +75,58 @@ if ! printf '%s\n' "$cmd" | sed -E 's/[0-9]*>>?[[:space:]]*[^[:space:];&|]*//g' 
     for (j = i + 1; j <= NF; j++) {
       if ($j ~ /^-/) continue
       if (skip) { skip = 0; continue }
-      last_ok = $j ~ tmp && $j !~ /(^|\/)\.\.(\/|$)/
+      t = $j
+      gsub(/["\x27\\]/, "", t)
+      last_ok = t ~ tmp && t !~ /(^|\/)\.\.(\/|$)/
       if (!last_ok && !last_only) bad = 1
     }
     if (!last_ok) bad = 1
   }
   END { exit bad }'; then
-  deny "This agent is read-only: no command that creates, moves, edits or deletes a file outside a temporary directory."
+  deny "This agent is read-only: no command that creates, moves, edits or deletes a file outside a temporary directory, and a path with \`..\` is never inside one."
 fi
 
-if printf '%s' "$cmd" | grep -Eq "${segment_start}(node|nodejs|bun|deno|python[0-9.]*|perl|ruby)[[:space:]]+([^;&|]*[[:space:]])?(-e|--eval|-p|--print|-c)[[:space:]]" &&
-  printf '%s' "$cmd" | grep -Eq "(writeFile|appendFile|createWriteStream|unlink|rmSync|rmdir|rename|mkdir|copyFile|truncate|open\([^)]*[\"'][wax+]|\.write_text|\.write_bytes|os\.remove|shutil\.|File\.write|Bun\.write)"; then
-  deny "This agent is read-only: no inline script that writes, moves or deletes a file."
+# An inline or piped script can write without a redirect, and no word list catches every write API, so none runs. A script file still does.
+# Quoted text with a space is an argument (`rg 'node -e'`), so it is dropped; a quoted single word (`"node"`) keeps its letters.
+words=$(printf '%s\n' "$cmd" | awk '{
+  out = ""
+  for (i = 1; i <= length($0); i++) {
+    c = substr($0, i, 1)
+    if (c == "\"" || c == "\x27") {
+      j = index(substr($0, i + 1), c)
+      if (j == 0) { out = out substr($0, i + 1); break }
+      s = substr($0, i + 1, j - 1)
+      if (s !~ /[[:space:]]/) out = out " " s
+      i += j
+      continue
+    }
+    out = out c
+  }
+  print out
+}') || words=$cmd
+word='([^[:space:];&|]*/)?(node|nodejs|bun|deno|python[0-9.]*|perl|ruby)'
+interp="(^|[^[:alnum:]_.-])${word}"
+flags='([[:space:]]+-[^[:space:]]*)*'
+if printf '%s' "$words" | grep -Eq "${interp}${flags}[[:space:]]+(-[a-zA-Z]*[ecp]|--eval|--print|eval)([^[:alnum:]-]|$)" ||
+  printf '%s' "$words" | grep -Eq "${interp}${flags}[[:space:]]+-([[:space:]]|$)" ||
+  printf '%s' "$words" | grep -Eq "${interp}${flags}[[:space:]]*<<" ||
+  printf '%s' "$words" | grep -Eq "\|[[:space:]]*((env|command|exec|[A-Z_]+=[^[:space:]]*)[[:space:]]+)*${word}${flags}[[:space:]]*($|[;&|)])"; then
+  deny "This agent is read-only: no inline or piped script for node, python, perl, ruby, bun or deno. Run a script file, or read with cat, jq or rg."
 fi
 
 if printf '%s' "$cmd" | grep -Eq "${segment_start}(curl|wget|http|https|xh)[[:space:]]([^;&|]*[[:space:]])?(-X[[:space:]]*(POST|PUT|PATCH|DELETE)|--request[[:space:]=]+(POST|PUT|PATCH|DELETE)|-d[[:space:]=]*[^[:space:]]|--data[a-z-]*|-F[[:space:]]*[^[:space:]]|--form[a-z-]*|-T[[:space:]]|--upload-file|--post-data|--post-file|--method[[:space:]=]+(POST|PUT|PATCH|DELETE))"; then
   deny "This agent is read-only: no request that sends data (POST, PUT, PATCH, DELETE, form or file upload)."
 fi
 
-# Redirects: /dev/null, file descriptors and temporary directories are fine, any other target writes a file.
-# A `>` inside quotes is text (`rg 'Promise<void>'`, `jq '.a > 1'`), unless a shell re-reads the string.
+# Redirects: /dev/null, file descriptors and temporary directories without `..` are fine, any other target writes a file.
+# A `>` inside quotes is text (`rg 'Promise<void>'`, `jq '.a > 1'`), unless a shell re-reads the string, or a quote in a comment can pair with one on a later line.
 scan=$cmd
-if ! printf '%s' "$cmd" | grep -Eq '(^|[^[:alnum:]_])(bash|sh|zsh|eval)[[:space:]]'; then
+if ! printf '%s' "$cmd" | grep -Eq '(^|[^[:alnum:]_])(bash|sh|zsh|eval)[[:space:]]' && ! { [[ $cmd == *$'\n'* ]] && [[ $cmd == *'#'* ]]; }; then
   scan=$(printf '%s\n' "$cmd" | awk '{
     out = ""
     for (i = 1; i <= length($0); i++) {
       c = substr($0, i, 1)
       if (c == "\\" && q != "\x27") { out = out c substr($0, ++i, 1); continue }
-      if (q == "" && c == "#" && (i == 1 || substr($0, i - 1, 1) ~ /[[:space:];&|]/)) break
       if (q == "") { if (c == "\"" || c == "\x27") q = c }
       else if (c == q) q = ""
       else if (c == ">") continue
@@ -112,8 +136,9 @@ if ! printf '%s' "$cmd" | grep -Eq '(^|[^[:alnum:]_])(bash|sh|zsh|eval)[[:space:
   } END { exit q != "" }') || scan=$cmd
 fi
 while IFS= read -r target; do
+  target=${target//[\"\'\\]/}
   case "$target" in
-    */../* | */..) deny "This agent is read-only: a redirect writes $target. Write only under a temporary directory." ;;
+    ..* | */../* | */..) deny "This agent is read-only: a redirect to $target leaves the temporary directory through \`..\`." ;;
     '' | '&'* | /dev/null | /tmp/* | /private/tmp/* | /var/folders/* | '$TMPDIR'* | '${TMPDIR}'*) ;;
     *) deny "This agent is read-only: a redirect writes $target. Write only under a temporary directory." ;;
   esac

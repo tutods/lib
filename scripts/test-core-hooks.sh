@@ -67,12 +67,34 @@ guard reviewer "sed -i 's/a/b/' src/a.ts" deny
 guard reviewer 'echo x > src/a.ts' deny
 guard reviewer 'cat a >> notes.md' deny
 guard reviewer $'true # it\'s\necho x > README.md # \'' deny
-guard reviewer "rg 'a > b' src # don't" allow
 guard reviewer 'echo x > /tmp/../repo/README.md' deny
 guard reviewer 'cp /tmp/a /tmp/../repo/README.md' deny
 guard reviewer "node -e \"require('fs').writeFileSync('README.md','x')\"" deny
 guard reviewer "python3 -c \"open('README.md','w').write('x')\"" deny
-guard reviewer "node -e \"console.log(require('./package.json').version)\"" allow
+guard reviewer 'echo a\ #b > README.md' deny
+guard reviewer 'echo ${x:- #} > README.md' deny
+guard reviewer $'cat <<EOF\n# $(echo hi > o3)\nEOF' deny
+guard reviewer 'echo x > /tmp/".."/x' deny
+guard reviewer 'echo x > /tmp/..' deny
+guard reviewer 'touch /tmp/".."/x' deny
+guard reviewer 'cp a /tmp/.\./x' deny
+guard reviewer "node -e \"console.log(require('./package.json').version)\"" deny
+guard reviewer "node -e'x'" deny
+guard reviewer 'node --eval="x"' deny
+guard reviewer "node -pe '1'" deny
+guard reviewer "/usr/bin/python3 -c 'import os'" deny
+guard reviewer "pnpm exec node -e 'x'" deny
+guard reviewer "FOO=1 node -e 'x'" deny
+guard reviewer $'python3 - <<EOF\nprint(1)\nEOF' deny
+guard reviewer "echo 'x' | node" deny
+guard reviewer "perl -ne 'print'" deny
+guard reviewer "ruby -e 'x'" deny
+guard reviewer "bun -e 'x'" deny
+guard reviewer "deno eval 'x'" deny
+guard reviewer "rg -n 'node -e' src" allow
+guard reviewer 'node scripts/foo.mjs -p 1; git log --grep=rename' allow
+guard reviewer 'python3 -m json.tool /tmp/x.json' allow
+guard reviewer 'node --version' allow
 guard reviewer 'node /tmp/sa/build-packet.cjs --out /tmp/p' allow
 guard reviewer 'ls > /dev/null 2>&1' allow
 guard ui-walker 'mkdir -p /tmp/walk && cp shot.png /tmp/walk/a.png' allow
