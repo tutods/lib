@@ -134,6 +134,11 @@ guard reviewer $'cat <<-EOF\n\tnode -e x\n\tEOF\nrg foo' allow
 guard reviewer $'cat << \'EOF\'\nhi\nEOF\nnode -e x' deny
 guard reviewer $'cat <<- \'EOF\'\n\thi\n\tEOF\nnode -e x' deny
 guard reviewer $'cat << \'EOF\'\nnode -e x\nEOF' allow
+guard reviewer "git diff \$(git merge-base origin/main HEAD) | rg -n 'eval|node -e'" allow
+guard reviewer "cd \$(git rev-parse --show-toplevel) && rg -n 'x|node -e' plugins" allow
+guard reviewer $'true # see cat <<EOF in the skill\nnode -e x' deny
+guard reviewer $'# count\njq \'[.[] | select(.n > 1)] | length\' /tmp/x.json' allow
+guard reviewer 'echo `node -e x`' deny
 guard reviewer 'echo x | python3' deny
 guard reviewer 'n"o"de -e x' deny
 guard reviewer 'git log --grep=node -p' allow

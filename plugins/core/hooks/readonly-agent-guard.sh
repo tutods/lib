@@ -109,6 +109,7 @@ code=$(printf '%s\n' "$cmd" | awk '
         i += j
         continue
       }
+      if (c == "#" && (i == 1 || substr($0, i - 1, 1) ~ /[[:space:];&|]/)) break
       bare = bare c
     }
   }
@@ -123,7 +124,7 @@ code=$(printf '%s\n' "$cmd" | awk '
     feed = bare ~ /(^|[;&|({`]|\$\()[[:space:]]*(((sudo|env|xargs|command|exec|nohup|time)[[:space:]]+(-[^[:space:]]*[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*)*)([^[:space:]]*\/)?(bash|sh|zsh|eval)([[:space:]]|$)/ || substr(bare, RSTART + RLENGTH) ~ /\|/
   }') || code=$cmd
 reread=0
-printf '%s' "$code" | grep -Eq '(^|[;&|({`]|\$\()[[:space:]]*(((sudo|env|xargs|command|exec|nohup|time)[[:space:]]+(-[^[:space:]]*[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*)*)([^[:space:]]*/)?(bash|sh|zsh|eval)([[:space:]]|$)|\$\(|`' && reread=1
+printf '%s' "$code" | grep -Eq '(^|[;&|({`]|\$\()[[:space:]]*(((sudo|env|xargs|command|exec|nohup|time)[[:space:]]+(-[^[:space:]]*[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*)*)([^[:space:]]*/)?(bash|sh|zsh|eval)([[:space:]]|$)' && reread=1
 words=$(printf '%s' "$code" | sed -E -e ':a' -e '/\\$/N; s/\\\n//; ta' | tr '\n' ';' | awk -v reread="$reread" '{
   out = ""
   for (i = 1; i <= length($0); i++) {
@@ -132,7 +133,7 @@ words=$(printf '%s' "$code" | sed -E -e ':a' -e '/\\$/N; s/\\\n//; ta' | tr '\n'
       j = index(substr($0, i + 1), c)
       if (j == 0) { out = out substr($0, i + 1); break }
       s = substr($0, i + 1, j - 1)
-      if (reread || s !~ /[[:space:];&|()<>]/) out = out s
+      if (reread || s !~ /[[:space:];&|()<>]/ || (c == "\"" && s ~ /\$\(|`/)) out = out s
       i += j
       continue
     }
@@ -161,7 +162,7 @@ fi
 # Redirects: /dev/null, file descriptors and temporary directories without `..` are fine, any other target writes a file.
 # A `>` inside quotes is text (`rg 'Promise<void>'`, `jq '.a > 1'`), unless a shell re-reads the string, or a quote in a comment can pair with one on a later line.
 scan=$cmd
-if ! printf '%s' "$cmd" | grep -Eq '(^|[^[:alnum:]_])(bash|sh|zsh|eval)[[:space:]]' && ! { [[ $cmd == *$'\n'* ]] && [[ $cmd == *'#'* ]]; }; then
+if ! printf '%s' "$cmd" | grep -Eq '(^|[^[:alnum:]_])(bash|sh|zsh|eval)[[:space:]]' && ! { [[ $cmd == *$'\n'* ]] && printf '%s\n' "$cmd" | grep -Eq "#.*[\"']"; }; then
   scan=$(printf '%s\n' "$cmd" | awk '{
     out = ""
     for (i = 1; i <= length($0); i++) {
