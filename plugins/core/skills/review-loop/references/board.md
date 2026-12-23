@@ -10,7 +10,9 @@ Try these sources in order:
 2. The projects the issue is on.
 3. The projects linked to the repo.
 
-The first source that finds any project decides. Exactly one project is the board. Two or more: report their titles and skip the moves, since a `Board` line picks one. Zero: try the next source. No project in any source: there is no board, and every move below is skipped without a report.
+The first source that finds any project decides. Exactly one project is the board. Two or more: report their titles and skip the moves, since a `Board` line picks one. Zero: try the next source. No project in any source: there is no board, and every move below is skipped with no error.
+
+A `## Planning` line that is missing, says `none` or holds a placeholder (`_to fill_`, `<...>`, `TODO`) counts as absent: an absent `Board` line moves on to source 2, and an absent `Review status` line takes the default below.
 
 The issue's projects, with `<issue>` the issue number:
 
@@ -38,7 +40,7 @@ The field is `Status`, or the field the `Board` line names. Each move sets one o
 
 ## Commands
 
-`<login>` and `<project>` come from the query's `owner.login` and `number`, or from the `Board` line. `<field>` is `Status` or the field the `Board` line names. gh fills `{owner}` and `{repo}` from the checkout.
+`<login>` and `<project>` come from the query's `owner.login` and `number`, or from the `Board` line. The project id is the query's `id`; only a `Board` line needs `gh project view` for it. `<field>` is `Status` or the field the `Board` line names. gh fills `{owner}` and `{repo}` from the checkout.
 
 ```bash
 gh project view <project> --owner <login> --format json --jq .id

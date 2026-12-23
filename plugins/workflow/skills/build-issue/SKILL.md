@@ -18,7 +18,7 @@ Optionally the branch or PR number this work stacks on, for a spec that builds o
 
 ## Repo facts
 
-Follow "Repo facts" in the `core:review-loop` skill for the base branch and the gate command. Then read the repo's `## Planning` section, from `AGENTS.md` or else `CLAUDE.md`. Every line is optional, and without one that step is skipped, except `Branch`, which falls back to the pattern in step 2, and `Board`. A line that is missing, says `none` or still holds a placeholder (`_to fill_`, `<...>`, `TODO`) counts as absent: skip its step and list it once in the report of step 9, never act on the placeholder. An absent `Board` line skips nothing: the board comes from `references/board.md` of the `core:review-loop` skill, and step 9 lists the line only when that finds no board. The lines are:
+Follow "Repo facts" in the `core:review-loop` skill for the base branch and the gate command. Then read the repo's `## Planning` section, from `AGENTS.md` or else `CLAUDE.md`. Every line is optional, and without one that step is skipped, except `Branch`, which falls back to the pattern in step 2, and `Board`. A line that is missing, says `none` or still holds a placeholder (`_to fill_`, `<...>`, `TODO`) counts as absent: skip its step and list it once in the report of step 9, never act on the placeholder. An absent `Board` line skips nothing: the board is the project the issue or repo is on, found per `references/board.md` of the `core:review-loop` skill, and step 9 lists the line only when that finds no board. The lines are:
 
 ```markdown
 ## Planning
