@@ -2,7 +2,7 @@
 
 A round is one GitHub review: a short body a human scans in seconds, and one comment per finding, a thread on its line wherever GitHub allows one. The next round answers each finding's comment and resolves it, so nothing is repeated. The UI walk is one comment, updated as it goes. The run ends with one final comment.
 
-Write for the person opening the PR cold: short sentences, the file name without its folders as link text, no finding restated in two places.
+Write for the person opening the PR cold: short sentences, the file name without its folders as link text, no finding restated in two places, one item per bullet, never joined by semicolons.
 
 ## Round review
 
@@ -64,7 +64,7 @@ Post it with `gh api repos/{owner}/{repo}/pulls/<n>/reviews --input <file>`, the
 ### Closing review body
 
 ```markdown
-## <✅ | 🔍> Closing review <k> of <n> (round <r>): <ready | not ready>
+## <✅ | 🔍> Closing review <c> of <max> (round <r>): <ready | not ready>
 
 CI <✅ pass | ❌ fail: step | ⏭️ not run: reason> · 🔴 <n> blocker · 🟠 <n> major · 🟡 <n> minor · 🔵 <n> nit · <n> settled · `<short sha>`
 
@@ -72,7 +72,7 @@ CI <✅ pass | ❌ fail: step | ⏭️ not run: reason> · 🔴 <n> blocker · �
 
 | | Criterion | Evidence |
 | --- | --- | --- |
-| <mark> | <criterion, in the issue's words> | <one line, with a `file:line` link where one fits> |
+| <mark> | <criterion, in the issue's or PR body's words> | <one line, with a `file:line` link where one fits> |
 
 ### 🟠 Major
 
@@ -92,15 +92,17 @@ CI <✅ pass | ❌ fail: step | ⏭️ not run: reason> · 🔴 <n> blocker · �
 
 <details><summary>Audit</summary>
 
-- <what the closing reviewer checked in the earlier rounds and fix commits, one item per bullet>
+- <what the closing reviewer checked in the earlier rounds and fix commits, and the result>
 
 </details>
 ```
 
-- `<k> of <n>` counts closing rounds: the run allows two, and a third the user approves makes it `3 of 3`. `<r>` is the round number the finding ids use.
-- The criteria marks are ✅ met, ❌ not met, ❔ unverified and 🤝 by decision. A ❌ or ❔ criterion also has its finding under its severity heading.
+- `<c> of <max>` counts closing rounds: `<c>` is this closing round, `<max>` the closing rounds allowed. The run allows two, and a third the user approves makes it `3 of 3`.
+- A closing round takes the next round number after the last specialist round, so its finding ids `R<r>.<k>` never reuse an earlier round's.
+- The status line drops a zero count, as a round's does. `settled` counts the findings settled since the last review.
+- The criteria marks are ✅ met, ❌ not met, ❔ unverified and 🤝 by decision. A 🤝 row's evidence is the user's reason. A ❌ or ❔ criterion also has its finding under its severity heading.
 - Findings follow the round review rules, with the source tag after the area.
-- One item per bullet in every block, never a run of items joined by semicolons.
+- The `Audit` block is built from the report's `audit:` lines, one bullet per line.
 
 ### Finding comment
 
@@ -129,7 +131,7 @@ Every finding gets its own comment, in the first place that takes it:
 <sub>Found by <sub-reviewers></sub>
 ```
 
-Problem and fix are the reviewer's, unchanged.
+Problem and fix are the reviewer's, unchanged. A closing finding's first line adds its source tag after the area: `**R<r>.<k> · <severity> · <area> · <blind | audit | reopened>**`.
 
 ### Settling a finding
 
@@ -222,7 +224,7 @@ Posted with `gh pr comment <n> --body-file <file>`. The first line, the `Head` l
 
 | Rounds | Findings | Settled |
 | --- | --- | --- |
-| <n> specialist · <n> fix · closing <closing result> (<k> of <n>) · UI walk <walk result> | 🔴 <n> · 🟠 <n> · 🟡 <n> · 🔵 <n> | <n> fixed · <n> dismissed · <n> dropped |
+| <n> specialist · <n> fix · closing <closing result> (<c> of <max>) · UI walk <walk result> | 🔴 <n> · 🟠 <n> · 🟡 <n> · 🔵 <n> | <n> fixed · <n> dismissed · <n> dropped |
 
 ### ⛔ Open
 
@@ -255,7 +257,7 @@ Posted with `gh pr comment <n> --body-file <file>`. The first line, the `Head` l
 
 - The first line, the `Head` line and the `Base` line keep their exact shape, with no emoji, since the hook compares them as text.
 - A finding counts once, in the round that first raised it. Agents are the reviewers' `agents:` lines plus every dispatch of your own.
-- One item per bullet: never join items with semicolons. A bullet that needs two sentences is two findings or one finding with too much in it.
+- A bullet that needs two sentences is two findings or one finding with too much in it.
 - Leave out `Open`, `Left for you`, `Follow-up` or `Never ran` when it has nothing. A `ready` run always has `Left for you`, since the merge is the user's.
-- The closing result is `ready`, `not ready` or `not reached`; the walk result is `ran`, `not needed`, `skipped`, `not run` or `open`. `<k> of <n>` is the closing rounds run of the closing rounds allowed, the user's extra ones included.
+- The closing result is `ready`, `not ready` or `not reached`; the walk result is `ran`, `not needed`, `skipped`, `not run` or `open`. `<c> of <max>` is the closing rounds run of the closing rounds allowed, the user's extra ones included.
 - A zero count in the table stays, so the row always reads the same way.

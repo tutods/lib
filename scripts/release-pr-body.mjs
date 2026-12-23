@@ -13,6 +13,9 @@ const read = (ref, path) => {
 };
 
 const bumpOf = (from, to) => {
+  if (!from) {
+    return 'first release';
+  }
   const [a, b] = [from, to].map(v => v.split('.').map(Number));
   if (b[0] !== a[0]) {
     return 'major';
@@ -47,7 +50,7 @@ const section = (dir, version) => {
     .trim();
 };
 
-const rows = git('diff', '--name-only', base, head, '--', '*/*/package.json')
+const rows = git('diff', '--name-only', base, head, '--', ':(glob)*/*/package.json')
   .split('\n')
   .filter(Boolean)
   .map(path => {
@@ -62,8 +65,8 @@ const rows = git('diff', '--name-only', base, head, '--', '*/*/package.json')
       name: after.name,
       from: before?.version ?? 'new',
       to: after.version,
-      bump: before ? bumpOf(before.version, after.version) : 'first release',
-      breaking: notes.includes('Breaking Changes'),
+      bump: bumpOf(before?.version, after.version),
+      breaking: /^### .*Breaking Changes/m.test(notes),
       ships: shipsTo(dir, after),
       notes,
     };
@@ -95,26 +98,30 @@ for (const r of rows) {
 }
 out.push('');
 
-for (const r of rows) {
-  out.push(
-    `<details><summary><code>${r.name}</code> ${r.to}</summary>`,
-    '',
-    r.notes || '_No changelog section found._',
-    '',
-    '</details>',
-    '',
-  );
+const details = rows.flatMap(r => [
+  `<details><summary><code>${r.name}</code> ${r.to}</summary>`,
+  '',
+  r.notes || '_No changelog section found._',
+  '',
+  '</details>',
+  '',
+]);
+
+let publishes = '- Publishes nothing to npm; it tags every project above.';
+if (toNpm > 0) {
+  publishes = `- Publishes ${toNpm} ${toNpm === 1 ? 'package' : 'packages'} to npm and tags every project above.`;
 }
 
-out.push(
+const merging = [
   '### Merging this PR',
   '',
-  toNpm > 0
-    ? `- Publishes ${toNpm} ${toNpm === 1 ? 'package' : 'packages'} to npm and tags every project above.`
-    : '- Publishes nothing to npm; it tags every project above.',
+  publishes,
   '- Marketplace and GitHub-only projects reach consumers as soon as this lands on `main`.',
-  '',
-  '<sub>Built by `scripts/release-pr-body.mjs` from the release commit.</sub>',
-);
+];
 
-process.stdout.write(`${out.join('\n')}\n`);
+let body = [...out, ...details, ...merging].join('\n');
+if (body.length > 60000) {
+  body = [...out, "The changelogs are in each project's `CHANGELOG.md`.", '', ...merging].join('\n');
+}
+
+process.stdout.write(`${body}\n`);
