@@ -1,3 +1,13 @@
+## 0.1.32 (2026-12-23)
+
+### 🚀 Features
+
+- **biome-config:** ship the structure checks as commands ([f610c79](https://github.com/tutods/lib/commit/f610c79))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.1.31 (2026-12-23)
 
 ### 🚀 Features

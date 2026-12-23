@@ -1,3 +1,26 @@
+## 0.3.1 (2026-12-23)
+
+### 🩹 Fixes
+
+- **core:** match the guard comment to quote blanking and give the .. redirect deny a next step ([ebf380a](https://github.com/tutods/lib/commit/ebf380a))
+- **core:** accept a bare assignment before a shell word in the re-read check ([f128a74](https://github.com/tutods/lib/commit/f128a74))
+- **core:** keep quote blanking for substitutions and skip comments in heredoc detection ([3aca915](https://github.com/tutods/lib/commit/3aca915))
+- **core:** recognise a quoted heredoc delimiter after a space ([26aa8ab](https://github.com/tutods/lib/commit/26aa8ab))
+- **core:** count heredoc bodies a shell reads and ignore quoted or here-string << ([3552d88](https://github.com/tutods/lib/commit/3552d88))
+- **core:** skip heredoc bodies and cover tsx, ts-node and php in the interpreter check ([739ec86](https://github.com/tutods/lib/commit/739ec86))
+- **core:** blank quoted arguments before the interpreter check ([86a8127](https://github.com/tutods/lib/commit/86a8127))
+- **core:** match interpreters in command position after normalizing the command ([00e2a73](https://github.com/tutods/lib/commit/00e2a73))
+- **core:** deny every inline or piped interpreter script in the read-only guard ([46dd8d8](https://github.com/tutods/lib/commit/46dd8d8))
+- **core:** close three write paths in the read-only agent guard ([0b42859](https://github.com/tutods/lib/commit/0b42859))
+
+### 🎨 Styles
+
+- **core:** keep the interpreter check comment to one line ([813ef73](https://github.com/tutods/lib/commit/813ef73))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.3.0 (2026-12-23)
 
 This was a version bump only for @tutods/plugin-core to align it with other projects, there were no code changes.
