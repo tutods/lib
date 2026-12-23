@@ -1,3 +1,33 @@
+## 0.2.39 (2026-12-23)
+
+### 🚀 Features
+
+- ⚠️  **core:** require the pinned ponytail marketplace ([f569822](https://github.com/tutods/lib/commit/f569822))
+- **core:** run ponytail and Cloudflare's security audit in every review round ([6607976](https://github.com/tutods/lib/commit/6607976))
+
+### 🩹 Fixes
+
+- **core:** count security-audit findings past the gate limit as not covered ([62ae422](https://github.com/tutods/lib/commit/62ae422))
+- **core:** keep low security-audit findings in the gate result ([f2f2c01](https://github.com/tutods/lib/commit/f2f2c01))
+- **core:** accept a false finding as a dismissal and rebuild a partial security-audit packet ([00cf3dd](https://github.com/tutods/lib/commit/00cf3dd))
+- **core:** pin ponytail in the consumer docs and keep the audit reply past the read-only guard ([95aa314](https://github.com/tutods/lib/commit/95aa314))
+- **core:** make the security-audit step runnable, pin ponytail, never automerge pinned bumps ([9261945](https://github.com/tutods/lib/commit/9261945))
+
+### 📖 Documentation
+
+- **core:** point every install path at the pinned ponytail snippet ([049eb09](https://github.com/tutods/lib/commit/049eb09))
+
+### ⚠️  Breaking Changes
+
+- **core:** require the pinned ponytail marketplace  ([f569822](https://github.com/tutods/lib/commit/f569822))
+  core now depends on ponytail@ponytail and security-audit.
+  Add the pinned ponytail marketplace (plugins/README.md) before updating core,
+  or core and its hooks stop loading.
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.2.38 (2026-12-22)
 
 ### 🚀 Features

@@ -1,3 +1,20 @@
+## 0.1.30 (2026-12-23)
+
+### 🚀 Features
+
+- **content:** improve article coverage and editorial guidance ([c78ba43](https://github.com/tutods/lib/commit/c78ba43))
+
+### 🩹 Fixes
+
+- **content:** unify review openings and licence guidance ([ad83175](https://github.com/tutods/lib/commit/ad83175))
+- **content:** ground article openings and table entries ([87bf6de](https://github.com/tutods/lib/commit/87bf6de))
+- **content:** align editorial checks with the writing rules ([c9c980c](https://github.com/tutods/lib/commit/c9c980c))
+- **content:** clarify editorial output and attribution ([ea20a1f](https://github.com/tutods/lib/commit/ea20a1f))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.1.29 (2026-12-22)
 
 ### 🩹 Fixes

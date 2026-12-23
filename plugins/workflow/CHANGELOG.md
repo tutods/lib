@@ -1,3 +1,13 @@
+## 0.2.22 (2026-12-23)
+
+### 📖 Documentation
+
+- **core:** point every install path at the pinned ponytail snippet ([049eb09](https://github.com/tutods/lib/commit/049eb09))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.2.21 (2026-12-20)
 
 ### 📖 Documentation
