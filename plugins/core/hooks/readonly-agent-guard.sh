@@ -86,8 +86,7 @@ if ! printf '%s\n' "$cmd" | sed -E 's/[0-9]*>>?[[:space:]]*[^[:space:];&|]*//g' 
   deny "This agent is read-only: no command that creates, moves, edits or deletes a file outside a temporary directory, and a path with \`..\` is never inside one."
 fi
 
-# A tripwire for mistakes, not a sandbox: an inline, stdin or piped interpreter script is denied in command position.
-# Quoted text holding a space or separator is an argument and is blanked, unless a shell re-reads it.
+# A tripwire for mistakes, not a sandbox: an inline, stdin or piped interpreter script is denied in command position; quoted arguments are blanked unless a shell re-reads them.
 reread=0
 printf '%s' "$cmd" | grep -Eq '(^|[^[:alnum:]_])(bash|sh|zsh|eval)[[:space:]]|\$\(|`' && reread=1
 words=$(printf '%s' "$cmd" | sed -E -e ':a' -e '/\\$/N; s/\\\n//; ta' | tr '\n' ';' | awk -v reread="$reread" '{
