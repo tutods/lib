@@ -21,6 +21,7 @@
       "matchDepNames": ["security-audit"],
       "groupName": "security-audit",
       "automerge": false,
+      "minimumReleaseAgeBehaviour": "timestamp-optional",
       "commitMessagePrefix": "build(deps):"
     }
   ],

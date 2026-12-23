@@ -277,11 +277,12 @@
       "dependencyDashboardApproval": true
     },
     {
-      "description": "A pinned marketplace bump leaves the weekly group and never automerges. This rule is after the group rule so it wins.",
+      "description": "A pinned marketplace bump leaves the weekly group and never automerges. This rule is after the group rule so it wins. A git ref has no release date, so the age check is skipped instead of holding the bump on the dashboard.",
       "matchFileNames": ["**/.claude/settings.json"],
       "matchDatasources": ["git-refs"],
       "groupName": null,
-      "automerge": false
+      "automerge": false,
+      "minimumReleaseAgeBehaviour": "timestamp-optional"
     }
   ],
   "ignorePaths": ["**/node_modules/**", "**/dist/**", "**/build/**", "**/.next/**", "**/coverage/**"],
