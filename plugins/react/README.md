@@ -37,12 +37,12 @@ Skills load by task, not by the file being edited. The [`rules/`](rules) folder 
 
 ## Checks for the gate
 
-Two scripts in `skills/react-components/scripts/` enforce what a linter cannot:
+Two commands from `@tutods/biome-config` enforce what a linter cannot. They ship in the npm package, so CI runs them without this plugin installed:
 
-| Script | Fails on |
+| Command | Fails on |
 | --- | --- |
-| `check-feature-imports.mjs` | An import from one feature into another |
-| `check-file-size.mjs` | A component past 150 lines or a module past 250, outside a baseline file that only shrinks |
+| `tutods-check-feature-imports` | An import from one feature into another |
+| `tutods-check-file-size` | A component past 150 lines or a module past 250, outside a baseline file that only shrinks |
 
 The rest is lint: `@tutods/biome-config/react-strict` covers effects, arrow components, `interface`, React namespace imports and barrel files, and the base preset covers file names, default exports and `../../` imports.
 

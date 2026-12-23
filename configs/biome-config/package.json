@@ -30,11 +30,16 @@
   "files": [
     "*.json",
     "plugins/*.grit",
+    "bin/*.mjs",
     "README.md",
     "LICENSE",
     "CHANGELOG.md"
   ],
   "main": "base.json",
+  "bin": {
+    "tutods-check-feature-imports": "./bin/check-feature-imports.mjs",
+    "tutods-check-file-size": "./bin/check-file-size.mjs"
+  },
   "exports": {
     ".": "./base.json",
     "./react": "./react.json",
