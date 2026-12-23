@@ -139,6 +139,8 @@ guard reviewer "cd \$(git rev-parse --show-toplevel) && rg -n 'x|node -e' plugin
 guard reviewer $'true # see cat <<EOF in the skill\nnode -e x' deny
 guard reviewer $'# count\njq \'[.[] | select(.n > 1)] | length\' /tmp/x.json' allow
 guard reviewer 'echo `node -e x`' deny
+guard reviewer "FOO=1 bash -c 'node -e x'" deny
+guard reviewer $'FOO=1 bash <<EOF\nnode -e x\nEOF' deny
 guard reviewer 'echo x | python3' deny
 guard reviewer 'n"o"de -e x' deny
 guard reviewer 'git log --grep=node -p' allow
