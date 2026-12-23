@@ -31,7 +31,7 @@ const shipsTo = (dir, pkg) => {
 };
 
 const section = (dir, version) => {
-  let log = '';
+  let log;
   try {
     log = git('show', `${head}:${dir}/CHANGELOG.md`);
   } catch {
@@ -112,12 +112,10 @@ if (toNpm > 0) {
   publishes = `- Publishes ${toNpm} ${toNpm === 1 ? 'package' : 'packages'} to npm and tags every project above.`;
 }
 
-const merging = [
-  '### Merging this PR',
-  '',
-  publishes,
-  '- Marketplace and GitHub-only projects reach consumers as soon as this lands on `main`.',
-];
+const merging = ['### Merging this PR', '', publishes];
+if (toNpm < rows.length) {
+  merging.push('- Marketplace and GitHub-only projects reach consumers as soon as this lands on `main`.');
+}
 
 let body = [...out, ...details, ...merging].join('\n');
 if (body.length > 60000) {

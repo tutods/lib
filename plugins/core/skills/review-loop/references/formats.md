@@ -86,7 +86,7 @@ CI <✅ pass | ❌ fail: step | ⏭️ not run: reason> · 🔴 <n> blocker · �
 
 <details><summary>Follow-up (<n>)</summary>
 
-- <problem older than the diff>
+- [`<file name>:<line>`](<permalink>): <problem older than the diff>
 
 </details>
 
@@ -98,11 +98,11 @@ CI <✅ pass | ❌ fail: step | ⏭️ not run: reason> · 🔴 <n> blocker · �
 ```
 
 - `<c> of <max>` counts closing rounds: `<c>` is this closing round, `<max>` the closing rounds allowed. The run allows two, and a third the user approves makes it `3 of 3`.
-- A closing round takes the next round number after the last specialist round, so its finding ids `R<r>.<k>` never reuse an earlier round's.
+- Every round, specialist or closing, takes the next number after the last round of any kind, so no two rounds share a number and no finding id `R<r>.<k>` is reused.
 - The status line drops a zero count, as a round's does. `settled` counts the findings settled since the last review.
 - The criteria marks are ✅ met, ❌ not met, ❔ unverified and 🤝 by decision. A 🤝 row's evidence is the user's reason. A ❌ or ❔ criterion also has its finding under its severity heading.
 - Findings follow the round review rules, with the source tag after the area.
-- The `Audit` block is built from the report's `audit:` lines, one bullet per line.
+- Each closing block is built from the report lines of its name, one row or bullet per line: the criteria table from `criterion:`, `Never ran` from `never ran:`, `Follow-up` from `follow-up:` and `Audit` from `audit:`.
 
 ### Finding comment
 
@@ -131,7 +131,7 @@ Every finding gets its own comment, in the first place that takes it:
 <sub>Found by <sub-reviewers></sub>
 ```
 
-Problem and fix are the reviewer's, unchanged. A closing finding's first line adds its source tag after the area: `**R<r>.<k> · <severity> · <area> · <blind | audit | reopened>**`.
+Problem and fix are the reviewer's, unchanged. A closing finding's first line adds its source tag after the area: `**R<r>.<k> · <severity> · <area> · <blind | audit | reopened>**`, and its footer reads `<sub>Found by closing reviewer</sub>`.
 
 ### Settling a finding
 
@@ -259,5 +259,5 @@ Posted with `gh pr comment <n> --body-file <file>`. The first line, the `Head` l
 - A finding counts once, in the round that first raised it. Agents are the reviewers' `agents:` lines plus every dispatch of your own.
 - A bullet that needs two sentences is two findings or one finding with too much in it.
 - Leave out `Open`, `Left for you`, `Follow-up` or `Never ran` when it has nothing. A `ready` run always has `Left for you`, since the merge is the user's.
-- The closing result is `ready`, `not ready` or `not reached`; the walk result is `ran`, `not needed`, `skipped`, `not run` or `open`. `<c> of <max>` is the closing rounds run of the closing rounds allowed, the user's extra ones included.
+- The closing result is `ready`, `not ready` or `not reached`; the walk result is `ran`, `not needed`, `skipped`, `not run` or `open`. `<c> of <max>` is as in the closing title, and reads `0 of <max>` when the closing result is `not reached`.
 - A zero count in the table stays, so the row always reads the same way.
