@@ -1,3 +1,26 @@
+## 0.2.38 (2026-12-22)
+
+### 🚀 Features
+
+- **core:** post every review finding as its own comment and resolve it when settled ([bca0ede](https://github.com/tutods/lib/commit/bca0ede))
+
+### 🩹 Fixes
+
+- **core:** never post a second settle reply and read the newest PR comments ([006930c](https://github.com/tutods/lib/commit/006930c))
+- **core:** tell a real person when a rate limit stops their submission ([8ff647c](https://github.com/tutods/lib/commit/8ff647c))
+- **core:** ask for settle timing in the eval and reopen dismissed findings on their comment ([a4dccd6](https://github.com/tutods/lib/commit/a4dccd6))
+- **core:** settle dismissed findings too and keep finding locations in PR comments ([cf58995](https://github.com/tutods/lib/commit/cf58995))
+
+### 📖 Documentation
+
+- **core:** one still-open prefix, one settle set at the end, a pr form for sub-reviewers ([c2fbe31](https://github.com/tutods/lib/commit/c2fbe31))
+- **core:** keep reopened dismissals open everywhere and audit finding PR comments ([384f1d2](https://github.com/tutods/lib/commit/384f1d2))
+- **core:** keep reopened dismissals open and describe finding comments in the README ([1784b3c](https://github.com/tutods/lib/commit/1784b3c))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.2.37 (2026-12-21)
 
 ### 🚀 Features
