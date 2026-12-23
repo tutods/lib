@@ -1,3 +1,13 @@
+## 0.1.25 (2026-12-23)
+
+### 🚀 Features
+
+- **react,payload:** state rules that repo docs held and the plugins lacked ([f44f5d6](https://github.com/tutods/lib/commit/f44f5d6))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.1.24 (2026-12-22)
 
 ### 💅 Refactors
