@@ -291,6 +291,41 @@ guard reviewer 'wget -P /tmp/x https://x.io' allow
 guard reviewer 'sort --output=/tmp/o in' allow
 guard reviewer 'tar -xOf a.tar' allow
 guard reviewer 'git -C . diff --output=f' deny
+guard reviewer 'echo "a \" # b"; node -e x' deny
+guard reviewer $'rg "foo\n #bar" .; node -e x' deny
+guard reviewer $'echo "title\n# heading"; prettier --write .' deny
+guard reviewer 'echo "a \" b"; git branch new; echo "c"' deny
+guard reviewer "rg -n '# x' src" allow
+guard reviewer 'bash -ce "node -e 1"' deny
+guard reviewer "bash -xce 'cd x && pnpm lint:fix'" deny
+guard reviewer "echo 'cd x && pnpm lint:fix' | bash -o pipefail" deny
+guard reviewer $'timeout 60 bash <<\'EOF\'\ngit branch new\nEOF' deny
+guard reviewer 'bash -o pipefail scripts/x.sh; rg -n "lint|prettier --write" docs' allow
+guard reviewer "bash -o pipefail -c 'sort -o out in'" deny
+guard reviewer "bash -euo pipefail -c 'prettier --write .'" deny
+guard reviewer 'xargs -o sort -o out in' deny
+guard reviewer 'pnpm run -r lint --write' deny
+guard reviewer 'pnpm run --filter x test -u' deny
+guard reviewer 'npx prettier@3 --write .' deny
+guard reviewer 'npx @biomejs/biome@2 check --write .' deny
+guard reviewer 'npm -w a run lint:fix' deny
+guard reviewer 'npm --prefix x run lint:fix' deny
+guard reviewer 'nx run hooks:lint --fix' deny
+guard reviewer 'if true; then git branch new; fi' deny
+guard reviewer 'timeout 60 git branch new' deny
+guard reviewer 'for t in v1; do gh release create $t; done' deny
+guard reviewer "rg -n 'git log|git branch [a-z]' docs" allow
+guard reviewer "rg 'x|gh release create v1' docs" allow
+guard reviewer "git log --grep='x; git branch new'" allow
+guard reviewer 'gh -Ro/r release create v1' deny
+guard reviewer 'gh repo set-default --view' allow
+guard reviewer 'gh repo set-default o/r' deny
+guard reviewer 'gh repo set-default' deny
+guard reviewer 'curl -sS -D /dev/stderr -o /dev/null https://x.io' allow
+guard reviewer 'tar xf a.tar -C /tmp' allow
+guard reviewer 'unzip a.zip -d /private/tmp' allow
+guard reviewer 'rm -rf /tmp' deny
+says 'curl -O https://x.io/f' 'curl -o /tmp/f'
 says 'gh label create x' 'gh <group> list'
 says 'git branch new' 'git log'
 says 'git diff --output=f' 'git diff --output'
