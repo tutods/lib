@@ -119,7 +119,13 @@ code=$(printf '%s\n' "$cmd" | awk '
       two = substr($0, i, 2)
       if (t ~ /[sad]/) {
         if (keep) bare = bare c
-        if (c == (t == "d" ? "\"" : "\x27")) { st = substr(st, 1, length(st) - 1); keep = 0; ws = 0; continue }
+        if (c == (t == "d" ? "\"" : "\x27")) {
+          st = substr(st, 1, length(st) - 1)
+          if (t != "a" && st ~ /d/) line = substr(line, 1, length(line) - 1) "\002"
+          keep = 0
+          ws = 0
+          continue
+        }
         if (t != "d") continue
         if (two == "$(" || two == "${") {
           st = st (two == "$(" ? "p" : "B")
@@ -146,6 +152,7 @@ code=$(printf '%s\n' "$cmd" | awk '
       }
       if (c == "\"" || (c == "\x27" && t != "B")) {
         keep = bare ~ /<<-?[[:space:]]*$/
+        if (st ~ /d/) line = substr(line, 1, length(line) - 1) "\001"
         st = st (c == "\"" ? "d" : "s")
         bare = bare (keep ? c : "_")
         continue
@@ -178,6 +185,14 @@ code=$(printf '%s' "$code" | sed -E 's/[[:space:]]-exec(dir)?[[:space:]]/; /g') 
 reread=0
 printf '%s' "$code" | grep -Eq '(^|[;&|({`]|\$\()[[:space:]]*((((sudo|env|xargs|command|exec|nohup|time|timeout|nice|if|elif|then|else|do|while|until|!)[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)(-[sIk][[:space:]]+[^-[:space:]][^[:space:]]*[[:space:]]+|-[^[:space:]]*[[:space:]]+|[0-9]+[smhd]?[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*)*)([^[:space:]]*/)?((bash|sh|zsh)([[:space:]]+([-+][a-zA-Z]*[oO][[:space:]]+[A-Za-z_]+|--(rcfile|init-file)[[:space:]]+[^[:space:]]+|[-+][^[:space:]]*))*([[:space:]]*($|[;&|)<]|[0-9]*>)|[[:space:]]+-[a-zA-Z]*[cs][a-zA-Z]*([[:space:]]|$)|[[:space:]][^;&|]*<)|eval([[:space:]]|$))' && reread=1
 cased=$(printf '%s' "$code" | sed -E -e ':a' -e '/\\$/N; s/\\\n//; ta' | tr '\n' ';' | awk -v reread="$reread" '{
+  shell = $0 ~ /(^|[^[:alnum:]_-])((bash|sh|zsh)[[:space:]]+(-[^[:space:]]*[[:space:]]+)*-[a-zA-Z]*c|ssh[[:space:]])/
+  while (match($0, /\001[^\001\002]*\002/)) {
+    s = substr($0, RSTART + 1, RLENGTH - 2)
+    if (!reread && !shell && s ~ /[[:space:];&|()<>]/ && s !~ /\$\(|`/) s = "_"
+    gsub(/["\x27]/, "", s)
+    $0 = substr($0, 1, RSTART - 1) s substr($0, RSTART + RLENGTH)
+  }
+  gsub(/[\001\002]/, "")
   out = ""
   for (i = 1; i <= length($0); i++) {
     c = substr($0, i, 1)

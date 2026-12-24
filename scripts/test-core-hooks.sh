@@ -406,6 +406,24 @@ guard reviewer "bash --rcfile /dev/null -c 'prettier --write .'" deny
 guard reviewer "bash --rcfile /dev/null -c 'sort -o out in'" deny
 guard reviewer "bash --init-file /dev/null -c 'cd x && pnpm lint:fix'" deny
 guard reviewer "zsh -o SH_WORD_SPLIT -c 'cd x && pnpm lint:fix'" deny
+guard reviewer 'x="$(rg -c "a|git branch new" docs)"' allow
+guard reviewer 'echo "$(rg -n "x|sort -o y" package.json)"' allow
+guard reviewer 'echo "n: $(rg -c "x|gh release create v1" docs)"' allow
+guard reviewer 'echo "$(rg -n "a;curl -o f" docs)"' allow
+guard reviewer 'echo "$(echo "b $(rg "x|git branch new" d) $(date)")"' allow
+guard reviewer "echo \"\$(rg '\"' f)\" \"a|git branch b\"" allow
+guard reviewer "echo \"\$(rg 'a|git branch new' docs)\"" allow
+guard reviewer "echo \"don't \$(prettier --write .) won't\"" deny
+guard reviewer "echo \"it's \$(node -e 1) isn't\"" deny
+guard reviewer $'echo "$(cat <<EOF\ndon\'t\nEOF\n)"\nnode -e 1\necho "$(cat <<EOF\ndon\'t\nEOF\n)"\nnode -e 1' deny
+guard reviewer 'x="$(bash -c "true; git branch new")"' deny
+guard reviewer 'x="$(eval "true; git branch new")"' deny
+guard reviewer 'echo "$(echo "a; $(node -e 1)")"' deny
+guard reviewer 'echo "$(node "-e" 1)"' deny
+guard reviewer 'echo "$("node -e 1' deny
+guard reviewer 'echo "$(rg "x" docs; git branch new)"' deny
+guard reviewer 'echo "$(doppler run -- bash -c "true; node -e 1")"' deny
+guard reviewer 'echo "$(ssh h "cd x && prettier --write .")"' deny
 says 'curl -O https://x.io/f' 'curl -o /tmp/f'
 says 'curl -o "$d/f" https://x.io' 'no variable other than `$TMPDIR`'
 says 'gh repo set-default o/r' '`-R owner/repo`'
