@@ -355,6 +355,23 @@ guard reviewer $'echo hi \\\n# don\'t\nnode -e 1\n# it\'s' deny
 guard reviewer '[[ $x =~ (#a) ]]; node -e 1' deny
 guard reviewer $'echo "${n//(/_}" # don\'t\nnode -e 1\n# it\'s' deny
 guard reviewer $'echo "$((1<<n))"\nnode -e 1' deny
+guard reviewer $'echo `rg \'<<EOF\' a.sh`\nnode -e 1' deny
+guard reviewer $'echo `rg \'<<EOF\' a.sh`\nprettier --write .' deny
+guard reviewer $'x=`ls # <<EOF`\nnode -e 1' deny
+guard reviewer $'x=`cat <<\'EOF\'\nnode -e 1\nEOF\n`' deny
+guard reviewer $'x=$(ls # <<EOF\n)\nnode -e 1' deny
+guard reviewer 'echo `date # x`; node -e 1' deny
+guard reviewer 'echo \a#b; node -e 1' deny
+guard reviewer $'echo "${x:-\'}" # don\'t\nnode -e 1\n# it\'s' deny
+guard reviewer $'echo "${x:-${y:-\'}}" # don\'t\nnode -e 1\n# it\'s' deny
+guard reviewer $'echo "${x:-$\'}" # don\'t\nnode -e 1\n# it\'s' deny
+guard reviewer $'timeout -s KILL 60 bash <<EOF\nnode -e 1\nEOF' deny
+guard reviewer 'echo "=>$(prettier --write .)"' deny
+guard reviewer 'bun run lint:fix' deny
+guard reviewer 'bun lint:fix' deny
+guard reviewer 'bun run format:write' deny
+guard reviewer 'bun x prettier --write .' deny
+guard reviewer 'bun run build' allow
 guard reviewer $'echo "$(date)" # don\'t node -e x' allow
 guard reviewer $'echo "$(git log -1)" # don\'t\nrg "a b" src' allow
 guard reviewer $'x=$(\n  # don\'t\n  git log -1\n)\necho "$x"' allow

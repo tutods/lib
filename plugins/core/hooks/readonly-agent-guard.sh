@@ -26,7 +26,7 @@ gitopts='s/(^|[^[:alnum:]_-])git([[:space:]]+(-[Cc][[:space:]]+[^[:space:]]+|--n
 gitcmd=$(printf '%s' "$cmd" | sed -E "$gitopts") || gitcmd=$cmd
 ghopts='s/(^|[^[:alnum:]_-])gh([[:space:]]+[a-z][a-z-]*)?([[:space:]]+(-R[=[:space:]]*|--repo(=|[[:space:]]+))[^[:space:]]+)+/\1gh\2/g'
 ghcmd=$(printf '%s' "$cmd" | sed -E "$ghopts") || ghcmd=$cmd
-redirects='s/[0-9]*>&[0-9-]+//g;s/&?[0-9]*>>?[[:space:]]*[^[:space:];&|]*//g'
+redirects='s/[0-9]*>&[0-9-]+//g;s/&?[0-9]*>>?[[:space:]]*[^[:space:];&|(`]*//g'
 
 if printf '%s' "$gitcmd" | grep -Eq "${segment_start}git[[:space:]]+(add|am|apply|branch[[:space:]]+(-[dDmMcCf]|--(delete|move|copy|force))|checkout|cherry-pick|clean|commit|merge|mv|pull|push|rebase|reset|restore|revert|rm|switch|tag[[:space:]]+[^-]|update-ref)([[:space:]]|$)"; then
   deny "This agent is read-only: no git command that changes the working tree, the index, a branch or a remote."
@@ -133,7 +133,6 @@ code=$(printf '%s\n' "$cmd" | awk '
         continue
       }
       if (t == "k") {
-        bare = bare c
         if (c == "`") { st = substr(st, 1, length(st) - 1); ws = 0 }
         continue
       }
@@ -197,7 +196,7 @@ cased=$(printf '%s' "$code" | sed -E -e ':a' -e '/\\$/N; s/\\\n//; ta' | tr '\n'
 }' | sed -E 's/\$\{?IFS\}?/ /g') || cased=$cmd
 words=$(printf '%s' "$cased" | tr '[:upper:]' '[:lower:]') || words=$cmd
 valued='(--filter|--dir|--prefix|(--)?workspace|--rcfile|--init-file|-[a-z]*o|-[fcwisk])[[:space:]]+[^[:space:];&|]+'
-wrap="[[:space:]({]*(((/[^[:space:]]*/)?(env|command|exec|sudo|nohup|time|nice|xargs|npx|bunx|pnpm|yarn|npm|dlx|run|timeout|bash|sh|zsh|eval|if|elif|then|else|do|while|until|!)|[0-9]+[smhd]?|[a-z_]+=[^[:space:]]*|${valued}|-[^[:space:]]*)[[:space:]]+)*"
+wrap="[[:space:]({]*(((/[^[:space:]]*/)?(env|command|exec|sudo|nohup|time|nice|xargs|npx|bunx|bun|x|pnpm|yarn|npm|dlx|run|timeout|bash|sh|zsh|eval|if|elif|then|else|do|while|until|!)|[0-9]+[smhd]?|[a-z_]+=[^[:space:]]*|${valued}|-[^[:space:]]*)[[:space:]]+)*"
 lead="(^|[;&|({\`]|\\\$\\()${wrap}"
 stripped=$(printf '%s\n' "$cased" | sed -E -e "$redirects" -e "$gitopts" -e "$ghopts") || stripped=$cased
 gwords=$(printf '%s' "$stripped" | tr '[:upper:]' '[:lower:]') || gwords=$words
