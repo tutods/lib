@@ -13,13 +13,13 @@
 
 ## Headings and landmarks
 
-- A listing has section headings at `h2` and card titles at `h3`. A detail page has major sections at `h2` and subsections at `h3`. Use `h4` sparingly, for a minor heading inside a subsection.
+- A listing has section headings at `h2` and card titles at `h3`. A detail page has major sections at `h2` and subsections at `h3`. Use `h4` only for a heading inside an `h3` subsection.
 - A component inside `main` never adds another `main`.
 - Use `nav` for site-level or major in-page navigation, not for a group of buttons.
 
 ## Focus
 
-- `tabIndex={0}` is only for content that must be in the tab order and is not natively focusable, such as a scrollable region.
+- `tabIndex={0}` is only for content that must be in the tab order and is not natively focusable, such as a scrollable region, or for the active item of a roving-tabindex widget such as tabs or a toolbar.
 - Never remove the focus outline without an equal replacement.
 - Focus styles come from one shared utility, such as a `focus-ring` class defined once in the global CSS. Never rebuild ring classes at the call site.
 - Closing an overlay or inline form returns focus to its trigger.

@@ -4,7 +4,7 @@
 
 - A `const` holding the result of a factory call is fine. A named function literal in a `const` is not.
 - Exported non-component functions get an explicit return type when inference does not make the contract obvious.
-- No one-line wrappers that add no meaning, and no shared helper without a realistic second consumer.
+- No one-line wrappers that add no meaning.
 
 ## Control flow
 

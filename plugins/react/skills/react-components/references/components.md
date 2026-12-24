@@ -30,7 +30,7 @@ In a repo that does not depend on `@tutods/components` yet, ask before adding it
 - A function child when the children are costly or read a property that only exists when `when` is truthy.
 - `render` when the children need the narrowed value.
 - `fallback` instead of a ternary between two elements.
-- `Show` does not stop the parent from re-rendering. Fewer re-renders come from state placement and smaller components.
+- `Show` does not stop the parent from re-rendering. To fix re-renders, see the `react-data-and-errors` skill.
 
 ## Replacing effects
 
