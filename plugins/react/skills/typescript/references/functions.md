@@ -4,7 +4,7 @@
 
 - A `const` holding the result of a factory call is fine. A named function literal in a `const` is not.
 - Exported non-component functions get an explicit return type when inference does not make the contract obvious.
-- No one-line wrappers that add no meaning.
+- No one-line wrappers that add no meaning, and no shared helper without a realistic second consumer.
 
 ## Control flow
 
@@ -35,4 +35,5 @@
 ## React callbacks
 
 - Type `useCallback` through its generic: `useCallback<(id: string) => void>(id => {}, [])`.
+- Type a ref callback with the element it receives: `useCallback<RefCallback<HTMLDivElement>>`. A hook that returns one uses the same `RefCallback` type in its result.
 - In React 19 a ref callback that returns a cleanup is never called with `null`.
