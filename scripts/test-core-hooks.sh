@@ -325,7 +325,73 @@ guard reviewer 'curl -sS -D /dev/stderr -o /dev/null https://x.io' allow
 guard reviewer 'tar xf a.tar -C /tmp' allow
 guard reviewer 'unzip a.zip -d /private/tmp' allow
 guard reviewer 'rm -rf /tmp' deny
+guard reviewer 'echo "$(echo "a # b")"; node -e x' deny
+guard reviewer "echo \$'it\\'s # x'; node -e 1" deny
+guard reviewer 'echo "$(rg -c " #" a.md)"; git branch new' deny
+guard reviewer 'echo "`echo "a # b"`"; node -e x' deny
+guard reviewer 'echo "`rg -c \" #\" a.md`"; git branch new' deny
+guard reviewer 'echo "$(echo $(echo "# x") "y # z")"; node -e 1' deny
+guard reviewer 'echo "$((1+2)) # x"; node -e 1' deny
+guard reviewer 'echo "$( (echo "a # b") )"; node -e 1' deny
+guard reviewer $'echo "$(echo "a\n# b")"; node -e x' deny
+guard reviewer 'echo ${x:- #}; node -e 1' deny
+guard reviewer 'echo "${x:-"a # b"}"; node -e 1' deny
+guard reviewer "echo \"it's \$'x # y\"; node -e 1" deny
+guard reviewer "echo \$'a\\\\'; node -e 1" deny
+guard reviewer $'echo $\'a\\\\\' # don\'t\nnode -e 1' deny
+guard reviewer $'echo \'a\\\' # don\'t\nnode -e 1' deny
+guard reviewer 'echo a\ #b; node -e 1' deny
+guard reviewer $'echo a\\\n#b; node -e 1' deny
+guard reviewer $'x=$(\n  # don\'t\n  node -e 1\n)' deny
+guard reviewer $'case x in a) echo hi;; esac # don\'t\nnode -e 1\n# it\'s' deny
+guard reviewer $'echo "a" # it\'s\nprettier --write .' deny
+guard reviewer $'echo "$(bash <<\'EOF\'\nnode -e 1\nEOF\n)"' deny
+guard reviewer $'echo "$(cat <<EOF\n# $(node -e 1)\nEOF\n)"' deny
+guard reviewer $'echo "$(cat <<\'EOF\'\nit\'s # x\nEOF\n)"; node -e 1' deny
+guard reviewer $'echo "$(cat <<\'EOF\'\nnode -e 1\nEOF\n)"' deny
+guard reviewer $'echo "$(cat <<\'EOF\'\nnode -e 1\nEOF\n)" | bash' deny
+guard reviewer $'echo "a\nb"#c; node -e 1' deny
+guard reviewer $'echo hi \\\n# don\'t\nnode -e 1\n# it\'s' deny
+guard reviewer '[[ $x =~ (#a) ]]; node -e 1' deny
+guard reviewer $'echo "${n//(/_}" # don\'t\nnode -e 1\n# it\'s' deny
+guard reviewer $'echo "$((1<<n))"\nnode -e 1' deny
+guard reviewer $'echo "$(date)" # don\'t node -e x' allow
+guard reviewer $'echo "$(git log -1)" # don\'t\nrg "a b" src' allow
+guard reviewer $'x=$(\n  # don\'t\n  git log -1\n)\necho "$x"' allow
+guard reviewer "echo \$'a b' # node -e x" allow
+guard reviewer $'echo `date` # it\'s\nrg "a b" src' allow
+guard reviewer "bash -c \"curl -s -o '/dev/null' https://x.io\"" allow
+guard reviewer 'sort in 2>&1 -o out' deny
+guard reviewer 'sort in &>/tmp/l -o out' deny
+guard reviewer 'prettier . 2>&1 --write' deny
+guard reviewer 'pnpm lint 2>&1 | tail -5' allow
+guard reviewer 'rg -l x | xargs -I {} prettier --write {}' deny
+guard reviewer "rg -l x | xargs -I {} sh -c 'prettier --write {}'" deny
+guard reviewer 'rg -l x | xargs -I {} sort -o out {}' deny
+guard reviewer 'rg -l x | xargs -P 4 -I {} sort -o out {}' deny
+guard reviewer 'find . -exec prettier --write {} +' deny
+guard reviewer 'find . -execdir prettier --write {} +' deny
+guard reviewer "find . -exec sh -c 'prettier --write {}' \\;" deny
+guard reviewer 'find . -name "*.ts" -exec rg -n x {} +' allow
+guard reviewer 'timeout -s KILL 60 prettier --write .' deny
+guard reviewer "timeout -s KILL 60 bash -c 'node -e 1'" deny
+guard reviewer 'timeout -s KILL 60 sort -o out in' deny
+guard reviewer 'sudo -s curl -o f https://x.io' deny
+guard reviewer 'yarn workspace a run lint:fix' deny
+guard reviewer "timeout 60 bash -c 'node -e 1'" deny
+guard reviewer 'npx eslint@9 --fix .' deny
+guard reviewer 'npx nx@21 run a:lint --fix' deny
+guard reviewer 'npx vitest@3 -u' deny
+guard reviewer 'npm --workspace a run lint:fix' deny
+guard reviewer 'curl -o /dev/stdout https://x.io' allow
+guard reviewer "bash --rcfile /dev/null -c 'cd x && pnpm lint:fix'" deny
+guard reviewer "bash --rcfile /dev/null -c 'prettier --write .'" deny
+guard reviewer "bash --rcfile /dev/null -c 'sort -o out in'" deny
+guard reviewer "bash --init-file /dev/null -c 'cd x && pnpm lint:fix'" deny
+guard reviewer "zsh -o SH_WORD_SPLIT -c 'cd x && pnpm lint:fix'" deny
 says 'curl -O https://x.io/f' 'curl -o /tmp/f'
+says 'curl -o "$d/f" https://x.io' 'no variable other than `$TMPDIR`'
+says 'gh repo set-default o/r' '`-R owner/repo`'
 says 'gh label create x' 'gh <group> list'
 says 'git branch new' 'git log'
 says 'git diff --output=f' 'git diff --output'
