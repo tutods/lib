@@ -24,7 +24,7 @@ segment_start='(^|[;&|(`]|\$\()[[:space:]]*((env|command|sudo|nohup|time)[[:spac
 # Global options dropped so the patterns below see `git <subcommand>`, the same way destructive-guard.sh does it.
 gitopts='s/(^|[^[:alnum:]_-])git([[:space:]]+(-[Cc][[:space:]]+[^[:space:]]+|--no-pager|--(git-dir|work-tree)(=|[[:space:]]+)[^[:space:]]+))+/\1git/g'
 gitcmd=$(printf '%s' "$cmd" | sed -E "$gitopts") || gitcmd=$cmd
-ghopts='s/(^|[^[:alnum:]_-])gh([[:space:]]+[a-z][a-z-]*)?([[:space:]]+(-R[=[:space:]]*|--repo(=|[[:space:]]+))[^[:space:]]+)+/\1gh\2/g'
+ghopts='s/(^|[^[:alnum:]_-])gh([[:space:]]+[a-z][a-z-]*)?([[:space:]]+(-R[=[:space:]]*|--repo(=|[[:space:]]+))[^[:space:];&|()`]+)+/\1gh\2/g'
 ghcmd=$(printf '%s' "$cmd" | sed -E "$ghopts") || ghcmd=$cmd
 redirects='s/[0-9]*>&[0-9-]+//g;s/&?[0-9]*>>?[[:space:]]*[^[:space:];&|(`]*//g'
 
@@ -45,7 +45,7 @@ done <<EOF
 $(printf '%s' "$gitcmd" | grep -Eo "${segment_start}git[[:space:]]+config([[:space:]][^;&|]*)?")
 EOF
 
-if printf '%s' "$ghcmd" | grep -Eq "${segment_start}gh[[:space:]]+(pr[[:space:]]+(checkout|comment|create|edit|lock|merge|ready|close|reopen|review|unlock|update-branch)|issue[[:space:]]+(comment|create|edit|close)|api[[:space:]]+[^;&|]*(-X|--method)[[:space:]=]*(POST|PUT|PATCH|DELETE))"; then
+if printf '%s\n%s' "$ghcmd" "$cmd" | grep -Eq "${segment_start}gh[[:space:]]+(pr[[:space:]]+(checkout|comment|create|edit|lock|merge|ready|close|reopen|review|unlock|update-branch)|issue[[:space:]]+(comment|create|edit|close)|api[[:space:]]+[^;&|]*(-X|--method)[[:space:]=]*(POST|PUT|PATCH|DELETE))"; then
   deny "This agent is read-only: the conductor posts to the pull request, never a reviewer or walker."
 fi
 
@@ -89,7 +89,7 @@ if ! printf '%s\n' "$cmd" | sed -E "$redirects" | tr ';&|(`' '\n\n\n\n\n' | awk 
 fi
 
 # A tripwire for mistakes, not a sandbox: an inline, stdin or piped interpreter script is denied in command position; a quoted argument with spaces or shell metacharacters is blanked unless a shell re-reads it, and a heredoc body counts only when a shell reads it or, unquoted, for its substitutions.
-code=$(printf '%s\n' "$cmd" | awk '
+heredocs='
   delim != "" {
     line = $0
     if (strip) sub(/^\t+/, "", line)
@@ -124,13 +124,20 @@ code=$(printf '%s\n' "$cmd" | awk '
     gsub(/["\x27]/, "", d)
     delim = d
     feed = bare ~ /(^|[;&|({`]|\$\()[[:space:]]*((((sudo|env|xargs|command|exec|nohup|time|timeout|nice|if|elif|then|else|do|while|until|!)[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)(-[sIk][[:space:]]+[^-[:space:]][^[:space:]]*[[:space:]]+|-[^[:space:]]*[[:space:]]+|[0-9]+[smhd]?[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*)*)([^[:space:]]*\/)?(bash|sh|zsh|eval)([[:space:]]|$)/ || substr(bare, RSTART + RLENGTH) ~ /\|/
-  }') || code=$cmd
+    if (main) feed = bare ~ /(^|[;&|({`]|\$\()[[:space:]]*((((sudo|env|xargs|command|exec|nohup|time)[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)(-[^[:space:]]*[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*)*)([^[:space:]]*\/)?(bash|sh|zsh|eval)([[:space:]]|$)/ || substr(bare, RSTART + RLENGTH) ~ /\|/
+  }'
+code=$(printf '%s\n' "$cmd" | awk "$heredocs") || code=$cmd
+mcode=$(printf '%s\n' "$cmd" | awk -v main=1 "$heredocs") || mcode=$cmd
 code=$(printf '%s' "$code" | sed -E 's/[[:space:]]-exec(dir)?[[:space:]]/; /g') || code=$cmd
 reread=0
 printf '%s' "$code" | grep -Eq '(^|[;&|({`]|\$\()[[:space:]]*((((sudo|env|xargs|command|exec|nohup|time|timeout|nice|if|elif|then|else|do|while|until|!)[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)(-[sIk][[:space:]]+[^-[:space:]][^[:space:]]*[[:space:]]+|-[^[:space:]]*[[:space:]]+|[0-9]+[smhd]?[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*)*)([^[:space:]]*/)?((bash|sh|zsh)([[:space:]]+([-+][a-zA-Z]*[oO][[:space:]]+[A-Za-z_]+|--(rcfile|init-file)[[:space:]]+[^[:space:]]+|[-+][^[:space:]]*))*([[:space:]]*($|[;&|)<]|[0-9]*>)|[[:space:]]+-[a-zA-Z]*[cs][a-zA-Z]*([[:space:]]|$)|[[:space:]][^;&|]*<)|eval([[:space:]]|$))' && reread=1
+shell='(^|[;&|({`]|\$\()[[:space:]]*((((sudo|env|xargs|command|exec|nohup|time)[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)(-[^[:space:]]*[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*)*)([^[:space:]]*/)?(bash|sh|zsh|eval)([[:space:]]|$)'
 wide=$reread
-printf '%s' "$code" | grep -Eq '(^|[;&|({`]|\$\()[[:space:]]*((((sudo|env|xargs|command|exec|nohup|time)[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)(-[^[:space:]]*[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*)*)([^[:space:]]*/)?(bash|sh|zsh|eval)([[:space:]]|$)' && wide=1
+printf '%s' "$code" | grep -Eq "$shell" && wide=1
+mreread=0
+printf '%s' "$mcode" | grep -Eq "$shell" && mreread=1
 joined=$(printf '%s' "$code" | sed -E -e ':a' -e '/\\$/N; s/\\\n//; ta' | tr '\n' ';') || joined=$code
+mjoined=$(printf '%s' "$mcode" | sed -E -e ':a' -e '/\\$/N; s/\\\n//; ta' | tr '\n' ';') || mjoined=$mcode
 unquote='{
   out = ""
   for (i = 1; i <= length($0); i++) {
@@ -150,6 +157,7 @@ unquote='{
 }'
 cased=$(printf '%s' "$joined" | awk -v reread="$reread" -v blank=_ "$unquote" | sed -E 's/\$\{?IFS\}?/ /g') || cased=$cmd
 words=$(printf '%s' "$joined" | awk -v reread="$wide" -v blank= "$unquote" | sed -E 's/\$\{?IFS\}?/ /g' | tr '[:upper:]' '[:lower:]') || words=$cmd
+mwords=$(printf '%s' "$mjoined" | awk -v reread="$mreread" -v blank= "$unquote" | sed -E 's/\$\{?IFS\}?/ /g' | tr '[:upper:]' '[:lower:]') || mwords=$cmd
 valued='(--filter|--dir|--prefix|(--)?workspace|--rcfile|--init-file|-[a-z]*o|-[fcwisk])[[:space:]]+[^[:space:];&|]+'
 wrap="[[:space:]({]*(((/[^[:space:]]*/)?(env|command|exec|sudo|nohup|time|nice|xargs|npx|bunx|bun|x|pnpm|yarn|npm|dlx|run|timeout|bash|sh|zsh|eval|if|elif|then|else|do|while|until|!)|[0-9]+[smhd]?|[a-z_]+=[^[:space:]]*|${valued}|-[^[:space:]]*)[[:space:]]+)*"
 lead="(^|[;&|({\`]|\\\$\\()${wrap}"
@@ -167,12 +175,12 @@ fi
 word='([^[:space:];&|]*/)?(node|nodejs|bun|deno|tsx|ts-node|python[0-9.]*|perl|ruby)'
 flags='([[:space:]]+-([^m[:space:]][^[:space:]]*|m[^[:space:]]+)([[:space:]]+[^-[:space:];&|<./][^[:space:];&|./]*)?)*'
 py='([^[:space:];&|]*/)?python[0-9.]*'
-if printf '%s' "$words" | grep -Eq "${lead}${word}${flags}[[:space:]]+(-[a-z]*[ep]|--eval|--print|eval([^[:alnum:]-]|$))" ||
-  printf '%s' "$words" | grep -Eq "${lead}${py}${flags}[[:space:]]+-[a-z]*c" ||
-  printf '%s' "$words" | grep -Eq "${lead}([^[:space:];&|]*/)?php${flags}[[:space:]]+-[a-z]*r" ||
-  printf '%s' "$words" | grep -Eq "${lead}${word}${flags}([[:space:]]+run${flags})?[[:space:]]+(-([[:space:]]|$)|/dev/stdin|/dev/fd/|<\()" ||
-  printf '%s' "$words" | grep -Eq "${lead}${word}${flags}[[:space:]]*<<" ||
-  printf '%s' "$words" | grep -Eq "\|[[:space:];]*${wrap}${word}([[:space:]]+-)?[[:space:]]*($|[;&|)}])"; then
+if printf '%s\n%s' "$words" "$mwords" | grep -Eq "${lead}${word}${flags}[[:space:]]+(-[a-z]*[ep]|--eval|--print|eval([^[:alnum:]-]|$))" ||
+  printf '%s\n%s' "$words" "$mwords" | grep -Eq "${lead}${py}${flags}[[:space:]]+-[a-z]*c" ||
+  printf '%s\n%s' "$words" "$mwords" | grep -Eq "${lead}([^[:space:];&|]*/)?php${flags}[[:space:]]+-[a-z]*r" ||
+  printf '%s\n%s' "$words" "$mwords" | grep -Eq "${lead}${word}${flags}([[:space:]]+run${flags})?[[:space:]]+(-([[:space:]]|$)|/dev/stdin|/dev/fd/|<\()" ||
+  printf '%s\n%s' "$words" "$mwords" | grep -Eq "${lead}${word}${flags}[[:space:]]*<<" ||
+  printf '%s\n%s' "$words" "$mwords" | grep -Eq "\|[[:space:];]*${wrap}${word}([[:space:]]+-)?[[:space:]]*($|[;&|)}])"; then
   deny "This agent is read-only: no inline or piped script for node, tsx, ts-node, python, perl, ruby, php, bun or deno. Run a script file, or read with cat, jq or rg."
 fi
 

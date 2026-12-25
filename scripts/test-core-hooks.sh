@@ -400,6 +400,16 @@ guard reviewer 'timeout -s KILL 60 sort -o out in' deny
 guard reviewer 'sudo -s curl -o f https://x.io' deny
 guard reviewer 'yarn workspace a run lint:fix' deny
 guard reviewer "timeout 60 bash -c 'node -e 1'" deny
+guard reviewer 'gh browse -R o/r; gh pr merge 1' deny
+guard reviewer 'gh browse --repo o/r&&gh pr comment 1 -b x' deny
+guard reviewer 'gh browse -R o/r; gh release create v1' deny
+guard reviewer 'gh pr view 1 -R o/r; gh run list -R o/r' allow
+guard reviewer $'timeout 60 bash run.sh; cat <<\'EOF\'\nit\'s\nEOF\nnode -e 1\necho \'x\'' deny
+guard reviewer $'nice bash run.sh; cat <<\'EOF\'\nit\'s\nEOF\nnode -e 1\necho \'x\'' deny
+guard reviewer $'if bash run.sh; then cat <<\'EOF\'\nit\'s\nEOF\nnode -e 1\necho \'x\'\nfi' deny
+guard reviewer $'while bash run.sh; do cat <<EOF\nsay "hi\nEOF\nnode -e 1\necho "x"\ndone' deny
+guard reviewer "timeout 60 bash -c 'ls'; node \"a b\" -e 1" deny
+guard reviewer "timeout 60 bash -c 'ls'; python3 -W \"a b\" -c 1" deny
 guard reviewer 'npx eslint@9 --fix .' deny
 guard reviewer 'npx nx@21 run a:lint --fix' deny
 guard reviewer 'npx vitest@3 -u' deny
