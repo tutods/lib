@@ -97,79 +97,23 @@ code=$(printf '%s\n' "$cmd" | awk '
     if (feed || (!quoted && $0 ~ /\$\(|`/)) print
     next
   }
+  { print }
   {
     bare = ""
-    line = ""
-    if (!cont) ws = 1
-    cont = 0
-    n = length($0)
-    for (i = 1; i <= n; i++) {
+    for (i = 1; i <= length($0); i++) {
       c = substr($0, i, 1)
-      t = substr(st, length(st))
-      if (c == "\\" && t != "s") {
-        if (i == n) { cont = 1; line = line c; break }
-        e = substr($0, ++i, 1)
-        if (e != "\"" && e != "\x27") line = line c e
-        if (t !~ /[sad]/) bare = bare c e
-        ws = 0
+      if (c == "\"" || c == "\x27") {
+        j = index(substr($0, i + 1), c)
+        if (j == 0) break
+        s = substr($0, i, j + 1)
+        if (substr($0, 1, i - 1) ~ /<<-?[[:space:]]*$/) bare = bare s
+        else bare = bare "_"
+        i += j
         continue
       }
-      if (c == "#" && ws && t ~ /^p?$/) break
-      line = line c
-      two = substr($0, i, 2)
-      if (t ~ /[sad]/) {
-        if (keep) bare = bare c
-        if (c == (t == "d" ? "\"" : "\x27")) {
-          st = substr(st, 1, length(st) - 1)
-          if (t != "a" && st ~ /d/) line = substr(line, 1, length(line) - 1) "\002"
-          keep = 0
-          ws = 0
-          continue
-        }
-        if (t != "d") continue
-        if (two == "$(" || two == "${") {
-          st = st (two == "$(" ? "p" : "B")
-          line = line substr(two, 2)
-          bare = bare two
-          i++
-        } else if (c == "`") {
-          st = st "k"
-          bare = bare c
-        }
-        continue
-      }
-      if (t == "k") {
-        if (c == "`") { st = substr(st, 1, length(st) - 1); ws = 0 }
-        continue
-      }
-      ws = c ~ /[[:space:];&|]/
-      if (two == "$\x27" && t != "B") {
-        st = st "a"
-        line = line "\x27"
-        bare = bare "$_"
-        i++
-        continue
-      }
-      if (c == "\"" || (c == "\x27" && t != "B")) {
-        keep = bare ~ /<<-?[[:space:]]*$/
-        if (st ~ /d/) line = substr(line, 1, length(line) - 1) "\001"
-        st = st (c == "\"" ? "d" : "s")
-        bare = bare (keep ? c : "_")
-        continue
-      }
+      if (c == "#" && (i == 1 || substr($0, i - 1, 1) ~ /[[:space:];&|]/)) break
       bare = bare c
-      if (two == "${") {
-        st = st (t == "B" ? "B" : "b")
-        line = line "{"
-        bare = bare "{"
-        i++
-      } else if (c == "(" && (t !~ /[bB]/ || substr($0, i - 1, 1) == "$")) st = st "p"
-      else if (c == ")" && t == "p") st = substr(st, 1, length(st) - 1)
-      else if (c == "}" && t ~ /[bB]/) st = substr(st, 1, length(st) - 1)
-      else if (c == "`") st = st "k"
     }
-    gsub(/\(\([^)]*\)\)/, "_", bare)
-    print line
   }
   match(bare, /(^|[^<])<<-?[[:space:]]*["\x27]?[A-Za-z_][A-Za-z0-9_.-]*/) {
     d = substr(bare, RSTART, RLENGTH)
@@ -179,20 +123,15 @@ code=$(printf '%s\n' "$cmd" | awk '
     quoted = d ~ /^["\x27]/
     gsub(/["\x27]/, "", d)
     delim = d
-    feed = st ~ /d/ || bare ~ /(^|[;&|({`]|\$\()[[:space:]]*((((sudo|env|xargs|command|exec|nohup|time|timeout|nice|if|elif|then|else|do|while|until|!)[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)(-[sIk][[:space:]]+[^-[:space:]][^[:space:]]*[[:space:]]+|-[^[:space:]]*[[:space:]]+|[0-9]+[smhd]?[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*)*)([^[:space:]]*\/)?(bash|sh|zsh|eval)([[:space:]]|$)/ || substr(bare, RSTART + RLENGTH) ~ /\|/
+    feed = bare ~ /(^|[;&|({`]|\$\()[[:space:]]*((((sudo|env|xargs|command|exec|nohup|time|timeout|nice|if|elif|then|else|do|while|until|!)[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)(-[sIk][[:space:]]+[^-[:space:]][^[:space:]]*[[:space:]]+|-[^[:space:]]*[[:space:]]+|[0-9]+[smhd]?[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*)*)([^[:space:]]*\/)?(bash|sh|zsh|eval)([[:space:]]|$)/ || substr(bare, RSTART + RLENGTH) ~ /\|/
   }') || code=$cmd
 code=$(printf '%s' "$code" | sed -E 's/[[:space:]]-exec(dir)?[[:space:]]/; /g') || code=$cmd
 reread=0
 printf '%s' "$code" | grep -Eq '(^|[;&|({`]|\$\()[[:space:]]*((((sudo|env|xargs|command|exec|nohup|time|timeout|nice|if|elif|then|else|do|while|until|!)[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)(-[sIk][[:space:]]+[^-[:space:]][^[:space:]]*[[:space:]]+|-[^[:space:]]*[[:space:]]+|[0-9]+[smhd]?[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*)*)([^[:space:]]*/)?((bash|sh|zsh)([[:space:]]+([-+][a-zA-Z]*[oO][[:space:]]+[A-Za-z_]+|--(rcfile|init-file)[[:space:]]+[^[:space:]]+|[-+][^[:space:]]*))*([[:space:]]*($|[;&|)<]|[0-9]*>)|[[:space:]]+-[a-zA-Z]*[cs][a-zA-Z]*([[:space:]]|$)|[[:space:]][^;&|]*<)|eval([[:space:]]|$))' && reread=1
-cased=$(printf '%s' "$code" | sed -E -e ':a' -e '/\\$/N; s/\\\n//; ta' | tr '\n' ';' | awk -v reread="$reread" '{
-  shell = $0 ~ /(^|[^[:alnum:]_-])((bash|sh|zsh)[[:space:]]+(-[^[:space:]]*[[:space:]]+)*-[a-zA-Z]*c|ssh[[:space:]])/
-  while (match($0, /\001[^\001\002]*\002/)) {
-    s = substr($0, RSTART + 1, RLENGTH - 2)
-    if (!reread && !shell && s ~ /[[:space:];&|()<>]/ && s !~ /\$\(|`/) s = "_"
-    gsub(/["\x27]/, "", s)
-    $0 = substr($0, 1, RSTART - 1) s substr($0, RSTART + RLENGTH)
-  }
-  gsub(/[\001\002]/, "")
+wide=$reread
+printf '%s' "$code" | grep -Eq '(^|[;&|({`]|\$\()[[:space:]]*((((sudo|env|xargs|command|exec|nohup|time)[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)(-[^[:space:]]*[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*)*)([^[:space:]]*/)?(bash|sh|zsh|eval)([[:space:]]|$)' && wide=1
+joined=$(printf '%s' "$code" | sed -E -e ':a' -e '/\\$/N; s/\\\n//; ta' | tr '\n' ';') || joined=$code
+unquote='{
   out = ""
   for (i = 1; i <= length($0); i++) {
     c = substr($0, i, 1)
@@ -201,15 +140,16 @@ cased=$(printf '%s' "$code" | sed -E -e ':a' -e '/\\$/N; s/\\\n//; ta' | tr '\n'
       if (j == 0) { out = out substr($0, i + 1); break }
       s = substr($0, i + 1, j - 1)
       if (reread || s !~ /[[:space:];&|()<>]/ || (c == "\"" && s ~ /\$\(|`/)) out = out s
-      else out = out "_"
+      else out = out blank
       i += j
       continue
     }
     if (c != "\\") out = out c
   }
   print out
-}' | sed -E 's/\$\{?IFS\}?/ /g') || cased=$cmd
-words=$(printf '%s' "$cased" | tr '[:upper:]' '[:lower:]') || words=$cmd
+}'
+cased=$(printf '%s' "$joined" | awk -v reread="$reread" -v blank=_ "$unquote" | sed -E 's/\$\{?IFS\}?/ /g') || cased=$cmd
+words=$(printf '%s' "$joined" | awk -v reread="$wide" -v blank= "$unquote" | sed -E 's/\$\{?IFS\}?/ /g' | tr '[:upper:]' '[:lower:]') || words=$cmd
 valued='(--filter|--dir|--prefix|(--)?workspace|--rcfile|--init-file|-[a-z]*o|-[fcwisk])[[:space:]]+[^[:space:];&|]+'
 wrap="[[:space:]({]*(((/[^[:space:]]*/)?(env|command|exec|sudo|nohup|time|nice|xargs|npx|bunx|bun|x|pnpm|yarn|npm|dlx|run|timeout|bash|sh|zsh|eval|if|elif|then|else|do|while|until|!)|[0-9]+[smhd]?|[a-z_]+=[^[:space:]]*|${valued}|-[^[:space:]]*)[[:space:]]+)*"
 lead="(^|[;&|({\`]|\\\$\\()${wrap}"
