@@ -1,3 +1,13 @@
+## 0.2.24 (2026-12-26)
+
+### 🚀 Features
+
+- **workflow:** refuse an issue body that follows no issue form ([2866f99](https://github.com/tutods/lib/commit/2866f99))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.2.23 (2026-12-23)
 
 ### 🚀 Features
