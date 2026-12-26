@@ -242,13 +242,14 @@ run secrets-guard.sh 'source .env/bin/activate && git add a.ts' allow
 stub=$(mktemp -d)
 cat >"$stub/git" <<'GIT'
 #!/usr/bin/env bash
+# Lists hold one path per line. A deleted path starts with `D/`.
 case "$*" in
-  'diff --cached --name-only -z') list=$FAKE_STAGED ;;
-  'diff --name-only -z --diff-filter=d -- '*) list=$FAKE_CHANGED ;;
-  'ls-files -z --others --exclude-standard -- '*) list= ;;
-  *) exit 1 ;;
+  'diff --cached '*) list=$FAKE_STAGED ;;
+  'diff '*) list=$FAKE_CHANGED ;;
+  *) list= ;;
 esac
-printf '%s\n' "$list" | tr '\n' '\0'
+[[ $* != *' --diff-filter=d'* ]] || list=$(printf '%s\n' "$list" | LC_ALL=C grep -v '^D/')
+printf '%s\n' "$list" | LC_ALL=C tr '\n' '\0'
 GIT
 chmod +x "$stub/git"
 
@@ -272,49 +273,62 @@ commit_case '' '.env' 'git commit -am x' '.env'
 commit_case '' '.env' 'git commit --all -m x' '.env'
 commit_case '' '' 'git commit --amend --no-edit' '.env'
 commit_case '' '.env' 'git add -u && git commit -m x' '.env'
+commit_case '' '.env' 'git commit -m "a; b" -a' '.env'
+commit_case '' '.env' "git commit -m 'a & b | \"c' -a" '.env'
+commit_case '' '.env' $'git commit -m "a\n\nb" --all' '.env'
+commit_case '' '.env' $'git commit -m x \\\n  -a' '.env'
+commit_case '' '.env' 'git commit -m it\"s -a' '.env'
+commit_case '' '.env' $'# don\'t\ngit commit -m x' '.env'
+commit_case '' '' 'git commit -m "docs: explain the -a flag"' '.env'
+commit_case '' '' "git commit -m 'see ls -la'" '.env'
+commit_case '' '' 'git commit -m "the \"x\" -a flag"' '.env'
+commit_case '' '' $'git commit -m "$(cat <<\'EOF\'\ndon\'t pass -a\nEOF\n)"' '.env'
+commit_case '' '' 'git commit -m "docs: explain git add -A"' '.env'
+commit_case '' '' 'git commit -m x && ls -a' '.env'
+commit_case '' '' 'git commit --allow-empty -m x' '.env'
+commit_case '' '' 'git commit -uall -m x' '.env'
+commit_case '' '' 'git commit -am x' 'D/.env'
+commit_case '' '' 'git add -A && git commit -m x' 'D/.env'
 
 commit_case '.env' '.env'
+commit_case $'D/.env\nD/.env/key' ''
 commit_case '.env.example' ''
 commit_case '-dir/.env' '-dir/.env'
 commit_case $'src/index.ts\nmy dir/.env' 'my dir/.env'
+commit_case $'caf\xe9.ts\n.env' '.env'
 rm -r "$stub"
 
 repo=$(mktemp -d)
 git init -q "$repo"
-mkdir "$repo/config" "$repo/é" "$repo/-dir"
+mkdir "$repo/é" "$repo/src"
 : >"$repo/a.ts"
-: >"$repo/config/.env"
 : >"$repo/é/.env"
-: >"$repo/-dir/.env"
 export GIT_CONFIG_GLOBAL=/dev/null XDG_CONFIG_HOME="$repo/.none"
-pushd "$repo" >/dev/null
+pushd "$repo/src" >/dev/null
 run secrets-guard.sh 'git add -A && git commit -m x' deny
-run secrets-guard.sh 'git add --all; git commit -m x' deny
-run secrets-guard.sh 'git add . && git commit -m x' deny
-run secrets-guard.sh 'git add -A 2>/dev/null && git commit -m x' deny
-run secrets-guard.sh 'git add -A > /dev/null 2>&1 && git commit -m x' deny
-run secrets-guard.sh 'git add config && git commit -m x' deny
-run secrets-guard.sh 'git add é && git commit -m x' deny
-run secrets-guard.sh 'git add -- -dir && git commit -m x' deny
-run secrets-guard.sh 'git add a.ts && git commit -m x' allow
-run secrets-guard.sh 'git add -u && git commit -m x' allow
+cd ..
+run secrets-guard.sh 'git add a.ts && git commit -m x' deny
+run secrets-guard.sh 'if true; then git add -A; git commit -m x; fi' deny
+run secrets-guard.sh 'for f in a; do git add $f; git commit -m x; done' deny
+run secrets-guard.sh '{ git add -A; git commit -m x; }' deny
+run secrets-guard.sh $'git add \\\n  a.ts && git commit -m x' deny
+run secrets-guard.sh $'# don\'t\ngit add -A && git commit -m \'x\'' deny
 run secrets-guard.sh 'git commit -am x' allow
+run secrets-guard.sh 'git commit -m "docs: explain git add -A"' allow
 run secrets-guard.sh 'git add -A' allow
-run secrets-guard.sh 'git add -Av && git commit -m x' deny
-run secrets-guard.sh 'git add -uv && git commit -m x' allow
-mkdir 'my dir'
-: >'my dir/.env'
-rm config/.env é/.env ./-dir/.env
-run secrets-guard.sh 'git add "my dir" && git commit -m x' deny
-many=$(printf 'git add a.ts\n%.0s' {1..100})
+printf '.env\n' >.gitignore
+many=$(printf 'git add a.ts "my dir/b.ts"\n%.0s' {1..100})
 SECONDS=0
 run secrets-guard.sh "$many"$'\n''git commit -m x' allow
-[ "$SECONDS" -lt 3 ] || { echo "FAIL secrets-guard.sh: ${SECONDS}s on 100 git add lines"; fail=1; }
-printf '.env\n' >.gitignore
+run secrets-guard.sh "git add a.ts && git commit -m '$early'" allow
+run secrets-guard.sh "git add a.ts && git commit -m '$early" allow
+[ "$SECONDS" -lt 3 ] || { echo "FAIL secrets-guard.sh: ${SECONDS}s on 100 git add lines and two long messages"; fail=1; }
 run secrets-guard.sh 'git add -A && git commit -m x' allow
+run secrets-guard.sh 'git add a.ts && rm -f b.ts && git commit -m x' allow
 run secrets-guard.sh 'git add -f . && git commit -m x' deny
 run secrets-guard.sh 'git add --force "my dir" && git commit -m x' deny
 run secrets-guard.sh 'git add -Af && git commit -m x' deny
+run secrets-guard.sh $'git add a.ts \\\n  -f && git commit -m x' deny
 popd >/dev/null
 unset GIT_CONFIG_GLOBAL XDG_CONFIG_HOME
 rm -rf "$repo"
