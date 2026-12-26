@@ -1,3 +1,13 @@
+## 0.2.25 (2026-12-26)
+
+### 🩹 Fixes
+
+- **workflow:** accept a to-tickets ticket and pasted logs in the issue format gate ([d6f1041](https://github.com/tutods/lib/commit/d6f1041))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.2.24 (2026-12-26)
 
 ### 🚀 Features
