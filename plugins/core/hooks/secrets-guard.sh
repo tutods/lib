@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # PreToolUse(Bash): block environment dumps and committing .env files. Reading or creating .env stays allowed: some repos use it on purpose.
-# No `set -e`: every failure path must exit 0 (allow).
-set -uo pipefail
+# No `set -e`: every failure path must exit 0 (allow). No `pipefail`: `grep -q` exits early, and the SIGPIPE would skip a deny.
+set -u
 
 cmd=$(jq -r '.tool_input.command // ""' 2>/dev/null) || exit 0
 [ -n "$cmd" ] || exit 0
@@ -12,8 +12,30 @@ deny() {
   exit 0
 }
 
+env_name='(^|/)\.env(\.[^/]*)?/*$'
+
 env_files() {
-  LC_ALL=C grep -E '(^|/)\.env(\.[^/]*)?/*$' | LC_ALL=C grep -Ev '(^|/)\.env\.(example|sample|template)/*$'
+  LC_ALL=C grep -E "${1:-$env_name}" | LC_ALL=C grep -Ev '(^|/)\.env\.(example|sample|template)/*$'
+}
+
+# Also matches what sits inside a `.env` directory. Only for git's own file lists, so that `source .env/bin/activate` stays allowed.
+listed_env_files() {
+  LC_ALL=C tr '\0' '\n' | env_files "$env_name|(^|/)\.env/"
+}
+
+# What `git add` or `git commit -a` in this same command could put in the index, which the hook runs too early to see.
+would_commit() {
+  local -x LC_ALL=C
+  local flat ignored=--exclude-standard
+  # \f stands in for a newline: sed can join continuations, and `git add` flags still stop at a line end.
+  flat=$(printf '%s' "$cmd" | tr '\n' '\f' | sed -E -e $'s/\\\\\f//g' -e "s/[\"']//g" -e 's/[<>][&|]|&>/ /g')
+  if printf '%s' "$flat" | grep -Eq 'git[[:space:]]+add[[:space:]]'; then
+    printf '%s' "$flat" | grep -Eq $'git[[:space:]]+add[[:space:]]([^;&|\f]*[[:space:]])?(-[a-zA-Z]*f|--f)' && ignored=
+    git ls-files -z --others $ignored -- ':(top,glob)**/.env*' ':(top,glob)**/.env*/**' 2>/dev/null
+  else
+    printf '%s' "$flat" | grep -Eq 'git[[:space:]]+commit[[:space:]](.*[[:space:]])?(-[einopqsvz]*a|--all([^[:alnum:]-]|$))' || return
+  fi
+  git diff --name-only -z --diff-filter=d 2>/dev/null
 }
 
 if printf '%s' "$cmd" | grep -Eq '(^|[;&|(])[[:space:]]*(env|printenv|set|export[[:space:]]+-p|declare[[:space:]]+-[xp])[[:space:]]*($|[;&|)])'; then
@@ -34,14 +56,17 @@ done < <(printf '%s\n' "$cmd" | tr ';&|()' '\n' | grep -E '^[[:space:]]*doppler[
 
 if printf '%s' "$cmd" | grep -Eq '(^|[;&|(])[[:space:]]*git[[:space:]]+add[[:space:]]'; then
   # Unquoted $cmd splits and globs on purpose; an IFS= before read would stop the split on bash 3.2.
-  if read -r word < <(printf '%s\n' $cmd | LC_ALL=C tr -d "\"'" | LC_ALL=C grep -v '^-' | env_files); then
+  if read -r word < <(printf '%s\n' $cmd | LC_ALL=C tr -d "\"'" | LC_ALL=C grep -v '^-[^/]*=' | env_files); then
     deny "Do not stage $word: .env files hold secrets and stay out of git."
   fi
 fi
 
 if printf '%s' "$cmd" | grep -Eq '(^|[;&|(])[[:space:]]*git[[:space:]]+commit([[:space:]]|$)'; then
-  if IFS= read -r file < <(git diff --cached --name-only 2>/dev/null | env_files); then
+  if IFS= read -r file < <(git diff --cached --name-only -z --diff-filter=d 2>/dev/null | listed_env_files); then
     deny "$file is staged: .env files hold secrets and stay out of git."
+  fi
+  if IFS= read -r file < <(would_commit | listed_env_files); then
+    deny "$file could be committed: .env files hold secrets and stay out of git. Stage the other files by name, then run git commit on its own without -a, or add an untracked .env to .gitignore. If it already was a lone git commit, its message mentions -a, --all or git add: put the message in a file and use git commit -F <file>."
   fi
 fi
 
