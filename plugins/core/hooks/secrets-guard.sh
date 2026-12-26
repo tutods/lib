@@ -26,20 +26,14 @@ listed_env_files() {
 # What `git add` or `git commit -a` in this same command could put in the index, which the hook runs too early to see.
 would_commit() {
   local -x LC_ALL=C
-  local raw bare both ignored=--exclude-standard redirect='s/[<>][&|]|&>/ /g'
-  # \f stands in for a newline so that sed sees a quoted string that spans lines.
-  raw=$(printf '%s' "$cmd" | tr '\n' '\f' | sed -E -e $'s/\\\\\f//g' -e "s/[\"']//g" -e "$redirect" | tr '\f' '\n')
-  bare=$(printf '%s' "$cmd" | tr '\n' '\f' | sed -E -e "s/(\\\\.)|\"([[:alnum:]-]*)\"|'([[:alnum:]-]*)'/\1\2\3/g" \
-    -e $'s/(^|[[:space:];&|()])#[^\f]*'"|\\\\.|\"([^\"\\\\]|\\\\.)*\"|'[^']*'/\\1/g" -e "$redirect" | tr '\f' '\n')
-  # A quote left over means the pairing is wrong and may have hidden a command.
-  [[ $bare != *[\"\']* ]] || bare+=$'\ngit commit -a'
-  # `git add` is also read from `raw`: stray quotes in comments or heredocs can pair up and hide it from `bare`.
-  both=$raw$'\n'$bare
-  if printf '%s' "$both" | grep -Eq 'git[[:space:]]+add[[:space:]]'; then
-    printf '%s' "$both" | grep -Eq 'git[[:space:]]+add[[:space:]]([^;&|]*[[:space:]])?(-[a-zA-Z]*f|--f)' && ignored=
+  local flat ignored=--exclude-standard
+  # \f stands in for a newline: sed can join continuations, and `git add` flags still stop at a line end.
+  flat=$(printf '%s' "$cmd" | tr '\n' '\f' | sed -E -e $'s/\\\\\f//g' -e "s/[\"']//g" -e 's/[<>][&|]|&>/ /g')
+  if printf '%s' "$flat" | grep -Eq 'git[[:space:]]+add[[:space:]]'; then
+    printf '%s' "$flat" | grep -Eq $'git[[:space:]]+add[[:space:]]([^;&|\f]*[[:space:]])?(-[a-zA-Z]*f|--f)' && ignored=
     git ls-files -z --others $ignored -- ':(top,glob)**/.env*' ':(top,glob)**/.env*/**' 2>/dev/null
   else
-    printf '%s' "$bare" | grep -Eq 'git[[:space:]]+commit[[:space:]]([^;&|]*[[:space:]])?(-[einopqsvz]*a|--all([^[:alnum:]-]|$))' || return
+    printf '%s' "$flat" | grep -Eq 'git[[:space:]]+commit[[:space:]](.*[[:space:]])?(-[einopqsvz]*a|--all([^[:alnum:]-]|$))' || return
   fi
   git diff --name-only -z --diff-filter=d 2>/dev/null
 }
@@ -72,7 +66,7 @@ if printf '%s' "$cmd" | grep -Eq '(^|[;&|(])[[:space:]]*git[[:space:]]+commit([[
     deny "$file is staged: .env files hold secrets and stay out of git."
   fi
   if IFS= read -r file < <(would_commit | listed_env_files); then
-    deny "$file could be committed: .env files hold secrets and stay out of git. Stage the other files by name, then run git commit on its own without -a, or add an untracked .env to .gitignore. An unpaired quote makes this guard assume commit -a, and it also reads git add inside a commit message."
+    deny "$file could be committed: .env files hold secrets and stay out of git. Stage the other files by name, then run git commit on its own without -a, or add an untracked .env to .gitignore. If it already was a lone git commit, its message mentions -a, --all or git add: put the message in a file and use git commit -F <file>."
   fi
 fi
 
