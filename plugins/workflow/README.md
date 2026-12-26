@@ -28,7 +28,23 @@ The highlighted steps are yours. The run also stops and asks when the plan leave
 
 `build-issue` reads a `## Planning` section in the repo's `AGENTS.md` or `CLAUDE.md`: branch naming, the board and its statuses, the triage label, the review status and the merge command. With no `Board` line, the issue and its PR still move on the GitHub project the issue or repo is on.
 
+## The issue format gate
+
+`gh issue create --body ...` skips the forms in `.github/ISSUE_TEMPLATE/*.yml`, so nothing makes an agent fill them. In a repo that has forms, the `issue-format-gate` hook refuses a `gh issue create`, and a `gh issue edit` that sets a body, unless the body has a `### <label>` heading for every required field of one form and names no `file:line`. A create must also pass the labels that form applies. A repo with no forms is not checked.
+
+The hook only sees an agent's Bash calls. For issues filed any other way, run the same script from a workflow on `issues` events:
+
+```bash
+python3 -I issue-format-gate.py --body-file body.md --label bug --repo-root .
+```
+
+It prints one problem per line and exits 1 when there are any.
+
 ## Checking a change
+
+```bash
+bash scripts/test-workflow-hooks.sh
+```
 
 The eval sandbox installs no dependencies, so this plugin does not load there on its own. Use the wrapper, which strips `dependencies` from a temporary copy:
 

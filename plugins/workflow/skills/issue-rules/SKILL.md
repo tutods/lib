@@ -8,6 +8,7 @@ license: MIT
 
 `to-spec` and `to-tickets` give the process and the shape. These rules govern the content and win where they differ. The repo's own issue rules and templates win over both.
 
+- **Form.** Where the repo has `.github/ISSUE_TEMPLATE/*.yml`, read the form for the issue's type before writing the body. The body carries a `### <label>` heading for each of its fields, required ones always, and `gh issue create` passes the labels the form applies. `gh` does not apply a form on its own, and the `issue-format-gate` hook refuses a body that follows none.
 - **Title** names the symptom or the outcome, not the fix, in about 70 characters: "Every feed item links to a 404", not "Fix feed links".
 - **Type**: a bug is code doing the wrong thing now, a feature is new behaviour a user sees, a task is other work (infrastructure, refactor, docs), and an epic is a parent with no implementation of its own.
 - **Acceptance criteria** are each a command or an observable behaviour with its expected result. "Works correctly", "no regressions" and "or equivalent" are not criteria. Not knowing the check yet means the issue needs more investigation first.
