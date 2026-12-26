@@ -6,6 +6,7 @@ Rules for exposing Payload to AI clients with `@payloadcms/plugin-mcp`. The plug
 
 - A key acts as its owner. Built-in tools pass the owner with `overrideAccess: false`. A custom tool has to do that itself.
 - Collection operations are off on a new key. Checkboxes for custom tools, resources and prompts are **on**. Set their `defaultValue: false` through `overrideApiKeyCollection`, and `DEFAULT false` on the migrated column, otherwise existing Postgres keys gain every new tool.
+- Update on a collection or global lets the key change every document there that its owner can, within the write rules below.
 - If the keys UI offers a select-all, keep delete out of it.
 - Expose the fewest collections and operations that work. Users and end-user submissions stay unexposed without a recorded decision.
 
@@ -45,6 +46,7 @@ Enforce these in a hook or access function for `req.payloadAPI === 'MCP'`, not i
 ## Keys and upgrades
 
 - Never rename the `payload-mcp-api-keys` slug. Both MCP auth and the exclusion from REST and GraphQL key auth depend on it.
+- One key per person, never shared, since a key acts as its owner.
 - Delete a user's keys with the user. Revoke a leaked key at once.
 - Tool input schemas are compiled with the TypeScript JS API. A `Schema conversion failed` warning means create and update lose their document fields. After upgrading the plugin, TypeScript or zod, compare `tools/list`.
 

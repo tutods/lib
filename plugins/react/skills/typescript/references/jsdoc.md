@@ -12,6 +12,7 @@
 - One to three sentences of purpose.
 - The block sits on the definition, not on the export statement.
 - No types in tags, no `@author`, no `@since`, no restating the name or signature.
+- Leave out implementation details that change often.
 - Cross-reference with `{@link TypeName}`.
 
 ## Component
@@ -41,7 +42,7 @@ function SummaryCard({ compact = false, title }: Props) {}
 
 ## Function
 
-`@param` only when there is more than one parameter and the names do not explain the contract.
+`@param` only when there is more than one parameter and the names do not explain the contract. `@returns` only when the name and return type do not explain the result.
 
 ```ts
 /**

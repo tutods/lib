@@ -11,6 +11,7 @@
 Use an `enum` for a finite set of domain values. Unions stay for derived or one-off shapes.
 
 - String values only. No numeric enums, no `const enum`.
+- A member's value is the machine value it stands for, such as the API's or the database's (`InReview = 'in_review'`), never a label.
 - The enum and its maps live in the same file.
 - Never widen a map to `Record<string, T>`: a new member must fail the type check wherever it is unhandled.
 

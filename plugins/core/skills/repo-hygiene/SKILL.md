@@ -15,6 +15,7 @@ license: MIT
 - Check the official docs for fast-moving libraries before relying on memory.
 - Do not hand-bump a version a bot (Renovate, Dependabot) owns unless asked.
 - Run the package manager's audit when dependencies change. An accepted advisory is recorded with the reason, the owner and what triggers a second look.
+- Pin or override a transitive package only for a reason recorded beside the pin or in the commit, such as an advisory or a regression in a newer version in range.
 
 ## Reverts
 

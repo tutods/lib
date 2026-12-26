@@ -36,6 +36,8 @@ Before proposing a new article, check the publication's existing pages or suppli
 
 - A list is for separate items of the same kind, introduced by a sentence. Cause and consequence stay in prose, where the connector carries the meaning.
 - Steps in order are a numbered list, one action per step, in the order the reader does them. The result of a step goes in the same item.
+- A tutorial ends with how to check that it worked. When it needs something (an account, a cable, a version), it says so before the first step.
+- A troubleshooting section gives the checks from the most likely and easiest to the least, then says what they cannot solve.
 - Warn before the step that can lose data or money, never after it.
 - A table compares the same attributes across options. Give every column a heading. Use a dash for an attribute that does not apply. When a source names no licence, use `claims-check` for the wording in the licence cell.
 - A lead-in that asks one question takes only items that answer it. A lead-in that asks two needs two lists, or the items split by question.
