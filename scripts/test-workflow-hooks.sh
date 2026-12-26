@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+root="$(cd "$(dirname "$0")/.." && pwd)"
+gate="$root/plugins/workflow/hooks/issue-format-gate.py"
+python3 -I "$gate" --check
+
+repo="$(mktemp -d)"
+trap 'rm -rf "$repo"' EXIT
+mkdir -p "$repo/.github/ISSUE_TEMPLATE"
+printf '%s\n' 'name: Bug' 'labels: ["bug"]' 'body:' '  - type: textarea' '    attributes:' '      label: What happened?' \
+  '    validations:' '      required: true' >"$repo/.github/ISSUE_TEMPLATE/bug.yml"
+
+expect() {
+  local want="$1" cwd="$2" cmd="$3" got=0
+  jq -cn --arg c "$cmd" --arg d "$cwd" '{tool_name: "Bash", cwd: $d, tool_input: {command: $c}}' |
+    python3 -I "$gate" 2>/dev/null || got=$?
+  if [ "$got" != "$want" ]; then
+    echo "FAIL (exit $got, want $want): $cmd" >&2
+    exit 1
+  fi
+}
+
+expect 0 "$repo" 'gh issue create --title T --label bug --body "### What happened?"'
+expect 2 "$repo" 'gh issue create --title T --label bug --body "### Summary"'
+expect 2 "$repo" 'gh issue create --title T --body "### What happened?"'
+expect 2 "$repo" 'gh issue edit 3 --body "### What happened? in src/a.ts:9"'
+expect 0 "$repo" 'gh issue edit 3 --add-label bug'
+expect 0 "$repo" 'gh issue create --web'
+expect 0 "$repo" 'gh pr create --body "### Summary"'
+expect 0 "$root/scripts" 'gh issue create --title T --body "### Summary"'
+
+printf '%s\n' '### Summary' >"$repo/body.md"
+if python3 -I "$gate" --body-file "$repo/body.md" --repo-root "$repo" >/dev/null; then
+  echo "FAIL: the CLI passed a body that follows no form" >&2
+  exit 1
+fi
+printf '%s\n' '### What happened?' >"$repo/body.md"
+python3 -I "$gate" --body-file "$repo/body.md" --repo-root "$repo" --label bug >/dev/null
+
+echo "workflow hooks: ok"
