@@ -1,3 +1,23 @@
+## 0.2.25 (2026-12-26)
+
+### 🩹 Fixes
+
+- **workflow:** accept a to-tickets ticket and pasted logs in the issue format gate ([d6f1041](https://github.com/tutods/lib/commit/d6f1041))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
+## 0.2.24 (2026-12-26)
+
+### 🚀 Features
+
+- **workflow:** refuse an issue body that follows no issue form ([2866f99](https://github.com/tutods/lib/commit/2866f99))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.2.23 (2026-12-23)
 
 ### 🚀 Features
