@@ -203,7 +203,11 @@ run secrets-guard.sh 'env FOO=1 node app.js' allow
 run secrets-guard.sh 'echo $HOME' allow
 run secrets-guard.sh 'git add .env' deny
 run secrets-guard.sh 'git add src/.env.local' deny
+run secrets-guard.sh 'git add "config/.env"' deny
 run secrets-guard.sh 'git add .env.example' allow
+run secrets-guard.sh 'git add .env.sample' allow
+run secrets-guard.sh 'git add .env.template' allow
+run secrets-guard.sh 'git add prod.env' allow
 run secrets-guard.sh 'git add src/index.ts' allow
 run secrets-guard.sh 'doppler secrets' deny
 run secrets-guard.sh 'doppler secrets get API_KEY --plain' deny
@@ -217,6 +221,42 @@ run secrets-guard.sh 'doppler secrets set API_KEY --silent' allow
 run secrets-guard.sh 'doppler secrets upload dev.env --silent' allow
 run secrets-guard.sh 'doppler run -- pnpm dev' allow
 run secrets-guard.sh 'doppler run -- env FOO=1 node app.js' allow
+run secrets-guard.sh 'echo doppler secrets' allow
+run secrets-guard.sh 'git add config/.env/' deny
+run secrets-guard.sh 'git add config/.env//' deny
+run secrets-guard.sh 'git add a.ts && docker compose --env-file=deploy/.env up' allow
+long=$(printf 'some text here\n%.0s' {1..2000})
+SECONDS=0
+run secrets-guard.sh "git add a.ts"$'\n'"$long" allow
+run secrets-guard.sh "$long"$'\n''doppler secrets' deny
+run secrets-guard.sh "git add $(printf '%080000d' 0) .env" deny
+[ "$SECONDS" -lt 5 ] || { echo "FAIL secrets-guard.sh: ${SECONDS}s on long commands, the hook times out at 5s"; fail=1; }
+
+stub=$(mktemp -d)
+cat >"$stub/git" <<'GIT'
+#!/usr/bin/env bash
+[ "$*" = 'diff --cached --name-only' ] || exit 1
+printf '%s\n' "$FAKE_STAGED"
+GIT
+chmod +x "$stub/git"
+
+# commit_case <staged list> <path named in the deny reason, empty to allow>
+commit_case() {
+  local staged=$1 want=$2 out
+  out=$(jq -cn '{tool_input: {command: "git commit -m x"}}' | FAKE_STAGED="$staged" PATH="$stub:$PATH" "$hooks/secrets-guard.sh")
+  if [ -z "$want" ]; then
+    [ -z "$out" ] || { echo "FAIL secrets-guard commit: staged '$staged' expected allow, got $out"; fail=1; }
+  else
+    printf '%s' "$out" | grep -qF "\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"$want is staged" ||
+      { echo "FAIL secrets-guard commit: staged '$staged' expected deny naming '$want', got '$out'"; fail=1; }
+  fi
+}
+
+commit_case '.env' '.env'
+commit_case '.env.example' ''
+commit_case '-dir/.env' '-dir/.env'
+commit_case $'src/index.ts\nmy dir/.env' 'my dir/.env'
+rm -r "$stub"
 
 run pnpm-only.sh 'git status' allow
 run pnpm-only.sh 'pnpm install' allow
@@ -333,6 +373,7 @@ gate 'retargeted after review' main Bash 'gh pr merge 7' "$(pr_json main "$head_
 gate 'chained merge' main Bash 'gh pr merge 7 && ls' "$ready" '' deny
 gate 'api merge' main Bash 'gh api -X PUT repos/o/r/pulls/7/merge' "$ready" '' deny
 gate 'mcp tool' main mcp__github__merge_pull_request '' "$ready" '' deny
+gate 'unrelated tool' main TaskStop '' "$ready" '' allow
 gate 'unrelated command' main Bash 'git status' "$ready" '' allow
 gate 'gh fails' main Bash 'gh pr merge 7' "$ready" 1 block
 gate 'gh garbage' main Bash 'gh pr merge 7' 'not json' '' block
