@@ -227,6 +227,15 @@ guard reviewer 'gh label create x' deny
 guard reviewer 'gh secret set X' deny
 guard reviewer 'curl -o /tmp/../repo/f https://x.io' deny
 guard reviewer 'curl -O https://x.io/f' deny
+guard reviewer 'wget -O f https://x.io/f' deny
+guard reviewer 'wget --output-document=f https://x.io/f' deny
+guard reviewer 'wget -o log -O /tmp/f https://x.io/f' deny
+guard reviewer 'sort --output=f in' deny
+guard reviewer 'tar xf a.tar -C src' deny
+guard reviewer 'tar xf a.tar --directory=/tmp/x' allow
+guard reviewer 'unzip a.zip -d src' deny
+guard reviewer 'gh run download 1 -D src' deny
+guard reviewer 'git remote set-url x y' deny
 guard reviewer 'pnpm lint' allow
 guard reviewer 'biome check .' allow
 guard reviewer 'git branch --show-current' allow
