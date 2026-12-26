@@ -125,20 +125,21 @@ heredocs='
     gsub(/["\x27]/, "", d)
     delim = d
     feed = bare ~ /(^|[;&|({`]|\$\()[[:space:]]*((((sudo|env|xargs|command|exec|nohup|time|timeout|nice|if|elif|then|else|do|while|until|!)[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)(-[sIk][[:space:]]+[^-[:space:]][^[:space:]]*[[:space:]]+|-[^[:space:]]*[[:space:]]+|[0-9]+[smhd]?[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*)*)([^[:space:]]*\/)?(bash|sh|zsh|eval)([[:space:]]|$)/ || substr(bare, RSTART + RLENGTH) ~ /\|/
-    if (main) feed = bare ~ /(^|[;&|({`]|\$\()[[:space:]]*((((sudo|env|xargs|command|exec|nohup|time)[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)(-[^[:space:]]*[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*)*)([^[:space:]]*\/)?(bash|sh|zsh|eval)([[:space:]]|$)/ || substr(bare, RSTART + RLENGTH) ~ /\|/
+    if (narrow) feed = bare ~ /(^|[;&|({`]|\$\()[[:space:]]*((((sudo|env|xargs|command|exec|nohup|time)[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)(-[^[:space:]]*[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*)*)([^[:space:]]*\/)?(bash|sh|zsh|eval)([[:space:]]|$)/ || substr(bare, RSTART + RLENGTH) ~ /\|/
   }'
 code=$(printf '%s\n' "$cmd" | awk "$heredocs") || code=$cmd
-mcode=$(printf '%s\n' "$cmd" | awk -v main=1 "$heredocs") || mcode=$cmd
+# A second pass where fewer commands count as a shell reading a heredoc. The interpreter check reads both passes, so either one can deny.
+ncode=$(printf '%s\n' "$cmd" | awk -v narrow=1 "$heredocs") || ncode=$cmd
 code=$(printf '%s' "$code" | sed -E 's/[[:space:]]-exec(dir)?[[:space:]]/; /g') || code=$cmd
 reread=0
 has "$code" '(^|[;&|({`]|\$\()[[:space:]]*((((sudo|env|xargs|command|exec|nohup|time|timeout|nice|if|elif|then|else|do|while|until|!)[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)(-[sIk][[:space:]]+[^-[:space:]][^[:space:]]*[[:space:]]+|-[^[:space:]]*[[:space:]]+|[0-9]+[smhd]?[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*)*)([^[:space:]]*/)?((bash|sh|zsh)([[:space:]]+([-+][a-zA-Z]*[oO][[:space:]]+[A-Za-z_]+|--(rcfile|init-file)[[:space:]]+[^[:space:]]+|[-+][^[:space:]]*))*([[:space:]]*($|[;&|)<]|[0-9]*>)|[[:space:]]+-[a-zA-Z]*[cs][a-zA-Z]*([[:space:]]|$)|[[:space:]][^;&|]*<)|eval([[:space:]]|$))' && reread=1
 shell='(^|[;&|({`]|\$\()[[:space:]]*((((sudo|env|xargs|command|exec|nohup|time)[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)(-[^[:space:]]*[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*)*)([^[:space:]]*/)?(bash|sh|zsh|eval)([[:space:]]|$)'
 wide=$reread
 has "$code" "$shell" && wide=1
-mreread=0
-has "$mcode" "$shell" && mreread=1
+nreread=0
+has "$ncode" "$shell" && nreread=1
 joined=$(printf '%s' "$code" | sed -E -e ':a' -e '/\\$/N; s/\\\n//; ta' | tr '\n' ';') || joined=$code
-mjoined=$(printf '%s' "$mcode" | sed -E -e ':a' -e '/\\$/N; s/\\\n//; ta' | tr '\n' ';') || mjoined=$mcode
+njoined=$(printf '%s' "$ncode" | sed -E -e ':a' -e '/\\$/N; s/\\\n//; ta' | tr '\n' ';') || njoined=$ncode
 unquote='{
   out = ""
   for (i = 1; i <= length($0); i++) {
@@ -158,7 +159,7 @@ unquote='{
 }'
 cased=$(printf '%s' "$joined" | awk -v reread="$reread" -v blank=_ "$unquote" | sed -E 's/\$\{?IFS\}?/ /g') || cased=$cmd
 words=$(printf '%s' "$joined" | awk -v reread="$wide" -v blank= "$unquote" | sed -E 's/\$\{?IFS\}?/ /g' | tr '[:upper:]' '[:lower:]') || words=$cmd
-mwords=$(printf '%s' "$mjoined" | awk -v reread="$mreread" -v blank= "$unquote" | sed -E 's/\$\{?IFS\}?/ /g' | tr '[:upper:]' '[:lower:]') || mwords=$cmd
+nwords=$(printf '%s' "$njoined" | awk -v reread="$nreread" -v blank= "$unquote" | sed -E 's/\$\{?IFS\}?/ /g' | tr '[:upper:]' '[:lower:]') || nwords=$cmd
 valued='(--filter|--dir|--prefix|(--)?workspace|--rcfile|--init-file|-[a-z]*o|-[fcwisk])[[:space:]]+[^[:space:];&|]+'
 wrap="[[:space:]({]*(((/[^[:space:]]*/)?(env|command|exec|sudo|nohup|time|nice|xargs|npx|bunx|bun|x|pnpm|yarn|npm|dlx|run|timeout|bash|sh|zsh|eval|if|elif|then|else|do|while|until|!)|[0-9]+[smhd]?|[a-z_]+=[^[:space:]]*|${valued}|-[^[:space:]]*)[[:space:]]+)*"
 lead="(^|[;&|({\`]|\\\$\\()${wrap}"
@@ -176,7 +177,7 @@ fi
 word='([^[:space:];&|]*/)?(node|nodejs|bun|deno|tsx|ts-node|python[0-9.]*|perl|ruby)'
 flags='([[:space:]]+-([^m[:space:]][^[:space:]]*|m[^[:space:]]+)([[:space:]]+[^-[:space:];&|<./][^[:space:];&|./]*)?)*'
 py='([^[:space:];&|]*/)?python[0-9.]*'
-both="$words"$'\n'"$mwords"
+both="$words"$'\n'"$nwords"
 if has "$both" "${lead}${word}${flags}[[:space:]]+(-[a-z]*[ep]|--eval|--print|eval([^[:alnum:]-]|$))" ||
   has "$both" "${lead}${py}${flags}[[:space:]]+-[a-z]*c" ||
   has "$both" "${lead}([^[:space:];&|]*/)?php${flags}[[:space:]]+-[a-z]*r" ||

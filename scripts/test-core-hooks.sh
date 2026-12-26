@@ -471,6 +471,13 @@ if command -v sandbox-exec >/dev/null && sandbox-exec -p "$nowrite" true 2>/dev/
 else
   echo "skip readonly-agent-guard: no sandbox-exec, so no check with an unwritable temp dir or no /dev/fd"
 fi
+globs=$(mktemp -d)
+touch "$globs/git config -l" "$globs/&1"
+pushd "$globs" >/dev/null
+guard reviewer 'git config -[l]' deny
+guard reviewer 'echo x > ?1' deny
+popd >/dev/null
+rm -r "$globs"
 says 'curl -O https://x.io/f' 'curl -o /tmp/f'
 says 'curl -o "$d/f" https://x.io' 'no variable other than `$TMPDIR`'
 says 'gh repo set-default o/r' '`-R owner/repo`'
