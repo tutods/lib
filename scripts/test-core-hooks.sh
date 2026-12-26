@@ -32,12 +32,18 @@ run destructive-guard.sh 'docker compose logs -v' allow
 # readonly-agent-guard.sh reads the agent from the hook input, so it has its own runner.
 guard() {
   local agent=$1 cmd=$2 want=$3 out
-  out=$(jq -cn --arg a "$agent" --arg c "$cmd" '{agent_type: $a, tool_input: {command: $c}}' | "$hooks/readonly-agent-guard.sh")
+  out=$(printf '%s' "$cmd" | jq -Rs --arg a "$agent" '{agent_type: $a, tool_input: {command: .}}' | "$hooks/readonly-agent-guard.sh")
   if [ "$want" = allow ]; then
     [ -z "$out" ] || { echo "FAIL readonly-agent-guard: $agent '$cmd' expected allow, got $out"; fail=1; }
   else
     printf '%s' "$out" | grep -q '"permissionDecision":"deny"' || { echo "FAIL readonly-agent-guard: $agent '$cmd' expected deny, got '$out'"; fail=1; }
   fi
+}
+
+says() {
+  local cmd=$1 text=$2 out
+  out=$(printf '%s' "$cmd" | jq -Rs '{agent_type: "reviewer", tool_input: {command: .}}' | "$hooks/readonly-agent-guard.sh")
+  [[ $out == *"$text"* ]] || { echo "FAIL readonly-agent-guard: '$cmd' expected a reason with '$text', got '$out'"; fail=1; }
 }
 
 guard reviewer 'git diff --stat origin/main...HEAD' allow
@@ -168,6 +174,12 @@ guard reviewer 'gh pr update-branch 5' deny
 guard reviewer 'rm -rf src && ls /tmp/x' deny
 guard reviewer 'rm -rf /tmp/x src' deny
 guard reviewer 'mv src/a.ts /tmp/a.ts' deny
+guard reviewer 'rm ")/tmp/x"' deny
+guard reviewer 'mv ")/tmp/x" /tmp/y' deny
+guard reviewer 'touch ")/tmp/x"' deny
+guard reviewer '(rm -f /tmp/x)' allow
+guard reviewer '(touch /tmp/a/..)' deny
+guard reviewer 'echo $(touch /tmp/a/..)/foo' deny
 guard reviewer 'rm -f /tmp/x 2>/dev/null; chmod +x /tmp/run.sh' allow
 guard reviewer "sed -i 's/a/b/' /tmp/a.ts" allow
 guard reviewer 'pnpm test | tee /tmp/out.txt' allow
@@ -194,6 +206,294 @@ guard reviewer 'curl -s https://example.com/health' allow
 guard core:sub-reviewer $'cat > /tmp/tmp.a1/review-output.txt <<\'EOF\'\n{"findings": [{"severity": "high", "title": "Route reads the session token from the query string", "fix": "Read it from the cookie and run bash checks"}]}\nEOF' allow
 guard core:sub-reviewer $'cat > /tmp/tmp.a1/review-output.txt <<\'EOF\'\n{"findings": [{"title": "Run bash when a > b"}]}\nEOF' deny
 guard core:sub-reviewer $'cat > /tmp/tmp.a1/review-output.txt <<\'EOF\'\n{"findings": [{"title": "Stale file (rm it)"}]}\nEOF' deny
+guard reviewer 'pnpm lint:fix' deny
+guard reviewer 'biome check --write .' deny
+guard reviewer 'prettier --write .' deny
+guard reviewer 'pnpm test -u' deny
+guard reviewer 'dd if=a of=b' deny
+guard reviewer 'sort -o out in' deny
+guard reviewer 'curl -o f https://example.com' deny
+guard reviewer 'wget https://example.com' deny
+guard reviewer 'tar xf a.tar' deny
+guard reviewer 'unzip a.zip' deny
+guard reviewer 'git archive -o a.zip HEAD' deny
+guard reviewer 'git diff --output=f' deny
+guard reviewer 'git branch new' deny
+guard reviewer 'git remote add x https://example.com' deny
+guard reviewer 'gh workflow run x' deny
+guard reviewer 'gh release create v1' deny
+guard reviewer 'gh run rerun 1' deny
+guard reviewer 'gh label create x' deny
+guard reviewer 'gh secret set X' deny
+guard reviewer 'curl -o /tmp/../repo/f https://x.io' deny
+guard reviewer 'curl -O https://x.io/f' deny
+guard reviewer 'wget -O f https://x.io/f' deny
+guard reviewer 'wget --output-document=f https://x.io/f' deny
+guard reviewer 'wget -o log -O /tmp/f https://x.io/f' deny
+guard reviewer 'sort --output=f in' deny
+guard reviewer 'tar xf a.tar -C src' deny
+guard reviewer 'tar xf a.tar --directory=/tmp/x' allow
+guard reviewer 'unzip a.zip -d src' deny
+guard reviewer 'gh run download 1 -D src' deny
+guard reviewer 'git remote set-url x y' deny
+guard reviewer 'pnpm lint' allow
+guard reviewer 'biome check .' allow
+guard reviewer 'git branch --show-current' allow
+guard reviewer 'git branch -a' allow
+guard reviewer 'git branch 2>/dev/null' allow
+guard reviewer 'curl -o /tmp/f https://example.com' allow
+guard reviewer "curl -s -o /dev/null -w '%{http_code}' https://x.io" allow
+guard reviewer 'wget -qO- https://x.io' allow
+guard reviewer 'tar tf a.tar' allow
+guard reviewer 'unzip -l a.zip' allow
+guard reviewer 'gh run view 1' allow
+guard core:sub-reviewer $'cat > /tmp/a/review-output.txt <<\'EOF\'\n{"title": "writes files (sort -o x)", "fix": "; wget it | tar xf a (prettier --write .)"}\nEOF' allow
+guard reviewer 'pnpm --filter x lint:fix' deny
+guard reviewer 'pnpm -C packages/hooks lint:fix' deny
+guard reviewer 'pnpm --filter x exec prettier --write .' deny
+guard reviewer 'pnpm --filter @tutods/hooks test -u' deny
+guard reviewer 'pnpm --filter @tutods/hooks test' allow
+guard reviewer 'pnpm lint --write' deny
+guard reviewer 'pnpm run lint --fix' deny
+guard reviewer 'pnpm nx run-many -t lint:fix' deny
+guard reviewer 'nx run hooks:lint:fix' deny
+guard reviewer 'nx run-many -t lint:fix,test' deny
+guard reviewer 'pnpm nx run-many -t lint' allow
+guard reviewer 'if ! curl -fsSo f https://x.io; then echo; fi' deny
+guard reviewer 'if true; then pnpm lint:fix; fi' deny
+guard reviewer 'for f in a b; do prettier --write $f; done' deny
+guard reviewer 'bash -c "curl -o f https://x.io"' deny
+guard reviewer 'command -v wget' allow
+guard reviewer 'command -V wget' allow
+guard reviewer "bash scripts/test-core-hooks.sh; rg -n 'lint|prettier --write' docs" allow
+guard reviewer 'bash scripts/test-core-hooks.sh && rg -n "foo|wget" .' allow
+guard reviewer "echo 'cd x && pnpm lint:fix' | bash 2>&1" deny
+guard reviewer $'bash -euo pipefail <<\'EOF\'\n# don\'t\nprettier --write .\n# it\'s\nEOF' deny
+guard reviewer $'# don\'t x\nprettier --write .\n# it\'s y' allow
+guard reviewer $'# don\'t x\nsort -o out in\n# it\'s y' allow
+guard reviewer 'sort -o "sorted names.txt" /tmp/in.txt' deny
+guard reviewer 'curl -D headers.txt https://x.io' deny
+guard reviewer 'curl -c jar https://x.io' deny
+guard reviewer 'curl -sRo f https://x.io' deny
+guard reviewer 'curl --trace-ascii t.txt https://x.io' deny
+guard reviewer 'curl -sD - https://x.io' allow
+guard reviewer 'curl -O --output-dir /tmp/x https://x.io/f' deny
+guard reviewer 'git branch 1100-fix' deny
+guard reviewer 'git branch --contains abc123' allow
+guard reviewer 'gh variable set X' deny
+guard reviewer 'gh repo delete o/r' deny
+guard reviewer 'gh repo edit' deny
+guard reviewer 'gh cache delete 1' deny
+guard reviewer 'gh run download 1' deny
+guard reviewer 'gh release download v1' deny
+guard reviewer 'gh -R tutods/lib release create v1' deny
+guard reviewer 'gh -R o/r pr comment 7 --body x' deny
+guard reviewer 'gh release -R tutods/lib create v1' deny
+guard reviewer 'gh run -R o/r download 1' deny
+guard reviewer 'gh run download 1 -D /tmp/run' allow
+guard reviewer 'gh -R o/r release download v1 --dir /tmp/rel' allow
+guard reviewer 'gh repo view' allow
+guard reviewer 'eslint --fix .' deny
+guard reviewer 'vitest -u' deny
+guard reviewer 'npx jest --updateSnapshot' deny
+guard reviewer 'git branch -u origin/main' deny
+guard reviewer 'git branch --set-upstream-to=origin/main' deny
+guard reviewer 'git branch --edit-description' deny
+guard reviewer 'tar -xf a.tar -C /tmp/x' allow
+guard reviewer 'unzip a.zip -d /tmp/x' allow
+guard reviewer 'wget -O /tmp/f https://x.io' allow
+guard reviewer 'wget -P /tmp/x https://x.io' allow
+guard reviewer 'sort --output=/tmp/o in' allow
+guard reviewer 'tar -xOf a.tar' allow
+guard reviewer 'git -C . diff --output=f' deny
+guard reviewer 'echo "a \" # b"; node -e x' deny
+guard reviewer $'rg "foo\n #bar" .; node -e x' deny
+guard reviewer $'echo "title\n# heading"; prettier --write .' deny
+guard reviewer 'echo "a \" b"; git branch new; echo "c"' allow
+guard reviewer "rg -n '# x' src" allow
+guard reviewer 'bash -ce "node -e 1"' deny
+guard reviewer "bash -xce 'cd x && pnpm lint:fix'" deny
+guard reviewer "echo 'cd x && pnpm lint:fix' | bash -o pipefail" deny
+guard reviewer $'timeout 60 bash <<\'EOF\'\ngit branch new\nEOF' deny
+guard reviewer 'bash -o pipefail scripts/x.sh; rg -n "lint|prettier --write" docs' allow
+guard reviewer "bash -o pipefail -c 'sort -o out in'" deny
+guard reviewer "bash -euo pipefail -c 'prettier --write .'" deny
+guard reviewer 'xargs -o sort -o out in' deny
+guard reviewer 'pnpm run -r lint --write' deny
+guard reviewer 'pnpm run --filter x test -u' deny
+guard reviewer 'npx prettier@3 --write .' deny
+guard reviewer 'npx @biomejs/biome@2 check --write .' deny
+guard reviewer 'npm -w a run lint:fix' deny
+guard reviewer 'npm --prefix x run lint:fix' deny
+guard reviewer 'nx run hooks:lint --fix' deny
+guard reviewer 'if true; then git branch new; fi' deny
+guard reviewer 'timeout 60 git branch new' deny
+guard reviewer 'for t in v1; do gh release create $t; done' deny
+guard reviewer "rg -n 'git log|git branch [a-z]' docs" allow
+guard reviewer "rg 'x|gh release create v1' docs" allow
+guard reviewer "git log --grep='x; git branch new'" allow
+guard reviewer 'gh -Ro/r release create v1' deny
+guard reviewer 'gh repo set-default --view' allow
+guard reviewer 'gh repo set-default o/r' deny
+guard reviewer 'gh repo set-default' deny
+guard reviewer 'curl -sS -D /dev/stderr -o /dev/null https://x.io' allow
+guard reviewer 'tar xf a.tar -C /tmp' allow
+guard reviewer 'unzip a.zip -d /private/tmp' allow
+guard reviewer 'rm -rf /tmp' deny
+guard reviewer 'echo "$(echo "a # b")"; node -e x' deny
+guard reviewer "echo \$'it\\'s # x'; node -e 1" deny
+guard reviewer 'echo "$(rg -c " #" a.md)"; git branch new' deny
+guard reviewer 'echo "`echo "a # b"`"; node -e x' deny
+guard reviewer 'echo "`rg -c \" #\" a.md`"; git branch new' deny
+guard reviewer 'echo "$(echo $(echo "# x") "y # z")"; node -e 1' deny
+guard reviewer 'echo "$((1+2)) # x"; node -e 1' deny
+guard reviewer 'echo "$( (echo "a # b") )"; node -e 1' deny
+guard reviewer $'echo "$(echo "a\n# b")"; node -e x' deny
+guard reviewer 'echo ${x:- #}; node -e 1' deny
+guard reviewer 'echo "${x:-"a # b"}"; node -e 1' deny
+guard reviewer "echo \"it's \$'x # y\"; node -e 1" deny
+guard reviewer "echo \$'a\\\\'; node -e 1" deny
+guard reviewer $'echo $\'a\\\\\' # don\'t\nnode -e 1' deny
+guard reviewer $'echo \'a\\\' # don\'t\nnode -e 1' deny
+guard reviewer 'echo a\ #b; node -e 1' deny
+guard reviewer $'echo a\\\n#b; node -e 1' deny
+guard reviewer $'x=$(\n  # don\'t\n  node -e 1\n)' deny
+guard reviewer $'case x in a) echo hi;; esac # don\'t\nnode -e 1\n# it\'s' allow
+guard reviewer $'echo "a" # it\'s\nprettier --write .' deny
+guard reviewer $'echo "$(bash <<\'EOF\'\nnode -e 1\nEOF\n)"' deny
+guard reviewer $'echo "$(cat <<EOF\n# $(node -e 1)\nEOF\n)"' deny
+guard reviewer $'echo "$(cat <<\'EOF\'\nit\'s # x\nEOF\n)"; node -e 1' deny
+guard reviewer $'echo "$(cat <<\'EOF\'\nnode -e 1\nEOF\n)"' deny
+guard reviewer $'echo "$(cat <<\'EOF\'\nnode -e 1\nEOF\n)" | bash' deny
+guard reviewer $'echo "a\nb"#c; node -e 1' deny
+guard reviewer $'echo hi \\\n# don\'t\nnode -e 1\n# it\'s' allow
+guard reviewer '[[ $x =~ (#a) ]]; node -e 1' deny
+guard reviewer $'echo "${n//(/_}" # don\'t\nnode -e 1\n# it\'s' allow
+guard reviewer $'echo "$((1<<n))"\nnode -e 1' deny
+guard reviewer $'echo `rg \'<<EOF\' a.sh`\nnode -e 1' deny
+guard reviewer $'echo `rg \'<<EOF\' a.sh`\nprettier --write .' deny
+guard reviewer $'x=`ls # <<EOF`\nnode -e 1' deny
+guard reviewer $'x=`cat <<\'EOF\'\nnode -e 1\nEOF\n`' allow
+guard reviewer $'x=$(ls # <<EOF\n)\nnode -e 1' deny
+guard reviewer 'echo `date # x`; node -e 1' deny
+guard reviewer 'echo \a#b; node -e 1' deny
+guard reviewer $'echo "${x:-\'}" # don\'t\nnode -e 1\n# it\'s' allow
+guard reviewer $'echo "${x:-${y:-\'}}" # don\'t\nnode -e 1\n# it\'s' allow
+guard reviewer $'echo "${x:-$\'}" # don\'t\nnode -e 1\n# it\'s' allow
+guard reviewer $'timeout -s KILL 60 bash <<EOF\nnode -e 1\nEOF' deny
+guard reviewer 'echo "=>$(prettier --write .)"' deny
+guard reviewer 'echo "=>`prettier --write .`"' deny
+guard reviewer $'bash scripts/x.sh # don\'t\nnode -e 1\n# it\'s' deny
+guard reviewer 'bash scripts/x.sh "a \" b"; node -e 1; echo "c"' deny
+guard reviewer 'node "a b" -e 1' deny
+guard reviewer 'bun run lint:fix' deny
+guard reviewer 'bun lint:fix' deny
+guard reviewer 'bun run format:write' deny
+guard reviewer 'bun x prettier --write .' deny
+guard reviewer 'bun run build' allow
+guard reviewer $'echo "$(date)" # don\'t node -e x' allow
+guard reviewer $'echo "$(git log -1)" # don\'t\nrg "a b" src' allow
+guard reviewer $'x=$(\n  # don\'t\n  git log -1\n)\necho "$x"' allow
+guard reviewer "echo \$'a b' # node -e x" allow
+guard reviewer $'echo `date` # it\'s\nrg "a b" src' allow
+guard reviewer "bash -c \"curl -s -o '/dev/null' https://x.io\"" allow
+guard reviewer 'sort in 2>&1 -o out' deny
+guard reviewer 'sort in &>/tmp/l -o out' deny
+guard reviewer 'prettier . 2>&1 --write' deny
+guard reviewer 'pnpm lint 2>&1 | tail -5' allow
+guard reviewer 'rg -l x | xargs -I {} prettier --write {}' deny
+guard reviewer "rg -l x | xargs -I {} sh -c 'prettier --write {}'" deny
+guard reviewer 'rg -l x | xargs -I {} sort -o out {}' deny
+guard reviewer 'rg -l x | xargs -P 4 -I {} sort -o out {}' deny
+guard reviewer 'find . -exec prettier --write {} +' deny
+guard reviewer 'find . -execdir prettier --write {} +' deny
+guard reviewer "find . -exec sh -c 'prettier --write {}' \\;" deny
+guard reviewer 'find . -name "*.ts" -exec rg -n x {} +' allow
+guard reviewer 'timeout -s KILL 60 prettier --write .' deny
+guard reviewer "timeout -s KILL 60 bash -c 'node -e 1'" deny
+guard reviewer 'timeout -s KILL 60 sort -o out in' deny
+guard reviewer 'sudo -s curl -o f https://x.io' deny
+guard reviewer 'yarn workspace a run lint:fix' deny
+guard reviewer "timeout 60 bash -c 'node -e 1'" deny
+guard reviewer 'gh browse -R o/r; gh pr merge 1' deny
+guard reviewer 'gh browse --repo o/r&&gh pr comment 1 -b x' deny
+guard reviewer 'gh browse -R o/r; gh release create v1' deny
+guard reviewer 'gh pr view 1 -R o/r; gh run list -R o/r' allow
+guard reviewer $'timeout 60 bash run.sh; cat <<\'EOF\'\nit\'s\nEOF\nnode -e 1\necho \'x\'' deny
+guard reviewer $'nice bash run.sh; cat <<\'EOF\'\nit\'s\nEOF\nnode -e 1\necho \'x\'' deny
+guard reviewer $'if bash run.sh; then cat <<\'EOF\'\nit\'s\nEOF\nnode -e 1\necho \'x\'\nfi' deny
+guard reviewer $'while bash run.sh; do cat <<EOF\nsay "hi\nEOF\nnode -e 1\necho "x"\ndone' deny
+guard reviewer "timeout 60 bash -c 'ls'; node \"a b\" -e 1" deny
+guard reviewer "timeout 60 bash -c 'ls'; python3 -W \"a b\" -c 1" deny
+guard reviewer 'npx eslint@9 --fix .' deny
+guard reviewer 'npx nx@21 run a:lint --fix' deny
+guard reviewer 'npx vitest@3 -u' deny
+guard reviewer 'npm --workspace a run lint:fix' deny
+guard reviewer 'curl -o /dev/stdout https://x.io' allow
+guard reviewer "bash --rcfile /dev/null -c 'cd x && pnpm lint:fix'" deny
+guard reviewer "bash --rcfile /dev/null -c 'prettier --write .'" deny
+guard reviewer "bash --rcfile /dev/null -c 'sort -o out in'" deny
+guard reviewer "bash --init-file /dev/null -c 'cd x && pnpm lint:fix'" deny
+guard reviewer "zsh -o SH_WORD_SPLIT -c 'cd x && pnpm lint:fix'" deny
+guard reviewer 'x="$(rg -c "a|git branch new" docs)"' deny
+guard reviewer 'echo "$(rg -n "x|sort -o y" package.json)"' deny
+guard reviewer 'echo "n: $(rg -c "x|gh release create v1" docs)"' deny
+guard reviewer 'echo "$(rg -n "a;curl -o f" docs)"' deny
+guard reviewer 'echo "$(echo "b $(rg "x|git branch new" d) $(date)")"' allow
+guard reviewer "echo \"\$(rg '\"' f)\" \"a|git branch b\"" deny
+guard reviewer "echo \"\$(rg 'a|git branch new' docs)\"" deny
+guard reviewer "echo \"don't \$(prettier --write .) won't\"" deny
+guard reviewer "echo \"it's \$(node -e 1) isn't\"" deny
+guard reviewer $'echo "$(cat <<EOF\ndon\'t\nEOF\n)"\nnode -e 1\necho "$(cat <<EOF\ndon\'t\nEOF\n)"\nnode -e 1' deny
+guard reviewer 'x="$(bash -c "true; git branch new")"' deny
+guard reviewer 'x="$(eval "true; git branch new")"' deny
+guard reviewer 'echo "$(echo "a; $(node -e 1)")"' deny
+guard reviewer 'echo "$(node "-e" 1)"' deny
+guard reviewer 'echo "$("node -e 1' deny
+guard reviewer 'echo "$(rg "x" docs; git branch new)"' allow
+guard reviewer 'echo "$(doppler run -- bash -c "true; node -e 1")"' deny
+guard reviewer 'echo "$(ssh h "cd x && prettier --write .")"' deny
+guard reviewer 'rm -v > /tmp/log-$(date +%s) src/x' deny
+guard reviewer 'sleep 1 &2>/dev/null rm src/x' deny
+guard reviewer 'rm 2>&1 src/x' deny
+digits=$(printf '%0100d' 0)
+pad=""
+for _ in $(seq 400); do pad+=$'\n'"echo $digits"; done
+for c in 'gh pr merge 1' 'node -e 1' 'python3 -c 1' 'git push origin' 'prettier --write .' 'curl -o x u'; do
+  guard reviewer "$c$pad" deny
+done
+guard reviewer "python3 -c 1; echo $(printf 'a %.0s' $(seq 50000))" deny
+nowrite='(version 1)(allow default)(deny file-write*)(allow file-write* (subpath "/dev"))'
+nofd='(version 1)(allow default)(deny file-read* (subpath "/dev/fd"))'
+if command -v sandbox-exec >/dev/null && sandbox-exec -p "$nowrite" true 2>/dev/null; then
+  big=$(printf "echo $digits\n%.0s" $(seq 700))
+  for profile in nowrite nofd; do
+    for sh in /bin/bash bash; do
+      for c in 'git push origin' 'git stash' 'git config user.name x' 'gh pr merge 1' 'gh api repos/o/r/issues -f body=x' "gh api graphql -f query='mutation{x}'" 'node -e 1' 'curl -X POST http://x' 'echo x > src/a.ts'; do
+        for body in "$c" "$c"$'\n'"$big"; do
+          out=$(printf '%s' "$body" | jq -Rs '{agent_type: "reviewer", tool_input: {command: .}}' | sandbox-exec -p "${!profile}" "$sh" "$hooks/readonly-agent-guard.sh")
+          [[ $out == *'"permissionDecision":"deny"'* ]] || { echo "FAIL readonly-agent-guard: $sh under $profile, '$c' (${#body} bytes) expected deny, got '$out'"; fail=1; }
+        done
+      done
+    done
+  done
+else
+  echo "skip readonly-agent-guard: no sandbox-exec, so no check with an unwritable temp dir or no /dev/fd"
+fi
+globs=$(mktemp -d)
+touch "$globs/git config -l" "$globs/&1"
+pushd "$globs" >/dev/null
+guard reviewer 'git config -[l]' deny
+guard reviewer 'echo x > ?1' deny
+popd >/dev/null
+rm -r "$globs"
+says 'curl -O https://x.io/f' 'curl -o /tmp/f'
+says 'curl -o "$d/f" https://x.io' 'no variable other than `$TMPDIR`'
+says 'gh repo set-default o/r' '`-R owner/repo`'
+says 'gh label create x' 'gh <group> list'
+says 'git branch new' 'git log'
+says 'git diff --output=f' 'git diff --output'
+says 'prettier --write .' 'prettier --check .'
 guard general-purpose 'git commit -m x' allow
 guard '' 'git push' allow
 
