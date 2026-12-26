@@ -218,11 +218,14 @@ run secrets-guard.sh 'doppler secrets upload dev.env --silent' allow
 run secrets-guard.sh 'doppler run -- pnpm dev' allow
 run secrets-guard.sh 'doppler run -- env FOO=1 node app.js' allow
 run secrets-guard.sh 'git add config/.env/' deny
+run secrets-guard.sh 'git add config/.env//' deny
+run secrets-guard.sh 'git add a.ts && docker compose --env-file=deploy/.env up' allow
 long=$(printf 'some text here\n%.0s' {1..2000})
 SECONDS=0
 run secrets-guard.sh "git add a.ts"$'\n'"$long" allow
 run secrets-guard.sh "$long"$'\n''doppler secrets' deny
-[ "$SECONDS" -lt 5 ] || { echo "FAIL secrets-guard.sh: ${SECONDS}s on two long commands, the hook times out at 5s"; fail=1; }
+run secrets-guard.sh "git add $(printf '%080000d' 0) .env" deny
+[ "$SECONDS" -lt 5 ] || { echo "FAIL secrets-guard.sh: ${SECONDS}s on long commands, the hook times out at 5s"; fail=1; }
 
 run pnpm-only.sh 'git status' allow
 run pnpm-only.sh 'pnpm install' allow
