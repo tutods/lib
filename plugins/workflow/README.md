@@ -30,7 +30,7 @@ The highlighted steps are yours. The run also stops and asks when the plan leave
 
 ## The issue format gate
 
-`gh issue create --body ...` skips the forms in `.github/ISSUE_TEMPLATE/*.yml`, so nothing makes an agent fill them. In a repo that has forms, the `issue-format-gate` hook refuses a `gh issue create`, and a `gh issue edit` that sets a body, unless the body has a `### <label>` heading for every required field of one form and names no `file:line`. A create must also pass the labels that form applies. A repo with no forms is not checked.
+`gh issue create --body ...` skips the forms in `.github/ISSUE_TEMPLATE/*.yml`, so nothing makes an agent fill them. In a repo that has forms, the `issue-format-gate` hook refuses a `gh issue create`, and a `gh issue edit` that sets a body, unless the body follows one shape and names no `file:line`. A shape is a form, with a heading at level `##` or `###` for each of its required fields, or a `to-tickets` ticket, with `What to build` and `Acceptance criteria`. A `file:line` inside a URL or a fenced code block does not count, so pasted logs pass. A create must also pass the labels the form applies, and a ticket one of the labels the forms apply. A repo with no forms is not checked.
 
 The hook only sees an agent's Bash calls. For issues filed any other way, run the same script from a workflow on `issues` events:
 
