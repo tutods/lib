@@ -551,6 +551,7 @@ case "$*" in
   *) list= ;;
 esac
 [[ $* != *' --diff-filter=d'* ]] || list=$(printf '%s\n' "$list" | LC_ALL=C grep -v '^D/')
+[[ " $* " == *' -z '* ]] || { printf '%s\n' "$list" | LC_ALL=C sed '/[^ -~]/s/.*/"&"/'; exit; }
 printf '%s\n' "$list" | LC_ALL=C tr '\n' '\0'
 GIT
 chmod +x "$stub/git"
@@ -605,6 +606,8 @@ commit_case '.env.example' ''
 commit_case '-dir/.env' '-dir/.env'
 commit_case $'src/index.ts\nmy dir/.env' 'my dir/.env'
 commit_case $'caf\xe9.ts\n.env' '.env'
+commit_case 'é/.env' 'é/.env'
+commit_case '' 'é/.env' 'git commit -am x' 'é/.env'
 rm -r "$stub"
 
 repo=$(mktemp -d)
@@ -653,6 +656,8 @@ rm "$repo/.env"
 mkdir "$repo/.env"
 : >"$repo/.env/key"
 run secrets-guard.sh 'git add -f . && git commit -m x' deny
+cd .env
+run secrets-guard.sh 'git add -f key && git commit -m x' deny
 popd >/dev/null
 unset GIT_CONFIG_GLOBAL XDG_CONFIG_HOME
 rm -rf "$repo"
