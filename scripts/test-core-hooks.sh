@@ -232,31 +232,92 @@ run secrets-guard.sh "$long"$'\n''doppler secrets' deny
 run secrets-guard.sh "git add $(printf '%080000d' 0) .env" deny
 [ "$SECONDS" -lt 5 ] || { echo "FAIL secrets-guard.sh: ${SECONDS}s on long commands, the hook times out at 5s"; fail=1; }
 
+early=$(printf 'some text here\n%.0s' {1..7000})
+run secrets-guard.sh "git add .env"$'\n'"$early" deny
+run secrets-guard.sh "env"$'\n'"$early" deny
+run secrets-guard.sh 'git add -- -dir/.env' deny
+run secrets-guard.sh 'git add -- a.ts && docker compose --env-file=deploy/.env up' allow
+run secrets-guard.sh 'source .env/bin/activate && git add a.ts' allow
+
 stub=$(mktemp -d)
 cat >"$stub/git" <<'GIT'
 #!/usr/bin/env bash
-[ "$*" = 'diff --cached --name-only' ] || exit 1
-printf '%s\n' "$FAKE_STAGED"
+case "$*" in
+  'diff --cached --name-only -z') list=$FAKE_STAGED ;;
+  'diff --name-only -z --diff-filter=d -- '*) list=$FAKE_CHANGED ;;
+  'ls-files -z --others --exclude-standard -- '*) list= ;;
+  *) exit 1 ;;
+esac
+printf '%s\n' "$list" | tr '\n' '\0'
 GIT
 chmod +x "$stub/git"
 
-# commit_case <staged list> <path named in the deny reason, empty to allow>
+# commit_case <staged list> <path named in the deny reason, empty to allow> [command] [modified list]
 commit_case() {
-  local staged=$1 want=$2 out
-  out=$(jq -cn '{tool_input: {command: "git commit -m x"}}' | FAKE_STAGED="$staged" PATH="$stub:$PATH" "$hooks/secrets-guard.sh")
+  local staged=$1 want=$2 cmd=${3:-git commit -m x} changed=${4:-} out
+  out=$(jq -cn --arg c "$cmd" '{tool_input: {command: $c}}' |
+    FAKE_STAGED="$staged" FAKE_CHANGED="$changed" PATH="$stub:$PATH" "$hooks/secrets-guard.sh")
   if [ -z "$want" ]; then
-    [ -z "$out" ] || { echo "FAIL secrets-guard commit: staged '$staged' expected allow, got $out"; fail=1; }
+    [ -z "$out" ] || { echo "FAIL secrets-guard '$cmd': staged '$staged' modified '$changed' expected allow, got $out"; fail=1; }
   else
-    printf '%s' "$out" | grep -qF "\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"$want is staged" ||
-      { echo "FAIL secrets-guard commit: staged '$staged' expected deny naming '$want', got '$out'"; fail=1; }
+    printf '%s' "$out" | grep -qF "\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"$want " ||
+      { echo "FAIL secrets-guard '$cmd': staged '$staged' modified '$changed' expected deny naming '$want', got '$out'"; fail=1; }
   fi
 }
+
+commit_case '.env/key' '.env/key'
+commit_case 'config/.env/prod' 'config/.env/prod'
+commit_case '.env.example/' ''
+commit_case '' '.env' 'git commit -am x' '.env'
+commit_case '' '.env' 'git commit --all -m x' '.env'
+commit_case '' '' 'git commit --amend --no-edit' '.env'
+commit_case '' '.env' 'git add -u && git commit -m x' '.env'
 
 commit_case '.env' '.env'
 commit_case '.env.example' ''
 commit_case '-dir/.env' '-dir/.env'
 commit_case $'src/index.ts\nmy dir/.env' 'my dir/.env'
 rm -r "$stub"
+
+repo=$(mktemp -d)
+git init -q "$repo"
+mkdir "$repo/config" "$repo/é" "$repo/-dir"
+: >"$repo/a.ts"
+: >"$repo/config/.env"
+: >"$repo/é/.env"
+: >"$repo/-dir/.env"
+export GIT_CONFIG_GLOBAL=/dev/null XDG_CONFIG_HOME="$repo/.none"
+pushd "$repo" >/dev/null
+run secrets-guard.sh 'git add -A && git commit -m x' deny
+run secrets-guard.sh 'git add --all; git commit -m x' deny
+run secrets-guard.sh 'git add . && git commit -m x' deny
+run secrets-guard.sh 'git add -A 2>/dev/null && git commit -m x' deny
+run secrets-guard.sh 'git add -A > /dev/null 2>&1 && git commit -m x' deny
+run secrets-guard.sh 'git add config && git commit -m x' deny
+run secrets-guard.sh 'git add é && git commit -m x' deny
+run secrets-guard.sh 'git add -- -dir && git commit -m x' deny
+run secrets-guard.sh 'git add a.ts && git commit -m x' allow
+run secrets-guard.sh 'git add -u && git commit -m x' allow
+run secrets-guard.sh 'git commit -am x' allow
+run secrets-guard.sh 'git add -A' allow
+run secrets-guard.sh 'git add -Av && git commit -m x' deny
+run secrets-guard.sh 'git add -uv && git commit -m x' allow
+mkdir 'my dir'
+: >'my dir/.env'
+rm config/.env é/.env ./-dir/.env
+run secrets-guard.sh 'git add "my dir" && git commit -m x' deny
+many=$(printf 'git add a.ts\n%.0s' {1..100})
+SECONDS=0
+run secrets-guard.sh "$many"$'\n''git commit -m x' allow
+[ "$SECONDS" -lt 3 ] || { echo "FAIL secrets-guard.sh: ${SECONDS}s on 100 git add lines"; fail=1; }
+printf '.env\n' >.gitignore
+run secrets-guard.sh 'git add -A && git commit -m x' allow
+run secrets-guard.sh 'git add -f . && git commit -m x' deny
+run secrets-guard.sh 'git add --force "my dir" && git commit -m x' deny
+run secrets-guard.sh 'git add -Af && git commit -m x' deny
+popd >/dev/null
+unset GIT_CONFIG_GLOBAL XDG_CONFIG_HOME
+rm -rf "$repo"
 
 run pnpm-only.sh 'git status' allow
 run pnpm-only.sh 'pnpm install' allow
