@@ -542,6 +542,8 @@ stub=$(mktemp -d)
 cat >"$stub/git" <<'GIT'
 #!/usr/bin/env bash
 # Lists hold one path per line. A deleted path starts with `D/`.
+# A `diff` without `--no-relative` sees nothing, as under `diff.relative` from a subdirectory.
+[[ $1 != diff || " $* " == *' --no-relative '* ]] || exit 0
 case "$*" in
   'diff --cached '*) list=$FAKE_STAGED ;;
   'diff '*) list=$FAKE_CHANGED ;;
