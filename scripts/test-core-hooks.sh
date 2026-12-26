@@ -174,6 +174,12 @@ guard reviewer 'gh pr update-branch 5' deny
 guard reviewer 'rm -rf src && ls /tmp/x' deny
 guard reviewer 'rm -rf /tmp/x src' deny
 guard reviewer 'mv src/a.ts /tmp/a.ts' deny
+guard reviewer 'rm ")/tmp/x"' deny
+guard reviewer 'mv ")/tmp/x" /tmp/y' deny
+guard reviewer 'touch ")/tmp/x"' deny
+guard reviewer '(rm -f /tmp/x)' allow
+guard reviewer '(touch /tmp/a/..)' deny
+guard reviewer 'echo $(touch /tmp/a/..)/foo' deny
 guard reviewer 'rm -f /tmp/x 2>/dev/null; chmod +x /tmp/run.sh' allow
 guard reviewer "sed -i 's/a/b/' /tmp/a.ts" allow
 guard reviewer 'pnpm test | tee /tmp/out.txt' allow
@@ -449,18 +455,21 @@ for c in 'gh pr merge 1' 'node -e 1' 'python3 -c 1' 'git push origin' 'prettier 
 done
 guard reviewer "python3 -c 1; echo $(printf 'a %.0s' $(seq 50000))" deny
 nowrite='(version 1)(allow default)(deny file-write*)(allow file-write* (subpath "/dev"))'
+nofd='(version 1)(allow default)(deny file-read* (subpath "/dev/fd"))'
 if command -v sandbox-exec >/dev/null && sandbox-exec -p "$nowrite" true 2>/dev/null; then
   big=$(printf "echo $digits\n%.0s" $(seq 700))
-  for sh in /bin/bash bash; do
-    for c in 'git push origin' 'git stash' 'git config user.name x' 'gh pr merge 1' 'gh api repos/o/r/issues -f body=x' 'node -e 1' 'curl -X POST http://x'; do
-      for body in "$c" "$c"$'\n'"$big"; do
-        out=$(printf '%s' "$body" | jq -Rs '{agent_type: "reviewer", tool_input: {command: .}}' | sandbox-exec -p "$nowrite" "$sh" "$hooks/readonly-agent-guard.sh")
-        [[ $out == *'"permissionDecision":"deny"'* ]] || { echo "FAIL readonly-agent-guard: $sh with no writable temp dir, '$c' (${#body} bytes) expected deny, got '$out'"; fail=1; }
+  for profile in nowrite nofd; do
+    for sh in /bin/bash bash; do
+      for c in 'git push origin' 'git stash' 'git config user.name x' 'gh pr merge 1' 'gh api repos/o/r/issues -f body=x' "gh api graphql -f query='mutation{x}'" 'node -e 1' 'curl -X POST http://x' 'echo x > src/a.ts'; do
+        for body in "$c" "$c"$'\n'"$big"; do
+          out=$(printf '%s' "$body" | jq -Rs '{agent_type: "reviewer", tool_input: {command: .}}' | sandbox-exec -p "${!profile}" "$sh" "$hooks/readonly-agent-guard.sh")
+          [[ $out == *'"permissionDecision":"deny"'* ]] || { echo "FAIL readonly-agent-guard: $sh under $profile, '$c' (${#body} bytes) expected deny, got '$out'"; fail=1; }
+        done
       done
     done
   done
 else
-  echo "skip readonly-agent-guard: no sandbox-exec, so no check with an unwritable temp dir"
+  echo "skip readonly-agent-guard: no sandbox-exec, so no check with an unwritable temp dir or no /dev/fd"
 fi
 says 'curl -O https://x.io/f' 'curl -o /tmp/f'
 says 'curl -o "$d/f" https://x.io' 'no variable other than `$TMPDIR`'

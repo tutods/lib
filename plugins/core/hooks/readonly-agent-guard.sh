@@ -19,8 +19,8 @@ deny() {
   exit 0
 }
 
-# Process substitution, not a here-string: a here-string needs a temp file, and grep fails open when it cannot get one.
-has() { grep -Eq -- "$2" < <(printf '%s\n' "$1"); }
+# A pipe without pipefail: a here-string needs a temp file, `< <()` needs /dev/fd, and grep -q quitting early must not read as no match.
+has() { (set +o pipefail; printf '%s\n' "$1" | grep -Eq -- "$2"); }
 
 segment_start='(^|[;&|(`]|\$\()[[:space:]]*((env|command|sudo|nohup|time)[[:space:]]+)*'
 
@@ -40,29 +40,31 @@ if has "$gitcmd" "${segment_start}git[[:space:]]+(stash([[:space:]]*($|[;&|)])|[
   deny "This agent is read-only: no git command that changes the working tree, the index, a branch or a remote."
 fi
 
-while IFS= read -r call; do
-  [ -n "$call" ] || continue
+set -f
+IFS=$'\n'
+for call in $(printf '%s' "$gitcmd" | grep -Eo "${segment_start}git[[:space:]]+config([[:space:]][^;&|]*)?"); do
   has "$call" "git[[:space:]]+config([[:space:]]+--(global|local|system|worktree))*[[:space:]]+(--get[a-z-]*|--list|-l|get|list)([[:space:]]|$)" ||
     deny "This agent is read-only: git config only with --get or --list right after config."
-done < <(printf '%s' "$gitcmd" | grep -Eo "${segment_start}git[[:space:]]+config([[:space:]][^;&|]*)?")
+done
 
 if has "$ghcmd"$'\n'"$cmd" "${segment_start}gh[[:space:]]+(pr[[:space:]]+(checkout|comment|create|edit|lock|merge|ready|close|reopen|review|unlock|update-branch)|issue[[:space:]]+(comment|create|edit|close)|api[[:space:]]+[^;&|]*(-X|--method)[[:space:]=]*(POST|PUT|PATCH|DELETE))"; then
   deny "This agent is read-only: the conductor posts to the pull request, never a reviewer or walker."
 fi
 
 # `gh api` posts as soon as it carries a field or an input file, with no `-X`. An explicit GET and a GraphQL query stay reads.
-while IFS= read -r call; do
-  [ -n "$call" ] || continue
+for call in $(printf '%s' "$cmd" | grep -Eo "${segment_start}gh[[:space:]]+api[[:space:]][^;&|]*"); do
   has "$call" '(^|[[:space:]])(-[fF]|--field|--raw-field|--input)' || continue
   has "$call" '(-X|--method)[[:space:]=]*GET' && continue
-  if has "$call" 'api[[:space:]]+graphql([[:space:]]|$)' && ! grep -iq mutation < <(printf '%s\n' "$call"); then
+  if has "$call" 'api[[:space:]]+graphql([[:space:]]|$)' && ! (set +o pipefail; printf '%s\n' "$call" | grep -iq mutation); then
     continue
   fi
   deny "This agent is read-only: the conductor posts to the pull request, never a reviewer or walker."
-done < <(printf '%s' "$cmd" | grep -Eo "${segment_start}gh[[:space:]]+api[[:space:]][^;&|]*")
+done
+unset IFS
+set +f
 
 # A write passes only when the paths it names are under a temporary directory (screenshots, scratch files) and none has `..`. `cp`, `ln` and `install` may read from the repo, so only their last argument counts.
-intmp='function intmp(t) { gsub(/["\x27\\)]/, "", t); return t ~ /^(\/tmp\/|\/private\/tmp\/|\/var\/folders\/|\$TMPDIR|\$\{TMPDIR\})/ && t !~ /(^|\/)\.\.(\/|$)/ }'
+intmp='function intmp(t) { gsub(/["\x27\\]/, "", t); return t ~ /^(\/tmp\/|\/private\/tmp\/|\/var\/folders\/|\$TMPDIR|\$\{TMPDIR\})/ && t !~ /(^|\/)\.\.([\/)]|$)/ }'
 if ! { printf '%s\n' "$cmd" | sed -E "$redirects" && printf '%s\n' "$cmd" | sed -E 's/[0-9]*>>?[[:space:]]*[^[:space:];&|]*//g'; } | tr ';&|(`' '\n\n\n\n\n' | awk "$intmp"'
   {
     i = 1
@@ -304,13 +306,15 @@ if ! has "$cmd" '(^|[^[:alnum:]_])(bash|sh|zsh|eval)[[:space:]]' && ! { [[ $cmd 
     print out
   } END { exit q != "" }') || scan=$cmd
 fi
-while IFS= read -r target; do
+set -f
+IFS=$'\n'
+for target in $(printf '%s' "$scan" | grep -Eo '[0-9]*>>?[[:space:]]*[^[:space:];&|)]*' | sed -E 's/^[0-9]*>>?[[:space:]]*//'); do
   target=${target//[\"\'\\]/}
   case "$target" in
     ..* | */../* | */..) deny "This agent is read-only: a redirect to $target leaves the temporary directory through \`..\`. Redirect to a path under a temporary directory with no \`..\`." ;;
     '' | '&'* | /dev/null | /tmp/* | /private/tmp/* | /var/folders/* | '$TMPDIR'* | '${TMPDIR}'*) ;;
     *) deny "This agent is read-only: a redirect writes $target. Write only under a temporary directory." ;;
   esac
-done < <(printf '%s' "$scan" | grep -Eo '[0-9]*>>?[[:space:]]*[^[:space:];&|)]*' | sed -E 's/^[0-9]*>>?[[:space:]]*//')
+done
 
 exit 0
