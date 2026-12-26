@@ -5,10 +5,12 @@ Runtime: python3 (3.9 or later, standard library only).
 `gh issue create --body ...` skips the forms in `.github/ISSUE_TEMPLATE/*.yml`, so nothing makes an agent fill them.
 With forms in the repo, this refuses a `gh issue create`, and a `gh issue edit` that sets a body, unless the body:
 
-- holds a `### <label>` heading for every required field of at least one form, and
-- names no `file:line`, which the `issue-rules` skill keeps for dated comments.
+- holds a heading, at level `##` or `###`, for every required field of at least one form, or the `What to build` and
+  `Acceptance criteria` headings of a `to-tickets` ticket, and
+- names no `file:line` outside a URL or a fenced code block, which the `issue-rules` skill keeps for dated comments.
 
-A `gh issue create` must also pass each label its form applies (`--label bug`).
+A `gh issue create` must also pass each label its form applies (`--label bug`), and a ticket one of the labels the
+forms apply.
 
 A repo with no forms is not checked. A command whose body cannot be read (no `--body` or `--body-file`, `--web`,
 `--template`, a file that is missing) is let through, and so is anything this script fails to parse: it is a format
@@ -31,6 +33,11 @@ import sys
 FILE_LINE = re.compile(
     r"(?<![\w/.-])[\w./-]+\.(?:tsx?|jsx?|mjs|cjs|py|go|rs|rb|php|java|kt|swift|css|scss|html|vue|svelte|sh|nix|sql|ya?ml|json|md):\d+\b"
 )
+HEADING = re.compile(r"^#{2,3} +(.+?)\s*$", re.M)
+FENCE = re.compile(r"^(```|~~~).*?^\1[ \t]*$", re.S | re.M)
+URL = re.compile(r"\b[a-z][a-z0-9+.-]*://\S+", re.I)
+# The issue template of the `to-tickets` skill, which the plugin depends on.
+TICKET = {"name": "a to-tickets ticket", "labels": [], "required": ["What to build", "Acceptance criteria"]}
 ITEM = re.compile(r"^\s*-\s+type:\s*(\w+)")
 LABEL = re.compile(r"^\s+label:\s*(.+?)\s*$")
 REQUIRED = re.compile(r"^\s+required:\s*true\b")
@@ -71,27 +78,37 @@ def read_forms(root):
 
 
 def problems(body, forms, labels=None):
-    """What stops this body from being one of the forms. `labels` is None when the labels are not known."""
-    headings = {line[4:].strip() for line in body.splitlines() if line.startswith("### ")}
-    missing = {form["name"]: [label for label in form["required"] if label not in headings] for form in forms}
-    best = min(forms, key=lambda form: len(missing[form["name"]]))
+    """What stops this body from being a form or a ticket. `labels` is None when the labels are not known."""
+    headings = {match.group(1).strip() for match in HEADING.finditer(body)}
+    shapes = forms + [TICKET]
+    missing = {shape["name"]: [label for label in shape["required"] if label not in headings] for shape in shapes}
+    best = min(shapes, key=lambda shape: len(missing[shape["name"]]))
     found = []
     if missing[best["name"]]:
-        wanted = ", ".join(f"`### {label}`" for label in missing[best["name"]])
-        names = ", ".join(form["name"] for form in forms)
+        wanted = ", ".join(f"`{label}`" for label in missing[best["name"]])
+        names = ", ".join(shape["name"] for shape in shapes)
         found.append(
-            f"The body follows no issue form ({names}). Closest is {best['name']}: add the heading(s) {wanted}."
+            f"The body follows no issue shape ({names}). Closest is {best['name']}: "
+            f"add the heading(s) {wanted}, at level `##` or `###`."
         )
     elif labels is not None:
-        absent = [label for label in best["labels"] if label not in labels]
-        if absent:
-            found.append(f"{best['name']} applies the label(s) {', '.join(absent)}: pass them with --label.")
-    location = FILE_LINE.search(body)
+        found.extend(label_problems(best, forms, labels))
+    location = FILE_LINE.search(URL.sub("", FENCE.sub("", body)))
     if location:
         found.append(
             f"The body names a location ({location.group(0)}). Describe the behaviour; a file and line belong in a dated comment."
         )
     return found
+
+
+def label_problems(best, forms, labels):
+    absent = [label for label in best["labels"] if label not in labels]
+    if absent:
+        return [f"{best['name']} applies the label(s) {', '.join(absent)}: the issue needs them."]
+    known = sorted({label for form in forms for label in form["labels"]})
+    if best is TICKET and known and not any(label in labels for label in known):
+        return [f"A ticket carries one of the labels the forms apply ({', '.join(known)}): the issue needs one."]
+    return []
 
 
 def issue_call(command):
@@ -178,14 +195,21 @@ def check():
         {"name": "bug.yml", "labels": ["bug"], "required": ["What happened?", "Steps to reproduce"]},
         {"name": "task.yml", "labels": ["enhancement"], "required": ["What", "Why"]},
     ]
-    good = "### What happened?\n\nX\n\n### Steps to reproduce\n\n1. Y"
+    good = "### What happened?\n\nX\n\n## Steps to reproduce\n\n1. Y"
     assert problems(good, forms, ["bug"]) == []
     assert problems(good, forms) == []
-    assert "pass them with --label" in problems(good, forms, ["needs-triage"])[0]
-    assert "`### Steps to reproduce`" in problems("### What happened?\n\nX", forms, ["bug"])[0]
-    assert "### Summary" not in problems("### Summary\n\nX", forms, [])[0]
-    assert "src/a.ts:12" in problems(good + "\n\nSee src/a.ts:12.", forms, ["bug"])[0]
+    assert "the issue needs them" in problems(good, forms, ["needs-triage"])[0]
+    assert "`Steps to reproduce`" in problems("### What happened?\n\nX", forms, ["bug"])[0]
+    assert "no issue shape" in problems("### Summary\n\nX", forms, [])[0]
+    assert "src/a.ts:12" in problems(good + "\n\nSee `src/a.ts:12`.", forms, ["bug"])[0]
     assert problems(good + "\n\nServer on localhost:3021, v1.2:3.", forms, ["bug"]) == []
+    logs = "\n\nAt https://example.com/assets/main.js:12:5\n\n```\nat src/a.ts:12\n```\n"
+    assert problems(good + logs, forms, ["bug"]) == []
+    ticket = "## Parent\n\n#1\n\n## What to build\n\nX\n\n## Acceptance criteria\n\n- [ ] Y"
+    assert problems(ticket, forms, ["enhancement"]) == []
+    assert problems(ticket, forms) == []
+    assert "needs one" in problems(ticket, forms, ["needs-triage"])[0]
+    assert "`Acceptance criteria`" in problems("## What to build\n\nX", forms, ["bug"])[0]
     assert issue_call("git status") is None
     action, words = issue_call('U=$(gh issue create -R o/r --title "T" --body "B" 2>&1 | rg x)')
     assert action == "create" and flag_values(words, BODY_FLAGS) == ["B"] and "rg" not in words
