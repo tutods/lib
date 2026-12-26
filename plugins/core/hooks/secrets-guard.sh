@@ -26,14 +26,18 @@ listed_env_files() {
 # What `git add` or `git commit -a` in this same command could put in the index, which the hook runs too early to see.
 would_commit() {
   local -x LC_ALL=C
-  local bare ignored=--exclude-standard
-  # \1 stands in for a newline so that sed sees a quoted string that spans lines.
-  bare=$(printf '%s' "$cmd" | tr '\n' '\1' | sed -E "s/\\\\.|\"([^\"\\\\]|\\\\.)*\"|'[^']*'//g" | tr '\1' '\n')
+  local raw bare both ignored=--exclude-standard redirect='s/[<>][&|]|&>/ /g'
+  # \f stands in for a newline so that sed sees a quoted string that spans lines.
+  raw=$(printf '%s' "$cmd" | tr '\n' '\f' | sed -E -e $'s/\\\\\f//g' -e "s/[\"']//g" -e "$redirect" | tr '\f' '\n')
+  bare=$(printf '%s' "$cmd" | tr '\n' '\f' | sed -E -e "s/(\\\\.)|\"([[:alnum:]-]*)\"|'([[:alnum:]-]*)'/\1\2\3/g" \
+    -e $'s/(^|[[:space:];&|()])#[^\f]*'"|\\\\.|\"([^\"\\\\]|\\\\.)*\"|'[^']*'/\\1/g" -e "$redirect" | tr '\f' '\n')
   # A quote left over means the pairing is wrong and may have hidden a command.
-  [[ $bare != *[\"\']* ]] || bare+=$'\n'"$cmd"$'\ngit commit -a'
-  if printf '%s' "$bare" | grep -Eq 'git[[:space:]]+add[[:space:]]'; then
-    printf '%s' "$bare" | grep -Eq 'git[[:space:]]+add[[:space:]]([^;&|]*[[:space:]])?(-[a-zA-Z]*f|--fo)' && ignored=
-    git ls-files -z --others $ignored -- :/ 2>/dev/null
+  [[ $bare != *[\"\']* ]] || bare+=$'\ngit commit -a'
+  # `git add` is also read from `raw`: stray quotes in comments or heredocs can pair up and hide it from `bare`.
+  both=$raw$'\n'$bare
+  if printf '%s' "$both" | grep -Eq 'git[[:space:]]+add[[:space:]]'; then
+    printf '%s' "$both" | grep -Eq 'git[[:space:]]+add[[:space:]]([^;&|]*[[:space:]])?(-[a-zA-Z]*f|--f)' && ignored=
+    git ls-files -z --others $ignored -- ':(top,glob)**/.env*' ':(top,glob)**/.env*/**' 2>/dev/null
   else
     printf '%s' "$bare" | grep -Eq 'git[[:space:]]+commit[[:space:]]([^;&|]*[[:space:]])?(-[einopqsvz]*a|--all([^[:alnum:]-]|$))' || return
   fi
@@ -68,7 +72,7 @@ if printf '%s' "$cmd" | grep -Eq '(^|[;&|(])[[:space:]]*git[[:space:]]+commit([[
     deny "$file is staged: .env files hold secrets and stay out of git."
   fi
   if IFS= read -r file < <(would_commit | listed_env_files); then
-    deny "$file could be committed: .env files hold secrets and stay out of git. Run git add and git commit as separate commands, or add the file to .gitignore if it is untracked."
+    deny "$file could be committed: .env files hold secrets and stay out of git. Stage the other files by name, then run git commit on its own without -a, or add an untracked .env to .gitignore. An unpaired quote makes this guard assume commit -a, and it also reads git add inside a commit message."
   fi
 fi
 

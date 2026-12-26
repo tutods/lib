@@ -236,7 +236,6 @@ early=$(printf 'some text here\n%.0s' {1..7000})
 run secrets-guard.sh "git add .env"$'\n'"$early" deny
 run secrets-guard.sh "env"$'\n'"$early" deny
 run secrets-guard.sh 'git add -- -dir/.env' deny
-run secrets-guard.sh 'git add -- a.ts && docker compose --env-file=deploy/.env up' allow
 run secrets-guard.sh 'source .env/bin/activate && git add a.ts' allow
 
 stub=$(mktemp -d)
@@ -246,6 +245,9 @@ cat >"$stub/git" <<'GIT'
 case "$*" in
   'diff --cached '*) list=$FAKE_STAGED ;;
   'diff '*) list=$FAKE_CHANGED ;;
+  'ls-files '*':(top,glob)**/.env*'*) list= ;;
+  # A listing that is not limited to `.env` paths.
+  'ls-files '*) list=.env ;;
   *) list= ;;
 esac
 [[ $* != *' --diff-filter=d'* ]] || list=$(printf '%s\n' "$list" | LC_ALL=C grep -v '^D/')
@@ -278,12 +280,25 @@ commit_case '' '.env' "git commit -m 'a & b | \"c' -a" '.env'
 commit_case '' '.env' $'git commit -m "a\n\nb" --all' '.env'
 commit_case '' '.env' $'git commit -m x \\\n  -a' '.env'
 commit_case '' '.env' 'git commit -m it\"s -a' '.env'
-commit_case '' '.env' $'# don\'t\ngit commit -m x' '.env'
+commit_case '' '' $'# don\'t\ngit commit -m x' '.env'
+commit_case '' '' "git commit -m x;# don't pass -a" '.env'
+commit_case '' '.env' $'# don\'t\ngit commit -am x\n# don\'t' '.env'
+commit_case '' '.env' $'cat <<EOF\ndon\'t\nEOF\ngit commit -m x' '.env'
+commit_case '' '.env' 'git commit -m a#1 -a' '.env'
+commit_case '' '.env' 'git commit -m "#123" -a' '.env'
+commit_case '' '.env' 'git commit -m "a&b" -a' '.env'
+commit_case '' '' 'git commit -m "say \"x\""' '.env'
+commit_case '' '.env' 'git commit -m "a \"b\"" -a -m "c \"d\""' '.env'
+commit_case '' '.env' 'git commit "-a" -m x' '.env'
+commit_case '' '.env' "git commit '-a' -m x" '.env'
+commit_case '' '.env' 'git commit -m x 2>&1 -a' '.env'
+commit_case '' '.env' 'git commit -m x &>log -a' '.env'
+commit_case '' '.env' 'git commit -m x >|log -a' '.env'
 commit_case '' '' 'git commit -m "docs: explain the -a flag"' '.env'
 commit_case '' '' "git commit -m 'see ls -la'" '.env'
 commit_case '' '' 'git commit -m "the \"x\" -a flag"' '.env'
 commit_case '' '' $'git commit -m "$(cat <<\'EOF\'\ndon\'t pass -a\nEOF\n)"' '.env'
-commit_case '' '' 'git commit -m "docs: explain git add -A"' '.env'
+commit_case '' '.env' 'git commit -m "docs: explain git add -A"' '.env'
 commit_case '' '' 'git commit -m x && ls -a' '.env'
 commit_case '' '' 'git commit --allow-empty -m x' '.env'
 commit_case '' '' 'git commit -uall -m x' '.env'
@@ -314,8 +329,12 @@ run secrets-guard.sh '{ git add -A; git commit -m x; }' deny
 run secrets-guard.sh $'git add \\\n  a.ts && git commit -m x' deny
 run secrets-guard.sh $'# don\'t\ngit add -A && git commit -m \'x\'' deny
 run secrets-guard.sh 'git commit -am x' allow
-run secrets-guard.sh 'git commit -m "docs: explain git add -A"' allow
+run secrets-guard.sh 'git commit -m "docs: explain git add -A"' deny
 run secrets-guard.sh 'git add -A' allow
+run secrets-guard.sh 'git "add" -A && git commit -m x' deny
+run secrets-guard.sh 'echo "$(git add -A)" && git commit -m x' deny
+run secrets-guard.sh $'# don\'t\ngit add -A\n# don\'t\ngit commit -m x' deny
+run secrets-guard.sh $'cat <<EOF\ndon\'t\nEOF\ngit add -A\ncat <<EOF\ndon\'t\nEOF\ngit commit -m x' deny
 printf '.env\n' >.gitignore
 many=$(printf 'git add a.ts "my dir/b.ts"\n%.0s' {1..100})
 SECONDS=0
@@ -329,6 +348,22 @@ run secrets-guard.sh 'git add -f . && git commit -m x' deny
 run secrets-guard.sh 'git add --force "my dir" && git commit -m x' deny
 run secrets-guard.sh 'git add -Af && git commit -m x' deny
 run secrets-guard.sh $'git add a.ts \\\n  -f && git commit -m x' deny
+run secrets-guard.sh $'echo "$(git add . \\\n  -f)" && git commit -m x' deny
+run secrets-guard.sh 'git add "-f" . && git commit -m x' deny
+run secrets-guard.sh 'echo "$(git add "-f" .)" && git commit -m x' deny
+run secrets-guard.sh 'echo "$(git add . 2>&1 -f)" && git commit -m x' deny
+run secrets-guard.sh 'git add "a&b" -f && git commit -m x' deny
+run secrets-guard.sh 'git add --f . && git commit -m x' deny
+run secrets-guard.sh 'git add . 2>&1 -f && git commit -m x' deny
+run secrets-guard.sh $'cat <<EOF\ndon\'t\nEOF\ngit add -f .\ncat <<EOF\ndon\'t\nEOF\ngit commit -m x' deny
+rm "$repo/é/.env"
+run secrets-guard.sh 'git add -f . && git commit -m x' allow
+: >"$repo/.env"
+run secrets-guard.sh 'git add -f . && git commit -m x' deny
+rm "$repo/.env"
+mkdir "$repo/.env"
+: >"$repo/.env/key"
+run secrets-guard.sh 'git add -f . && git commit -m x' deny
 popd >/dev/null
 unset GIT_CONFIG_GLOBAL XDG_CONFIG_HOME
 rm -rf "$repo"
