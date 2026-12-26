@@ -217,6 +217,12 @@ run secrets-guard.sh 'doppler secrets set API_KEY --silent' allow
 run secrets-guard.sh 'doppler secrets upload dev.env --silent' allow
 run secrets-guard.sh 'doppler run -- pnpm dev' allow
 run secrets-guard.sh 'doppler run -- env FOO=1 node app.js' allow
+run secrets-guard.sh 'git add config/.env/' deny
+long=$(printf 'some text here\n%.0s' {1..2000})
+SECONDS=0
+run secrets-guard.sh "git add a.ts"$'\n'"$long" allow
+run secrets-guard.sh "$long"$'\n''doppler secrets' deny
+[ "$SECONDS" -lt 5 ] || { echo "FAIL secrets-guard.sh: ${SECONDS}s on two long commands, the hook times out at 5s"; fail=1; }
 
 run pnpm-only.sh 'git status' allow
 run pnpm-only.sh 'pnpm install' allow
@@ -333,6 +339,7 @@ gate 'retargeted after review' main Bash 'gh pr merge 7' "$(pr_json main "$head_
 gate 'chained merge' main Bash 'gh pr merge 7 && ls' "$ready" '' deny
 gate 'api merge' main Bash 'gh api -X PUT repos/o/r/pulls/7/merge' "$ready" '' deny
 gate 'mcp tool' main mcp__github__merge_pull_request '' "$ready" '' deny
+gate 'unrelated tool' main TaskStop '' "$ready" '' allow
 gate 'unrelated command' main Bash 'git status' "$ready" '' allow
 gate 'gh fails' main Bash 'gh pr merge 7' "$ready" 1 block
 gate 'gh garbage' main Bash 'gh pr merge 7' 'not json' '' block

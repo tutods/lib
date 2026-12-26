@@ -13,7 +13,8 @@ deny() {
 }
 
 is_env_file() {
-  case "$(basename "$1")" in
+  local name=${1%/}
+  case "${name##*/}" in
     .env.example | .env.sample | .env.template) return 1 ;;
     .env | .env.*) return 0 ;;
   esac
@@ -30,12 +31,11 @@ fi
 
 # `set`, `upload` and `delete` print the secrets table too, unless `--silent`.
 while IFS= read -r segment; do
-  printf '%s' "$segment" | grep -Eq '^[[:space:]]*doppler[[:space:]]+secrets([[:space:]]|$)' || continue
   printf '%s' "$segment" | grep -Eq '[[:space:]]--only-names([[:space:]]|$)' && continue
   printf '%s' "$segment" | grep -Eq '[[:space:]](set|upload|delete)([[:space:]]|$)' &&
     printf '%s' "$segment" | grep -Eq '[[:space:]]--silent([[:space:]]|$)' && continue
   deny "This prints secret values. Use 'doppler secrets --only-names' to check that a key exists, or add --silent to set, upload and delete."
-done < <(printf '%s\n' "$cmd" | tr ';&|()' '\n')
+done < <(printf '%s\n' "$cmd" | tr ';&|()' '\n' | grep -E '^[[:space:]]*doppler[[:space:]]+secrets([[:space:]]|$)')
 
 if printf '%s' "$cmd" | grep -Eq '(^|[;&|(])[[:space:]]*git[[:space:]]+add[[:space:]]'; then
   for tok in $cmd; do
