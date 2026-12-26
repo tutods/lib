@@ -32,7 +32,7 @@ run destructive-guard.sh 'docker compose logs -v' allow
 # readonly-agent-guard.sh reads the agent from the hook input, so it has its own runner.
 guard() {
   local agent=$1 cmd=$2 want=$3 out
-  out=$(jq -cn --arg a "$agent" --arg c "$cmd" '{agent_type: $a, tool_input: {command: $c}}' | "$hooks/readonly-agent-guard.sh")
+  out=$(printf '%s' "$cmd" | jq -Rs --arg a "$agent" '{agent_type: $a, tool_input: {command: .}}' | "$hooks/readonly-agent-guard.sh")
   if [ "$want" = allow ]; then
     [ -z "$out" ] || { echo "FAIL readonly-agent-guard: $agent '$cmd' expected allow, got $out"; fail=1; }
   else
@@ -42,7 +42,7 @@ guard() {
 
 says() {
   local cmd=$1 text=$2 out
-  out=$(jq -cn --arg c "$cmd" '{agent_type: "reviewer", tool_input: {command: $c}}' | "$hooks/readonly-agent-guard.sh")
+  out=$(printf '%s' "$cmd" | jq -Rs '{agent_type: "reviewer", tool_input: {command: .}}' | "$hooks/readonly-agent-guard.sh")
   [[ $out == *"$text"* ]] || { echo "FAIL readonly-agent-guard: '$cmd' expected a reason with '$text', got '$out'"; fail=1; }
 }
 
@@ -440,13 +440,28 @@ guard reviewer 'echo "$(doppler run -- bash -c "true; node -e 1")"' deny
 guard reviewer 'echo "$(ssh h "cd x && prettier --write .")"' deny
 guard reviewer 'rm -v > /tmp/log-$(date +%s) src/x' deny
 guard reviewer 'sleep 1 &2>/dev/null rm src/x' deny
+guard reviewer 'rm 2>&1 src/x' deny
 digits=$(printf '%0100d' 0)
 pad=""
 for _ in $(seq 400); do pad+=$'\n'"echo $digits"; done
 for c in 'gh pr merge 1' 'node -e 1' 'python3 -c 1' 'git push origin' 'prettier --write .' 'curl -o x u'; do
   guard reviewer "$c$pad" deny
 done
-guard reviewer "python3 -c 1; echo $(printf 'a %.0s' $(seq 70000))" deny
+guard reviewer "python3 -c 1; echo $(printf 'a %.0s' $(seq 50000))" deny
+nowrite='(version 1)(allow default)(deny file-write*)(allow file-write* (subpath "/dev"))'
+if command -v sandbox-exec >/dev/null && sandbox-exec -p "$nowrite" true 2>/dev/null; then
+  big=$(printf "echo $digits\n%.0s" $(seq 700))
+  for sh in /bin/bash bash; do
+    for c in 'git push origin' 'git stash' 'git config user.name x' 'gh pr merge 1' 'gh api repos/o/r/issues -f body=x' 'node -e 1' 'curl -X POST http://x'; do
+      for body in "$c" "$c"$'\n'"$big"; do
+        out=$(printf '%s' "$body" | jq -Rs '{agent_type: "reviewer", tool_input: {command: .}}' | sandbox-exec -p "$nowrite" "$sh" "$hooks/readonly-agent-guard.sh")
+        [[ $out == *'"permissionDecision":"deny"'* ]] || { echo "FAIL readonly-agent-guard: $sh with no writable temp dir, '$c' (${#body} bytes) expected deny, got '$out'"; fail=1; }
+      done
+    done
+  done
+else
+  echo "skip readonly-agent-guard: no sandbox-exec, so no check with an unwritable temp dir"
+fi
 says 'curl -O https://x.io/f' 'curl -o /tmp/f'
 says 'curl -o "$d/f" https://x.io' 'no variable other than `$TMPDIR`'
 says 'gh repo set-default o/r' '`-R owner/repo`'
