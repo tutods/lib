@@ -438,6 +438,15 @@ guard reviewer 'echo "$("node -e 1' deny
 guard reviewer 'echo "$(rg "x" docs; git branch new)"' allow
 guard reviewer 'echo "$(doppler run -- bash -c "true; node -e 1")"' deny
 guard reviewer 'echo "$(ssh h "cd x && prettier --write .")"' deny
+guard reviewer 'rm -v > /tmp/log-$(date +%s) src/x' deny
+guard reviewer 'sleep 1 &2>/dev/null rm src/x' deny
+digits=$(printf '%0100d' 0)
+pad=""
+for _ in $(seq 400); do pad+=$'\n'"echo $digits"; done
+for c in 'gh pr merge 1' 'node -e 1' 'python3 -c 1' 'git push origin' 'prettier --write .' 'curl -o x u'; do
+  guard reviewer "$c$pad" deny
+done
+guard reviewer "python3 -c 1; echo $(printf 'a %.0s' $(seq 70000))" deny
 says 'curl -O https://x.io/f' 'curl -o /tmp/f'
 says 'curl -o "$d/f" https://x.io' 'no variable other than `$TMPDIR`'
 says 'gh repo set-default o/r' '`-R owner/repo`'

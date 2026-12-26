@@ -28,33 +28,33 @@ ghopts='s/(^|[^[:alnum:]_-])gh([[:space:]]+[a-z][a-z-]*)?([[:space:]]+(-R[=[:spa
 ghcmd=$(printf '%s' "$cmd" | sed -E "$ghopts") || ghcmd=$cmd
 redirects='s/[0-9]*>&[0-9-]+//g;s/&?[0-9]*>>?[[:space:]]*[^[:space:];&|(`]*//g'
 
-if printf '%s' "$gitcmd" | grep -Eq "${segment_start}git[[:space:]]+(add|am|apply|branch[[:space:]]+(-[dDmMcCf]|--(delete|move|copy|force))|checkout|cherry-pick|clean|commit|merge|mv|pull|push|rebase|reset|restore|revert|rm|switch|tag[[:space:]]+[^-]|update-ref)([[:space:]]|$)"; then
+if grep <<<"$gitcmd" -Eq "${segment_start}git[[:space:]]+(add|am|apply|branch[[:space:]]+(-[dDmMcCf]|--(delete|move|copy|force))|checkout|cherry-pick|clean|commit|merge|mv|pull|push|rebase|reset|restore|revert|rm|switch|tag[[:space:]]+[^-]|update-ref)([[:space:]]|$)"; then
   deny "This agent is read-only: no git command that changes the working tree, the index, a branch or a remote."
 fi
 
 # `git stash` alone saves, `git stash list` and `git worktree list` read.
-if printf '%s' "$gitcmd" | grep -Eq "${segment_start}git[[:space:]]+(stash([[:space:]]*($|[;&|)])|[[:space:]]+(push|pop|apply|drop|clear|save|create|store)([[:space:]]|$))|worktree[[:space:]]+(add|remove|move|prune|lock|unlock|repair)([[:space:]]|$))"; then
+if grep <<<"$gitcmd" -Eq "${segment_start}git[[:space:]]+(stash([[:space:]]*($|[;&|)])|[[:space:]]+(push|pop|apply|drop|clear|save|create|store)([[:space:]]|$))|worktree[[:space:]]+(add|remove|move|prune|lock|unlock|repair)([[:space:]]|$))"; then
   deny "This agent is read-only: no git command that changes the working tree, the index, a branch or a remote."
 fi
 
 while IFS= read -r call; do
   [ -n "$call" ] || continue
-  printf '%s' "$call" | grep -Eq "git[[:space:]]+config([[:space:]]+--(global|local|system|worktree))*[[:space:]]+(--get[a-z-]*|--list|-l|get|list)([[:space:]]|$)" ||
+  grep <<<"$call" -Eq "git[[:space:]]+config([[:space:]]+--(global|local|system|worktree))*[[:space:]]+(--get[a-z-]*|--list|-l|get|list)([[:space:]]|$)" ||
     deny "This agent is read-only: git config only with --get or --list right after config."
 done <<EOF
 $(printf '%s' "$gitcmd" | grep -Eo "${segment_start}git[[:space:]]+config([[:space:]][^;&|]*)?")
 EOF
 
-if printf '%s\n%s' "$ghcmd" "$cmd" | grep -Eq "${segment_start}gh[[:space:]]+(pr[[:space:]]+(checkout|comment|create|edit|lock|merge|ready|close|reopen|review|unlock|update-branch)|issue[[:space:]]+(comment|create|edit|close)|api[[:space:]]+[^;&|]*(-X|--method)[[:space:]=]*(POST|PUT|PATCH|DELETE))"; then
+if grep <<<"$ghcmd"$'\n'"$cmd" -Eq "${segment_start}gh[[:space:]]+(pr[[:space:]]+(checkout|comment|create|edit|lock|merge|ready|close|reopen|review|unlock|update-branch)|issue[[:space:]]+(comment|create|edit|close)|api[[:space:]]+[^;&|]*(-X|--method)[[:space:]=]*(POST|PUT|PATCH|DELETE))"; then
   deny "This agent is read-only: the conductor posts to the pull request, never a reviewer or walker."
 fi
 
 # `gh api` posts as soon as it carries a field or an input file, with no `-X`. An explicit GET and a GraphQL query stay reads.
 while IFS= read -r call; do
   [ -n "$call" ] || continue
-  printf '%s' "$call" | grep -Eq '(^|[[:space:]])(-[fF]|--field|--raw-field|--input)' || continue
-  printf '%s' "$call" | grep -Eq '(-X|--method)[[:space:]=]*GET' && continue
-  if printf '%s' "$call" | grep -Eq 'api[[:space:]]+graphql([[:space:]]|$)' && ! printf '%s' "$call" | grep -iq 'mutation'; then
+  grep <<<"$call" -Eq '(^|[[:space:]])(-[fF]|--field|--raw-field|--input)' || continue
+  grep <<<"$call" -Eq '(-X|--method)[[:space:]=]*GET' && continue
+  if grep <<<"$call" -Eq 'api[[:space:]]+graphql([[:space:]]|$)' && ! grep <<<"$call" -iq 'mutation'; then
     continue
   fi
   deny "This agent is read-only: the conductor posts to the pull request, never a reviewer or walker."
@@ -64,7 +64,7 @@ EOF
 
 # A write passes only when the paths it names are under a temporary directory (screenshots, scratch files) and none has `..`. `cp`, `ln` and `install` may read from the repo, so only their last argument counts.
 intmp='function intmp(t) { gsub(/["\x27\\)]/, "", t); return t ~ /^(\/tmp\/|\/private\/tmp\/|\/var\/folders\/|\$TMPDIR|\$\{TMPDIR\})/ && t !~ /(^|\/)\.\.(\/|$)/ }'
-if ! printf '%s\n' "$cmd" | sed -E "$redirects" | tr ';&|(`' '\n\n\n\n\n' | awk "$intmp"'
+if ! { printf '%s\n' "$cmd" | sed -E "$redirects" && printf '%s\n' "$cmd" | sed -E 's/[0-9]*>>?[[:space:]]*[^[:space:];&|]*//g'; } | tr ';&|(`' '\n\n\n\n\n' | awk "$intmp"'
   {
     i = 1
     while ($i ~ /^(env|command|sudo|nohup|time)$/) i++
@@ -130,12 +130,12 @@ code=$(printf '%s\n' "$cmd" | awk "$heredocs") || code=$cmd
 mcode=$(printf '%s\n' "$cmd" | awk -v main=1 "$heredocs") || mcode=$cmd
 code=$(printf '%s' "$code" | sed -E 's/[[:space:]]-exec(dir)?[[:space:]]/; /g') || code=$cmd
 reread=0
-printf '%s' "$code" | grep -Eq '(^|[;&|({`]|\$\()[[:space:]]*((((sudo|env|xargs|command|exec|nohup|time|timeout|nice|if|elif|then|else|do|while|until|!)[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)(-[sIk][[:space:]]+[^-[:space:]][^[:space:]]*[[:space:]]+|-[^[:space:]]*[[:space:]]+|[0-9]+[smhd]?[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*)*)([^[:space:]]*/)?((bash|sh|zsh)([[:space:]]+([-+][a-zA-Z]*[oO][[:space:]]+[A-Za-z_]+|--(rcfile|init-file)[[:space:]]+[^[:space:]]+|[-+][^[:space:]]*))*([[:space:]]*($|[;&|)<]|[0-9]*>)|[[:space:]]+-[a-zA-Z]*[cs][a-zA-Z]*([[:space:]]|$)|[[:space:]][^;&|]*<)|eval([[:space:]]|$))' && reread=1
+grep <<<"$code" -Eq '(^|[;&|({`]|\$\()[[:space:]]*((((sudo|env|xargs|command|exec|nohup|time|timeout|nice|if|elif|then|else|do|while|until|!)[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)(-[sIk][[:space:]]+[^-[:space:]][^[:space:]]*[[:space:]]+|-[^[:space:]]*[[:space:]]+|[0-9]+[smhd]?[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*)*)([^[:space:]]*/)?((bash|sh|zsh)([[:space:]]+([-+][a-zA-Z]*[oO][[:space:]]+[A-Za-z_]+|--(rcfile|init-file)[[:space:]]+[^[:space:]]+|[-+][^[:space:]]*))*([[:space:]]*($|[;&|)<]|[0-9]*>)|[[:space:]]+-[a-zA-Z]*[cs][a-zA-Z]*([[:space:]]|$)|[[:space:]][^;&|]*<)|eval([[:space:]]|$))' && reread=1
 shell='(^|[;&|({`]|\$\()[[:space:]]*((((sudo|env|xargs|command|exec|nohup|time)[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)(-[^[:space:]]*[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*)*)([^[:space:]]*/)?(bash|sh|zsh|eval)([[:space:]]|$)'
 wide=$reread
-printf '%s' "$code" | grep -Eq "$shell" && wide=1
+grep <<<"$code" -Eq "$shell" && wide=1
 mreread=0
-printf '%s' "$mcode" | grep -Eq "$shell" && mreread=1
+grep <<<"$mcode" -Eq "$shell" && mreread=1
 joined=$(printf '%s' "$code" | sed -E -e ':a' -e '/\\$/N; s/\\\n//; ta' | tr '\n' ';') || joined=$code
 mjoined=$(printf '%s' "$mcode" | sed -E -e ':a' -e '/\\$/N; s/\\\n//; ta' | tr '\n' ';') || mjoined=$mcode
 unquote='{
@@ -164,23 +164,24 @@ lead="(^|[;&|({\`]|\\\$\\()${wrap}"
 stripped=$(printf '%s\n' "$cased" | sed -E -e "$redirects" -e "$gitopts" -e "$ghopts") || stripped=$cased
 gwords=$(printf '%s' "$stripped" | tr '[:upper:]' '[:lower:]') || gwords=$words
 
-if printf '%s' "$gwords" | grep -Eq "${lead}git[[:space:]]+(branch(([[:space:]]+(-q|--quiet|-v|-vv|-t|--track(=[a-z]+)?|--no-track|--create-reflog))*[[:space:]]+[^-[:space:];&|<>()#\`]|[^;&|]*[[:space:]](-u|--set-upstream-to|--unset-upstream|--edit-description))|remote([[:space:]]+(-v|--verbose))*[[:space:]]+(add|remove|rm|rename|set-url|set-head|set-branches|prune)([[:space:];&|)]|$))"; then
+if grep <<<"$gwords" -Eq "${lead}git[[:space:]]+(branch(([[:space:]]+(-q|--quiet|-v|-vv|-t|--track(=[a-z]+)?|--no-track|--create-reflog))*[[:space:]]+[^-[:space:];&|<>()#\`]|[^;&|]*[[:space:]](-u|--set-upstream-to|--unset-upstream|--edit-description))|remote([[:space:]]+(-v|--verbose))*[[:space:]]+(add|remove|rm|rename|set-url|set-head|set-branches|prune)([[:space:];&|)]|$))"; then
   deny "This agent is read-only: no git branch or remote change. Pass the commit or ref straight to \`git log\`, \`git diff\` or \`git show\`, list with \`git branch -a\` or \`git remote -v\`, and report any change the fix needs."
 fi
 
-if printf '%s' "$gwords" | grep -Eq "${lead}gh[[:space:]]+((workflow[[:space:]]+(run|enable|disable)|run[[:space:]]+(rerun|cancel|delete)|release[[:space:]]+(create|edit|delete|delete-asset|upload)|label[[:space:]]+(create|edit|delete|clone)|(secret|variable)[[:space:]]+(set|delete|remove)|cache[[:space:]]+delete|repo[[:space:]]+(create|delete|edit|rename|archive|unarchive|fork|sync))([[:space:];&|)]|$)|repo[[:space:]]+set-default([[:space:]]+(-u|--unset|[^-[:space:];&|][^[:space:];&|]*))*[[:space:]]*($|[;&|)]))"; then
+if grep <<<"$gwords" -Eq "${lead}gh[[:space:]]+((workflow[[:space:]]+(run|enable|disable)|run[[:space:]]+(rerun|cancel|delete)|release[[:space:]]+(create|edit|delete|delete-asset|upload)|label[[:space:]]+(create|edit|delete|clone)|(secret|variable)[[:space:]]+(set|delete|remove)|cache[[:space:]]+delete|repo[[:space:]]+(create|delete|edit|rename|archive|unarchive|fork|sync))([[:space:];&|)]|$)|repo[[:space:]]+set-default([[:space:]]+(-u|--unset|[^-[:space:];&|][^[:space:];&|]*))*[[:space:]]*($|[;&|)]))"; then
   deny "This agent is read-only: no gh command that changes workflows, runs, releases, labels, secrets, variables, caches or a repo. Read with \`gh <group> list\`, or \`gh <group> view\` for a workflow, run, release or repo, pick a repo per command with \`-R owner/repo\`, and report what needs changing."
 fi
 
 word='([^[:space:];&|]*/)?(node|nodejs|bun|deno|tsx|ts-node|python[0-9.]*|perl|ruby)'
 flags='([[:space:]]+-([^m[:space:]][^[:space:]]*|m[^[:space:]]+)([[:space:]]+[^-[:space:];&|<./][^[:space:];&|./]*)?)*'
 py='([^[:space:];&|]*/)?python[0-9.]*'
-if printf '%s\n%s' "$words" "$mwords" | grep -Eq "${lead}${word}${flags}[[:space:]]+(-[a-z]*[ep]|--eval|--print|eval([^[:alnum:]-]|$))" ||
-  printf '%s\n%s' "$words" "$mwords" | grep -Eq "${lead}${py}${flags}[[:space:]]+-[a-z]*c" ||
-  printf '%s\n%s' "$words" "$mwords" | grep -Eq "${lead}([^[:space:];&|]*/)?php${flags}[[:space:]]+-[a-z]*r" ||
-  printf '%s\n%s' "$words" "$mwords" | grep -Eq "${lead}${word}${flags}([[:space:]]+run${flags})?[[:space:]]+(-([[:space:]]|$)|/dev/stdin|/dev/fd/|<\()" ||
-  printf '%s\n%s' "$words" "$mwords" | grep -Eq "${lead}${word}${flags}[[:space:]]*<<" ||
-  printf '%s\n%s' "$words" "$mwords" | grep -Eq "\|[[:space:];]*${wrap}${word}([[:space:]]+-)?[[:space:]]*($|[;&|)}])"; then
+both="$words"$'\n'"$mwords"
+if grep <<<"$both" -Eq "${lead}${word}${flags}[[:space:]]+(-[a-z]*[ep]|--eval|--print|eval([^[:alnum:]-]|$))" ||
+  grep <<<"$both" -Eq "${lead}${py}${flags}[[:space:]]+-[a-z]*c" ||
+  grep <<<"$both" -Eq "${lead}([^[:space:];&|]*/)?php${flags}[[:space:]]+-[a-z]*r" ||
+  grep <<<"$both" -Eq "${lead}${word}${flags}([[:space:]]+run${flags})?[[:space:]]+(-([[:space:]]|$)|/dev/stdin|/dev/fd/|<\()" ||
+  grep <<<"$both" -Eq "${lead}${word}${flags}[[:space:]]*<<" ||
+  grep <<<"$both" -Eq "\|[[:space:];]*${wrap}${word}([[:space:]]+-)?[[:space:]]*($|[;&|)}])"; then
   deny "This agent is read-only: no inline or piped script for node, tsx, ts-node, python, perl, ruby, php, bun or deno. Run a script file, or read with cat, jq or rg."
 fi
 
@@ -191,14 +192,14 @@ end='([[:space:];&|)}=,]|$)'
 ver='(@[^[:space:];&|]*)?'
 pmopts="([[:space:]]+(${valued}|-[^[:space:];&|]*))*"
 pm="${lead}(pnpm|npm|yarn|bun)${pmopts}[[:space:]]+(run${pmopts}[[:space:]]+)?"
-if printf '%s' "$gwords" | grep -Eq "${lead}${bin}biome${ver}${args}--(write|fix|apply|apply-unsafe)${end}" ||
-  printf '%s' "$gwords" | grep -Eq "${lead}${bin}prettier${ver}${args}(--write|-w)${end}" ||
-  printf '%s' "$gwords" | grep -Eq "${lead}${bin}eslint${ver}${args}--fix${end}" ||
-  printf '%s' "$gwords" | grep -Eq "${lead}[^[:space:];&|/]*:(fix|write)${end}" ||
-  printf '%s' "$gwords" | grep -Eq "${lead}${bin}nx${ver}${args}([^[:space:];&|]*:(fix|write)|--(write|fix))${end}" ||
-  printf '%s' "$gwords" | grep -Eq "${pm}lint(:[^[:space:];&|]*)?${args}--(write|fix)${end}" ||
-  printf '%s' "$gwords" | grep -Eq "${pm}test(:[^[:space:];&|]*)?${args}(-u|--update|--updatesnapshot)${end}" ||
-  printf '%s' "$gwords" | grep -Eq "${lead}${bin}(vitest|jest)${ver}${args}(-u|--update|--updatesnapshot)${end}"; then
+if grep <<<"$gwords" -Eq "${lead}${bin}biome${ver}${args}--(write|fix|apply|apply-unsafe)${end}" ||
+  grep <<<"$gwords" -Eq "${lead}${bin}prettier${ver}${args}(--write|-w)${end}" ||
+  grep <<<"$gwords" -Eq "${lead}${bin}eslint${ver}${args}--fix${end}" ||
+  grep <<<"$gwords" -Eq "${lead}[^[:space:];&|/]*:(fix|write)${end}" ||
+  grep <<<"$gwords" -Eq "${lead}${bin}nx${ver}${args}([^[:space:];&|]*:(fix|write)|--(write|fix))${end}" ||
+  grep <<<"$gwords" -Eq "${pm}lint(:[^[:space:];&|]*)?${args}--(write|fix)${end}" ||
+  grep <<<"$gwords" -Eq "${pm}test(:[^[:space:];&|]*)?${args}(-u|--update|--updatesnapshot)${end}" ||
+  grep <<<"$gwords" -Eq "${lead}${bin}(vitest|jest)${ver}${args}(-u|--update|--updatesnapshot)${end}"; then
   deny "This agent is read-only: no formatter, fixer or snapshot update. Run the check form (\`biome check .\`, \`prettier --check .\`, \`pnpm lint\`, \`pnpm test\`) and report what it flags."
 fi
 
@@ -283,14 +284,14 @@ if ! write=$(printf '%s\n' "$stripped" | tr ';&|(`' '\n\n\n\n\n' | awk "$intmp"'
   deny "This agent is read-only: ${write:-this command} would write a file outside a temporary directory. Send the output to stdout, or to a literal path under /tmp with no \`..\`, no \`\$(...)\` and no variable other than \`\$TMPDIR\`: \`curl -o /tmp/f\`, never \`curl -O\`, and \`gh run download -D /tmp/d\`."
 fi
 
-if printf '%s' "$cmd" | grep -Eq "${segment_start}(curl|wget|http|https|xh)[[:space:]]([^;&|]*[[:space:]])?(-X[[:space:]]*(POST|PUT|PATCH|DELETE)|--request[[:space:]=]+(POST|PUT|PATCH|DELETE)|-d[[:space:]=]*[^[:space:]]|--data[a-z-]*|-F[[:space:]]*[^[:space:]]|--form[a-z-]*|-T[[:space:]]|--upload-file|--post-data|--post-file|--method[[:space:]=]+(POST|PUT|PATCH|DELETE))"; then
+if grep <<<"$cmd" -Eq "${segment_start}(curl|wget|http|https|xh)[[:space:]]([^;&|]*[[:space:]])?(-X[[:space:]]*(POST|PUT|PATCH|DELETE)|--request[[:space:]=]+(POST|PUT|PATCH|DELETE)|-d[[:space:]=]*[^[:space:]]|--data[a-z-]*|-F[[:space:]]*[^[:space:]]|--form[a-z-]*|-T[[:space:]]|--upload-file|--post-data|--post-file|--method[[:space:]=]+(POST|PUT|PATCH|DELETE))"; then
   deny "This agent is read-only: no request that sends data (POST, PUT, PATCH, DELETE, form or file upload)."
 fi
 
 # Redirects: /dev/null, file descriptors and temporary directories without `..` are fine, any other target writes a file.
 # A `>` inside quotes is text (`rg 'Promise<void>'`, `jq '.a > 1'`), unless a shell re-reads the string, or a quote in a comment can pair with one on a later line.
 scan=$cmd
-if ! printf '%s' "$cmd" | grep -Eq '(^|[^[:alnum:]_])(bash|sh|zsh|eval)[[:space:]]' && ! { [[ $cmd == *$'\n'* ]] && printf '%s\n' "$cmd" | grep -Eq "#.*[\"']"; }; then
+if ! grep <<<"$cmd" -Eq '(^|[^[:alnum:]_])(bash|sh|zsh|eval)[[:space:]]' && ! { [[ $cmd == *$'\n'* ]] && grep <<<"$cmd" -Eq "#.*[\"']"; }; then
   scan=$(printf '%s\n' "$cmd" | awk '{
     out = ""
     for (i = 1; i <= length($0); i++) {
