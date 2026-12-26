@@ -12,12 +12,8 @@ deny() {
   exit 0
 }
 
-is_env_file() {
-  case "$(basename "$1")" in
-    .env.example | .env.sample | .env.template) return 1 ;;
-    .env | .env.*) return 0 ;;
-  esac
-  return 1
+env_files() {
+  LC_ALL=C grep -E '(^|/)\.env(\.[^/]*)?/*$' | LC_ALL=C grep -Ev '(^|/)\.env\.(example|sample|template)/*$'
 }
 
 if printf '%s' "$cmd" | grep -Eq '(^|[;&|(])[[:space:]]*(env|printenv|set|export[[:space:]]+-p|declare[[:space:]]+-[xp])[[:space:]]*($|[;&|)])'; then
@@ -30,24 +26,23 @@ fi
 
 # `set`, `upload` and `delete` print the secrets table too, unless `--silent`.
 while IFS= read -r segment; do
-  printf '%s' "$segment" | grep -Eq '^[[:space:]]*doppler[[:space:]]+secrets([[:space:]]|$)' || continue
   printf '%s' "$segment" | grep -Eq '[[:space:]]--only-names([[:space:]]|$)' && continue
   printf '%s' "$segment" | grep -Eq '[[:space:]](set|upload|delete)([[:space:]]|$)' &&
     printf '%s' "$segment" | grep -Eq '[[:space:]]--silent([[:space:]]|$)' && continue
   deny "This prints secret values. Use 'doppler secrets --only-names' to check that a key exists, or add --silent to set, upload and delete."
-done < <(printf '%s\n' "$cmd" | tr ';&|()' '\n')
+done < <(printf '%s\n' "$cmd" | tr ';&|()' '\n' | grep -E '^[[:space:]]*doppler[[:space:]]+secrets([[:space:]]|$)')
 
 if printf '%s' "$cmd" | grep -Eq '(^|[;&|(])[[:space:]]*git[[:space:]]+add[[:space:]]'; then
-  for tok in $cmd; do
-    tok=${tok//[\"\']/}
-    is_env_file "$tok" && deny "Do not stage $tok: .env files hold secrets and stay out of git."
-  done
+  # Unquoted $cmd splits and globs on purpose; an IFS= before read would stop the split on bash 3.2.
+  if read -r word < <(printf '%s\n' $cmd | LC_ALL=C tr -d "\"'" | LC_ALL=C grep -v '^-' | env_files); then
+    deny "Do not stage $word: .env files hold secrets and stay out of git."
+  fi
 fi
 
 if printf '%s' "$cmd" | grep -Eq '(^|[;&|(])[[:space:]]*git[[:space:]]+commit([[:space:]]|$)'; then
-  while IFS= read -r file; do
-    is_env_file "$file" && deny "$file is staged: .env files hold secrets and stay out of git."
-  done < <(git diff --cached --name-only 2>/dev/null)
+  if IFS= read -r file < <(git diff --cached --name-only 2>/dev/null | env_files); then
+    deny "$file is staged: .env files hold secrets and stay out of git."
+  fi
 fi
 
 exit 0
