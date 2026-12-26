@@ -1,3 +1,27 @@
+## 0.3.3 (2026-12-26)
+
+### 🩹 Fixes
+
+- **core:** keep the read-only guard closed without /dev/fd ([c8aeb96](https://github.com/tutods/lib/commit/c8aeb96))
+- **core:** keep the read-only guard's checks working with no writable temp dir ([2a11176](https://github.com/tutods/lib/commit/2a11176))
+- **core:** stop long commands from failing the read-only guard's checks open ([e9eaa57](https://github.com/tutods/lib/commit/e9eaa57))
+- **core:** keep every interpreter and gh deny main has in the read-only guard ([0dc50b5](https://github.com/tutods/lib/commit/0dc50b5))
+- **core:** restore main's comment and heredoc handling in the read-only guard ([e4d57f9](https://github.com/tutods/lib/commit/e4d57f9))
+- **core:** keep quoted patterns nested in double-quoted substitutions blanked ([afc37b5](https://github.com/tutods/lib/commit/afc37b5))
+- **core:** stop backtick heredoc false matches and deny bun formatter scripts ([017d273](https://github.com/tutods/lib/commit/017d273))
+- **core:** track nested quotes and substitutions in the guard's comment cut ([36ae3e5](https://github.com/tutods/lib/commit/36ae3e5))
+- **core:** keep quote state across lines and re-read shell option clusters in the guard ([bcbaffe](https://github.com/tutods/lib/commit/bcbaffe))
+- **core:** close round 1 gaps in the read-only writer denies ([4e5f925](https://github.com/tutods/lib/commit/4e5f925))
+- **core:** deny formatters, output-flag writers and git and gh writes in read-only agents ([f326075](https://github.com/tutods/lib/commit/f326075))
+
+### 💅 Refactors
+
+- **core:** name the second heredoc pass for what it does ([7504ebe](https://github.com/tutods/lib/commit/7504ebe))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.3.2 (2026-12-26)
 
 ### 🩹 Fixes
