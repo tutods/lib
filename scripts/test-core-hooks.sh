@@ -205,6 +205,9 @@ run secrets-guard.sh 'git add .env' deny
 run secrets-guard.sh 'git add src/.env.local' deny
 run secrets-guard.sh 'git add "config/.env"' deny
 run secrets-guard.sh 'git add .env.example' allow
+run secrets-guard.sh 'git add .env.sample' allow
+run secrets-guard.sh 'git add .env.template' allow
+run secrets-guard.sh 'git add prod.env' allow
 run secrets-guard.sh 'git add src/index.ts' allow
 run secrets-guard.sh 'doppler secrets' deny
 run secrets-guard.sh 'doppler secrets get API_KEY --plain' deny
@@ -218,6 +221,7 @@ run secrets-guard.sh 'doppler secrets set API_KEY --silent' allow
 run secrets-guard.sh 'doppler secrets upload dev.env --silent' allow
 run secrets-guard.sh 'doppler run -- pnpm dev' allow
 run secrets-guard.sh 'doppler run -- env FOO=1 node app.js' allow
+run secrets-guard.sh 'echo doppler secrets' allow
 run secrets-guard.sh 'git add config/.env/' deny
 run secrets-guard.sh 'git add config/.env//' deny
 run secrets-guard.sh 'git add a.ts && docker compose --env-file=deploy/.env up' allow
