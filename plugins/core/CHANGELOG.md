@@ -1,3 +1,15 @@
+## 0.3.2 (2026-12-26)
+
+### 🩹 Fixes
+
+- **core:** match .env names in the secrets guard with one pass ([7ae75e7](https://github.com/tutods/lib/commit/7ae75e7))
+- **core:** keep the secrets guard fast on long commands ([c761853](https://github.com/tutods/lib/commit/c761853))
+- **core:** let the merge gate ignore tools that cannot merge ([#1112](https://github.com/tutods/lib/issues/1112))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.3.1 (2026-12-23)
 
 ### 🩹 Fixes
