@@ -20,7 +20,9 @@ deny() {
 }
 
 # A pipe without pipefail: a here-string needs a temp file, `< <()` needs /dev/fd, and grep -q quitting early must not read as no match.
-has() { (set +o pipefail; printf '%s\n' "$1" | grep -Eq -- "$2"); }
+# Try the rest of a `lead` pattern first: without it the whole cannot match.
+lead=
+has() { [[ -z $lead || $2 != "$lead"* ]] || has "$1" "${2#"$lead"}" || return 1; (set +o pipefail; printf '%s\n' "$1" | grep -Eq -- "$2"); }
 
 segment_start='(^|[;&|(`]|\$\()[[:space:]]*((env|command|sudo|nohup|time)[[:space:]]+)*'
 
@@ -131,7 +133,7 @@ dataonly='
   }
   wrap == 1 && $0 == ")\"" { wrap = 2; next }
   { no = 1 }
-  END { if (no || !n || k <= n || wrap == 1) exit 1; print first }'
+  END { if (no || k <= n || wrap == 1) exit 1; print first }'
 if first=$(printf '%s\n' "$cmd" | awk "$dataonly"); then cmd=$first; fi
 
 # A tripwire for mistakes, not a sandbox: an inline, stdin or piped interpreter script is denied in command position; a quoted argument with spaces or shell metacharacters is blanked unless a shell re-reads it, and a heredoc body counts only when a shell reads it or, unquoted, for its substitutions.
@@ -195,21 +197,22 @@ if [ -n "$raw" ]; then
 fi
 unquote='NR > 1 { reread = NR - 2 }
 {
-  out = ""
-  for (i = 1; i <= length($0); i++) {
-    c = substr($0, i, 1)
-    if (c == "\"" || c == "\x27") {
-      j = index(substr($0, i + 1), c)
-      if (j == 0) { out = out substr($0, i + 1); break }
-      s = substr($0, i + 1, j - 1)
-      if (reread || s !~ /[[:space:];&|()<>]/ || (c == "\"" && s ~ /\$\(|`/)) out = out s
-      else out = out blank
-      i += j
-      continue
+  gsub(/["\x27\\]/, "\n&\n")
+  n = split($0, p, "\n")
+  for (i = 1; i <= n; i++) {
+    c = p[i]
+    if (i % 2) { printf "%s", c; continue }
+    if (c == "\\") continue
+    meta = run = 0
+    for (j = i + 1; j <= n && p[j] != c; j++) {
+      if (p[j] ~ /[[:space:];&|()<>]/) meta = 1
+      if (c == "\"" && p[j] ~ /\$\(|`/) run = 1
     }
-    if (c != "\\") out = out c
+    if (j > n || reread || !meta || run) while (++i < j) printf "%s", p[i]
+    else printf "%s", blank
+    i = j
   }
-  print out
+  print ""
 }'
 cased=$(printf '%s' "$joined" | awk -v reread="$reread" -v blank=_ "$unquote" | sed -E 's/\$\{?IFS\}?/ /g') || cased=$cmd
 words=$(printf '%s' "$joined" | awk -v reread="$wide" -v blank= "$unquote" | sed -E 's/\$\{?IFS\}?/ /g' | tr '[:upper:]' '[:lower:]') || words=$cmd
