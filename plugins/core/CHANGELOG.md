@@ -1,3 +1,19 @@
+## 0.3.7 (2026-12-27)
+
+### 🩹 Fixes
+
+- **core:** pass a closed heredoc on without its opener ([2cac9d1](https://github.com/tutods/lib/commit/2cac9d1))
+- **core:** bound a long command whose heredoc never closes ([61009e2](https://github.com/tutods/lib/commit/61009e2))
+- **core:** keep the read-only guard fast on long commands ([0ab85c9](https://github.com/tutods/lib/commit/0ab85c9))
+- **core:** read the raw command when a heredoc never closes ([0c20083](https://github.com/tutods/lib/commit/0c20083))
+- **core:** stop reading quoted patterns as commands in the read-only guard ([cd2f3eb](https://github.com/tutods/lib/commit/cd2f3eb))
+- **core:** read a data-only heredoc as data in the read-only guard ([16ff45a](https://github.com/tutods/lib/commit/16ff45a))
+- **core:** stop naming the temporary directory for a ..name redirect ([b1261c7](https://github.com/tutods/lib/commit/b1261c7))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.3.6 (2026-12-27)
 
 ### 🩹 Fixes
