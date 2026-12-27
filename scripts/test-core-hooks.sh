@@ -547,6 +547,9 @@ guard reviewer $'cat <<EOF | jq .\nnode -e x\n\tEOF\nEOF' allow
 guard reviewer $'cat <<-EOF | jq .\nnode -e x\n\tEOF' allow
 guard reviewer $'echo $((1<<n))\nprettier \\\n--write .' deny
 guard reviewer $'x="$(cat <<\'EOF\'\nEOFx\nnode -e 1\nEOF\n)"' deny
+guard reviewer $'cat <<\'EOF\' | grep \'a|prettier --write\'\nx\nEOF' allow
+guard reviewer $'cat <<EOF | grep \'(eslint . --fix)\'\nx\nEOF' allow
+guard reviewer $'cat <<\'EOF\' | grep \'a|prettier --write\'\nx' deny
 digits=$(printf '%0100d' 0)
 pad=""
 for _ in $(seq 400); do pad+=$'\n'"echo $digits"; done

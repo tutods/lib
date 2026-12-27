@@ -19,9 +19,10 @@ deny() {
   exit 0
 }
 
-# A pipe without pipefail: a here-string needs a temp file, `< <()` needs /dev/fd, and grep -q quitting early must not read as no match.
 # Try the rest of a `lead` pattern first: without it the whole cannot match.
 lead=
+
+# A pipe without pipefail: a here-string needs a temp file, `< <()` needs /dev/fd, and grep -q quitting early must not read as no match.
 has() { [[ -z $lead || $2 != "$lead"* ]] || has "$1" "${2#"$lead"}" || return 1; (set +o pipefail; printf '%s\n' "$1" | grep -Eq -- "$2"); }
 
 segment_start='(^|[;&|(`]|\$\()[[:space:]]*((env|command|sudo|nohup|time)[[:space:]]+)*'
@@ -99,7 +100,7 @@ if [ "$plain" = 0 ] && ! { printf '%s\n' "$cmd" | sed -E "$redirects" && printf 
   deny "This agent is read-only: no command that creates, moves, edits or deletes a file outside a temporary directory, and a path with \`..\` is never inside one."
 fi
 
-# When the whole command is `cat` heredocs, alone, piped to jq, cat, grep, head, tail or wc, or assigned as `x="$(cat <<'D'` ... `)"`, the checks below read the first line only. The assigned name must be lowercase: an uppercase one can be an integer special (`RANDOM`), and assigning to it evaluates the body. A body the shell can still run stays code: any expansion but `$name` and `${name}`, and inside `$( )` a `)` or an early `D`.
+# When the whole command is `cat` heredocs, alone, piped to jq, cat, grep, head, tail or wc, or assigned as `x="$(cat <<'D'` ... `)"`, the checks below read only the first line, without its openers: one with no body left would count as never closed. The assigned name must be lowercase: an uppercase one can be an integer special (`RANDOM`), and assigning to it evaluates the body. A body the shell can still run stays code: any expansion but a `$name` or `${name}` with no `[` or `:` modifier after it, and inside `$( )` a `)` or an early `D`.
 dataonly='
   NR == 1 {
     rest = $0
@@ -115,7 +116,6 @@ dataonly='
     }
     if (!n || (wrap && (rest != "" || n > 1 || !literal[1]))) no = 1
     if (rest !~ /^(\|[ \t]*(jq|cat|grep|head|tail|wc)([ \t]+(\047[^\047]*\047|[^ \t|;&<>()$`{}\\#"\047]+))*[ \t]*)*$/) no = 1
-    first = $0
     k = 1
     next
   }
@@ -133,7 +133,7 @@ dataonly='
   }
   wrap == 1 && $0 == ")\"" { wrap = 2; next }
   { no = 1 }
-  END { if (no || k <= n || wrap == 1) exit 1; print first }'
+  END { if (no || k <= n || wrap == 1) exit 1; print "cat " rest }'
 if first=$(printf '%s\n' "$cmd" | awk "$dataonly"); then cmd=$first; fi
 
 # A tripwire for mistakes, not a sandbox: an inline, stdin or piped interpreter script is denied in command position; a quoted argument with spaces or shell metacharacters is blanked unless a shell re-reads it, and a heredoc body counts only when a shell reads it or, unquoted, for its substitutions.
@@ -180,7 +180,7 @@ raw=
 code=$(printf '%s\n' "$cmd" | awk "$heredocs") || raw=$cmd
 # A second pass where fewer commands count as a shell reading a heredoc. The interpreter check reads both passes, so either one can deny.
 ncode=$(printf '%s\n' "$cmd" | awk -v narrow=1 "$heredocs") || raw=$cmd
-[ -z "$raw" ] || [ "${#cmd}" -le 100000 ] || deny "This agent is read-only: a command over 100000 characters with a \`<<\` that never closes is not checked. Split the command, or close the heredoc."
+[ -z "$raw" ] || [ "${#cmd}" -le 100000 ] || deny "This agent is read-only: a command over 100000 characters with an unclosed \`<<\` is too long to check. Split it: close the heredoc, or run the part with a \`<<\` shift on its own."
 code=$(printf '%s' "$code" | sed -E 's/[[:space:]]-exec(dir)?[[:space:]]/; /g') || code=$cmd
 reread=0
 has "$code" '(^|[;&|({`]|\$\()[[:space:]]*((((sudo|env|xargs|command|exec|nohup|time|timeout|nice|if|elif|then|else|do|while|until|!)[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)(-[sIk][[:space:]]+[^-[:space:]][^[:space:]]*[[:space:]]+|-[^[:space:]]*[[:space:]]+|[0-9]+[smhd]?[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*)*)([^[:space:]]*/)?((bash|sh|zsh)([[:space:]]+([-+][a-zA-Z]*[oO][[:space:]]+[A-Za-z_]+|--(rcfile|init-file)[[:space:]]+[^[:space:]]+|[-+][^[:space:]]*))*([[:space:]]*($|[;&|)<]|[0-9]*>)|[[:space:]]+-[a-zA-Z]*[cs][a-zA-Z]*([[:space:]]|$)|[[:space:]][^;&|]*<)|eval([[:space:]]|$))' && reread=1
