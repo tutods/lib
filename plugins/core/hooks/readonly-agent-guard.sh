@@ -97,7 +97,7 @@ if [ "$plain" = 0 ] && ! { printf '%s\n' "$cmd" | sed -E "$redirects" && printf 
   deny "This agent is read-only: no command that creates, moves, edits or deletes a file outside a temporary directory, and a path with \`..\` is never inside one."
 fi
 
-# When the whole command is `cat` heredocs, alone, piped to a reader or assigned as `x="$(cat <<'D'` ... `)"`, the checks below read the first line only. A body the shell can still run stays code: any expansion but `$name` and `${name}`, and inside `$( )` a `)` or an early `D`. An uppercase name can be an integer special, which evaluates its value.
+# When the whole command is `cat` heredocs, alone, piped to jq, cat, grep, head, tail or wc, or assigned as `x="$(cat <<'D'` ... `)"`, the checks below read the first line only. The assigned name must be lowercase: an uppercase one can be an integer special (`RANDOM`), and assigning to it evaluates the body. A body the shell can still run stays code: any expansion but `$name` and `${name}`, and inside `$( )` a `)` or an early `D`.
 dataonly='
   NR == 1 {
     rest = $0
@@ -160,8 +160,6 @@ heredocs='
       if (c == "#" && (i == 1 || substr($0, i - 1, 1) ~ /[[:space:];&|]/)) break
       bare = bare c
     }
-    # Not a name character, so a quoted delimiter cannot turn into another one.
-    gsub(/\(\([^()]*\)\)/, "0", bare)
   }
   match(bare, /(^|[^<])<<-?[[:space:]]*["\x27]?[A-Za-z_][A-Za-z0-9_.-]*/) {
     d = substr(bare, RSTART, RLENGTH)
@@ -174,10 +172,12 @@ heredocs='
     feed = bare ~ /(^|[;&|({`]|\$\()[[:space:]]*((((sudo|env|xargs|command|exec|nohup|time|timeout|nice|if|elif|then|else|do|while|until|!)[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)(-[sIk][[:space:]]+[^-[:space:]][^[:space:]]*[[:space:]]+|-[^[:space:]]*[[:space:]]+|[0-9]+[smhd]?[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*)*)([^[:space:]]*\/)?(bash|sh|zsh|eval)([[:space:]]|$)/ || substr(bare, RSTART + RLENGTH) ~ /\|/
     if (narrow) feed = bare ~ /(^|[;&|({`]|\$\()[[:space:]]*((((sudo|env|xargs|command|exec|nohup|time)[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)(-[^[:space:]]*[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*)*)([^[:space:]]*\/)?(bash|sh|zsh|eval)([[:space:]]|$)/ || substr(bare, RSTART + RLENGTH) ~ /\|/
   }
-  END { if (narrow && delim != "") exit 1 }'
-code=$(printf '%s\n' "$cmd" | awk "$heredocs") || code=$cmd
+  END { exit delim != "" }'
+# An opener that never closes can be a shift (`1<<n`), so `raw` adds the whole command to what the checks read.
+raw=
+code=$(printf '%s\n' "$cmd" | awk "$heredocs") || raw=$cmd
 # A second pass where fewer commands count as a shell reading a heredoc. The interpreter check reads both passes, so either one can deny.
-ncode=$(printf '%s\n' "$cmd" | awk -v narrow=1 "$heredocs") || ncode=$cmd
+ncode=$(printf '%s\n' "$cmd" | awk -v narrow=1 "$heredocs") || raw=$cmd
 code=$(printf '%s' "$code" | sed -E 's/[[:space:]]-exec(dir)?[[:space:]]/; /g') || code=$cmd
 reread=0
 has "$code" '(^|[;&|({`]|\$\()[[:space:]]*((((sudo|env|xargs|command|exec|nohup|time|timeout|nice|if|elif|then|else|do|while|until|!)[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)(-[sIk][[:space:]]+[^-[:space:]][^[:space:]]*[[:space:]]+|-[^[:space:]]*[[:space:]]+|[0-9]+[smhd]?[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*)*)([^[:space:]]*/)?((bash|sh|zsh)([[:space:]]+([-+][a-zA-Z]*[oO][[:space:]]+[A-Za-z_]+|--(rcfile|init-file)[[:space:]]+[^[:space:]]+|[-+][^[:space:]]*))*([[:space:]]*($|[;&|)<]|[0-9]*>)|[[:space:]]+-[a-zA-Z]*[cs][a-zA-Z]*([[:space:]]|$)|[[:space:]][^;&|]*<)|eval([[:space:]]|$))' && reread=1
@@ -188,7 +188,13 @@ nreread=0
 has "$ncode" "$shell" && nreread=1
 joined=$(printf '%s' "$code" | sed -E -e ':a' -e '/\\$/N; s/\\\n//; ta' | tr '\n' ';') || joined=$code
 njoined=$(printf '%s' "$ncode" | sed -E -e ':a' -e '/\\$/N; s/\\\n//; ta' | tr '\n' ';') || njoined=$ncode
-unquote='{
+# On lines of their own, so a quote in `raw` cannot pair with one in `code`: once as if no shell re-reads it, once as if one does.
+if [ -n "$raw" ]; then
+  raw=$(printf '%s' "$raw" | sed -E -e 's/[[:space:]]-exec(dir)?[[:space:]]/; /g' -e ':a' -e '/\\$/N; s/\\\n//; ta' | tr '\n' ';') || raw=$cmd
+  joined+=$'\n'$raw$'\n'$raw
+fi
+unquote='NR > 1 { reread = NR - 2 }
+{
   out = ""
   for (i = 1; i <= length($0); i++) {
     c = substr($0, i, 1)
@@ -340,9 +346,9 @@ fi
 
 # Redirects: /dev/null, file descriptors and temporary directories without `..` are fine, any other target writes a file.
 # A `>` inside quotes is text (`rg 'Promise<void>'`, `jq '.a > 1'`), unless a shell re-reads the string, or a quote in a comment can pair with one on a later line.
-# A `plain` command has neither problem. A lone `x.sh` call drops its name; its first argument is no option, so an `x.sh` that is a shell gets no `-c`.
 scan=$cmd
 probe=$cmd
+# The first argument is no option, so an `x.sh` that is itself a shell gets no `-c`.
 script="^[[:alnum:]_./-]+\\.sh[ ]+${literal}${literals}[ ]*\$"
 if [ "$plain" = 1 ]; then probe=
 elif [[ $cmd != *$'\n'* && $cmd =~ $script ]]; then probe=${cmd#*.sh}; fi

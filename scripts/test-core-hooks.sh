@@ -456,7 +456,8 @@ guard reviewer 'echo "$(ssh h "cd x && prettier --write .")"' deny
 guard reviewer 'rm -v > /tmp/log-$(date +%s) src/x' deny
 guard reviewer 'sleep 1 &2>/dev/null rm src/x' deny
 guard reviewer 'rm 2>&1 src/x' deny
-says 'echo x > ..log' 'writes the file ..log'
+says 'echo x > ..log' 'writes the file ..log. Send the output to stdout."'
+says 'echo x > ../x' 'leaves the temporary directory'
 guard reviewer $'x="$(cat <<\'EOF\'\nnode -e x\nEOF\n)"' allow
 guard reviewer $'cat <<A <<B\nfoo\nA\nnode -e x\nB' allow
 guard reviewer $'echo $((1<<2))\nrg foo' allow
@@ -528,6 +529,22 @@ guard reviewer "./x.sh '+x' -c 'echo x > src/a'" deny
 guard reviewer './x.sh "$(echo x > src/a)"' deny
 guard reviewer "./x.sh 'echo x > src/a' | bash" deny
 guard reviewer "bash ./x.sh 'a > b'" deny
+guard reviewer $'echo "a \\"((\\""; cat <<EOF ; echo "\\"))\\""\nit\'s\nEOF\nprettier --write .\necho \'x\'' deny
+guard reviewer $'echo $( ((cat <<A))\n<<Z\nA\n)\nprettier --write .' deny
+guard reviewer $'cat <<\'A((x))\'\nA((x))\nA\nnode -e x\nA0' deny
+guard reviewer $'echo $((1<<n)) \\\'; node -e 1\necho \\\'' deny
+guard reviewer $'echo $((1<<n)) \\\'; prettier --write .\necho \\\'' deny
+guard reviewer $'nice bash run.sh; cat <<\'EOF\'\nit\'s\nEOF\nnode -e 1\necho \'x\'; cat <<Z' deny
+guard reviewer $'echo $((1<<n))\nbash -c "prettier --write ."' deny
+guard reviewer $'echo $((1<<n))\nprettier \'a;b\' --write .' deny
+guard reviewer $'prettier \'a;b\' --write .; echo $((1<<n))\nbash -c x' deny
+guard reviewer $'echo $((1<<n))\nfind . -exec node -e 1 \\;' deny
+guard reviewer $'echo $((1<<n))\nrg foo' allow
+guard reviewer $'x="$(cat <<\'A\' <<\'B\'\na\nA\nnode -e x\nB\n)"' deny
+guard reviewer $'x="$(cat <<EOF\nnode -e x\nEOF\n)"' deny
+guard reviewer $'x="$(cat <<\'EOF\' | jq .\nnode -e x\nEOF\n)"' deny
+guard reviewer $'cat <<EOF | jq .\nnode -e x\n\tEOF\nEOF' allow
+guard reviewer $'cat <<-EOF | jq .\nnode -e x\n\tEOF' allow
 digits=$(printf '%0100d' 0)
 pad=""
 for _ in $(seq 400); do pad+=$'\n'"echo $digits"; done
@@ -559,8 +576,6 @@ guard reviewer 'git config -[l]' deny
 guard reviewer 'echo x > ?1' deny
 popd >/dev/null
 rm -r "$globs"
-out=$(printf 'echo x > ..log' | jq -Rs '{agent_type: "reviewer", tool_input: {command: .}}' | "$hooks/readonly-agent-guard.sh")
-[[ $out != *temporary* ]] || { echo "FAIL readonly-agent-guard: the ..log reason names the temporary directory: $out"; fail=1; }
 says 'curl -O https://x.io/f' 'curl -o /tmp/f'
 says 'curl -o "$d/f" https://x.io' 'no variable other than `$TMPDIR`'
 says 'gh repo set-default o/r' '`-R owner/repo`'
