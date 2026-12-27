@@ -312,7 +312,8 @@ IFS=$'\n'
 for target in $(printf '%s' "$scan" | grep -Eo '[0-9]*>>?[[:space:]]*[^[:space:];&|)]*' | sed -E 's/^[0-9]*>>?[[:space:]]*//'); do
   target=${target//[\"\'\\]/}
   case "$target" in
-    ..* | */../* | */..) deny "This agent is read-only: a redirect to $target leaves the temporary directory through \`..\`. Redirect to a path under a temporary directory with no \`..\`." ;;
+    .. | ../* | */../* | */..) deny "This agent is read-only: a redirect to $target leaves the temporary directory through \`..\`. Redirect to a path under a temporary directory with no \`..\`." ;;
+    ..*) deny "This agent is read-only: a redirect writes the file $target. Send the output to stdout." ;;
     '' | '&'* | /dev/null | /tmp/* | /private/tmp/* | /var/folders/* | '$TMPDIR'* | '${TMPDIR}'*) ;;
     *) deny "This agent is read-only: a redirect writes $target. Write only under a temporary directory." ;;
   esac

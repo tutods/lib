@@ -456,6 +456,7 @@ guard reviewer 'echo "$(ssh h "cd x && prettier --write .")"' deny
 guard reviewer 'rm -v > /tmp/log-$(date +%s) src/x' deny
 guard reviewer 'sleep 1 &2>/dev/null rm src/x' deny
 guard reviewer 'rm 2>&1 src/x' deny
+says 'echo x > ..log' 'writes the file ..log'
 digits=$(printf '%0100d' 0)
 pad=""
 for _ in $(seq 400); do pad+=$'\n'"echo $digits"; done
@@ -487,6 +488,8 @@ guard reviewer 'git config -[l]' deny
 guard reviewer 'echo x > ?1' deny
 popd >/dev/null
 rm -r "$globs"
+out=$(printf 'echo x > ..log' | jq -Rs '{agent_type: "reviewer", tool_input: {command: .}}' | "$hooks/readonly-agent-guard.sh")
+[[ $out != *temporary* ]] || { echo "FAIL readonly-agent-guard: the ..log reason names the temporary directory: $out"; fail=1; }
 says 'curl -O https://x.io/f' 'curl -o /tmp/f'
 says 'curl -o "$d/f" https://x.io' 'no variable other than `$TMPDIR`'
 says 'gh repo set-default o/r' '`-R owner/repo`'
