@@ -1,3 +1,15 @@
+## 0.3.6 (2026-12-27)
+
+### 🩹 Fixes
+
+- **core:** re-read a PR comment before a settle retry ([12aaeb2](https://github.com/tutods/lib/commit/12aaeb2))
+- **core:** say exactly what a settle retry skips and still runs ([0c3dc0c](https://github.com/tutods/lib/commit/0c3dc0c))
+- **core:** page the settle queries and check the last reply before a retry ([#1106](https://github.com/tutods/lib/issues/1106))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.3.5 (2026-12-27)
 
 This was a version bump only for @tutods/plugin-core to align it with other projects, there were no code changes.
