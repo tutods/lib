@@ -457,6 +457,38 @@ guard reviewer 'rm -v > /tmp/log-$(date +%s) src/x' deny
 guard reviewer 'sleep 1 &2>/dev/null rm src/x' deny
 guard reviewer 'rm 2>&1 src/x' deny
 says 'echo x > ..log' 'writes the file ..log'
+guard reviewer $'x="$(cat <<\'EOF\'\nnode -e x\nEOF\n)"' allow
+guard reviewer $'cat <<A <<B\nfoo\nA\nnode -e x\nB' allow
+guard reviewer $'echo $((1<<2))\nrg foo' allow
+guard reviewer $'cat <<EOF | jq .\n{"title": "\\`node -e x\\` is denied"}\nEOF' allow
+guard reviewer $'cat <<EOF | jq .\n{"at": "`date`"}\nEOF' allow
+guard reviewer $'cat <<EOF | jq .\n{"a": "$HOME ${USER}", "b": ["\nnode -e x > y\n"]}\nEOF' allow
+guard reviewer $'cat <<\'EOF\' | jq .\n{"a": "`node -e x`"}\nEOF' allow
+guard reviewer $'cat <<\'EOF\'\na > b\nEOF' allow
+guard reviewer $'echo $((1<<n))\nnode -e 1' deny
+guard reviewer $'((y=1<<n))\nprettier --write .' deny
+guard reviewer $'echo $(((1+2)<<n))\nnode -e 1' deny
+guard reviewer $'a[1<<n]=1\nnode -e 1' deny
+guard reviewer $'cat <<\'((a))\'\nx\n((a))\nprettier --write .' deny
+guard reviewer $'x="$(cat <<\'EOF\'\nEOF)"\nnode -e 1\n: "$(:\nEOF\n)"' deny
+guard reviewer $'x="$(cat <<\'EOF\'\n)"; node -e 1; : "$(:\nEOF\n)"' deny
+guard reviewer $'x="$(cat <<\'EOF\'\nnode -e x\nEOF\n)"\neval "$x"' deny
+guard reviewer $'RANDOM="$(cat <<\'EOF\'\npath[`node -e 1`]\nEOF\n)"' deny
+guard reviewer $'cat <<A <<B | bash\nx\nA\nnode -e x\nB' deny
+guard reviewer $'cat <<A <<B\nx\nA\ny\nB\nnode -e x' deny
+guard reviewer $'cat <<\'A\' <<B\nx\nA\n`node -e x`\nB' deny
+guard reviewer $'cat <<EOF | jq . |\nnode -e x\nEOF\nbash' deny
+guard reviewer $'(\ncat <<EOF | jq -r .\nnode -e x\nEOF\n) | bash' deny
+guard reviewer $'ssh h <<EOF | cat\nnode -e x\nEOF' deny
+guard reviewer $'cat <<EOF | jq .\n$\\\n(node -e x)\nEOF' deny
+guard reviewer $'cat <<EOF\n${(e):-\\$(node -e 1)}\nEOF' deny
+guard reviewer $'cat <<EOF | jq .\n${(e):-\\`node -e 1\\`}\nEOF' deny
+guard reviewer $'cat <<A <<B\nx\nA\n${(e):-\\$(node -e 1)}\nB' deny
+guard reviewer $'cat <<EOF\n${x:=\\$(node -e 1)}\n${x@P}\nEOF' deny
+guard reviewer $'cat <<EOF\n${path[path[\\$(node -e 1)]]}\nEOF' deny
+guard reviewer $'cat <<EOF\n$path[path[\\$(node -e 1)]]\nEOF' deny
+guard reviewer $'cat <<EOF\n$[path[\\$(node -e 1)]]\nEOF' deny
+guard reviewer $'cat <<\'EOF\'\nhi\nEOF\necho x > README.md' deny
 digits=$(printf '%0100d' 0)
 pad=""
 for _ in $(seq 400); do pad+=$'\n'"echo $digits"; done

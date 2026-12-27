@@ -89,6 +89,43 @@ if ! { printf '%s\n' "$cmd" | sed -E "$redirects" && printf '%s\n' "$cmd" | sed 
   deny "This agent is read-only: no command that creates, moves, edits or deletes a file outside a temporary directory, and a path with \`..\` is never inside one."
 fi
 
+# When the whole command is `cat` heredocs, alone, piped to a reader or assigned as `x="$(cat <<'D'` ... `)"`, the checks below read the first line only. A body the shell can still run stays code: any expansion but `$name` and `${name}`, and inside `$( )` a `)` or an early `D`. An uppercase name can be an integer special, which evaluates its value.
+dataonly='
+  NR == 1 {
+    rest = $0
+    if (sub(/^[[:lower:]_][[:lower:]0-9_]*="\$\(cat[ \t]+/, "", rest)) wrap = 1
+    else if (!sub(/^cat[ \t]+/, "", rest)) no = 1
+    while (match(rest, /^<<-?[ \t]*(\047[A-Za-z_][A-Za-z0-9_]*\047|[A-Za-z_][A-Za-z0-9_]*)[ \t]*/)) {
+      d = substr(rest, 3, RLENGTH - 2)
+      rest = substr(rest, RLENGTH + 1)
+      strip[++n] = sub(/^-/, "", d)
+      literal[n] = d ~ /\047/
+      gsub(/[ \t\047]/, "", d)
+      delim[n] = d
+    }
+    if (!n || (wrap && (rest != "" || n > 1 || !literal[1]))) no = 1
+    if (rest !~ /^(\|[ \t]*(jq|cat|grep|head|tail|wc)([ \t]+(\047[^\047]*\047|[^ \t|;&<>()$`{}\\#"\047]+))*[ \t]*)*$/) no = 1
+    first = $0
+    k = 1
+    next
+  }
+  k <= n {
+    line = $0
+    if (strip[k]) sub(/^\t+/, "", line)
+    if (line == delim[k]) { k++; next }
+    if (wrap && (line ~ /\)/ || index(line, delim[k]) == 1)) no = 1
+    if (!literal[k]) {
+      gsub(/\\[\\`$]/, ".", line)
+      gsub(/\$\{[A-Za-z0-9_]+\}/, "$.", line)
+      if (line ~ /`|\$[({]|\$[^ \t]*\[|\\$/) no = 1
+    }
+    next
+  }
+  wrap == 1 && $0 == ")\"" { wrap = 2; next }
+  { no = 1 }
+  END { if (no || !n || k <= n || wrap == 1) exit 1; print first }'
+if first=$(printf '%s\n' "$cmd" | awk "$dataonly"); then cmd=$first; fi
+
 # A tripwire for mistakes, not a sandbox: an inline, stdin or piped interpreter script is denied in command position; a quoted argument with spaces or shell metacharacters is blanked unless a shell re-reads it, and a heredoc body counts only when a shell reads it or, unquoted, for its substitutions.
 heredocs='
   delim != "" {
@@ -115,6 +152,8 @@ heredocs='
       if (c == "#" && (i == 1 || substr($0, i - 1, 1) ~ /[[:space:];&|]/)) break
       bare = bare c
     }
+    # Not a name character, so a quoted delimiter cannot turn into another one.
+    gsub(/\(\([^()]*\)\)/, "0", bare)
   }
   match(bare, /(^|[^<])<<-?[[:space:]]*["\x27]?[A-Za-z_][A-Za-z0-9_.-]*/) {
     d = substr(bare, RSTART, RLENGTH)
@@ -126,7 +165,8 @@ heredocs='
     delim = d
     feed = bare ~ /(^|[;&|({`]|\$\()[[:space:]]*((((sudo|env|xargs|command|exec|nohup|time|timeout|nice|if|elif|then|else|do|while|until|!)[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)(-[sIk][[:space:]]+[^-[:space:]][^[:space:]]*[[:space:]]+|-[^[:space:]]*[[:space:]]+|[0-9]+[smhd]?[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*)*)([^[:space:]]*\/)?(bash|sh|zsh|eval)([[:space:]]|$)/ || substr(bare, RSTART + RLENGTH) ~ /\|/
     if (narrow) feed = bare ~ /(^|[;&|({`]|\$\()[[:space:]]*((((sudo|env|xargs|command|exec|nohup|time)[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)(-[^[:space:]]*[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*)*)([^[:space:]]*\/)?(bash|sh|zsh|eval)([[:space:]]|$)/ || substr(bare, RSTART + RLENGTH) ~ /\|/
-  }'
+  }
+  END { if (narrow && delim != "") exit 1 }'
 code=$(printf '%s\n' "$cmd" | awk "$heredocs") || code=$cmd
 # A second pass where fewer commands count as a shell reading a heredoc. The interpreter check reads both passes, so either one can deny.
 ncode=$(printf '%s\n' "$cmd" | awk -v narrow=1 "$heredocs") || ncode=$cmd
