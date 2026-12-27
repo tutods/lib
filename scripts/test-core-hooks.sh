@@ -489,6 +489,45 @@ guard reviewer $'cat <<EOF\n${path[path[\\$(node -e 1)]]}\nEOF' deny
 guard reviewer $'cat <<EOF\n$path[path[\\$(node -e 1)]]\nEOF' deny
 guard reviewer $'cat <<EOF\n$[path[\\$(node -e 1)]]\nEOF' deny
 guard reviewer $'cat <<\'EOF\'\nhi\nEOF\necho x > README.md' deny
+guard reviewer $'cat <<EOF\n$path:s/a/b c/[path[\\$(node -e 1)]]\nEOF' deny
+guard reviewer $'cat <<EOF\n${path}:s/a/b c/[path[\\$(node -e 1)]]\nEOF' deny
+guard reviewer $'echo "${#x}"\njq \'.a > 1\' f' allow
+guard reviewer $'echo a#b "x"\njq \'.a > 1\' f' allow
+guard reviewer $'echo a#b \'echo x > src/a\' | bash\ntrue' deny
+guard reviewer $'echo a#b "x"\necho x > src/a' deny
+guard reviewer $'echo a #b\'\necho x > src/a\necho a #b\'' deny
+guard reviewer "git grep -n -e 'perl -i' -- plugins" allow
+guard reviewer "rg -n 'tee README.md' plugins" allow
+guard reviewer "rg -n 'x|tee README.md' plugins | head -20" allow
+guard reviewer "./scripts/report.sh 'a > b'" allow
+guard reviewer "rg 'a > b' scripts/x.sh src" allow
+guard reviewer "rg 'x|tee y' src; tee README.md" deny
+guard reviewer "rg 'x|tee y' src | tee README.md" deny
+guard reviewer $'rg \'x|tee y\' src\ntee README.md' deny
+guard reviewer "rg 'x|tee y' src(e:'tee README.md':)" deny
+guard reviewer 'rg "x|tee $(tee README.md)" src' deny
+guard reviewer "rg --pre rm 'x|tee y' src" deny
+guard reviewer "rg '--pre' rm 'x|tee y' src" deny
+guard reviewer "git grep -O'sed -i' x" deny
+guard reviewer "git grep '-3Osed -i s/a/b/' foo" deny
+guard reviewer "git grep '-(Osed -i s/a/b/' -e foo ')'" deny
+guard reviewer "git grep '--op=sed -i s/a/b/' foo" deny
+guard reviewer "git x 'a|tee README.md'" deny
+guard reviewer $'v="${v#"\'"}"\necho x > src/a\nw="${w#"\'"}"' deny
+guard reviewer $'v="${v%"\'"}" a#b "x"\necho x > src/a\nw="${w%"\'"}"' deny
+guard reviewer $'echo ${#x}\n# don\'t\necho x > README.md\n# it\'s' deny
+guard reviewer $'echo a#b $\'\\\'\' > src/a $\'\\\'\'\ntrue' deny
+guard reviewer $'((x=1+##\'))\necho x > src/a\n((y=1+##\'))' deny
+guard reviewer $'echo "${#x}"\necho x > src/a' deny
+guard reviewer 'echo "${#x} "a > src/a' deny
+guard reviewer $'echo "${#x}" "$(echo x > src/a)"\ntrue' deny
+guard reviewer $'echo "${#x}"\nawk \'{print > "src/a"}\' f' deny
+guard reviewer $'echo ${#x} \'echo x > src/a\' | bash\ntrue' deny
+guard reviewer "./x.sh -c 'echo x > src/a'" deny
+guard reviewer "./x.sh '+x' -c 'echo x > src/a'" deny
+guard reviewer './x.sh "$(echo x > src/a)"' deny
+guard reviewer "./x.sh 'echo x > src/a' | bash" deny
+guard reviewer "bash ./x.sh 'a > b'" deny
 digits=$(printf '%0100d' 0)
 pad=""
 for _ in $(seq 400); do pad+=$'\n'"echo $digits"; done

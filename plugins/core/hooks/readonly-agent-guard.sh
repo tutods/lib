@@ -65,7 +65,15 @@ set +f
 
 # A write passes only when the paths it names are under a temporary directory (screenshots, scratch files) and none has `..`. `cp`, `ln` and `install` may read from the repo, so only their last argument counts.
 intmp='function intmp(t) { gsub(/["\x27\\]/, "", t); return t ~ /^(\/tmp\/|\/private\/tmp\/|\/var\/folders\/|\$TMPDIR|\$\{TMPDIR\})/ && t !~ /(^|\/)\.\.([\/)]|$)/ }'
-if ! { printf '%s\n' "$cmd" | sed -E "$redirects" && printf '%s\n' "$cmd" | sed -E 's/[0-9]*>>?[[:space:]]*[^[:space:];&|]*//g'; } | tr ';&|(`' '\n\n\n\n\n' | awk "$intmp"'
+# `plain`: every line is a reader with literal arguments, alone or piped to readers, so nothing its quotes hold can run. An allowlist: any other option or word keeps the full checks.
+len='\$\{#[[:alnum:]_]+\}'
+literal="('([^-+'][^']*)?'|\"((${len}|[^-+\"\$\`\\!])(${len}|[^\"\$\`\\!])*)?\"|${len}|[[:alnum:]_./:@][[:alnum:]_./:=,@%+-]*(#[[:alnum:]_][[:alnum:]_./:=,@%+-]*)?)"
+literals="([ ]+(2>/dev/null|--|-[ABCEFGHILPRSTUVabcefghilmnopqrstuvwxz0-9]+|${literal}))*"
+reader="(rg|grep|jq|echo|cat|head|tail|wc)${literals}"
+plain=0
+[ "$(printf '%s\n' "$cmd" | grep -Evc -- "^((git grep${literals}|${reader})([ ]*\\|[ ]*${reader})*[ ]*)?\$")" = 0 ] && plain=1
+
+if [ "$plain" = 0 ] && ! { printf '%s\n' "$cmd" | sed -E "$redirects" && printf '%s\n' "$cmd" | sed -E 's/[0-9]*>>?[[:space:]]*[^[:space:];&|]*//g'; } | tr ';&|(`' '\n\n\n\n\n' | awk "$intmp"'
   {
     i = 1
     while ($i ~ /^(env|command|sudo|nohup|time)$/) i++
@@ -117,7 +125,7 @@ dataonly='
     if (!literal[k]) {
       gsub(/\\[\\`$]/, ".", line)
       gsub(/\$\{[A-Za-z0-9_]+\}/, "$.", line)
-      if (line ~ /`|\$[({]|\$[^ \t]*\[|\\$/) no = 1
+      if (line ~ /`|\$[({]|\$[^ \t]*\[|\$[^A-Za-z0-9_ \t"]*[A-Za-z0-9_]*:|\\$/) no = 1
     }
     next
   }
@@ -332,8 +340,13 @@ fi
 
 # Redirects: /dev/null, file descriptors and temporary directories without `..` are fine, any other target writes a file.
 # A `>` inside quotes is text (`rg 'Promise<void>'`, `jq '.a > 1'`), unless a shell re-reads the string, or a quote in a comment can pair with one on a later line.
+# A `plain` command has neither problem. A lone `x.sh` call drops its name; its first argument is no option, so an `x.sh` that is a shell gets no `-c`.
 scan=$cmd
-if ! has "$cmd" '(^|[^[:alnum:]_])(bash|sh|zsh|eval)[[:space:]]' && ! { [[ $cmd == *$'\n'* ]] && has "$cmd" "#.*[\"']"; }; then
+probe=$cmd
+script="^[[:alnum:]_./-]+\\.sh[ ]+${literal}${literals}[ ]*\$"
+if [ "$plain" = 1 ]; then probe=
+elif [[ $cmd != *$'\n'* && $cmd =~ $script ]]; then probe=${cmd#*.sh}; fi
+if ! has "$probe" '(^|[^[:alnum:]_])(bash|sh|zsh|eval)[[:space:]]' && ! { [[ $cmd == *$'\n'* ]] && has "$probe" "#.*[\"']"; }; then
   scan=$(printf '%s\n' "$cmd" | awk '{
     out = ""
     for (i = 1; i <= length($0); i++) {
