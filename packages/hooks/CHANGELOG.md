@@ -1,3 +1,9 @@
+## 0.0.5 (2026-12-27)
+
+### 🩹 Fixes
+
+- **deps:** Update dependency @biomejs/biome to v2.6.12 ([#1132](https://github.com/tutods/lib/pull/1132))
+
 ## 0.0.4 (2026-12-20)
 
 ### 🩹 Fixes
