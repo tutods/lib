@@ -554,6 +554,10 @@ for c in 'gh pr merge 1' 'node -e 1' 'python3 -c 1' 'git push origin' 'prettier 
   guard reviewer "$c$pad" deny
 done
 guard reviewer "python3 -c 1; echo $(printf 'a %.0s' $(seq 50000))" deny
+SECONDS=0
+guard reviewer "echo \$((1<<n))$pad$pad" allow
+[ "$SECONDS" -lt 5 ] || { echo "FAIL readonly-agent-guard: ${SECONDS}s on a long command, the hook times out at 5s"; fail=1; }
+guard reviewer "echo \$((1<<n))$pad$pad$pad" deny
 nowrite='(version 1)(allow default)(deny file-write*)(allow file-write* (subpath "/dev"))'
 nofd='(version 1)(allow default)(deny file-read* (subpath "/dev/fd"))'
 if command -v sandbox-exec >/dev/null && sandbox-exec -p "$nowrite" true 2>/dev/null; then

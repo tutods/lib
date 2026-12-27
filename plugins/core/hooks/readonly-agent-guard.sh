@@ -180,6 +180,7 @@ raw=
 code=$(printf '%s\n' "$cmd" | awk "$heredocs") || raw=$cmd
 # A second pass where fewer commands count as a shell reading a heredoc. The interpreter check reads both passes, so either one can deny.
 ncode=$(printf '%s\n' "$cmd" | awk -v narrow=1 "$heredocs") || raw=$cmd
+[ -z "$raw" ] || [ "${#cmd}" -le 100000 ] || deny "This agent is read-only: a command over 100000 characters with a \`<<\` that never closes is not checked. Split the command, or close the heredoc."
 code=$(printf '%s' "$code" | sed -E 's/[[:space:]]-exec(dir)?[[:space:]]/; /g') || code=$cmd
 reread=0
 has "$code" '(^|[;&|({`]|\$\()[[:space:]]*((((sudo|env|xargs|command|exec|nohup|time|timeout|nice|if|elif|then|else|do|while|until|!)[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)(-[sIk][[:space:]]+[^-[:space:]][^[:space:]]*[[:space:]]+|-[^[:space:]]*[[:space:]]+|[0-9]+[smhd]?[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*)*)([^[:space:]]*/)?((bash|sh|zsh)([[:space:]]+([-+][a-zA-Z]*[oO][[:space:]]+[A-Za-z_]+|--(rcfile|init-file)[[:space:]]+[^[:space:]]+|[-+][^[:space:]]*))*([[:space:]]*($|[;&|)<]|[0-9]*>)|[[:space:]]+-[a-zA-Z]*[cs][a-zA-Z]*([[:space:]]|$)|[[:space:]][^;&|]*<)|eval([[:space:]]|$))' && reread=1
