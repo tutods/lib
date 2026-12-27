@@ -19,8 +19,11 @@ deny() {
   exit 0
 }
 
+# Try the rest of a `lead` pattern first: without it the whole cannot match.
+lead=
+
 # A pipe without pipefail: a here-string needs a temp file, `< <()` needs /dev/fd, and grep -q quitting early must not read as no match.
-has() { (set +o pipefail; printf '%s\n' "$1" | grep -Eq -- "$2"); }
+has() { [[ -z $lead || $2 != "$lead"* ]] || has "$1" "${2#"$lead"}" || return 1; (set +o pipefail; printf '%s\n' "$1" | grep -Eq -- "$2"); }
 
 segment_start='(^|[;&|(`]|\$\()[[:space:]]*((env|command|sudo|nohup|time)[[:space:]]+)*'
 
@@ -65,7 +68,15 @@ set +f
 
 # A write passes only when the paths it names are under a temporary directory (screenshots, scratch files) and none has `..`. `cp`, `ln` and `install` may read from the repo, so only their last argument counts.
 intmp='function intmp(t) { gsub(/["\x27\\]/, "", t); return t ~ /^(\/tmp\/|\/private\/tmp\/|\/var\/folders\/|\$TMPDIR|\$\{TMPDIR\})/ && t !~ /(^|\/)\.\.([\/)]|$)/ }'
-if ! { printf '%s\n' "$cmd" | sed -E "$redirects" && printf '%s\n' "$cmd" | sed -E 's/[0-9]*>>?[[:space:]]*[^[:space:];&|]*//g'; } | tr ';&|(`' '\n\n\n\n\n' | awk "$intmp"'
+# `plain`: every line is a reader with literal arguments, alone or piped to readers, so nothing its quotes hold can run. An allowlist: any other option or word keeps the full checks.
+len='\$\{#[[:alnum:]_]+\}'
+literal="('([^-+'][^']*)?'|\"((${len}|[^-+\"\$\`\\!])(${len}|[^\"\$\`\\!])*)?\"|${len}|[[:alnum:]_./:@][[:alnum:]_./:=,@%+-]*(#[[:alnum:]_][[:alnum:]_./:=,@%+-]*)?)"
+literals="([ ]+(2>/dev/null|--|-[ABCEFGHILPRSTUVabcefghilmnopqrstuvwxz0-9]+|${literal}))*"
+reader="(rg|grep|jq|echo|cat|head|tail|wc)${literals}"
+plain=0
+[ "$(printf '%s\n' "$cmd" | grep -Evc -- "^((git grep${literals}|${reader})([ ]*\\|[ ]*${reader})*[ ]*)?\$")" = 0 ] && plain=1
+
+if [ "$plain" = 0 ] && ! { printf '%s\n' "$cmd" | sed -E "$redirects" && printf '%s\n' "$cmd" | sed -E 's/[0-9]*>>?[[:space:]]*[^[:space:];&|]*//g'; } | tr ';&|(`' '\n\n\n\n\n' | awk "$intmp"'
   {
     i = 1
     while ($i ~ /^(env|command|sudo|nohup|time)$/) i++
@@ -88,6 +99,42 @@ if ! { printf '%s\n' "$cmd" | sed -E "$redirects" && printf '%s\n' "$cmd" | sed 
   END { exit bad }'; then
   deny "This agent is read-only: no command that creates, moves, edits or deletes a file outside a temporary directory, and a path with \`..\` is never inside one."
 fi
+
+# When the whole command is `cat` heredocs, alone, piped to jq, cat, grep, head, tail or wc, or assigned as `x="$(cat <<'D'` ... `)"`, the checks below read only the first line, without its openers: one with no body left would count as never closed. The assigned name must be lowercase: an uppercase one can be an integer special (`RANDOM`), and assigning to it evaluates the body. A body the shell can still run stays code: any expansion but a `$name` or `${name}` with no `[` or `:` modifier after it, and inside `$( )` a `)` or an early `D`.
+dataonly='
+  NR == 1 {
+    rest = $0
+    if (sub(/^[[:lower:]_][[:lower:]0-9_]*="\$\(cat[ \t]+/, "", rest)) wrap = 1
+    else if (!sub(/^cat[ \t]+/, "", rest)) no = 1
+    while (match(rest, /^<<-?[ \t]*(\047[A-Za-z_][A-Za-z0-9_]*\047|[A-Za-z_][A-Za-z0-9_]*)[ \t]*/)) {
+      d = substr(rest, 3, RLENGTH - 2)
+      rest = substr(rest, RLENGTH + 1)
+      strip[++n] = sub(/^-/, "", d)
+      literal[n] = d ~ /\047/
+      gsub(/[ \t\047]/, "", d)
+      delim[n] = d
+    }
+    if (!n || (wrap && (rest != "" || n > 1 || !literal[1]))) no = 1
+    if (rest !~ /^(\|[ \t]*(jq|cat|grep|head|tail|wc)([ \t]+(\047[^\047]*\047|[^ \t|;&<>()$`{}\\#"\047]+))*[ \t]*)*$/) no = 1
+    k = 1
+    next
+  }
+  k <= n {
+    line = $0
+    if (strip[k]) sub(/^\t+/, "", line)
+    if (line == delim[k]) { k++; next }
+    if (wrap && (line ~ /\)/ || index(line, delim[k]) == 1)) no = 1
+    if (!literal[k]) {
+      gsub(/\\[\\`$]/, ".", line)
+      gsub(/\$\{[A-Za-z0-9_]+\}/, "$.", line)
+      if (line ~ /`|\$[({]|\$[^ \t]*\[|\$[^A-Za-z0-9_ \t"]*[A-Za-z0-9_]*:|\\$/) no = 1
+    }
+    next
+  }
+  wrap == 1 && $0 == ")\"" { wrap = 2; next }
+  { no = 1 }
+  END { if (no || k <= n || wrap == 1) exit 1; print "cat " rest }'
+if first=$(printf '%s\n' "$cmd" | awk "$dataonly"); then cmd=$first; fi
 
 # A tripwire for mistakes, not a sandbox: an inline, stdin or piped interpreter script is denied in command position; a quoted argument with spaces or shell metacharacters is blanked unless a shell re-reads it, and a heredoc body counts only when a shell reads it or, unquoted, for its substitutions.
 heredocs='
@@ -126,10 +173,14 @@ heredocs='
     delim = d
     feed = bare ~ /(^|[;&|({`]|\$\()[[:space:]]*((((sudo|env|xargs|command|exec|nohup|time|timeout|nice|if|elif|then|else|do|while|until|!)[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)(-[sIk][[:space:]]+[^-[:space:]][^[:space:]]*[[:space:]]+|-[^[:space:]]*[[:space:]]+|[0-9]+[smhd]?[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*)*)([^[:space:]]*\/)?(bash|sh|zsh|eval)([[:space:]]|$)/ || substr(bare, RSTART + RLENGTH) ~ /\|/
     if (narrow) feed = bare ~ /(^|[;&|({`]|\$\()[[:space:]]*((((sudo|env|xargs|command|exec|nohup|time)[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)(-[^[:space:]]*[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*)*)([^[:space:]]*\/)?(bash|sh|zsh|eval)([[:space:]]|$)/ || substr(bare, RSTART + RLENGTH) ~ /\|/
-  }'
-code=$(printf '%s\n' "$cmd" | awk "$heredocs") || code=$cmd
+  }
+  END { exit delim != "" }'
+# An opener that never closes can be a shift (`1<<n`), so `raw` adds the whole command to what the checks read.
+raw=
+code=$(printf '%s\n' "$cmd" | awk "$heredocs") || raw=$cmd
 # A second pass where fewer commands count as a shell reading a heredoc. The interpreter check reads both passes, so either one can deny.
-ncode=$(printf '%s\n' "$cmd" | awk -v narrow=1 "$heredocs") || ncode=$cmd
+ncode=$(printf '%s\n' "$cmd" | awk -v narrow=1 "$heredocs") || raw=$cmd
+[ -z "$raw" ] || [ "${#cmd}" -le 100000 ] || deny "This agent is read-only: a command over 100000 characters with an unclosed \`<<\` is too long to check. Split it: close the heredoc, or run the part with a \`<<\` shift on its own."
 code=$(printf '%s' "$code" | sed -E 's/[[:space:]]-exec(dir)?[[:space:]]/; /g') || code=$cmd
 reread=0
 has "$code" '(^|[;&|({`]|\$\()[[:space:]]*((((sudo|env|xargs|command|exec|nohup|time|timeout|nice|if|elif|then|else|do|while|until|!)[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)(-[sIk][[:space:]]+[^-[:space:]][^[:space:]]*[[:space:]]+|-[^[:space:]]*[[:space:]]+|[0-9]+[smhd]?[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*)*)([^[:space:]]*/)?((bash|sh|zsh)([[:space:]]+([-+][a-zA-Z]*[oO][[:space:]]+[A-Za-z_]+|--(rcfile|init-file)[[:space:]]+[^[:space:]]+|[-+][^[:space:]]*))*([[:space:]]*($|[;&|)<]|[0-9]*>)|[[:space:]]+-[a-zA-Z]*[cs][a-zA-Z]*([[:space:]]|$)|[[:space:]][^;&|]*<)|eval([[:space:]]|$))' && reread=1
@@ -140,22 +191,29 @@ nreread=0
 has "$ncode" "$shell" && nreread=1
 joined=$(printf '%s' "$code" | sed -E -e ':a' -e '/\\$/N; s/\\\n//; ta' | tr '\n' ';') || joined=$code
 njoined=$(printf '%s' "$ncode" | sed -E -e ':a' -e '/\\$/N; s/\\\n//; ta' | tr '\n' ';') || njoined=$ncode
-unquote='{
-  out = ""
-  for (i = 1; i <= length($0); i++) {
-    c = substr($0, i, 1)
-    if (c == "\"" || c == "\x27") {
-      j = index(substr($0, i + 1), c)
-      if (j == 0) { out = out substr($0, i + 1); break }
-      s = substr($0, i + 1, j - 1)
-      if (reread || s !~ /[[:space:];&|()<>]/ || (c == "\"" && s ~ /\$\(|`/)) out = out s
-      else out = out blank
-      i += j
-      continue
+# On lines of their own, so a quote in `raw` cannot pair with one in `code`: once as if no shell re-reads it, once as if one does.
+if [ -n "$raw" ]; then
+  raw=$(printf '%s' "$raw" | sed -E -e 's/[[:space:]]-exec(dir)?[[:space:]]/; /g' -e ':a' -e '/\\$/N; s/\\\n//; ta' | tr '\n' ';') || raw=$cmd
+  joined+=$'\n'$raw$'\n'$raw
+fi
+unquote='NR > 1 { reread = NR - 2 }
+{
+  gsub(/["\x27\\]/, "\n&\n")
+  n = split($0, p, "\n")
+  for (i = 1; i <= n; i++) {
+    c = p[i]
+    if (i % 2) { printf "%s", c; continue }
+    if (c == "\\") continue
+    meta = run = 0
+    for (j = i + 1; j <= n && p[j] != c; j++) {
+      if (p[j] ~ /[[:space:];&|()<>]/) meta = 1
+      if (c == "\"" && p[j] ~ /\$\(|`/) run = 1
     }
-    if (c != "\\") out = out c
+    if (j > n || reread || !meta || run) while (++i < j) printf "%s", p[i]
+    else printf "%s", blank
+    i = j
   }
-  print out
+  print ""
 }'
 cased=$(printf '%s' "$joined" | awk -v reread="$reread" -v blank=_ "$unquote" | sed -E 's/\$\{?IFS\}?/ /g') || cased=$cmd
 words=$(printf '%s' "$joined" | awk -v reread="$wide" -v blank= "$unquote" | sed -E 's/\$\{?IFS\}?/ /g' | tr '[:upper:]' '[:lower:]') || words=$cmd
@@ -293,7 +351,12 @@ fi
 # Redirects: /dev/null, file descriptors and temporary directories without `..` are fine, any other target writes a file.
 # A `>` inside quotes is text (`rg 'Promise<void>'`, `jq '.a > 1'`), unless a shell re-reads the string, or a quote in a comment can pair with one on a later line.
 scan=$cmd
-if ! has "$cmd" '(^|[^[:alnum:]_])(bash|sh|zsh|eval)[[:space:]]' && ! { [[ $cmd == *$'\n'* ]] && has "$cmd" "#.*[\"']"; }; then
+probe=$cmd
+# The first argument is no option, so an `x.sh` that is itself a shell gets no `-c`.
+script="^[[:alnum:]_./-]+\\.sh[ ]+${literal}${literals}[ ]*\$"
+if [ "$plain" = 1 ]; then probe=
+elif [[ $cmd != *$'\n'* && $cmd =~ $script ]]; then probe=${cmd#*.sh}; fi
+if ! has "$probe" '(^|[^[:alnum:]_])(bash|sh|zsh|eval)[[:space:]]' && ! { [[ $cmd == *$'\n'* ]] && has "$probe" "#.*[\"']"; }; then
   scan=$(printf '%s\n' "$cmd" | awk '{
     out = ""
     for (i = 1; i <= length($0); i++) {
@@ -312,7 +375,8 @@ IFS=$'\n'
 for target in $(printf '%s' "$scan" | grep -Eo '[0-9]*>>?[[:space:]]*[^[:space:];&|)]*' | sed -E 's/^[0-9]*>>?[[:space:]]*//'); do
   target=${target//[\"\'\\]/}
   case "$target" in
-    ..* | */../* | */..) deny "This agent is read-only: a redirect to $target leaves the temporary directory through \`..\`. Redirect to a path under a temporary directory with no \`..\`." ;;
+    .. | ../* | */../* | */..) deny "This agent is read-only: a redirect to $target leaves the temporary directory through \`..\`. Redirect to a path under a temporary directory with no \`..\`." ;;
+    ..*) deny "This agent is read-only: a redirect writes the file $target. Send the output to stdout." ;;
     '' | '&'* | /dev/null | /tmp/* | /private/tmp/* | /var/folders/* | '$TMPDIR'* | '${TMPDIR}'*) ;;
     *) deny "This agent is read-only: a redirect writes $target. Write only under a temporary directory." ;;
   esac

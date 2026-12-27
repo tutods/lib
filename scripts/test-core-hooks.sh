@@ -456,6 +456,100 @@ guard reviewer 'echo "$(ssh h "cd x && prettier --write .")"' deny
 guard reviewer 'rm -v > /tmp/log-$(date +%s) src/x' deny
 guard reviewer 'sleep 1 &2>/dev/null rm src/x' deny
 guard reviewer 'rm 2>&1 src/x' deny
+says 'echo x > ..log' 'writes the file ..log. Send the output to stdout."'
+says 'echo x > ../x' 'leaves the temporary directory'
+guard reviewer $'x="$(cat <<\'EOF\'\nnode -e x\nEOF\n)"' allow
+guard reviewer $'cat <<A <<B\nfoo\nA\nnode -e x\nB' allow
+guard reviewer $'echo $((1<<2))\nrg foo' allow
+guard reviewer $'cat <<EOF | jq .\n{"title": "\\`node -e x\\` is denied"}\nEOF' allow
+guard reviewer $'cat <<EOF | jq .\n{"at": "`date`"}\nEOF' allow
+guard reviewer $'cat <<EOF | jq .\n{"a": "$HOME ${USER}", "b": ["\nnode -e x > y\n"]}\nEOF' allow
+guard reviewer $'cat <<\'EOF\' | jq .\n{"a": "`node -e x`"}\nEOF' allow
+guard reviewer $'cat <<\'EOF\'\na > b\nEOF' allow
+guard reviewer $'echo $((1<<n))\nnode -e 1' deny
+guard reviewer $'((y=1<<n))\nprettier --write .' deny
+guard reviewer $'echo $(((1+2)<<n))\nnode -e 1' deny
+guard reviewer $'a[1<<n]=1\nnode -e 1' deny
+guard reviewer $'cat <<\'((a))\'\nx\n((a))\nprettier --write .' deny
+guard reviewer $'x="$(cat <<\'EOF\'\nEOF)"\nnode -e 1\n: "$(:\nEOF\n)"' deny
+guard reviewer $'x="$(cat <<\'EOF\'\n)"; node -e 1; : "$(:\nEOF\n)"' deny
+guard reviewer $'x="$(cat <<\'EOF\'\nnode -e x\nEOF\n)"\neval "$x"' deny
+guard reviewer $'RANDOM="$(cat <<\'EOF\'\npath[`node -e 1`]\nEOF\n)"' deny
+guard reviewer $'cat <<A <<B | bash\nx\nA\nnode -e x\nB' deny
+guard reviewer $'cat <<A <<B\nx\nA\ny\nB\nnode -e x' deny
+guard reviewer $'cat <<\'A\' <<B\nx\nA\n`node -e x`\nB' deny
+guard reviewer $'cat <<EOF | jq . |\nnode -e x\nEOF\nbash' deny
+guard reviewer $'(\ncat <<EOF | jq -r .\nnode -e x\nEOF\n) | bash' deny
+guard reviewer $'ssh h <<EOF | cat\nnode -e x\nEOF' deny
+guard reviewer $'cat <<EOF | jq .\n$\\\n(node -e x)\nEOF' deny
+guard reviewer $'cat <<EOF\n${(e):-\\$(node -e 1)}\nEOF' deny
+guard reviewer $'cat <<EOF | jq .\n${(e):-\\`node -e 1\\`}\nEOF' deny
+guard reviewer $'cat <<A <<B\nx\nA\n${(e):-\\$(node -e 1)}\nB' deny
+guard reviewer $'cat <<EOF\n${x:=\\$(node -e 1)}\n${x@P}\nEOF' deny
+guard reviewer $'cat <<EOF\n${path[path[\\$(node -e 1)]]}\nEOF' deny
+guard reviewer $'cat <<EOF\n$path[path[\\$(node -e 1)]]\nEOF' deny
+guard reviewer $'cat <<EOF\n$[path[\\$(node -e 1)]]\nEOF' deny
+guard reviewer $'cat <<\'EOF\'\nhi\nEOF\necho x > README.md' deny
+guard reviewer $'cat <<EOF\n$path:s/a/b c/[path[\\$(node -e 1)]]\nEOF' deny
+guard reviewer $'cat <<EOF\n${path}:s/a/b c/[path[\\$(node -e 1)]]\nEOF' deny
+guard reviewer $'echo "${#x}"\njq \'.a > 1\' f' allow
+guard reviewer $'echo a#b "x"\njq \'.a > 1\' f' allow
+guard reviewer $'echo a#b \'echo x > src/a\' | bash\ntrue' deny
+guard reviewer $'echo a#b "x"\necho x > src/a' deny
+guard reviewer $'echo a #b\'\necho x > src/a\necho a #b\'' deny
+guard reviewer "git grep -n -e 'perl -i' -- plugins" allow
+guard reviewer "rg -n 'tee README.md' plugins" allow
+guard reviewer "rg -n 'x|tee README.md' plugins | head -20" allow
+guard reviewer "./scripts/report.sh 'a > b'" allow
+guard reviewer "rg 'a > b' scripts/x.sh src" allow
+guard reviewer "rg 'x|tee y' src; tee README.md" deny
+guard reviewer "rg 'x|tee y' src | tee README.md" deny
+guard reviewer $'rg \'x|tee y\' src\ntee README.md' deny
+guard reviewer "rg 'x|tee y' src(e:'tee README.md':)" deny
+guard reviewer 'rg "x|tee $(tee README.md)" src' deny
+guard reviewer "rg --pre rm 'x|tee y' src" deny
+guard reviewer "rg '--pre' rm 'x|tee y' src" deny
+guard reviewer "git grep -O'sed -i' x" deny
+guard reviewer "git grep '-3Osed -i s/a/b/' foo" deny
+guard reviewer "git grep '-(Osed -i s/a/b/' -e foo ')'" deny
+guard reviewer "git grep '--op=sed -i s/a/b/' foo" deny
+guard reviewer "git x 'a|tee README.md'" deny
+guard reviewer $'v="${v#"\'"}"\necho x > src/a\nw="${w#"\'"}"' deny
+guard reviewer $'v="${v%"\'"}" a#b "x"\necho x > src/a\nw="${w%"\'"}"' deny
+guard reviewer $'echo ${#x}\n# don\'t\necho x > README.md\n# it\'s' deny
+guard reviewer $'echo a#b $\'\\\'\' > src/a $\'\\\'\'\ntrue' deny
+guard reviewer $'((x=1+##\'))\necho x > src/a\n((y=1+##\'))' deny
+guard reviewer $'echo "${#x}"\necho x > src/a' deny
+guard reviewer 'echo "${#x} "a > src/a' deny
+guard reviewer $'echo "${#x}" "$(echo x > src/a)"\ntrue' deny
+guard reviewer $'echo "${#x}"\nawk \'{print > "src/a"}\' f' deny
+guard reviewer $'echo ${#x} \'echo x > src/a\' | bash\ntrue' deny
+guard reviewer "./x.sh -c 'echo x > src/a'" deny
+guard reviewer "./x.sh '+x' -c 'echo x > src/a'" deny
+guard reviewer './x.sh "$(echo x > src/a)"' deny
+guard reviewer "./x.sh 'echo x > src/a' | bash" deny
+guard reviewer "bash ./x.sh 'a > b'" deny
+guard reviewer $'echo "a \\"((\\""; cat <<EOF ; echo "\\"))\\""\nit\'s\nEOF\nprettier --write .\necho \'x\'' deny
+guard reviewer $'echo $( ((cat <<A))\n<<Z\nA\n)\nprettier --write .' deny
+guard reviewer $'cat <<\'A((x))\'\nA((x))\nA\nnode -e x\nA0' deny
+guard reviewer $'echo $((1<<n)) \\\'; node -e 1\necho \\\'' deny
+guard reviewer $'echo $((1<<n)) \\\'; prettier --write .\necho \\\'' deny
+guard reviewer $'nice bash run.sh; cat <<\'EOF\'\nit\'s\nEOF\nnode -e 1\necho \'x\'; cat <<Z' deny
+guard reviewer $'echo $((1<<n))\nbash -c "prettier --write ."' deny
+guard reviewer $'echo $((1<<n))\nprettier \'a;b\' --write .' deny
+guard reviewer $'prettier \'a;b\' --write .; echo $((1<<n))\nbash -c x' deny
+guard reviewer $'echo $((1<<n))\nfind . -exec node -e 1 \\;' deny
+guard reviewer $'echo $((1<<n))\nrg foo' allow
+guard reviewer $'x="$(cat <<\'A\' <<\'B\'\na\nA\nnode -e x\nB\n)"' deny
+guard reviewer $'x="$(cat <<EOF\nnode -e x\nEOF\n)"' deny
+guard reviewer $'x="$(cat <<\'EOF\' | jq .\nnode -e x\nEOF\n)"' deny
+guard reviewer $'cat <<EOF | jq .\nnode -e x\n\tEOF\nEOF' allow
+guard reviewer $'cat <<-EOF | jq .\nnode -e x\n\tEOF' allow
+guard reviewer $'echo $((1<<n))\nprettier \\\n--write .' deny
+guard reviewer $'x="$(cat <<\'EOF\'\nEOFx\nnode -e 1\nEOF\n)"' deny
+guard reviewer $'cat <<\'EOF\' | grep \'a|prettier --write\'\nx\nEOF' allow
+guard reviewer $'cat <<EOF | grep \'(eslint . --fix)\'\nx\nEOF' allow
+guard reviewer $'cat <<\'EOF\' | grep \'a|prettier --write\'\nx' deny
 digits=$(printf '%0100d' 0)
 pad=""
 for _ in $(seq 400); do pad+=$'\n'"echo $digits"; done
@@ -463,6 +557,10 @@ for c in 'gh pr merge 1' 'node -e 1' 'python3 -c 1' 'git push origin' 'prettier 
   guard reviewer "$c$pad" deny
 done
 guard reviewer "python3 -c 1; echo $(printf 'a %.0s' $(seq 50000))" deny
+SECONDS=0
+guard reviewer "echo \$((1<<n))$pad$pad" allow
+[ "$SECONDS" -lt 5 ] || { echo "FAIL readonly-agent-guard: ${SECONDS}s on a long command, the hook times out at 5s"; fail=1; }
+guard reviewer "echo \$((1<<n))$pad$pad$pad" deny
 nowrite='(version 1)(allow default)(deny file-write*)(allow file-write* (subpath "/dev"))'
 nofd='(version 1)(allow default)(deny file-read* (subpath "/dev/fd"))'
 if command -v sandbox-exec >/dev/null && sandbox-exec -p "$nowrite" true 2>/dev/null; then
