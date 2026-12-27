@@ -1,3 +1,13 @@
+## 0.1.36 (2026-12-27)
+
+### 🩹 Fixes
+
+- **content:** limit "média" to the press and fix the gender of acronyms ([e47bed0](https://github.com/tutods/lib/commit/e47bed0))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.1.35 (2026-12-27)
 
 This was a version bump only for @tutods/plugin-content to align it with other projects, there were no code changes.
