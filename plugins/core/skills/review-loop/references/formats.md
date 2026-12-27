@@ -147,7 +147,7 @@ Match a thread to its finding by the `R<n>.<k>` id in `finding`. Then, per threa
 gh api --silent repos/{owner}/{repo}/pulls/<n>/comments/<databaseId>/replies -f body='Fixed in `<sha>`: <what changed>' && gh api graphql -F id=<thread id> -f query='mutation($id:ID!){resolveReviewThread(input:{threadId:$id}){thread{isResolved}}}' --jq '.data.resolveReviewThread.thread.isResolved'
 ```
 
-List the finding PR comments with the query below, which pages through every comment, and match each by the `R<n>.<k>` id on the first line of its `body`. A PR comment has no thread: append the settlement as its last line and hide it as resolved.
+List the finding PR comments with the query below, and match each by the `R<n>.<k>` id on the first line of its `body`. A PR comment has no thread: append the settlement as its last line and hide it as resolved.
 
 ```bash
 gh api graphql --paginate -F o='{owner}' -F r='{repo}' -F n=<n> -f query='query($o:String!,$r:String!,$n:Int!,$endCursor:String){repository(owner:$o,name:$r){pullRequest(number:$n){comments(first:100,after:$endCursor){pageInfo{hasNextPage endCursor} nodes{id databaseId isMinimized body}}}}}'
@@ -158,7 +158,7 @@ gh api --silent -X PATCH repos/{owner}/{repo}/issues/comments/<databaseId> -F bo
 ```
 
 - Each command must print `true`. Anything else is retried once, then reported as open.
-- Before any settle reply, first try or retry, read the thread's `latest`, running the query again before a retry. When it already records the settlement about to be posted (same outcome, same sha or round, whatever the wording), post nothing and run only the mutation still due, so a thread never gets a second reply. A PR comment works the same way, with its last line and the `PATCH`. A thread left to a human under the last bullet stays open.
+- Before every settle reply, on the first attempt and on a retry, read the thread's `latest`; run the query again before a retry. When it already records the settlement about to be posted (same outcome, same sha or round, whatever the wording), post nothing and run only the mutation still due, so a thread never gets the same settlement twice. For a PR comment, when the last line of its `body` already records it, skip the `PATCH` and run only the hide or unhide still due. A thread a human opened or answered is never resolved.
 - A dismissed finding gets `Dismissed: <the written reason>` and is resolved the same way; one a later review reopened keeps its `R<n>.<k>` id, gets `Still open in round <n>: <reason>` as a thread reply or as the last line of its PR comment, and stays open: a thread already resolved is unresolved with `unresolveReviewThread`, a hidden PR comment is unhidden with `unminimizeComment`.
 - A finding the new round shows is not fixed gets `Still open in round <n>: <what the round saw>` and stays unresolved. It is not raised again under a new id.
 - Never resolve a thread a human opened, or one a human answered after the finding was posted: reply and leave it to them.
