@@ -35,7 +35,7 @@ would_commit() {
   else
     printf '%s' "$flat" | grep -Eq 'git[[:space:]]+commit[[:space:]](.*[[:space:]])?(-[einopqsvz]*a|--all([^[:alnum:]-]|$))' || return
   fi
-  git diff --name-only --no-relative -z --diff-filter=d 2>/dev/null
+  git -c diff.relative=false diff --name-only -z --diff-filter=d 2>/dev/null
 }
 
 if printf '%s' "$cmd" | grep -Eq '(^|[;&|(])[[:space:]]*(env|printenv|set|export[[:space:]]+-p|declare[[:space:]]+-[xp])[[:space:]]*($|[;&|)])'; then
@@ -62,7 +62,7 @@ if printf '%s' "$cmd" | grep -Eq '(^|[;&|(])[[:space:]]*git[[:space:]]+add[[:spa
 fi
 
 if printf '%s' "$cmd" | grep -Eq '(^|[;&|(])[[:space:]]*git[[:space:]]+commit([[:space:]]|$)'; then
-  if IFS= read -r file < <(git diff --cached --name-only --no-relative -z --diff-filter=d 2>/dev/null | listed_env_files); then
+  if IFS= read -r file < <(git -c diff.relative=false diff --cached --name-only -z --diff-filter=d 2>/dev/null | listed_env_files); then
     deny "$file is staged: .env files hold secrets and stay out of git."
   fi
   if IFS= read -r file < <(would_commit | listed_env_files); then
