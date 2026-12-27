@@ -51,7 +51,8 @@ This file separates pt-PT from pt-BR. Whether an English word such as *download*
 | camera | câmara | câmera |
 | headphones | auscultadores, auriculares | fones |
 | speaker | coluna | caixa de som |
-| media | média, meios de comunicação | mídia |
+| media (the press) | média, meios de comunicação | mídia |
+| media (storage or network: a card, a disc, a fibre media converter) | suporte, or the device's own name (*conversor de fibra ótica*) | mídia, média (*conversor de média* reads as a converter of an average) |
 | team | equipa | equipe, time |
 | browser tab | separador | aba, guia |
 | screenshot | captura de ecrã | captura de tela, print |
