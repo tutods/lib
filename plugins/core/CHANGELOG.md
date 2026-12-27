@@ -1,3 +1,19 @@
+## 0.3.4 (2026-12-27)
+
+### 🩹 Fixes
+
+- **core:** keep the secrets guard working on an older git ([79d2107](https://github.com/tutods/lib/commit/79d2107))
+- **core:** read whole-repo paths from diff in the secrets guard ([956923a](https://github.com/tutods/lib/commit/956923a))
+- **core:** list files from the repo root in the secrets guard ([30ed0af](https://github.com/tutods/lib/commit/30ed0af))
+- **core:** read the commit command as written in the secrets guard ([e4be4fe](https://github.com/tutods/lib/commit/e4be4fe))
+- **core:** read more command forms in the secrets guard ([0805958](https://github.com/tutods/lib/commit/0805958))
+- **core:** simplify the secrets guard's check before a commit ([76e4d04](https://github.com/tutods/lib/commit/76e4d04))
+- **core:** tighten the secrets guard checks ([02f70eb](https://github.com/tutods/lib/commit/02f70eb))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.3.3 (2026-12-26)
 
 ### 🩹 Fixes
