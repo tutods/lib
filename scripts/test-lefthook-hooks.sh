@@ -72,6 +72,12 @@ cases() {
   git rm -q .env
   expect 'deleting a tracked .env' allow git commit -qm x
 
+  echo x >.env
+  git add -f .env
+  git commit -qnm 'track .env'
+  echo y >.env
+  expect 'tracked .env committed by name' deny git commit -qm x .env
+
   merge_case .env deny
   merge_case other.txt allow
 }
