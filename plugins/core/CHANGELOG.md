@@ -1,3 +1,14 @@
+## 0.3.8 (2026-12-28)
+
+### 🩹 Fixes
+
+- **core:** name only the worktree commands that exist ([190c035](https://github.com/tutods/lib/commit/190c035))
+- **core:** allow wt switch --create inside Orca ([2c6cc7f](https://github.com/tutods/lib/commit/2c6cc7f))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.3.7 (2026-12-27)
 
 ### 🩹 Fixes
