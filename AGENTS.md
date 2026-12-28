@@ -67,10 +67,11 @@ The `tutods` marketplace follows the same rule: it is the source of truth for sh
 
 ## Release pipeline (two workflows — do not improvise)
 
-Read `docs/RELEASE.md` before you touch a release workflow, a version or a tag. These hold for every commit:
+Read `docs/RELEASE.md` before you touch the release config in `nx.json`, a release workflow or script, a version or a tag. These hold even when you have not opened it:
 
-- Commit types drive shipped versions: `feat` is a minor, or a patch on `0.x`. `fix`, `docs`, `refactor`, `style`, `ci`, `chore` and `revert` are a patch. `test` and `build` bump nothing. A mislabeled commit publishes a wrong version.
-- A releasable scoped plugin commit always bumps patch. A plugin minor or major is a manual `release-pr.yaml` dispatch with `specifier` and `projects`.
+- Commit types drive shipped versions: `feat` is a minor, or a patch on `0.x`. `fix`, `docs`, `refactor`, `style`, `ci`, `chore` and `revert` are a patch. `test` and `build` bump nothing. A `!` or `BREAKING CHANGE` footer is a major, or a minor on `0.x`, whatever the type. A mislabeled commit publishes a wrong version.
+- A change to `nx.json` or the lockfile can make every project look affected, which patch-bumps all of them once.
+- A releasable scoped plugin commit always bumps patch, breaking included. A plugin minor or major is a manual `release-pr.yaml` dispatch with `specifier` and `projects`.
 - Renovate uses `build(deps)`, except Biome updates, which use `fix(deps)` (`docs/adr/0001-dependency-updates-do-not-release.md`).
 - Only the release workflow creates tags.
 - The npm auth steps (user-level npmrc write, combined setup-node) were hard-won fixes: don't "clean them up".
