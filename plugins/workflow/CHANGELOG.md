@@ -1,3 +1,7 @@
+## 0.2.26 (2026-12-27)
+
+This was a version bump only for @tutods/plugin-workflow to align it with other projects, there were no code changes.
+
 ## 0.2.25 (2026-12-26)
 
 ### 🩹 Fixes

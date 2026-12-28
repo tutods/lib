@@ -1,6 +1,6 @@
 {
   "name": "@tutods/biome-config",
-  "version": "0.15.26",
+  "version": "0.15.27",
   "private": false,
   "type": "module",
   "license": "MIT",
@@ -54,7 +54,7 @@
     "./payload": "./payload.json"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.11"
+    "@biomejs/biome": "^2.6.12"
   },
   "peerDependencies": {
     "@biomejs/biome": ">=2.6.11"
