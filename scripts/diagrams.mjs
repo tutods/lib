@@ -231,7 +231,7 @@ const diagrams = {
   'repo-map': {
     h: 400,
     title: 'How tutods/lib reaches your projects',
-    desc: 'Configs and packages are released to npm, plugins are listed in the tutods marketplace, and your projects consume both. The Renovate preset is read straight from GitHub.',
+    desc: 'Configs and packages are released to npm, plugins are listed in the tutods marketplace, and your projects consume both. The Renovate preset and the lefthook check are read straight from GitHub.',
     groups: [{ x: 24, y: 64, w: 280, h: 312, label: 'TUTODS/LIB' }],
     nodes: {
       configs: { x: 48, y: 96, w: 232, h: 64, name: 'configs/', sub: 'Biome, TS, Renovate, lefthook' },
@@ -251,7 +251,7 @@ const diagrams = {
         ],
         dashed: true,
         link: true,
-        label: 'RENOVATE PRESET',
+        label: 'RENOVATE, LEFTHOOK',
       },
       { from: 'configs', to: 'npm', tO: -12, mid: 332, label: 'NX RELEASE', lx: 384, ly: 150 },
       { from: 'packages', to: 'npm', tO: 12, mid: 332, label: 'NX RELEASE', lx: 384, ly: 202 },

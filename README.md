@@ -10,7 +10,7 @@ One monorepo ships two kinds of things. npm packages under the `@tutods` scope c
 
 ## How it fits together
 
-![Configs and packages are released to npm, plugins are listed in the tutods marketplace, and your projects consume both](./docs/diagrams/repo-map.svg)
+![Configs and packages are released to npm, plugins are listed in the tutods marketplace, your projects consume both, and the Renovate preset and lefthook check are read from GitHub](./docs/diagrams/repo-map.svg)
 
 ## What is inside
 
@@ -71,7 +71,7 @@ remotes:
       - configs/lefthook/env-guard.yml
 ```
 
-Keep the default `source_dir`: lefthook looks for the shared script under the same folder name.
+Keep the default `source_dir`: lefthook looks for the shared script under the same folder name. The snippet runs whatever is on this repository's `main`. Set `ref` to a tag to choose when you take changes.
 
 ### Use the plugins
 

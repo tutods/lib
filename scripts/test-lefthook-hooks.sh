@@ -50,6 +50,7 @@ cases() {
   env_case app/.env.local deny
   env_case .env/key deny
   env_case .env/.env.example deny
+  env_case .env.local/.env.example deny
   env_case 'é/.env' deny
   env_case .env.example allow
   env_case .env.EXAMPLE allow

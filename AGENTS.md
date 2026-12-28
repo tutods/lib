@@ -56,7 +56,7 @@ There is no `typecheck` script. Type errors surface via `pnpm build` (Rslib emit
 
 ## Fix here, then propagate
 
-This repo is the source of truth for shared tooling config: `@tutods/biome-config`, `@tutods/typescript-config`, `@tutods/renovate-config` and `configs/lefthook`. A tooling rule fixed in a consumer repo's local config is a bug, not a fix. Change the package here, then check whether the consumers need the same change and say so explicitly rather than assuming someone will notice.
+This repo is the source of truth for shared tooling config: `@tutods/biome-config`, `@tutods/typescript-config`, `@tutods/renovate-config` and `configs/lefthook`. A tooling rule fixed in a consumer repo's local config is a bug, not a fix. Change it here, then check whether the consumers need the same change and say so explicitly rather than assuming someone will notice.
 
 Consumers are the sibling repos that extend these configs or enable the marketplace. Name none of them in this repo, and offer the rollout to each one you know of.
 
