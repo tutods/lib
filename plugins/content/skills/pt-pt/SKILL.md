@@ -113,7 +113,7 @@ Label an email address **Email**, and write *email* in sentences. *Correio eletr
 - Link sentences by their real relation, and pick the connector by its meaning: *por isso* or *assim* for a consequence, *já* or *quanto a* to turn to another subject, *enquanto* to set two things side by side, *mesmo assim* or *ainda assim* for a contrast, *se* to mark a condition the sentences already state. "A versão gratuita é só para uso pessoal. A app pode terminar uma ligação que considere profissional." becomes "A versão gratuita é só para uso pessoal, por isso a app pode terminar uma ligação que considere profissional." The second sentence follows from the first, so the connector is *por isso*, not *ainda assim*. The link adds no fact, reason or condition that neither sentence contains. No connector as filler.
 - Translating from English: adjective after the noun, unpack noun stacks with prepositions, convert Title Case, drop calques (*eventualmente, realizar* for "realise", *suportar* for "support", *aplicar para*, *endereçar* a problem, *mandatório, providenciar, baseado em*).
 - One term per concept. If the project has a style guide or terminology table, it wins; otherwise pick one word and reuse it everywhere.
-- Leave verbatim: quotations, legal citations, official names and literal labels from an existing interface.
+- Leave quotations, legal citations and official names verbatim. Keep literal labels verbatim when describing an existing interface.
 
 ## Review checklist
 
