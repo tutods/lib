@@ -29,7 +29,7 @@ Every fact a reader could act on gets a source or leaves the text. The repo's ow
 | contradicted | The source says something else | Correct it to the source, or cut it |
 | conflicting | Official pages disagree with each other | Say so and give both, or cut it |
 | unconfirmed | No official source found or opened | Cut it, or attribute it to whoever said it |
-| tested | The author, or you in an approved run, completed the step first hand and saw the result | Keep it with the conditions of the test. Never mark your own assumption, or an app you only inspected, as tested |
+| tested | The author, or you in an approved run, completed the step first hand and saw the result | Keep it with the conditions of the test. If the observed result disagrees with the maker's documentation, write what was observed, with those conditions and any relevant version. Never mark your own assumption, or an app you only inspected, as tested |
 
 ## In the published text
 
