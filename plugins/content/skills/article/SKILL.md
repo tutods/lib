@@ -12,7 +12,7 @@ A reader arrives with one question and leaves when it is answered or when the te
 
 1. Name the task behind the search and write its answer in one or two sentences. Finding a saved Wi-Fi password and changing it need different guides.
 2. Read the project's voice guide for the form of address and the terms it fixed. Hold both for the whole text.
-3. List the facts the text will state, with source and date. Preserve the direction of a test: evidence that one outcome means “wait” doesn't establish when it's safe to proceed. Give the supported check and leave the other outcome open unless you can verify it.
+3. List the facts the text will state, with source and date. If a check only tells the reader when to wait, say so beside the check. Give a signal for when to proceed only if the evidence supports it.
 4. For a list of tools, apps or services, check today that each one still does what the title promises. Older articles, listicles and package names go stale, and a tool that stopped supporting the task is cut before the first sentence is written.
 
 For a search-led piece, use reader questions from the brief or support material. When available, filter Search Console's Performance report (or its export) by page and target country and read the queries people used. For a new topic, search the candidate phrase in the reader's language and open relevant results. Look for an unanswered practical detail you can demonstrate with an example, a test or a primary source. Without search data, work from the brief and leave demand and traffic unquantified.
@@ -77,7 +77,7 @@ A notice, an error or an empty state says what happened and what the reader does
 
 ## Check before showing
 
-1. Read the opening against the reader's question. Cut any background sentence whose removal leaves the answer, its evidence and its disclosures intact. In a tutorial, could the reader recognise the problem and explain the solution after the first paragraph? When the brief lists the parts to deliver, stop after the last requested part.
+1. Read the opening against the reader's question. Cut any background sentence whose removal leaves the answer, its evidence and its disclosures intact. In a tutorial, could the reader recognise the problem and explain the solution after the first paragraph? When the brief lists the parts to deliver, return those parts only. Leave out drafting rationale, search notes and requests for more reporting unless the author asks for them.
 2. Read only the headings: is the outline complete and in order?
 3. Is every expiring fact dated and every claim attributed? (`claims-check`)
 4. Does every link text and every alt text work when read alone?
