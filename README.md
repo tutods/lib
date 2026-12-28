@@ -10,7 +10,7 @@ One monorepo ships two kinds of things. npm packages under the `@tutods` scope c
 
 ## How it fits together
 
-![Configs and packages are released to npm, plugins are listed in the tutods marketplace, and your projects consume both](./docs/diagrams/repo-map.svg)
+![Configs and packages are released to npm, plugins are listed in the tutods marketplace, your projects consume both, and the Renovate preset and lefthook check are read from GitHub](./docs/diagrams/repo-map.svg)
 
 ## What is inside
 
@@ -60,6 +60,19 @@ Runtime packages go in `dependencies`, config packages in `devDependencies`. Ren
 
 Each package README covers its own setup and options.
 
+The lefthook check that keeps `.env` files out of commits is read from this repository too. Add it to `lefthook.yml` and run `lefthook install`:
+
+```yaml
+remotes:
+  - git_url: https://github.com/TutoDS/lib
+    ref: main
+    refetch_frequency: 24h
+    configs:
+      - configs/lefthook/env-guard.yml
+```
+
+Keep the default `source_dir`: lefthook looks for the shared script under the same folder name. The snippet runs whatever is on this repository's `main`. To choose when you take changes, set `ref` to a tag that contains `configs/lefthook/env-guard.yml`.
+
 ### Use the plugins
 
 Add the pinned `ponytail` marketplace first, through the [settings snippet](plugins/README.md#share-the-plugins-with-a-whole-repo), then:
@@ -86,7 +99,8 @@ Node comes from `.nvmrc` and pnpm from `packageManager` in `package.json`. [CONT
 ## Repository layout
 
 ```
-configs/            npm config packages, plain JSON, no build step
+configs/            npm config packages in plain JSON, plus the shared lefthook config
+.lefthook/          scripts the shared lefthook config runs
 packages/           npm code packages, built with Rslib
 plugins/            Claude Code plugins, one folder each, never on npm
 .claude-plugin/     marketplace.json for the tutods marketplace
@@ -101,7 +115,7 @@ docs/               release, package and label guides
 | pnpm     | The only package manager, with `packages/*`, `configs/*` and `plugins/*` as workspaces |
 | Rslib    | Bundles code packages as ESM with type declarations                                    |
 | Biome    | Lints and formats, using `@tutods/biome-config` from this workspace                    |
-| lefthook | Runs Biome on staged files and commitlint on the commit message                        |
+| lefthook | Runs Biome on staged files, commitlint on the message, and keeps `.env` files out      |
 
 ## How a change ships
 

@@ -4,7 +4,7 @@ Every command on this page exists in the repo today. If one fails, the page is w
 
 ## Setup
 
-You need Node at the version in `.nvmrc`, pnpm at the version pinned in `packageManager` (Corepack picks it up), and `jq` for the plugin hook tests.
+You need Node at the version in `.nvmrc`, pnpm at the version pinned in `packageManager` (Corepack picks it up), and `jq` for the hook tests.
 
 ```bash
 git clone https://github.com/tutods/lib.git
@@ -116,15 +116,15 @@ An agent whose whole job is one skill lists it under `skills:` in its frontmatte
 
 A rule changed for a reason that the text will not show gets a record in `docs/adr/`.
 
-| Check                                | Command                                                                     |
-| ------------------------------------ | --------------------------------------------------------------------------- |
-| Marketplace is valid                 | `claude plugin validate . --strict`                                         |
-| One plugin is valid                  | `claude plugin validate ./plugins/<name> --strict`                          |
-| Hook scripts behave                  | `bash scripts/test-core-hooks.sh`, and the `content` and `payload` siblings |
-| `plugin.json` matches `package.json` | `node scripts/sync-plugin-versions.mjs --check`                             |
-| Skills install in other agents       | `npx skills add . --list`                                                   |
+| Check                                | Command                                                                       |
+| ------------------------------------ | ----------------------------------------------------------------------------- |
+| Marketplace is valid                 | `claude plugin validate . --strict`                                           |
+| One plugin is valid                  | `claude plugin validate ./plugins/<name> --strict`                            |
+| Hook scripts behave                  | `bash scripts/test-core-hooks.sh`, and its `scripts/test-*-hooks.sh` siblings |
+| `plugin.json` matches `package.json` | `node scripts/sync-plugin-versions.mjs --check`                               |
+| Skills install in other agents       | `npx skills add . --list`                                                     |
 
-The `Plugins Check` workflow runs all of these on a pull request that touches `plugins/`.
+The `Plugins Check` workflow runs all of these on a pull request that touches `plugins/`, the hook test scripts or the shared lefthook check.
 
 Evals run on your machine with your Claude login, never in CI. Run them when you change a skill that has cases under `plugins/<name>/evals/`:
 
