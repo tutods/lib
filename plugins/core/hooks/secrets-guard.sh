@@ -15,12 +15,15 @@ deny() {
 env_name='(^|/)\.env(\.[^/]*)?/*$'
 
 env_files() {
-  LC_ALL=C grep -E "${1:-$env_name}" | LC_ALL=C grep -Ev '(^|/)\.env\.(example|sample|template)/*$'
+  LC_ALL=C grep -iE "$env_name" | LC_ALL=C grep -ivE '(^|/)\.env\.(example|sample|template)/*$'
 }
 
-# Also matches what sits inside a `.env` directory. Only for git's own file lists, so that `source .env/bin/activate` stays allowed.
+# Also matches what sits inside a `.env` directory, templates included. Only for git's own file lists, so that `source .env/bin/activate` stays allowed.
 listed_env_files() {
-  LC_ALL=C tr '\0' '\n' | env_files "$env_name|(^|/)\.env/"
+  local list
+  list=$(LC_ALL=C tr '\0' '\n')
+  printf '%s\n' "$list" | LC_ALL=C grep -iE '(^|/)\.env(\.[^/]*)?/[^/]'
+  printf '%s\n' "$list" | env_files
 }
 
 # What `git add` or `git commit -a` in this same command could put in the index, which the hook runs too early to see.
@@ -31,7 +34,7 @@ would_commit() {
   flat=$(printf '%s' "$cmd" | tr '\n' '\f' | sed -E -e $'s/\\\\\f//g' -e "s/[\"']//g" -e 's/[<>][&|]|&>/ /g')
   if printf '%s' "$flat" | grep -Eq 'git[[:space:]]+add[[:space:]]'; then
     printf '%s' "$flat" | grep -Eq $'git[[:space:]]+add[[:space:]]([^;&|\f]*[[:space:]])?(-[a-zA-Z]*f|--f)' && ignored=
-    git ls-files -z --others --full-name $ignored -- ':(top,glob)**/.env*' ':(top,glob)**/.env*/**' 2>/dev/null
+    git ls-files -z --others --full-name $ignored -- ':(top,glob,icase)**/.env*' ':(top,glob,icase)**/.env*/**' 2>/dev/null
   else
     printf '%s' "$flat" | grep -Eq 'git[[:space:]]+commit[[:space:]](.*[[:space:]])?(-[einopqsvz]*a|--all([^[:alnum:]-]|$))' || return
   fi
