@@ -19,7 +19,7 @@ For a search-led piece, use reader questions from the brief or support material.
 
 Choose the main search phrase by the outcome the reader wants. When several phrases fit, prefer the most specific phrase, in the reader's own words, that the article can answer fully. Higher impressions can help distinguish two phrases for the same task. A popular phrase for a different task belongs elsewhere. Give a related query space in the body only when it earns its own answer.
 
-Before proposing a new article, check the publication's existing pages or supplied inventory. Search for the task and its synonyms, then read the closest match. Update that page if it answers the same question. Add a section if the question is a follow-up readers need there. For a different outcome, name the separate guide in the plan and list any missing sources as work before publication. If you cannot inspect coverage, describe the choice as provisional. Show planning notes when the author requests a plan. Keep them out of the published draft. When asked for copy only, return only the draft.
+Before proposing a new article, check the publication's existing pages or supplied inventory. Search for the task and its synonyms, then read the closest match. Update that page if it answers the same question. Add a section if the question is a follow-up readers need there. For a different outcome, name the separate guide in the plan and list any missing sources as work before publication. If you cannot inspect coverage, describe the choice as provisional. Show planning notes when the author requests a plan. Keep them out of the published draft. When asked for copy only, return only the draft, apart from the author notes that step 1 of "Check before showing" requires.
 
 ## Structure
 
