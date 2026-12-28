@@ -30,7 +30,7 @@ Portuguese readers use these and a translation reads as invented.
 - Names of products, protocols, licences and commands keep their original spelling and capitals.
 - An English word takes Portuguese grammar: article and gender (*o router, a newsletter*), plural in *-s* (*os sites, as apps*), no italics and no quotes.
 - An acronym keeps one gender, whatever noun a source text hangs on it: *o SSD interno* (never *SSD interna*, from *unidade de estado sólido interna*), *a RAM*, *a GPU*, *o CPU*.
-- A literal label from a third-party interface stays as the screen shows it, with the Portuguese meaning beside it the first time if the reader may not know it.
+- A literal label from an existing interface stays as the screen shows it, with the Portuguese meaning beside it the first time if the reader may not know it.
 
 ## By register
 
