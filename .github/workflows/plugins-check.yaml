@@ -7,6 +7,8 @@ on:
       - "plugins/**"
       - "scripts/*plugin*"
       - "scripts/test-*-hooks.sh"
+      - "configs/lefthook/**"
+      - ".lefthook.yml"
       - ".github/workflows/plugins-check.yaml"
 
 concurrency:
