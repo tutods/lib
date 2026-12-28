@@ -1,3 +1,33 @@
+## 0.1.37 (2026-12-28)
+
+### 🚀 Features
+
+- **content:** refine article search intent and Portuguese terminology ([4b2234f](https://github.com/tutods/lib/commit/4b2234f))
+
+### 🩹 Fixes
+
+- **content:** tie preview checks to the selected option ([35430b1](https://github.com/tutods/lib/commit/35430b1))
+- **content:** align interface labels and terminology grading ([b381a04](https://github.com/tutods/lib/commit/b381a04))
+- **content:** clarify tutorial follow-ups and review evidence ([ded3843](https://github.com/tutods/lib/commit/ded3843))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
+## 0.1.36 (2026-12-27)
+
+### 🩹 Fixes
+
+- **content:** limit "média" to the press and fix the gender of acronyms ([e47bed0](https://github.com/tutods/lib/commit/e47bed0))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
+## 0.1.35 (2026-12-27)
+
+This was a version bump only for @tutods/plugin-content to align it with other projects, there were no code changes.
+
 ## 0.1.34 (2026-12-23)
 
 ### 🩹 Fixes

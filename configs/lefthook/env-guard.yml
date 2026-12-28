@@ -1,0 +1,9 @@
+pre-commit:
+  scripts:
+    env-guard.sh:
+      runner: bash
+
+pre-merge-commit:
+  scripts:
+    env-guard.sh:
+      runner: bash

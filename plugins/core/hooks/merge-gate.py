@@ -312,10 +312,13 @@ def main():
         return
     try:
         call = json.load(sys.stdin)
-        if call.get("tool_name", "Bash") == "Bash":
+        tool = call.get("tool_name", "Bash")
+        if tool == "Bash":
             reason = refusal(call["tool_input"]["command"], gh_view(call.get("cwd")), gated)
-        else:
+        elif "merge_pull_request" in tool:
             reason = PLAIN
+        else:
+            reason = None
     except BaseException:
         # Exit 2 is the only failing exit code that blocks the call.
         print("merge-gate: the command or the PR could not be read, merge denied.", file=sys.stderr)

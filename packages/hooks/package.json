@@ -1,6 +1,6 @@
 {
   "name": "@tutods/hooks",
-  "version": "0.0.4",
+  "version": "0.0.5",
   "description": "Dependency-free React hooks for media queries, debounced inputs and scroll reveal",
   "license": "MIT",
   "publishConfig": {
@@ -48,9 +48,9 @@
     ]
   },
   "devDependencies": {
-    "@rslib/core": "^1.1.3",
+    "@rslib/core": "^1.1.4",
     "@testing-library/react": "^16.3.3",
-    "@tutods/typescript-config": "^0.7.17",
+    "@tutods/typescript-config": "^0.8.1",
     "@types/react-dom": "^19.3.0",
     "happy-dom": "^21.0.4",
     "react-dom": ">=19.3.1",

@@ -1,3 +1,109 @@
+## 0.3.9 (2026-12-28)
+
+### 🩹 Fixes
+
+- **core:** cover the folder matches and say why a template is refused ([ac3b20c](https://github.com/tutods/lib/commit/ac3b20c))
+- **core:** tighten secrets guard file matching ([5a1369c](https://github.com/tutods/lib/commit/5a1369c))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
+## 0.3.8 (2026-12-28)
+
+### 🩹 Fixes
+
+- **core:** name only the worktree commands that exist ([190c035](https://github.com/tutods/lib/commit/190c035))
+- **core:** allow wt switch --create inside Orca ([2c6cc7f](https://github.com/tutods/lib/commit/2c6cc7f))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
+## 0.3.7 (2026-12-27)
+
+### 🩹 Fixes
+
+- **core:** pass a closed heredoc on without its opener ([2cac9d1](https://github.com/tutods/lib/commit/2cac9d1))
+- **core:** bound a long command whose heredoc never closes ([61009e2](https://github.com/tutods/lib/commit/61009e2))
+- **core:** keep the read-only guard fast on long commands ([0ab85c9](https://github.com/tutods/lib/commit/0ab85c9))
+- **core:** read the raw command when a heredoc never closes ([0c20083](https://github.com/tutods/lib/commit/0c20083))
+- **core:** stop reading quoted patterns as commands in the read-only guard ([cd2f3eb](https://github.com/tutods/lib/commit/cd2f3eb))
+- **core:** read a data-only heredoc as data in the read-only guard ([16ff45a](https://github.com/tutods/lib/commit/16ff45a))
+- **core:** stop naming the temporary directory for a ..name redirect ([b1261c7](https://github.com/tutods/lib/commit/b1261c7))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
+## 0.3.6 (2026-12-27)
+
+### 🩹 Fixes
+
+- **core:** re-read a PR comment before a settle retry ([12aaeb2](https://github.com/tutods/lib/commit/12aaeb2))
+- **core:** say exactly what a settle retry skips and still runs ([0c3dc0c](https://github.com/tutods/lib/commit/0c3dc0c))
+- **core:** page the settle queries and check the last reply before a retry ([#1106](https://github.com/tutods/lib/issues/1106))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
+## 0.3.5 (2026-12-27)
+
+This was a version bump only for @tutods/plugin-core to align it with other projects, there were no code changes.
+
+## 0.3.4 (2026-12-27)
+
+### 🩹 Fixes
+
+- **core:** keep the secrets guard working on an older git ([79d2107](https://github.com/tutods/lib/commit/79d2107))
+- **core:** read whole-repo paths from diff in the secrets guard ([956923a](https://github.com/tutods/lib/commit/956923a))
+- **core:** list files from the repo root in the secrets guard ([30ed0af](https://github.com/tutods/lib/commit/30ed0af))
+- **core:** read the commit command as written in the secrets guard ([e4be4fe](https://github.com/tutods/lib/commit/e4be4fe))
+- **core:** read more command forms in the secrets guard ([0805958](https://github.com/tutods/lib/commit/0805958))
+- **core:** simplify the secrets guard's check before a commit ([76e4d04](https://github.com/tutods/lib/commit/76e4d04))
+- **core:** tighten the secrets guard checks ([02f70eb](https://github.com/tutods/lib/commit/02f70eb))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
+## 0.3.3 (2026-12-26)
+
+### 🩹 Fixes
+
+- **core:** keep the read-only guard closed without /dev/fd ([c8aeb96](https://github.com/tutods/lib/commit/c8aeb96))
+- **core:** keep the read-only guard's checks working with no writable temp dir ([2a11176](https://github.com/tutods/lib/commit/2a11176))
+- **core:** stop long commands from failing the read-only guard's checks open ([e9eaa57](https://github.com/tutods/lib/commit/e9eaa57))
+- **core:** keep every interpreter and gh deny main has in the read-only guard ([0dc50b5](https://github.com/tutods/lib/commit/0dc50b5))
+- **core:** restore main's comment and heredoc handling in the read-only guard ([e4d57f9](https://github.com/tutods/lib/commit/e4d57f9))
+- **core:** keep quoted patterns nested in double-quoted substitutions blanked ([afc37b5](https://github.com/tutods/lib/commit/afc37b5))
+- **core:** stop backtick heredoc false matches and deny bun formatter scripts ([017d273](https://github.com/tutods/lib/commit/017d273))
+- **core:** track nested quotes and substitutions in the guard's comment cut ([36ae3e5](https://github.com/tutods/lib/commit/36ae3e5))
+- **core:** keep quote state across lines and re-read shell option clusters in the guard ([bcbaffe](https://github.com/tutods/lib/commit/bcbaffe))
+- **core:** close round 1 gaps in the read-only writer denies ([4e5f925](https://github.com/tutods/lib/commit/4e5f925))
+- **core:** deny formatters, output-flag writers and git and gh writes in read-only agents ([f326075](https://github.com/tutods/lib/commit/f326075))
+
+### 💅 Refactors
+
+- **core:** name the second heredoc pass for what it does ([7504ebe](https://github.com/tutods/lib/commit/7504ebe))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
+## 0.3.2 (2026-12-26)
+
+### 🩹 Fixes
+
+- **core:** match .env names in the secrets guard with one pass ([7ae75e7](https://github.com/tutods/lib/commit/7ae75e7))
+- **core:** keep the secrets guard fast on long commands ([c761853](https://github.com/tutods/lib/commit/c761853))
+- **core:** let the merge gate ignore tools that cannot merge ([#1112](https://github.com/tutods/lib/issues/1112))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.3.1 (2026-12-23)
 
 ### 🩹 Fixes

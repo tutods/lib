@@ -1,3 +1,7 @@
+## 0.8.2 (2026-12-27)
+
+This was a version bump only for @tutods/typescript-config to align it with other projects, there were no code changes.
+
 ## 0.8.1 (2026-12-20)
 
 ### 🏡 Chore
