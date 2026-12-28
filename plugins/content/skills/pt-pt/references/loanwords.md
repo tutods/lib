@@ -33,7 +33,7 @@ Portuguese readers use these and a translation reads as invented.
 
 ## By register
 
-Formal copy (public bodies, services, legal and institutional text) uses the Portuguese term. An informal brand that addresses the reader as *tu* may use the English one where it reads more naturally. Buttons and form labels use the Portuguese term in both registers.
+Formal copy (public bodies, services, legal and institutional text) uses the Portuguese term. An informal brand that addresses the reader as *tu* may use the English one where it reads more naturally. Use the Portuguese term for buttons and form labels you are writing. When describing an existing interface, follow the literal-label rule above.
 
 | Formal | Informal may also use |
 |---|---|
@@ -57,6 +57,7 @@ Formal copy (public bodies, services, legal and institutional text) uses the Por
 | correio eletrónico (only in legal text) | email |
 
 - *Email* is the everyday word in both registers. Hyphenated *E-mail* is also valid: pick one spelling per project.
+- In informal technology articles for general readers, default to *app*, *cópia de segurança*, *palavra-passe* and *iniciar sessão*. Follow the publication's established vocabulary when it uses another term.
 - Keep the publication's wording in search titles and body copy. If readers search for *baixar*, keep that variant in keyword research instead of explaining it as a synonym in the introduction.
 - In a formal text, an English term the reader will meet on screen is given once in brackets: "cópia de segurança (backup)".
 
