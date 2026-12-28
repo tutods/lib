@@ -11,9 +11,10 @@ if command -v graphify >/dev/null 2>&1 && [ -f "$root/graphify-out/graph.json" ]
   echo "- Graph: graphify is set up here. Answer structural questions (what calls X, what a change reaches, how A connects to B) with graphify affected, explain or path before searching; a one-symbol lookup stays on rg."
 fi
 if [ -n "${ORCA_CLI_COMMAND:-}${ORCA_TERMINAL_HANDLE:-}" ]; then
+  create="orca worktree create"
   remove="orca worktree rm"
-  if command -v wt >/dev/null 2>&1; then remove="wt -C <path> remove"; fi
-  echo "- Worktrees: inside Orca. Create them with orca worktree create or wt switch --create, then continue the task in that worktree. Remove one with $remove."
+  if command -v wt >/dev/null 2>&1; then create="$create or wt switch --create" remove="wt -C <path> remove"; fi
+  echo "- Worktrees: inside Orca. Create them with $create, open one with orca worktree activate, then continue the task in that worktree. Remove one with $remove. Never git worktree or EnterWorktree."
 elif command -v wt >/dev/null 2>&1; then
   echo "- Worktrees: use wt (wt switch --create <branch>, wt list, wt remove), never git worktree or EnterWorktree."
 fi
