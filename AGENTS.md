@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Personal open-source monorepo for publishable npm packages under the `@tutods` scope. Currently ships `@tutods/components` (generic React components), `@tutods/hooks` (React hooks) and `@tutods/utils` (plain TypeScript helpers, no React) plus shared configs (`biome-config`, `typescript-config`, `renovate-config`). Consumers are external projects — everything in `packages/` is public API; breaking changes matter.
+Personal open-source monorepo for publishable npm packages under the `@tutods` scope. Currently ships `@tutods/components` (generic React components), `@tutods/hooks` (React hooks) and `@tutods/utils` (plain TypeScript helpers, no React) plus shared configs (`biome-config`, `typescript-config`, `renovate-config`) and a shared lefthook config (`configs/lefthook`), consumed from git, not npm. Consumers are external projects — everything in `packages/` is public API; breaking changes matter.
 
 It also hosts the `tutods` Claude Code plugin marketplace (`plugins/`): shared skills, agents and hooks that the sibling repos enable instead of keeping their own copies. Skills are portable through `npx skills add TutoDS/lib`; agents and hooks are Claude Code only.
 
@@ -28,7 +28,7 @@ There is no `typecheck` script. Type errors surface via `pnpm build` (Rslib emit
 - React stays in `peerDependencies` at `>=19.2.0`: never move it to `dependencies`, never raise the floor.
 - Packages ship ESM only, no CJS output.
 - New published packages: copy `packages/components` shape (`publishConfig.access: public`, `files: ["dist"]`, ESM `exports` map with `types` first, `repository.directory` set).
-- Config packages in `configs/` are plain JSON + `package.json` — no build step.
+- Config packages in `configs/` are plain JSON + `package.json` — no build step. `configs/lefthook/` is not a package: other repos load it through lefthook `remotes`, which needs its scripts in the root `.lefthook/<hook>/`.
 - **Plugins** (`plugins/<name>/`): one folder per plugin with `.claude-plugin/plugin.json`, `skills/<skill>/SKILL.md`, optional `agents/` and `hooks/`, and a private `package.json` named `@tutods/plugin-<name>` that anchors the version. Register each plugin in `.claude-plugin/marketplace.json`; `npx skills` finds its skills from that entry. A third-party skill one of these plugins depends on, from a repo with no marketplace of its own, is the one exception: a `git-subdir` entry with no folder here, pinned to a `sha`, which the Renovate manager in `.github/renovate.json` bumps (`security-audit` is the case). Read each bump before merging: its scripts run in every consumer's review.
 - **Skills stay portable**: `SKILL.md` frontmatter uses only agentskills.io fields (`name` matching the folder, `description`, optional `license`, `metadata`, `compatibility`). Claude-only fields, agents and hooks live outside the skill so Codex, OpenCode and Antigravity can install it.
 - **Public repo, generic content only**: no client, project, domain or brand detail from the consumer repos goes into a plugin.
@@ -56,7 +56,7 @@ There is no `typecheck` script. Type errors surface via `pnpm build` (Rslib emit
 
 ## Fix here, then propagate
 
-This repo is the source of truth for shared tooling config: `@tutods/biome-config`, `@tutods/typescript-config`, `@tutods/renovate-config`. A tooling rule fixed in a consumer repo's local config is a bug, not a fix. Change the package here, then check whether the consumers need the same change and say so explicitly rather than assuming someone will notice.
+This repo is the source of truth for shared tooling config: `@tutods/biome-config`, `@tutods/typescript-config`, `@tutods/renovate-config` and `configs/lefthook`. A tooling rule fixed in a consumer repo's local config is a bug, not a fix. Change the package here, then check whether the consumers need the same change and say so explicitly rather than assuming someone will notice.
 
 Consumers are the sibling repos that extend these configs or enable the marketplace. Name none of them in this repo, and offer the rollout to each one you know of.
 
@@ -102,4 +102,4 @@ Read `docs/RELEASE.md` before you touch the release config in `nx.json`, a relea
 
 - Base: `main`
 - Gate: `pnpm build && pnpm test && pnpm knip && pnpm lint`
-- CI: `pnpm build && pnpm publint && pnpm test && pnpm knip && pnpm lint:ci && node scripts/sync-plugin-versions.mjs --check && claude plugin validate . --strict && bash scripts/test-core-hooks.sh`
+- CI: `pnpm build && pnpm publint && pnpm test && pnpm knip && pnpm lint:ci && node scripts/sync-plugin-versions.mjs --check && claude plugin validate . --strict && bash scripts/test-core-hooks.sh && bash scripts/test-lefthook-hooks.sh`

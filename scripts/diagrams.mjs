@@ -234,7 +234,7 @@ const diagrams = {
     desc: 'Configs and packages are released to npm, plugins are listed in the tutods marketplace, and your projects consume both. The Renovate preset is read straight from GitHub.',
     groups: [{ x: 24, y: 64, w: 280, h: 312, label: 'TUTODS/LIB' }],
     nodes: {
-      configs: { x: 48, y: 96, w: 232, h: 64, name: 'configs/', sub: 'Biome, TypeScript, Renovate presets' },
+      configs: { x: 48, y: 96, w: 232, h: 64, name: 'configs/', sub: 'Biome, TS, Renovate, lefthook' },
       packages: { x: 48, y: 192, w: 232, h: 64, name: 'packages/', sub: 'React components' },
       plugins: { x: 48, y: 288, w: 232, h: 64, name: 'plugins/', sub: 'skills, agents, hooks' },
       npm: { x: 432, y: 144, w: 200, h: 64, name: 'npm', sub: '@tutods/* packages', kind: 'store' },
@@ -298,7 +298,7 @@ const diagrams = {
       ...row(32, [
         ['branch', 'Branch from main', 'feature/, fix/, docs/'],
         ['change', 'Change and build', 'pnpm build, pnpm lint'],
-        ['commit', 'Commit', 'lefthook: Biome and commitlint'],
+        ['commit', 'Commit', 'Biome, commitlint, no .env'],
         ['pr', 'Pull request', 'Conventional Commit title'],
       ]),
       ...row(168, [

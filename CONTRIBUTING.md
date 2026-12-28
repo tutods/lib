@@ -116,13 +116,13 @@ An agent whose whole job is one skill lists it under `skills:` in its frontmatte
 
 A rule changed for a reason that the text will not show gets a record in `docs/adr/`.
 
-| Check                                | Command                                                                     |
-| ------------------------------------ | --------------------------------------------------------------------------- |
-| Marketplace is valid                 | `claude plugin validate . --strict`                                         |
-| One plugin is valid                  | `claude plugin validate ./plugins/<name> --strict`                          |
-| Hook scripts behave                  | `bash scripts/test-core-hooks.sh`, and the `content` and `payload` siblings |
-| `plugin.json` matches `package.json` | `node scripts/sync-plugin-versions.mjs --check`                             |
-| Skills install in other agents       | `npx skills add . --list`                                                   |
+| Check                                | Command                                                                       |
+| ------------------------------------ | ----------------------------------------------------------------------------- |
+| Marketplace is valid                 | `claude plugin validate . --strict`                                           |
+| One plugin is valid                  | `claude plugin validate ./plugins/<name> --strict`                            |
+| Hook scripts behave                  | `bash scripts/test-core-hooks.sh`, and its `scripts/test-*-hooks.sh` siblings |
+| `plugin.json` matches `package.json` | `node scripts/sync-plugin-versions.mjs --check`                               |
+| Skills install in other agents       | `npx skills add . --list`                                                     |
 
 The `Plugins Check` workflow runs all of these on a pull request that touches `plugins/`.
 

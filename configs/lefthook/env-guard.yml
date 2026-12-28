@@ -1,11 +1,9 @@
 pre-commit:
-  commands:
-    env-guard:
-      run: |
-        found=$(git -c diff.relative=false diff --cached --name-only -z --diff-filter=d |
-          LC_ALL=C tr '\0' '\n' |
-          LC_ALL=C grep -E '(^|/)\.env(\.[^/]*)?(/|$)' |
-          LC_ALL=C grep -Ev '(^|/)\.env\.(example|sample|template)$')
-        [ -z "$found" ] && exit 0
-        printf '.env files hold secrets and stay out of git. Unstage them with git restore --staged:\n%s\n' "$found"
-        exit 1
+  scripts:
+    env-guard.sh:
+      runner: bash
+
+pre-merge-commit:
+  scripts:
+    env-guard.sh:
+      runner: bash
