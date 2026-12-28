@@ -18,7 +18,7 @@ env_files() {
   LC_ALL=C grep -iE "$env_name" | LC_ALL=C grep -ivE '(^|/)\.env\.(example|sample|template)/*$'
 }
 
-# Also matches what sits inside a `.env` directory, templates included. Only for git's own file lists, so that `source .env/bin/activate` stays allowed.
+# Also matches what sits inside a `.env` or `.env.*` directory, templates included. Only for git's own file lists, so that `source .env/bin/activate` stays allowed.
 listed_env_files() {
   local list
   list=$(LC_ALL=C tr '\0' '\n')
@@ -66,10 +66,10 @@ fi
 
 if printf '%s' "$cmd" | grep -Eq '(^|[;&|(])[[:space:]]*git[[:space:]]+commit([[:space:]]|$)'; then
   if IFS= read -r file < <(git -c diff.relative=false diff --cached --name-only -z --diff-filter=d 2>/dev/null | listed_env_files); then
-    deny "$file is staged: .env files hold secrets and stay out of git."
+    deny "$file is staged: .env files, and anything inside a .env or .env.* directory, hold secrets and stay out of git."
   fi
   if IFS= read -r file < <(would_commit | listed_env_files); then
-    deny "$file could be committed: .env files hold secrets and stay out of git. Stage the other files by name, then run git commit on its own without -a, or add an untracked .env to .gitignore. If it already was a lone git commit, its message mentions -a, --all or git add: put the message in a file and use git commit -F <file>."
+    deny "$file could be committed: .env files, and anything inside a .env or .env.* directory, hold secrets and stay out of git. Stage the other files by name, then run git commit on its own without -a, or add an untracked .env to .gitignore. If it already was a lone git commit, its message mentions -a, --all or git add: put the message in a file and use git commit -F <file>."
   fi
 fi
 

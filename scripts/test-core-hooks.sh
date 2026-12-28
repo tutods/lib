@@ -673,6 +673,7 @@ commit_case() {
 }
 
 commit_case '.env/key' '.env/key'
+commit_case '.ENV/key' '.ENV/key'
 commit_case 'config/.env/prod' 'config/.env/prod'
 commit_case '.env.example/' ''
 commit_case '.ENV' '.ENV'
@@ -770,6 +771,10 @@ run secrets-guard.sh 'git add -f key && git commit -m x' deny
 cd ..
 rm -r .env
 : >.ENV
+run secrets-guard.sh 'git add -f . && git commit -m x' deny
+rm .ENV
+mkdir .ENV
+: >.ENV/key
 run secrets-guard.sh 'git add -f . && git commit -m x' deny
 popd >/dev/null
 unset GIT_CONFIG_GLOBAL XDG_CONFIG_HOME
