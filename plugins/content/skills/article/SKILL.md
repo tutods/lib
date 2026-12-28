@@ -77,7 +77,7 @@ A notice, an error or an empty state says what happened and what the reader does
 
 ## Check before showing
 
-1. Read the opening against the reader's question. Cut any background sentence whose removal leaves the answer, its evidence and its disclosures intact. In a tutorial, could the reader recognise the problem and explain the solution after the first paragraph? When the brief lists the parts to deliver, return those parts only. Leave out drafting rationale, search notes and requests for more reporting unless the author asks for them.
+1. Read the opening against the reader's question. Cut any background sentence whose removal leaves the answer, its evidence and its disclosures intact. In a tutorial, could the reader recognise the problem and explain the solution after the first paragraph? When the brief lists the parts to deliver, return those parts only. Leave out drafting rationale, search notes and requests for more reporting unless the author asks for them. When they apply, still give the author, outside the draft, the request to confirm a signed review's wider conclusion and any reports `claims-check` requires.
 2. Read only the headings: is the outline complete and in order?
 3. Is every expiring fact dated and every claim attributed? (`claims-check`)
 4. Does every link text and every alt text work when read alone?
