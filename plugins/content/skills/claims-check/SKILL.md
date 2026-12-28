@@ -41,6 +41,16 @@ The table is for the author. The reader only sees the sentence, so the sentence 
 - **One result is not a rule.** Give the conditions of a test (device, version, settings, how many runs) and never turn a single observation into "always" or "every".
 - **A fact that changes by country is checked for the reader's country**: price, availability, warranty, plans and legal terms.
 
+## What an app does
+
+A README or a product page says what the maker intends. What the app does on a reader's computer is checked by running it.
+
+- Run the step the text describes and write the labels as the app shows them. Until then the sentence carries "segundo o projeto".
+- Check a default before writing "automatically": a feature that exists may ship switched off.
+- Note which version the download button gives today. Steps written from an older version are checked against that one.
+- When the app cannot be run, read what ships with it: the installer's architecture, the bundled tools, the text inside the app. Say in the report that it was read, not run.
+- Run a test copy from a temporary folder. Afterwards list what it wrote outside that folder, such as a command on the PATH, settings or caches, remove what the test created and tell the user what changed in settings they already had.
+
 ## Free products
 
 "Free" hides most mistakes. Find in the terms, not on the pricing page:
