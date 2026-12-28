@@ -59,10 +59,10 @@ For an agent changing content in a CMS, production included:
 5. Send a rich text or array field whole, with its block and row ids kept. An update replaces the field, it does not merge it.
 6. Read back every field you wrote, with `draft: true` again, and compare it with the approved text. A success message is not proof.
 
-Three refusals to expect:
+What a server refuses depends on its tool schemas and its own rules. Read the exposed schema before a call and the response after it:
 
-- An optional rich text field inside an array row is rejected when sent as `null`. Leave the key out of the row.
-- The upload tool takes a URL or bytes, not a path on the agent's machine. A local file goes through the admin's upload form in a signed-in browser.
+- If a server rejects `null` in an optional rich text field inside an array row, omit the key only when the approved value is empty and the schema permits omission. Check in the read-back that the field is empty.
+- Check the upload tool's schema before sending a file. If it accepts bytes, send the file contents. Keep local paths private and never publish a file to obtain a URL. If the schema offers no way to send the file, use the signed-in Admin form only where the project's write rules allow it and the user approves that file and target CMS. Report a permission refusal to the user.
 - A project may refuse a media delete while an older saved version of a document still uses the file. The refusal names what uses it and the way through, when the project has one. Tell the user and never retry the same call.
 
 ## Client side

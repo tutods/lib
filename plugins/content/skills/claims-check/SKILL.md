@@ -1,6 +1,6 @@
 ---
 name: claims-check
-description: Checks the factual claims in an article, comparison, guide or product page against official sources before it is published. Use when writing, updating or reviewing copy that states prices, licence terms, limits, versions, dates, compatibility or security facts, or when asked to fact-check a text. Not for grammar or style.
+description: Fact-check articles, comparisons, guides and product pages before publication. Use for prices, licences, limits, versions, dates, compatibility, security facts, and app steps, labels and defaults. Verify claims against official sources. Check app behaviour in an approved isolated test when possible.
 license: MIT
 ---
 
@@ -18,18 +18,18 @@ Every fact a reader could act on gets a source or leaves the text. The repo's ow
    - licence terms, prices and limits;
    - security and privacy;
    - versions, dates and compatibility.
-3. **Open the source.** Use the page of whoever decides the fact: the vendor's terms or documentation, the standard, the law, the advisory. A search result, a forum, another article or your own memory only tells you where to look. If a fetch is refused or the text does not come through, open the page in a browser and read it there.
+3. **Open the source.** Use the page of whoever decides the fact: the vendor's terms or documentation, the standard, the law, the advisory. A search result, a forum, another article or your own memory only tells you where to look. If a fetch is refused or the text does not come through, open the page in a browser and read it there. For an app's steps, labels and defaults, also follow "What an app does" below.
 4. **Compare the wording.** The source has to support the claim as written. "Free for personal use" does not support "free". A page that is silent does not support a "no". Empty cells count as claims too: "Não tem" in a price or licence column needs a source that says there is no fee. A silent page leaves the cell unconfirmed, not "Não tem".
 5. **Set a status** for each claim and fix the text to match.
 
 | Status | Meaning | In the text |
 |---|---|---|
-| confirmed | The source says it | Keep it. Link the source when the reader may want to check |
+| confirmed | The source says it. For app behaviour, this confirms what the maker documents, not a test | Keep it. Link the source when the reader may want to check. Attribute app behaviour to the maker |
 | narrower | The source says less | Rewrite it to what the source says |
 | contradicted | The source says something else | Correct it to the source, or cut it |
 | conflicting | Official pages disagree with each other | Say so and give both, or cut it |
 | unconfirmed | No official source found or opened | Cut it, or attribute it to whoever said it |
-| tested | The author checked it first hand | Keep it with the conditions of the test. Never mark your own assumption as tested |
+| tested | The author, or you in an approved run, completed the step first hand and saw the result | Keep it with the conditions of the test. Never mark your own assumption, or an app you only inspected, as tested |
 
 ## In the published text
 
@@ -43,13 +43,25 @@ The table is for the author. The reader only sees the sentence, so the sentence 
 
 ## What an app does
 
-A README or a product page says what the maker intends. What the app does on a reader's computer is checked by running it.
+A README or a product page says what the maker intends. What the app does on a reader's computer is checked by a first-hand test. Use the author's test when the notes record one.
 
-- Run the step the text describes and write the labels as the app shows them. Until then the sentence carries "segundo o projeto".
+Run the app yourself only when all of these hold:
+
+- the user has already approved running this app from this download source;
+- the download comes from the maker's official source;
+- the test environment is disposable, isolated from the user's computer and accounts, and holds no personal data, such as a fresh virtual machine. A temporary folder is not isolation.
+
+In that environment:
+
+- Record the state the app could change, such as commands on the PATH, settings and caches, before installing it. Compare after the test and report what changed.
+- Run the step the text describes and write the labels as the app shows them.
+
+If any condition is missing, do not run the app. Attribute the documented behaviour in the sentence, such as "segundo o projeto". Read what ships with the app when you can do it without executing anything: the installer's architecture, the bundled tools, the text inside the app. Report the app as "inspected, untested", or as "untested" when there was nothing to inspect.
+
+Tested or not:
+
 - Check a default before writing "automatically": a feature that exists may ship switched off.
 - Note which version the download button gives today. Steps written from an older version are checked against that one.
-- When the app cannot be run, read what ships with it: the installer's architecture, the bundled tools, the text inside the app. Say in the report that it was read, not run.
-- Run a test copy from a temporary folder. Afterwards list what it wrote outside that folder, such as a command on the PATH, settings or caches, remove what the test created and tell the user what changed in settings they already had.
 
 ## Free products
 

@@ -14,7 +14,5 @@ if sys.argv[1:]==['--check']:
     sys.exit(print('ptbr-scan: ok'))
 srcs=[(f,open(f).read()) for f in sys.argv[1:]] or [('-',sys.stdin.read())]
 for f,s in srcs:
-    for m in re.finditer(W,s,re.I): print(f,'WORD',m.group(0),'|',s[max(0,m.start()-40):m.end()+40].replace('\n',' '))
-    for m in re.finditer(G,s,re.I): print(f,'GERUND',m.group(0),'|',s[max(0,m.start()-40):m.end()+40].replace('\n',' '))
-    for m in re.finditer(F,s,re.I): print(f,'FILLER',m.group(0),'|',s[max(0,m.start()-40):m.end()+40].replace('\n',' '))
-    for m in re.finditer(P,s): print(f,'PUNCT',m.group(0),'|',s[max(0,m.start()-40):m.end()+40].replace('\n',' '))
+    for tag,p in (('WORD',W),('GERUND',G),('FILLER',F),('PUNCT',P)):
+        for m in re.finditer(p,s,re.I): print(f,tag,m.group(0),'|',s[max(0,m.start()-40):m.end()+40].replace('\n',' '))
