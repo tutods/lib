@@ -805,10 +805,7 @@ wt_case wt Bash 'cd repo && git worktree add ../x' deny
 wt_case wt Bash 'wt switch --create feat' allow
 wt_case wt EnterWorktree '' deny
 wt_case orca Bash 'git worktree add ../x' deny
-wt_case orca Bash 'wt switch --create feat' deny
-wt_case orca Bash 'wt switch -c feat' deny
-wt_case orca Bash 'wt switch feat --create' deny
-wt_case orca Bash 'wt switch feature-config' allow
+wt_case orca Bash 'wt switch --create feat' allow
 wt_case orca Bash 'wt remove' allow
 wt_case orca Bash 'wt -C ../x remove' allow
 wt_case orca Bash 'git worktree remove ../x' deny

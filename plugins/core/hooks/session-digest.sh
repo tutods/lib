@@ -13,7 +13,7 @@ fi
 if [ -n "${ORCA_CLI_COMMAND:-}${ORCA_TERMINAL_HANDLE:-}" ]; then
   remove="orca worktree rm"
   if command -v wt >/dev/null 2>&1; then remove="wt -C <path> remove"; fi
-  echo "- Worktrees: inside Orca. Create or open them only with orca worktree create|activate, then continue the task in that worktree. Remove one with $remove."
+  echo "- Worktrees: inside Orca. Create them with orca worktree create or wt switch --create, then continue the task in that worktree. Remove one with $remove."
 elif command -v wt >/dev/null 2>&1; then
   echo "- Worktrees: use wt (wt switch --create <branch>, wt list, wt remove), never git worktree or EnterWorktree."
 fi
