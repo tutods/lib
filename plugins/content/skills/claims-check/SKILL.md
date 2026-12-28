@@ -1,6 +1,6 @@
 ---
 name: claims-check
-description: Fact-check articles, comparisons, guides and product pages before publication. Use for prices, licences, limits, versions, dates, compatibility, security facts, and app steps, labels and defaults. Verify claims against official sources. Check app behaviour in an approved isolated test when possible.
+description: Fact-check articles, comparisons, guides and product pages before publication. Use for prices, licences, limits, versions, dates, compatibility, security facts, and app steps, labels and defaults. Verify claims against official sources. Check app behaviour in an approved isolated test when possible. Use the relevant writing skill for grammar and style.
 license: MIT
 ---
 
@@ -56,7 +56,9 @@ In that environment:
 - Record the state the app could change, such as commands on the PATH, settings and caches, before installing it. Compare after the test and report what changed.
 - Run the step the text describes and write the labels as the app shows them.
 
-If any condition is missing, do not run the app. Attribute the documented behaviour in the sentence, such as "segundo o projeto". Read what ships with the app when you can do it without executing anything: the installer's architecture, the bundled tools, the text inside the app. Report the app as "inspected, untested", or as "untested" when there was nothing to inspect.
+If any condition is missing, do not run the app.
+
+When an app claim has neither a test recorded by the author nor an approved test you completed, attribute the documented behaviour in the sentence, such as "segundo o projeto". Read what ships with the app when you can do it without executing anything: the installer's architecture, the bundled tools, the text inside the app. Report it as "inspected, untested", or as "untested" when there was nothing to inspect.
 
 Tested or not:
 
