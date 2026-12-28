@@ -71,7 +71,7 @@ remotes:
       - configs/lefthook/env-guard.yml
 ```
 
-Keep the default `source_dir`: lefthook looks for the shared script under the same folder name. The snippet runs whatever is on this repository's `main`. Set `ref` to a tag to choose when you take changes.
+Keep the default `source_dir`: lefthook looks for the shared script under the same folder name. The snippet runs whatever is on this repository's `main`. To choose when you take changes, set `ref` to a tag that contains `configs/lefthook/env-guard.yml`.
 
 ### Use the plugins
 
