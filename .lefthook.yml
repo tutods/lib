@@ -1,5 +1,8 @@
 colors: true
 
+extends:
+  - configs/lefthook/env-guard.yml
+
 pre-commit:
   commands:
     biome:

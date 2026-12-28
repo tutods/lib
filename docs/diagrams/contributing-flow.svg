@@ -56,7 +56,7 @@
   <text class="sub" x="362" y="80" text-anchor="middle">pnpm build, pnpm lint</text>
   <rect class="box" x="496" y="32" width="204" height="64" rx="6"/>
   <text class="name" x="598" y="60" text-anchor="middle">Commit</text>
-  <text class="sub" x="598" y="80" text-anchor="middle">lefthook: Biome and commitlint</text>
+  <text class="sub" x="598" y="80" text-anchor="middle">Biome, commitlint, no .env</text>
   <rect class="box" x="732" y="32" width="204" height="64" rx="6"/>
   <text class="name" x="834" y="60" text-anchor="middle">Pull request</text>
   <text class="sub" x="834" y="80" text-anchor="middle">Conventional Commit title</text>

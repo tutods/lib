@@ -231,10 +231,10 @@ const diagrams = {
   'repo-map': {
     h: 400,
     title: 'How tutods/lib reaches your projects',
-    desc: 'Configs and packages are released to npm, plugins are listed in the tutods marketplace, and your projects consume both. The Renovate preset is read straight from GitHub.',
+    desc: 'Configs and packages are released to npm, plugins are listed in the tutods marketplace, and your projects consume both. The Renovate preset and the lefthook check are read straight from GitHub.',
     groups: [{ x: 24, y: 64, w: 280, h: 312, label: 'TUTODS/LIB' }],
     nodes: {
-      configs: { x: 48, y: 96, w: 232, h: 64, name: 'configs/', sub: 'Biome, TypeScript, Renovate presets' },
+      configs: { x: 48, y: 96, w: 232, h: 64, name: 'configs/', sub: 'Biome, TS, Renovate, lefthook' },
       packages: { x: 48, y: 192, w: 232, h: 64, name: 'packages/', sub: 'React components' },
       plugins: { x: 48, y: 288, w: 232, h: 64, name: 'plugins/', sub: 'skills, agents, hooks' },
       npm: { x: 432, y: 144, w: 200, h: 64, name: 'npm', sub: '@tutods/* packages', kind: 'store' },
@@ -251,7 +251,7 @@ const diagrams = {
         ],
         dashed: true,
         link: true,
-        label: 'RENOVATE PRESET',
+        label: 'RENOVATE, LEFTHOOK',
       },
       { from: 'configs', to: 'npm', tO: -12, mid: 332, label: 'NX RELEASE', lx: 384, ly: 150 },
       { from: 'packages', to: 'npm', tO: 12, mid: 332, label: 'NX RELEASE', lx: 384, ly: 202 },
@@ -298,7 +298,7 @@ const diagrams = {
       ...row(32, [
         ['branch', 'Branch from main', 'feature/, fix/, docs/'],
         ['change', 'Change and build', 'pnpm build, pnpm lint'],
-        ['commit', 'Commit', 'lefthook: Biome and commitlint'],
+        ['commit', 'Commit', 'Biome, commitlint, no .env'],
         ['pr', 'Pull request', 'Conventional Commit title'],
       ]),
       ...row(168, [
