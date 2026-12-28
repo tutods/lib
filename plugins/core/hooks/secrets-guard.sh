@@ -57,6 +57,17 @@ while IFS= read -r segment; do
   deny "This prints secret values. Use 'doppler secrets --only-names' to check that a key exists, or add --silent to set, upload and delete."
 done < <(printf '%s\n' "$cmd" | tr ';&|()' '\n' | grep -E '^[[:space:]]*doppler[[:space:]]+secrets([[:space:]]|$)')
 
+word_re="(\"[^\"]*\"|'[^']*'|[^;&|)[:space:]]+)"
+
+# `git -C dir` and `cd dir` move a commit elsewhere, so every directory the command names gets checked.
+dirs=(.)
+while IFS= read -r dir; do
+  dir=${dir%[\"\']}
+  dir=${dir#[\"\']}
+  dirs+=("${dir/#\~/$HOME}")
+done < <(printf '%s\n' "$cmd" | grep -oE "(git[[:space:]]+(-c[[:space:]]+$word_re[[:space:]]+)*-C|(^|[;&|(])[[:space:]]*cd)[[:space:]]+$word_re" | sed -E "s/.*(-C|cd)[[:space:]]+//")
+cmd=$(printf '%s\n' "$cmd" | sed -E "s/git([[:space:]]+-[Cc][[:space:]]+$word_re)+[[:space:]]+/git /g")
+
 if printf '%s' "$cmd" | grep -Eq '(^|[;&|(])[[:space:]]*git[[:space:]]+add[[:space:]]'; then
   # Unquoted $cmd splits and globs on purpose; an IFS= before read would stop the split on bash 3.2.
   if read -r word < <(printf '%s\n' $cmd | LC_ALL=C tr -d "\"'" | LC_ALL=C grep -v '^-[^/]*=' | env_files); then
@@ -65,12 +76,24 @@ if printf '%s' "$cmd" | grep -Eq '(^|[;&|(])[[:space:]]*git[[:space:]]+add[[:spa
 fi
 
 if printf '%s' "$cmd" | grep -Eq '(^|[;&|(])[[:space:]]*git[[:space:]]+commit([[:space:]]|$)'; then
-  if IFS= read -r file < <(git -c diff.relative=false diff --cached --name-only -z --diff-filter=d 2>/dev/null | listed_env_files); then
-    deny "$file is staged: .env files, and anything inside a .env or .env.* directory, hold secrets and stay out of git."
-  fi
-  if IFS= read -r file < <(would_commit | listed_env_files); then
-    deny "$file could be committed: .env files, and anything inside a .env or .env.* directory, hold secrets and stay out of git. Stage the other files by name, then run git commit on its own without -a, or add an untracked .env to .gitignore. If it already was a lone git commit, its message mentions -a, --all or git add: put the message in a file and use git commit -F <file>."
-  fi
+  # A tracked env file named after `git commit` is recorded without being staged.
+  named=()
+  while IFS= read -r word; do
+    named+=("$word")
+  done < <(printf '%s\n' $cmd | LC_ALL=C tr -d "\"'" | env_files)
+  for dir in "${dirs[@]}"; do
+    pushd "$dir" >/dev/null 2>&1 || continue
+    if IFS= read -r file < <(git -c diff.relative=false diff --cached --name-only -z --diff-filter=d 2>/dev/null | listed_env_files); then
+      deny "$file is staged: .env files, and anything inside a .env or .env.* directory, hold secrets and stay out of git."
+    fi
+    if IFS= read -r file < <(would_commit | listed_env_files); then
+      deny "$file could be committed: .env files, and anything inside a .env or .env.* directory, hold secrets and stay out of git. Stage the other files by name, then run git commit on its own without -a, or add an untracked .env to .gitignore. If it already was a lone git commit, its message mentions -a, --all or git add: put the message in a file and use git commit -F <file>."
+    fi
+    if [ "${#named[@]}" -gt 0 ] && IFS= read -r file < <(git -c diff.relative=false diff --name-only -z --diff-filter=d HEAD -- "${named[@]}" 2>/dev/null | listed_env_files); then
+      deny "$file is tracked and changed, and this commit names it: .env files hold secrets and stay out of git."
+    fi
+    popd >/dev/null
+  done
 fi
 
 exit 0

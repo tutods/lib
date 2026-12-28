@@ -780,6 +780,35 @@ popd >/dev/null
 unset GIT_CONFIG_GLOBAL XDG_CONFIG_HOME
 rm -rf "$repo"
 
+# A commit sent to another repo, and a tracked env file committed by name.
+repo=$(mktemp -d)
+export GIT_CONFIG_GLOBAL=/dev/null XDG_CONFIG_HOME="$repo/.none"
+for name in here "other repo" plain; do
+  git init -q "$repo/$name"
+  : >"$repo/$name/a.ts"
+  : >"$repo/$name/.env"
+  git -C "$repo/$name" add a.ts
+done
+git -C "$repo/other repo" add -f .env
+git -C "$repo/here" add -f .env
+git -C "$repo/here" -c user.name=t -c user.email=t@t commit -qm base
+pushd "$repo/plain" >/dev/null
+run secrets-guard.sh 'git commit -m x' allow
+run secrets-guard.sh "git -C '$repo/other repo' commit -m x" deny
+run secrets-guard.sh "git -c core.abbrev=7 -C \"$repo/other repo\" commit -m x" deny
+run secrets-guard.sh "cd '$repo/other repo' && git commit -m x" deny
+run secrets-guard.sh "git -C '$repo/plain' add .env" deny
+run secrets-guard.sh "git -C '$repo/plain' commit -m x" allow
+cd ../here
+run secrets-guard.sh 'git commit -m x .env' allow
+echo KEY >.env
+run secrets-guard.sh 'git commit -m x .env' deny
+run secrets-guard.sh 'git commit -m x -- "./.env"' deny
+run secrets-guard.sh 'git commit -m x a.ts' allow
+popd >/dev/null
+unset GIT_CONFIG_GLOBAL XDG_CONFIG_HOME
+rm -rf "$repo"
+
 run pnpm-only.sh 'git status' allow
 run pnpm-only.sh 'pnpm install' allow
 run pnpm-only.sh 'npm install react' deny
