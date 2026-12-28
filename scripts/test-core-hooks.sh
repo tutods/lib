@@ -812,6 +812,17 @@ wt_case orca Bash 'git worktree remove ../x' deny
 wt_case orca Bash 'wt list' allow
 wt_case orca Bash 'orca worktree create --name feat' allow
 wt_case orca EnterWorktree '' deny
+
+# Orca without wt: neither text may name it.
+for hook in worktree-guard.sh session-digest.sh; do
+  out=$(printf '{"tool_name":"EnterWorktree"}' |
+    env -u ORCA_CLI_COMMAND ORCA_TERMINAL_HANDLE=t PATH="$tools" CLAUDE_PLUGIN_ROOT="$hooks/.." "$hooks/$hook")
+  case "$out" in
+    *'wt switch'*) echo "FAIL $hook: names wt when it is not installed"; fail=1 ;;
+    *'orca worktree create'*) ;;
+    *) echo "FAIL $hook: no orca create command without wt"; fail=1 ;;
+  esac
+done
 rm -r "$tools"
 
 digest=$(CLAUDE_PLUGIN_ROOT="$hooks/.." "$hooks/session-digest.sh")
