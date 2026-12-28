@@ -600,6 +600,8 @@ run secrets-guard.sh 'printenv' deny
 run secrets-guard.sh 'env FOO=1 node app.js' allow
 run secrets-guard.sh 'echo $HOME' allow
 run secrets-guard.sh 'git add .env' deny
+run secrets-guard.sh 'git add .ENV' deny
+run secrets-guard.sh 'git add .env.EXAMPLE' allow
 run secrets-guard.sh 'git add src/.env.local' deny
 run secrets-guard.sh 'git add "config/.env"' deny
 run secrets-guard.sh 'git add .env.example' allow
@@ -646,7 +648,7 @@ cat >"$stub/git" <<'GIT'
 case "$*" in
   'diff --cached '*) list=$FAKE_STAGED ;;
   'diff '*) list=$FAKE_CHANGED ;;
-  'ls-files '*':(top,glob)**/.env*'*) list= ;;
+  'ls-files '*':(top,glob,icase)**/.env*'*) list= ;;
   # A listing that is not limited to `.env` paths.
   'ls-files '*) list=.env ;;
   *) list= ;;
@@ -671,8 +673,15 @@ commit_case() {
 }
 
 commit_case '.env/key' '.env/key'
+commit_case '.ENV/key' '.ENV/key'
 commit_case 'config/.env/prod' 'config/.env/prod'
 commit_case '.env.example/' ''
+commit_case '.ENV' '.ENV'
+commit_case 'app/.Env.Local' 'app/.Env.Local'
+commit_case '.env.EXAMPLE' ''
+commit_case '.env/.env.example' '.env/.env.example'
+commit_case '.env.local/.env.example' '.env.local/.env.example'
+commit_case '.env.local/key' '.env.local/key'
 commit_case '' '.env' 'git commit -am x' '.env'
 commit_case '' '.env' 'git commit --all -m x' '.env'
 commit_case '' '.env' 'git commit -qam x' '.env'
@@ -759,6 +768,14 @@ mkdir "$repo/.env"
 run secrets-guard.sh 'git add -f . && git commit -m x' deny
 cd .env
 run secrets-guard.sh 'git add -f key && git commit -m x' deny
+cd ..
+rm -r .env
+: >.ENV
+run secrets-guard.sh 'git add -f . && git commit -m x' deny
+rm .ENV
+mkdir .ENV
+: >.ENV/key
+run secrets-guard.sh 'git add -f . && git commit -m x' deny
 popd >/dev/null
 unset GIT_CONFIG_GLOBAL XDG_CONFIG_HOME
 rm -rf "$repo"

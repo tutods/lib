@@ -1,3 +1,14 @@
+## 0.3.9 (2026-12-28)
+
+### 🩹 Fixes
+
+- **core:** cover the folder matches and say why a template is refused ([ac3b20c](https://github.com/tutods/lib/commit/ac3b20c))
+- **core:** tighten secrets guard file matching ([5a1369c](https://github.com/tutods/lib/commit/5a1369c))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.3.8 (2026-12-28)
 
 ### 🩹 Fixes
