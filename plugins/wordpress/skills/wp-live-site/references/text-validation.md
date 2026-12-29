@@ -13,7 +13,7 @@ Scope: page and post content, SEO titles and metas, image alts, labels and chips
    - Spec tables are data: exempt from the 0% target. Never drop or reword spec rows to please the tool.
    - For pages, strip `<style>`, `<script>` and JSON-LD before scanning.
    - Weak evidence, never proof: in Portuguese it barely discriminates, so step 1 carries the weight. Report results as they came.
-3. **PT-BR scan**, for Portuguese text. Load the `pt-pt` skill (the `content` plugin) and run its scanner as that skill describes. It prints `WORD` and `GERUND?` hits with context; exit code is always 0, so read the output. Follow with a manual read. Report the words found and replaced, or "none".
+3. **PT-BR scan** for Portuguese text. Load `pt-pt` from the `content` plugin and follow its scanner guidance. Read the output and check the text by hand. Report each hit and what you changed or kept, with the reason. Report "none" when neither check finds anything.
 4. **Repeated phrases.** Scan for 3+ word n-grams repeated across the page's prose blocks (spec table and seals excluded) and across sibling pages or products. A fix in one block can create a repeat in another: rescan the whole page after any rewrite.
 5. **Facts.** Never invent experiences, tests, measurements, sources, prices or stock. Every claim traces to a live page, maker spec or the client.
 
