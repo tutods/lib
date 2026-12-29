@@ -3,6 +3,7 @@
 ## Access
 
 - Compose rules from named helpers (`isAdmin`, `adminOrOwn(field)`, `publishedOrOwn`).
+- A public read is a deliberate, named rule that matches only public documents. It does not trim fields, so a field the public must not see needs the field-level access in the skill's Access control section.
 - Anonymous reads of draft content are constrained to `_status: published`.
 - `readVersions` queries need the `version.` prefix on field paths, so write a twin of the update rule.
 - Restoring a version writes old field values back. Whoever may read versions of a sensitive global or collection can undo restricted settings, so restrict `readVersions` as tightly as `update`.

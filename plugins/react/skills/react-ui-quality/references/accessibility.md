@@ -19,6 +19,7 @@
 
 ## Focus
 
+- `tabIndex={0}` is only for content that must be in the tab order and is not natively focusable, such as a scrollable region, or for the active item of a roving-tabindex widget such as tabs or a toolbar.
 - Never remove the focus outline without an equal replacement.
 - Focus styles come from one shared utility, such as a `focus-ring` class defined once in the global CSS. Never rebuild ring classes at the call site.
 - Closing an overlay or inline form returns focus to its trigger.

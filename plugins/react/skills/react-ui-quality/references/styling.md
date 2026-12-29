@@ -7,6 +7,9 @@ Skip the library sections the repo does not use.
 - Add a token instead of writing a literal colour.
 - Define each colour token for every theme and check contrast in each: 4.5:1 for text, 3:1 for interface graphics.
 - A surface is `--<name>` and the content on it `--<name>-foreground`.
+- `--<name>-text` is the variant of `--<name>` used as text on page surfaces. Add it when `--<name>` itself fails 4.5:1 there.
+- `--<name>-hover` is the hover fill of `--<name>`. Text on it stays `--<name>-foreground`, so check that pair's contrast too.
+- A colour that only works on one surface takes that surface's name as a prefix, such as `--sidebar-danger`.
 
 ## Tailwind CSS
 
