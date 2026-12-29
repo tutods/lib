@@ -30,7 +30,7 @@ Read the `## Review` section of the repo's `AGENTS.md`, or of `CLAUDE.md` when `
 | -------- | -------------------------------------------------- | -------------------------------- |
 | Base     | branch a new PR targets                            | the repo's default branch        |
 | Gate     | typecheck, lint and tests, run before every commit | inferred, see below              |
-| CI       | the full pipeline, run by the closing review       | the closing review runs the gate |
+| CI       | the full pipeline. The closing review takes each step from GitHub's checks on the PR head and runs locally only the steps they do not cover | the gate stands in for it |
 | UI paths | a diff reaching them gets a UI walk (step 4)       | no UI walk                       |
 | No loop  | branch patterns the loop refuses, such as `hotfix/*` | every feature branch is reviewed |
 

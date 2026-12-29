@@ -66,7 +66,7 @@ Post it with `gh api repos/{owner}/{repo}/pulls/<n>/reviews --input <file>`, the
 ```markdown
 ## <✅ | 🔍> Closing review <c> of <max> (round <r>): <ready | not ready>
 
-CI <✅ pass | ❌ fail: step | ⏭️ not run: reason> · 🔴 <n> blocker · 🟠 <n> major · 🟡 <n> minor · 🔵 <n> nit · <n> settled · `<short sha>`
+CI <✅ pass (<GitHub | local | both>) | ❌ fail: step | ⏭️ not run: reason> · 🔴 <n> blocker · 🟠 <n> major · 🟡 <n> minor · 🔵 <n> nit · <n> settled · `<short sha>`
 
 ### Acceptance criteria
 

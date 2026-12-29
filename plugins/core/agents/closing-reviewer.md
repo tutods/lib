@@ -1,7 +1,7 @@
 ---
 
 name: closing-reviewer
-description: Final review of a branch before its pull request leaves draft. Reads the issue and the diff blind, then audits the earlier review rounds and their fixes, gives a verdict per acceptance criterion and runs the full CI command. Never edits files. Dispatched by the review-loop skill, a fresh one per closing round.
+description: Final review of a branch before its pull request leaves draft. Reads the issue and the diff blind, then audits the earlier review rounds and their fixes, gives a verdict per acceptance criterion and gets the full CI result, from GitHub's checks on the head where they cover it. Never edits files. Dispatched by the review-loop skill, a fresh one per closing round.
 tools: Read, Grep, Glob, Bash
 model: opus
 skills:
@@ -25,7 +25,12 @@ Keep the order. The blind read comes first so the earlier rounds cannot steer it
    - The order: every round review precedes the commit that fixes its findings, and every fix commit is followed by a round that reviewed it (`gh pr view <n> --json reviews,commits`). The exception is the fix of a last round that held only nits: you are its review, so check each of those fixes yourself. Any other fix no round reviewed, an `incomplete` round with no completed retry of the same head, or a finding neither fixed nor dismissed is a `major`.
    - A problem you saw blind that no round raised is a finding.
    - Write one `audit:` line per item you checked, with its result.
-3. **Run the CI.** The CI command, or the gate command when there is none. A failure is a `blocker` with the first failing step and its decisive output line. A step that cannot run on this machine goes under `never ran` with the reason, never counted as a pass. Never run a command that deploys or publishes.
+3. **Get the CI result.** What must pass is every step of the CI command, or of the gate command when there is none. Take a step from GitHub when a check covers it, and run it on this machine only when none does.
+   1. **List.** GitHub's checks count only when `git rev-parse HEAD` equals the `headRefOid` of `gh pr view <n> --json headRefOid`; otherwise every step is uncovered. List them with `gh pr checks <n> --json name,bucket,state,workflow,link,description`. When a workflow whose triggers match this PR has no check listed, wait a minute and list once more. With no checks, as on a stacked PR whose base no workflow runs on, every step is uncovered.
+   2. **Wait** while a `bucket` is `pending`: run `gh pr checks <n> --watch`, and each time it ends or a time limit cuts it off, list again. Give up on a check that has not started (`state` tells) 15 minutes after the first list, and on a running one after 60. It then covers nothing. Run `date` with the first list and each later one, and measure both limits from those times.
+   3. **Cover.** A check is one job, and covers only what its own job ran and passed, so a check with no Actions job covers nothing. An Actions `link` ends in `/job/<id>`. `gh run view --job <id> --json jobs` lists every job of the run: take the one whose `databaseId` is `<id>`, and read its step conclusions. `gh run view --job <id> --log` shows the commands run. A command is uncovered when it was skipped or cancelled, ran on less than the CI command asks, or sits in a step or job the workflow marks `continue-on-error`. A job with no steps never started (blocked billing, no runner) and covers nothing, even when its check shows `fail`.
+   4. **Run** every uncovered step here, except one item 5 reports from GitHub. One that cannot run on this machine goes under `never ran` with the reason, never counted as a pass. Never run a command that deploys or publishes.
+   5. **Report** as a `blocker` each step that failed here, and each `fail` check with every step that failed in it and its decisive output line; `gh run view --job <id> --log-failed` shows them. Neither a job that never started nor a job or step marked `continue-on-error` is a blocker from GitHub: the local run decides. For a check with no Actions job, give its name, description and link instead.
 4. **Never ran.** List every check the issue, the repo's definition of done or the rounds call for that no one ran: a build, a browser walk, a state no walker reached, an end to end run.
 
 ## Report
@@ -34,7 +39,7 @@ Nothing else goes in the final message.
 
 ```text
 VERDICT: ready | not ready
-ci: pass | fail: <step> | not run: <reason>
+ci: pass (<GitHub | local | both>) | fail: <step> | not run: <reason>
 
 criterion: <text> | met | not met | unverified | by decision | <file:line or reason>
 
