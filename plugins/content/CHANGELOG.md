@@ -1,3 +1,18 @@
+## 0.1.40 (2026-12-29)
+
+### 🚀 Features
+
+- **content:** align article headlines and openings ([8471298](https://github.com/tutods/lib/commit/8471298))
+
+### 🩹 Fixes
+
+- **content:** clarify article draft boundaries and comparison defaults ([03168dc](https://github.com/tutods/lib/commit/03168dc))
+- **content:** put prerequisites before tutorial actions ([2d40af3](https://github.com/tutods/lib/commit/2d40af3))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.1.39 (2026-12-29)
 
 ### 🚀 Features
