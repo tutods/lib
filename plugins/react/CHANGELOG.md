@@ -1,3 +1,19 @@
+## 0.1.34 (2026-12-29)
+
+### 🚀 Features
+
+- **react:** add rules consumers kept in local copies ([1ad8e16](https://github.com/tutods/lib/commit/1ad8e16))
+
+### 🩹 Fixes
+
+- **react:** restore the line break between two accessibility rules ([c59cc96](https://github.com/tutods/lib/commit/c59cc96))
+- **plugins:** narrow shared rules to what the sources support ([e15edd5](https://github.com/tutods/lib/commit/e15edd5))
+- narrow the new plugin rules after review round 1 ([623ab02](https://github.com/tutods/lib/commit/623ab02))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.1.33 (2026-12-27)
 
 This was a version bump only for @tutods/plugin-react to align it with other projects, there were no code changes.
