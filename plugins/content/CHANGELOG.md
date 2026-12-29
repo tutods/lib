@@ -1,3 +1,22 @@
+## 0.1.38 (2026-12-29)
+
+### 🚀 Features
+
+- **content:** check app claims by running the app and flag guillemets and dashes ([595c51b](https://github.com/tutods/lib/commit/595c51b))
+
+### 🩹 Fixes
+
+- **content:** let copy-only replies carry required author notes ([2f35bdf](https://github.com/tutods/lib/commit/2f35bdf))
+- **content:** keep required author notes outside the listed deliverables ([e9bbb95](https://github.com/tutods/lib/commit/e9bbb95))
+- **content:** state the limits of article checks ([1fb459b](https://github.com/tutods/lib/commit/1fb459b))
+- **content:** report app behaviour observed in tests ([4e8a70d](https://github.com/tutods/lib/commit/4e8a70d))
+- **content:** distinguish reported and tested app claims ([e846afc](https://github.com/tutods/lib/commit/e846afc))
+- **plugins:** clarify editorial checks and Payload uploads ([a08e7e7](https://github.com/tutods/lib/commit/a08e7e7))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.1.37 (2026-12-28)
 
 ### 🚀 Features
