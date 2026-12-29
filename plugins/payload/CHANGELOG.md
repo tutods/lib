@@ -1,3 +1,18 @@
+## 0.1.28 (2026-12-29)
+
+### 🚀 Features
+
+- **payload:** state how far an MCP key and a public read reach ([3b88565](https://github.com/tutods/lib/commit/3b88565))
+
+### 🩹 Fixes
+
+- **plugins:** narrow shared rules to what the sources support ([e15edd5](https://github.com/tutods/lib/commit/e15edd5))
+- narrow the new plugin rules after review round 1 ([623ab02](https://github.com/tutods/lib/commit/623ab02))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.1.27 (2026-12-29)
 
 ### 🚀 Features
