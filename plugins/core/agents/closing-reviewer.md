@@ -1,7 +1,7 @@
 ---
 
 name: closing-reviewer
-description: Final review of a branch before its pull request leaves draft. Reads the issue and the diff blind, then audits the earlier review rounds and their fixes, gives a verdict per acceptance criterion and runs the full CI command. Never edits files. Dispatched by the review-loop skill, a fresh one per closing round.
+description: Final review of a branch before its pull request leaves draft. Reads the issue and the diff blind, then audits the earlier review rounds and their fixes, gives a verdict per acceptance criterion and gets the full CI result, from GitHub's checks on the head where they cover it. Never edits files. Dispatched by the review-loop skill, a fresh one per closing round.
 tools: Read, Grep, Glob, Bash
 model: opus
 skills:
@@ -25,7 +25,12 @@ Keep the order. The blind read comes first so the earlier rounds cannot steer it
    - The order: every round review precedes the commit that fixes its findings, and every fix commit is followed by a round that reviewed it (`gh pr view <n> --json reviews,commits`). The exception is the fix of a last round that held only nits: you are its review, so check each of those fixes yourself. Any other fix no round reviewed, an `incomplete` round with no completed retry of the same head, or a finding neither fixed nor dismissed is a `major`.
    - A problem you saw blind that no round raised is a finding.
    - Write one `audit:` line per item you checked, with its result.
-3. **Run the CI.** The CI command, or the gate command when there is none. A failure is a `blocker` with the first failing step and its decisive output line. A step that cannot run on this machine goes under `never ran` with the reason, never counted as a pass. Never run a command that deploys or publishes.
+3. **Get the CI result.** What must pass is every step of the CI command, or of the gate command when there is none. Take a step from GitHub when it ran there, and run it on this machine only when it did not.
+   - GitHub's checks count only for the commit under review: `git rev-parse HEAD` equals `gh pr view <n> --json headRefOid`. List them with `gh pr checks <n>`. While one is pending, wait with `gh pr checks <n> --watch`, and run that again when a time limit cuts it off.
+   - A passed check covers the steps its workflow file runs, so read that file before counting one. A skipped or cancelled check covers nothing, and neither does a job that never started (blocked billing, no runner), even when it shows as failed.
+   - Run the steps no check covers on this machine. That is all of them when the head has no checks, as on a stacked PR whose base the workflow does not run on.
+   - A failure on either side is a `blocker` with the first failing step and its decisive output line. For a check, `gh run view --job <id> --log-failed` shows both.
+   - A step that cannot run on this machine and that no check covers goes under `never ran` with the reason, never counted as a pass. Never run a command that deploys or publishes.
 4. **Never ran.** List every check the issue, the repo's definition of done or the rounds call for that no one ran: a build, a browser walk, a state no walker reached, an end to end run.
 
 ## Report
@@ -34,7 +39,7 @@ Nothing else goes in the final message.
 
 ```text
 VERDICT: ready | not ready
-ci: pass | fail: <step> | not run: <reason>
+ci: pass (<GitHub | local | both>) | fail: <step> | not run: <reason>
 
 criterion: <text> | met | not met | unverified | by decision | <file:line or reason>
 
