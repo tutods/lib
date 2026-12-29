@@ -6,24 +6,24 @@ license: MIT
 
 # Article
 
-A reader arrives with one question and leaves when it is answered or when the text makes them wait. The repo's own editorial guide wins over this skill. For Portuguese, load `pt-pt` too. For prices, limits, versions and dates, run `claims-check`. For the title of a social post about the article, use `short-copy`.
+A reader arrives with one question and leaves when it is answered or when the text makes them wait. The repo's own editorial guide wins over this skill. For Portuguese, load `pt-pt` too. For prices, limits, versions, dates or an app's steps, labels or defaults, run `claims-check`. For the title of a social post about the article, use `short-copy`.
 
 ## Before writing
 
 1. Name the task behind the search and write its answer in one or two sentences. Finding a saved Wi-Fi password and changing it need different guides.
 2. Read the project's voice guide for the form of address and the terms it fixed. Hold both for the whole text.
-3. List the facts the text will state, with source and date. Preserve the direction of a test: evidence that one outcome means “wait” doesn't establish when it's safe to proceed. Give the supported check and leave the other outcome open unless you can verify it.
+3. List the facts the text will state, with source and date. If a check only tells the reader when to wait, say so beside the check. Give a signal for when to proceed only if the evidence supports it.
 4. For a list of tools, apps or services, check today that each one still does what the title promises. Older articles, listicles and package names go stale, and a tool that stopped supporting the task is cut before the first sentence is written.
 
 For a search-led piece, use reader questions from the brief or support material. When available, filter Search Console's Performance report (or its export) by page and target country and read the queries people used. For a new topic, search the candidate phrase in the reader's language and open relevant results. Look for an unanswered practical detail you can demonstrate with an example, a test or a primary source. Without search data, work from the brief and leave demand and traffic unquantified.
 
 Choose the main search phrase by the outcome the reader wants. When several phrases fit, prefer the most specific phrase, in the reader's own words, that the article can answer fully. Higher impressions can help distinguish two phrases for the same task. A popular phrase for a different task belongs elsewhere. Give a related query space in the body only when it earns its own answer.
 
-Before proposing a new article, check the publication's existing pages or supplied inventory. Search for the task and its synonyms, then read the closest match. Update that page if it answers the same question. Add a section if the question is a follow-up readers need there. For a different outcome, name the separate guide in the plan and list any missing sources as work before publication. If you cannot inspect coverage, describe the choice as provisional. Show planning notes when the author requests a plan. Keep them out of the published draft. When asked for copy only, return only the draft.
+Before proposing a new article, check the publication's existing pages or supplied inventory. Search for the task and its synonyms, then read the closest match. Update that page if it answers the same question. Add a section if the question is a follow-up readers need there. For a different outcome, name the separate guide in the plan and list any missing sources as work before publication. If you cannot inspect coverage, describe the choice as provisional. Show planning notes when the author requests a plan. Keep them out of the published draft. When asked for copy only, return only the draft, apart from the author notes that step 1 of "Check before showing" requires.
 
 ## Structure
 
-- **Tutorials and tips open on a recognisable problem.** Use a moment, mistake or consequence that gives the reader a reason to care about the title's promise. A question or a statement can be the hook. If it merely rephrases the title or fits an unrelated tutorial with one noun swapped, rewrite it. Give the practical answer in the same paragraph. “Quando alguém te pede a palavra-passe do Wi-Fi, ainda tens de ir procurar a etiqueta do router? Podes mudá-la nas definições de Wi-Fi do router.”
+- **Tutorials and tips open on a recognisable problem.** Use a moment, mistake or consequence that gives the reader a reason to care about the title's promise. A question or a statement can be the hook. If it merely rephrases the title or fits an unrelated tutorial with one noun swapped, rewrite it. Give the practical answer in the same paragraph, and make it name one concrete thing and what the reader does with it, such as an app and the button to click. For example: “Quando alguém te pede a palavra-passe do Wi-Fi, ainda tens de ir procurar a etiqueta do router? Podes mudá-la nas definições de Wi-Fi do router.”
 - **Reviews and news open with the verdict or what changed.** In a review, make the observation that matters most for the reader's intended use the basis for the opening verdict. When the test notes cover different uses relevant to the intended audience, put the observations together in the opening. Add secondary specifications afterwards and name their sources. In a comparison, the first sentence recommends an option for a particular use, unless the project's guide opens comparisons another way, such as on the reader's situation. Keep background history out of the opening and save the list of specifications for the table.
 - **Write a signed review in the author's voice.** Keep related observations together and name who took part in joint tests. For Portuguese verb forms follow `pt-pt`. Report what the notes say the author observed. Mention an investigation or an unresolved cause only if the notes record it. If a wider conclusion matters, leave it out of the draft and ask the author to confirm it.
 - **Explainers answer why.** Start with something the reader can observe, then trace it back to its cause. When the evidence overturns a reasonable expectation, show the observation and explain the difference.
@@ -42,7 +42,7 @@ Before proposing a new article, check the publication's existing pages or suppli
 - A table compares the same attributes across options. Give every column a heading. Use a dash for an attribute that does not apply. When a source names no licence, use `claims-check` for the wording in the licence cell.
 - A lead-in that asks one question takes only items that answer it. A lead-in that asks two needs two lists, or the items split by question.
 - A comparison table has a column that says what each option is for, such as "Escolhe se queres…", so the table alone answers the choice. When the options differ in licence, price or terms, the table also has a column for each one that differs. In the licence column, a source that names no licence gets "sem licença indicada no site", not a blank or a guess.
-- Every option in a recommendation list is one the reader can use today. A product whose support ended is not a peer in the table. When readers probably still have it, give it its own section titled as the question they would search ("O X 4.x ainda tem suporte?"), answer it first with the date, and point to the current version.
+- Every option in a recommendation list is one the reader can use today. A product whose support ended is not a peer in the table. When readers probably still have it, give it its own section titled as the question they would search ("O X 4.x ainda tem suporte?"), answer it first with the date, and point to the current version. Where the site has a FAQ block, that section goes inside it and the question keeps its own heading, one level below the block's heading.
 - When each option repeats a label pattern ("Escolhe se:", "A ter em conta:"), a label holds one idea. A second, unrelated fact, such as a paid feature and a setup error, gets its own label.
 - A cell holds a value a reader can act on. Working status such as "Não verificado" is a note for the author: resolve it before publishing, never leave it in a cell.
 - In European Portuguese, `pt-pt` sets how a list item ends. In any other language, a full sentence ends with a full stop and a fragment takes no punctuation.
@@ -51,7 +51,13 @@ Before proposing a new article, check the publication's existing pages or suppli
 
 - **Link text names the target** and makes sense when read alone: "tabela de preços de 2026", not "clica aqui" or a bare "aqui". A file link gives the format and size.
 - **Alt text says what the image shows and why it is there**, in the language of the page. It never opens with "imagem de" or "foto de". A decorative image has empty alt text.
-- A screenshot of a step shows the control the step names.
+- A screenshot of a step or of a list item shows the control its text names. When the text says to paste a link in one tab, the capture shows that tab.
+- Before a capture goes out, read it for a user name, an account or a home folder path, and redact or retake it.
+
+## Formatting
+
+- A command name, a file name, a file extension or a path takes inline code wherever it appears, table cells included.
+- A key the reader presses takes keyboard style. A button or other interface label takes bold, even when the label is a symbol such as **+**.
 
 ## Messages inside the text
 
@@ -71,7 +77,7 @@ A notice, an error or an empty state says what happened and what the reader does
 
 ## Check before showing
 
-1. Read the opening against the reader's question. Cut any background sentence whose removal leaves the answer, its evidence and its disclosures intact. In a tutorial, could the reader recognise the problem and explain the solution after the first paragraph? When the brief lists the parts to deliver, stop after the last requested part.
+1. Read the opening against the reader's question. Cut any background sentence whose removal leaves the answer, its evidence and its disclosures intact. In a tutorial, could the reader recognise the problem and explain the solution after the first paragraph? When the brief lists the parts to deliver, return those parts only. Leave out drafting rationale, search notes and requests for more reporting unless the author asks for them. When they apply, still give the author, outside the draft, the request to confirm a signed review's wider conclusion and any reports `claims-check` requires.
 2. Read only the headings: is the outline complete and in order?
 3. Is every expiring fact dated and every claim attributed? (`claims-check`)
 4. Does every link text and every alt text work when read alone?

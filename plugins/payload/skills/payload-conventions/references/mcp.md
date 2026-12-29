@@ -59,6 +59,12 @@ For an agent changing content in a CMS, production included:
 5. Send a rich text or array field whole, with its block and row ids kept. An update replaces the field, it does not merge it.
 6. Read back every field you wrote, with `draft: true` again, and compare it with the approved text. A success message is not proof.
 
+What a server refuses depends on its tool schemas and its own rules. Read the exposed schema before a call and the response after it:
+
+- If a server rejects `null` in an optional rich text field inside an array row, omit the key only when the approved value is empty and the schema permits omission. Check in the read-back that the field is empty.
+- Check the upload tool's schema before sending a file. If it accepts bytes, send the file contents. Keep local paths private and never publish a file to obtain a URL. If the schema offers no way to send the file, use the signed-in Admin form only where the project's write rules allow it and the user approves that file and target CMS. Report a permission refusal to the user.
+- A project may refuse a media delete while an older saved version of a document still uses the file. The refusal names what uses it and the way through, when the project has one. Tell the user and never retry the same call.
+
 ## Client side
 
 The plugin's hook checks Payload CLI writes and MCP tools named `create*`, `update*`, `delete*` or `upload*` followed by a capital letter (`createPosts`, not `create_pull_request`, so other vendors' snake_case tools are never touched), and refuses a server whose `/api/mcp` URL is not local. It asks when the server is defined in no config scope. It guards accidents only: access rules and key permissions are the real limit.
