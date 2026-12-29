@@ -13,7 +13,8 @@
 
 ## Headings and landmarks
 
-- A listing has section headings at `h2` and card titles at `h3`. A detail page has major sections at `h2` and subsections at `h3`.- A component inside `main` never adds another `main`.
+- A listing has section headings at `h2` and card titles at `h3`. A detail page has major sections at `h2` and subsections at `h3`.
+- A component inside `main` never adds another `main`.
 - Use `nav` for site-level or major in-page navigation, not for a group of buttons.
 
 ## Focus
