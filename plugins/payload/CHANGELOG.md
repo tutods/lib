@@ -1,3 +1,17 @@
+## 0.1.27 (2026-12-29)
+
+### 🚀 Features
+
+- **payload:** list three refusals an agent meets when editing over MCP ([42a5e85](https://github.com/tutods/lib/commit/42a5e85))
+
+### 🩹 Fixes
+
+- **plugins:** clarify editorial checks and Payload uploads ([a08e7e7](https://github.com/tutods/lib/commit/a08e7e7))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.1.26 (2026-12-27)
 
 This was a version bump only for @tutods/plugin-payload to align it with other projects, there were no code changes.
