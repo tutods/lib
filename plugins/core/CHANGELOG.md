@@ -1,3 +1,18 @@
+## 0.3.11 (2026-12-29)
+
+### 🚀 Features
+
+- **core:** take the closing review's CI result from GitHub's checks ([8157031](https://github.com/tutods/lib/commit/8157031))
+
+### 🩹 Fixes
+
+- **core:** leave no failed CI step out of the closing report ([ed9be00](https://github.com/tutods/lib/commit/ed9be00))
+- **core:** count only what each GitHub job ran in the closing review ([531052e](https://github.com/tutods/lib/commit/531052e))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.3.10 (2026-12-29)
 
 ### 🚀 Features
