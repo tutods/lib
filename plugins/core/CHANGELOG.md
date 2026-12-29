@@ -1,3 +1,18 @@
+## 0.3.10 (2026-12-29)
+
+### 🚀 Features
+
+- **core:** add rules for failed sends and pinned packages ([2c48d19](https://github.com/tutods/lib/commit/2c48d19))
+
+### 🩹 Fixes
+
+- **plugins:** narrow shared rules to what the sources support ([e15edd5](https://github.com/tutods/lib/commit/e15edd5))
+- narrow the new plugin rules after review round 1 ([623ab02](https://github.com/tutods/lib/commit/623ab02))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.3.9 (2026-12-28)
 
 ### 🩹 Fixes

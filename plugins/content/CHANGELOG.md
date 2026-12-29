@@ -1,3 +1,18 @@
+## 0.1.39 (2026-12-29)
+
+### 🚀 Features
+
+- **content:** add pt-PT phrasing and tutorial order rules ([10f8f0b](https://github.com/tutods/lib/commit/10f8f0b))
+
+### 🩹 Fixes
+
+- **plugins:** narrow shared rules to what the sources support ([e15edd5](https://github.com/tutods/lib/commit/e15edd5))
+- narrow the new plugin rules after review round 1 ([623ab02](https://github.com/tutods/lib/commit/623ab02))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.1.38 (2026-12-29)
 
 ### 🚀 Features
