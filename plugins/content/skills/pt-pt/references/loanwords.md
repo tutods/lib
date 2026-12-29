@@ -62,6 +62,11 @@ Formal copy (public bodies, services, legal and institutional text) uses the Por
 - Keep the publication's wording in search titles and body copy. If readers search for *baixar*, keep that variant in keyword research instead of explaining it as a synonym in the introduction.
 - In a formal text, an English term the reader will meet on screen is given once in brackets: "cópia de segurança (backup)".
 
+The same action can use different wording for two audiences. In both examples the button is labelled **Back Up Now**.
+
+- Informal technology blog: **Como fazer uma cópia de segurança na app**. Na app, toca em **Back Up Now** para guardar uma cópia neste dispositivo.
+- Formal help page: **Como fazer uma cópia de segurança na aplicação**. Na aplicação, selecione **Back Up Now** para guardar uma cópia neste dispositivo.
+
 ## Replace in every text
 
 An English word with an everyday Portuguese one, or a word that only sounds technical.
