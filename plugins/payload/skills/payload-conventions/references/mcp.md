@@ -46,7 +46,7 @@ Enforce these in a hook or access function for `req.payloadAPI === 'MCP'`, not i
 ## Keys and upgrades
 
 - Never rename the `payload-mcp-api-keys` slug. Both MCP auth and the exclusion from REST and GraphQL key auth depend on it.
-- One key per person, never shared, since a key acts as its owner.
+- A key belongs to one person and is never shared, since it acts as its owner.
 - Delete a user's keys with the user. Revoke a leaked key at once.
 - Tool input schemas are compiled with the TypeScript JS API. A `Schema conversion failed` warning means create and update lose their document fields. After upgrading the plugin, TypeScript or zod, compare `tools/list`.
 
