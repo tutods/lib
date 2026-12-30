@@ -1,6 +1,6 @@
 # MCP server
 
-Rules for exposing Payload to AI clients with `@payloadcms/plugin-mcp`. The plugin behaviour below was read in 3.95.0. Recheck it against the installed version.
+Rules for exposing Payload to AI clients with `@payloadcms/plugin-mcp`. The plugin behaviour below was read in 3.95.0, unless a section names another version. Recheck it against the installed version.
 
 ## Identity and permissions
 
@@ -30,10 +30,10 @@ Read in 3.97.0.
 - Overlapping writes share the transaction the first one opened, so one failure can roll back a sibling that still reports success. A read beside a write, even one that succeeds, can also clear `req.transactionID`. Either way, a write can be lost or left half saved without an error.
 - Refuse the whole batch when it holds a tool that writes on the shared `req`:
   - `create`, `update` or `delete` plus the slug in PascalCase, globals included (`updateBlogPosts` for `blog-posts`);
-  - the experimental `runJob`, `login`, `verify`, `unlock`, `forgotPassword` and `resetPassword`;
+  - the experimental `runJob`, `unlock` and `forgotPassword`;
   - a custom write tool, until it creates its own request.
 - With localization on, refuse every batch, reads included: the calls overwrite each other's `req.locale` and `req.fallbackLocale`, so one can return another's language.
-- Refuse in `overrideAuth`, because hooks and access functions see one operation and never the batch. Run the default key check first. Then, on POST only, read the body from `req.clone()`, since the handler still needs the original stream, and throw `new APIError(message, 400)`.
+- Refuse in `overrideAuth`, because hooks and access functions see one operation and never the batch. Run the default key check first. Then, on POST only, read the body from `req.clone()`, since the handler still needs the original stream. To refuse, throw `new APIError(message, 400)`.
 - Give each custom write tool its own request with `createLocalReq`, and set `payloadAPI` to `'MCP'` on that request so the write rules still apply. Pass `createLocalReq` the user, never the shared `req`: it changes and returns the `req` it is given.
 
 ## Upload tool
