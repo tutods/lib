@@ -1,3 +1,17 @@
+## 0.1.41 (2026-12-30)
+
+### 🚀 Features
+
+- **plugin-content:** settle Git, dock, font and Windows key terms in pt-PT ([e8d1d82](https://github.com/tutods/lib/commit/e8d1d82))
+
+### 🩹 Fixes
+
+- **plugin-content:** scope the new pt-PT terms, address review round 1 ([2261297](https://github.com/tutods/lib/commit/2261297))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.1.40 (2026-12-29)
 
 ### 🚀 Features
