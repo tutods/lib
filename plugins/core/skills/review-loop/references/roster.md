@@ -2,7 +2,7 @@
 
 ## Default sub-reviewers
 
-`correctness`, `standards` and the `ponytail:ponytail-review` row run on every diff in round 1 and in a round with a base merge or a new base since the last reviewed sha, and Later rounds narrows the set after that: `core` installs the `ponytail` plugin that row loads. `security` and `security-audit` run only when the diff reaches the security triggers.
+`correctness`, `standards` and the `ponytail:ponytail-review` row match every diff, and Later rounds says which rounds run a narrower set: `core` installs the `ponytail` plugin that row loads. `security` and `security-audit` run only when the diff reaches the security triggers.
 
 ### Later rounds
 
