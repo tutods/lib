@@ -23,6 +23,9 @@ Portuguese readers use these and a translation reads as invented.
 | SSD, GPU, CPU, RAM | spelled-out acronyms nobody says |
 | cooler (for a CPU), water cooler (a liquid one; *refrigeração líquida* is also correct, but prefer water cooler) | arrefecedor, cooler líquido, cooler a água |
 | benchmark, driver, plugin | teste de referência, controlador (when the vendor calls it a driver) |
+| branch, commit, pull request, release (in Git and GitHub) | ramo, consolidação, pedido de integração, lançamento |
+| dock (the app bar of a desktop) | doca |
+| webcam | câmara web |
 | gaming, gamer | jogatina |
 | marketing, design, layout | mercadologia, desenho (for design) |
 
@@ -81,7 +84,10 @@ An English word with an everyday Portuguese one, or a word that only sounds tech
 | grátis, gratuito | free |
 | topo de gama | flagship, premium (as praise) |
 | gama de entrada | entry-level |
-| lançamento | release, launch |
+| lançamento | release, launch (of a product; a Git or GitHub release stays *release*) |
+| pasta (of files) | folder, diretório |
+| tipo de letra | font, letra (alone it means a letter of the alphabet) |
+| tecla Windows (in a shortcut, the name alone: *Windows + V*) | Windows key, Win |
 | preço | pricing |
 | guardar | fazer save |
 | clicar em, tocar em | clicar em cima de, dar um clique |
