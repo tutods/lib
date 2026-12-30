@@ -1,3 +1,17 @@
+## 0.1.42 (2026-12-30)
+
+### 🩹 Fixes
+
+- **content:** align hypothetical hook checks ([f20533c](https://github.com/tutods/lib/commit/f20533c))
+- **content:** demonstrate tutorial hooks in both registers ([a46173f](https://github.com/tutods/lib/commit/a46173f))
+- **content:** align tutorial prerequisite guidance and grading ([a4f44ef](https://github.com/tutods/lib/commit/a4f44ef))
+- **content:** keep tutorial hooks grounded in evidence ([3796b0a](https://github.com/tutods/lib/commit/3796b0a))
+- **content:** open tutorials with a concrete reader situation ([47597d0](https://github.com/tutods/lib/commit/47597d0))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.1.41 (2026-12-30)
 
 ### 🚀 Features
