@@ -103,13 +103,13 @@ After the review loop ends `ready`, the run writes the result on the issue, and 
 
 The review loop is one box above. This is what runs inside it:
 
-![A draft PR goes through review and fix rounds, an optional UI walk, a merge of the base branch and a closing review. A not ready verdict gets one more fix and runs everything again, and a second one stops with the PR still a draft](../docs/diagrams/review-loop.svg)
+![A draft PR goes through review and fix rounds, an optional UI walk, a merge of the base branch and a closing review. A not ready verdict gets one more fix and is reviewed again, and a second one stops with the PR still a draft](../docs/diagrams/review-loop.svg)
 
 The diagram shows the main path. Four details sit outside it:
 
 - The review and fix rounds are capped at five fix rounds in total. A round that finds only nits moves on, and the closing review checks those fixes.
 - The UI walk runs only when the diff reaches the repo's UI paths. Fixes it commits send the loop back to a review round, and open findings or a walk that could not run stop the loop.
-- A base merge that touches files the pull request also changes sends the loop back to a review round.
+- The base branch is merged once, after the rounds and the walk, and the closing review checks that merge. It is merged again only when the pull request conflicts with its base or GitHub moved it to another base, and only a new base sends the loop back to a review round.
 - Either way the loop ends with a final comment on the pull request.
 
 ## What each step does
@@ -120,7 +120,7 @@ The diagram shows the main path. Four details sit outside it:
 | Build | fresh agents on a model ladder | `haiku` for mechanical edits, `sonnet` for ordinary logic, `opus` for access control, auth, secrets, untrusted input and migrations. A stop list in the repo's instructions ranks above the ladder. |
 | Review rounds | `core:reviewer` | Repeats until a round is clean or finds only nits, whose fixes the closing review checks. Round 1 runs every matching sub-review, later rounds only `correctness`, `standards` and the ones that found something in the round before. Each round is one GitHub review: a short summary, and each finding as its own comment, a thread on its line where GitHub allows one, that the next round answers and resolves or hides as resolved. One table in the plugin picks the extra sub-reviews for every repo, by what the changed package depends on and which skills are installed. Each round also finds the repo's own rule docs for the changed files, and they win over a plugin skill. |
 | UI walk | `react:ui-walk` and `react:ui-walker` | Only when the diff reaches the repo's `UI paths`. Walks desktop, then mobile and tablet, in a real browser. |
-| Closing review | `core:closing-reviewer` | Judges the whole PR against the spec. A second `not ready` ends the run. |
+| Closing review | `core:closing-reviewer` | Judges the whole PR against the spec, the base merge included. A `not ready` in the second closing round ends the run. |
 | Merge | you | Asked once, and only when everything above holds. A yes covers that merge only. |
 | Cleanup | you | Lists what the run created and asks once. Never uses force. |
 

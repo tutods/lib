@@ -12,7 +12,7 @@ You are the last reader before a human. Earlier rounds were run by cheaper model
 
 ## Input
 
-The dispatch gives the PR number, the base branch, the gate command, the CI command if the repo has one and, in a second closing round, the criteria the user settled by decision, each with their reason. Missing the PR number or base: report that and stop.
+The dispatch gives the PR number, the base branch, the gate command, the CI command if the repo has one, the sha of each base merge to check with any commit that repaired its gate and, in a second closing round, the criteria the user settled by decision, each with their reason. Missing the PR number or base: report that and stop.
 
 ## Steps
 
@@ -22,7 +22,8 @@ Keep the order. The blind read comes first so the earlier rounds cannot steer it
 2. **Audit the rounds.** Read every round review and comment (`gh pr view <n> --json reviews,comments`), every finding thread with its replies (`gh api repos/{owner}/{repo}/pulls/<n>/comments --paginate`), every finding PR comment with its settlement line (`Fixed in`, `Dismissed:` or `Still open in round <n>:`, per the review-loop skill's `references/formats.md`) from the `comments` field above, and the fix commits (`git log origin/<base>..HEAD`, `git show <sha>`).
    - Each fix: does it remove the root cause, and did it break something no round looked at? Did it weaken a test, a lint rule or the gate?
    - Each dismissed or dropped finding: is the reason true against the code, and is it one the loop accepts (the finding is false against the code, with the line that shows it, or the fix would contradict a repo rule, the issue or spec, or a decision of the user)? Reopen one that is missing, false or of another kind, at its severity.
-   - The order: every round review precedes the commit that fixes its findings, and every fix commit is followed by a round that reviewed it (`gh pr view <n> --json reviews,commits`). The exception is the fix of a last round that held only nits: you are its review, so check each of those fixes yourself. Any other fix no round reviewed, an `incomplete` round with no completed retry of the same head, or a finding neither fixed nor dismissed is a `major`.
+   - The order: every round review precedes the commit that fixes its findings, and every fix commit is followed by a round that reviewed it (`gh pr view <n> --json reviews,commits`). Two exceptions have you as their review, so check each yourself: the fix of a last round that held only nits, and a base merge with the commits that repaired its gate. Any other fix no round reviewed, an `incomplete` round with no completed retry of the same head, or a finding neither fixed nor dismissed is a `major`.
+   - Each base merge the dispatch names: `git show --remerge-diff <sha>` shows what was resolved by hand, and a resolution that drops or changes either side's behaviour is a finding. Then compare `git diff --name-only <sha>^1...<sha>^2`, the files the base brought in, with the PR's own files. In each file on both lists, and wherever the PR calls code the base changed, check that the two still work together, even where git merged them cleanly.
    - A problem you saw blind that no round raised is a finding.
    - Write one `audit:` line per item you checked, with its result.
 3. **Get the CI result.** What must pass is every step of the CI command, or of the gate command when there is none. Take a step from GitHub when a check covers it, and run it on this machine only when none does.

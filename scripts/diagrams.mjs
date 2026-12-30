@@ -487,7 +487,7 @@ const diagrams = {
   'review-loop': {
     h: 264,
     title: 'Inside the review loop',
-    desc: 'A draft pull request goes through review rounds with fix rounds until a round is clean, then an optional UI walk, a merge of the base branch and a closing review. A not ready verdict gets one more fix and runs everything again. A second not ready stops with the pull request still a draft.',
+    desc: 'A draft pull request goes through review rounds with fix rounds until a round is clean, then an optional UI walk, a merge of the base branch and a closing review. A not ready verdict gets one more fix and is reviewed again. A second not ready stops with the pull request still a draft.',
     nodes: {
       ...row(
         40,
@@ -495,7 +495,7 @@ const diagrams = {
           ['pr', 'Draft PR', 'opened or reused'],
           ['round', 'Review round', 'core:reviewer'],
           ['walk', 'UI walk', 'if the diff reaches UI'],
-          ['base', 'Merge base', 'base branch in'],
+          ['base', 'Merge base', 'once per run'],
           ['close', 'Closing review', 'core:closing-reviewer'],
           ['ready', 'Ready', 'gh pr ready', 'pill-focal'],
         ],
@@ -514,7 +514,7 @@ const diagrams = {
       { from: 'round', to: 'fix', fs: 'b', ts: 't', fo: -36, tO: -36, label: 'FINDINGS' },
       { from: 'fix', to: 'round', fs: 't', ts: 'b', fo: 36, tO: 36, label: 'AGAIN' },
       { from: 'close', to: 'refix', fs: 'b', ts: 't', fo: -36, tO: -36, label: 'NOT READY' },
-      { from: 'refix', to: 'fix', fs: 'l', ts: 'r', label: 'EVERYTHING RUNS AGAIN' },
+      { from: 'refix', to: 'fix', fs: 'l', ts: 'r', label: 'REVIEWED AGAIN' },
       {
         from: 'close',
         to: 'stop',

@@ -1,6 +1,6 @@
 <svg width="960" height="264" viewBox="0 0 960 264" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="review-loop-title review-loop-desc">
   <title id="review-loop-title">Inside the review loop</title>
-  <desc id="review-loop-desc">A draft pull request goes through review rounds with fix rounds until a round is clean, then an optional UI walk, a merge of the base branch and a closing review. A not ready verdict gets one more fix and runs everything again. A second not ready stops with the pull request still a draft.</desc>
+  <desc id="review-loop-desc">A draft pull request goes through review rounds with fix rounds until a round is clean, then an optional UI walk, a merge of the base branch and a closing review. A not ready verdict gets one more fix and is reviewed again. A second not ready stops with the pull request still a draft.</desc>
   <style>
     .paper { fill: #f5f5f5; }
     .box { fill: #ffffff; stroke: #2d3142; stroke-width: 1; }
@@ -57,8 +57,8 @@
   <rect class="paper" x="646" y="132" width="76" height="16"/>
   <text class="label" x="684" y="143.5" text-anchor="middle">NOT READY</text>
   <path class="line" d="M652 208 L308 208" marker-end="url(#arrow)"/>
-  <rect class="paper" x="402" y="200" width="156" height="16"/>
-  <text class="label" x="480" y="211.5" text-anchor="middle">EVERYTHING RUNS AGAIN</text>
+  <rect class="paper" x="426" y="200" width="108" height="16"/>
+  <text class="label" x="480" y="211.5" text-anchor="middle">REVIEWED AGAIN</text>
   <path class="line dashed" d="M756 104 L756 136 Q756 144 764 144 L872 144 Q880 144 880 152 L880 176" marker-end="url(#arrow)"/>
   <text class="label" x="822" y="133.5" text-anchor="middle">2ND TIME</text>
   <rect class="box" x="12" y="40" width="136" height="64" rx="6"/>
@@ -72,7 +72,7 @@
   <text class="sub" x="400" y="88" text-anchor="middle">if the diff reaches UI</text>
   <rect class="box" x="492" y="40" width="136" height="64" rx="6"/>
   <text class="name" x="560" y="68" text-anchor="middle">Merge base</text>
-  <text class="sub" x="560" y="88" text-anchor="middle">base branch in</text>
+  <text class="sub" x="560" y="88" text-anchor="middle">once per run</text>
   <rect class="box" x="652" y="40" width="136" height="64" rx="6"/>
   <text class="name" x="720" y="68" text-anchor="middle">Closing review</text>
   <text class="sub" x="720" y="88" text-anchor="middle">core:closing-reviewer</text>
