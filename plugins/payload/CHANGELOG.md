@@ -1,3 +1,16 @@
+## 0.1.29 (2026-12-30)
+
+### 🩹 Fixes
+
+- **payload:** list only MCP tools that write on the shared request ([99744e5](https://github.com/tutods/lib/commit/99744e5))
+- **payload:** name the MCP tools that count as batch writes ([3a2511e](https://github.com/tutods/lib/commit/3a2511e))
+- **payload:** say where and why to refuse MCP write batches ([5be29e7](https://github.com/tutods/lib/commit/5be29e7))
+- **payload:** refuse MCP batches that hold any built-in write ([6439ae6](https://github.com/tutods/lib/commit/6439ae6))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.1.28 (2026-12-29)
 
 ### 🚀 Features

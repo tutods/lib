@@ -1,3 +1,13 @@
+## 0.3.14 (2026-12-30)
+
+### 🩹 Fixes
+
+- **core:** give the fallback reviewer the sub-reviewer rules ([34f0cea](https://github.com/tutods/lib/commit/34f0cea))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.3.13 (2026-12-30)
 
 ### 📖 Documentation
