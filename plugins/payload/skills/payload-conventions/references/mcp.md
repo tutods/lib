@@ -24,9 +24,12 @@ Enforce these in a hook or access function for `req.payloadAPI === 'MCP'`, not i
 
 ## Batches
 
-- Calls to the plugin's built-in tools in a JSON-RPC batch share one `req`. Overlapping writes share the transaction the first one opened, so one failure can roll back a sibling. A read beside a write can clear `req.transactionID`, and the write then commits nothing without an error.
-- Refuse the whole batch when it contains a built-in create, update or delete, a global's update included. Batches of reads are fine.
-- Give each custom write tool its own request with `createLocalReq`, and set `payloadAPI` to `'MCP'` on it so the write rules still apply.
+- Every call in a JSON-RPC batch gets the same `req`, custom tools included, unless the tool creates its own. The calls run concurrently.
+- Overlapping writes share the transaction the first one opened, so one failure can roll back a sibling that still reports success. A read beside a write can also clear `req.transactionID`. Either way, a write can be lost or left half saved without an error.
+- Refuse the whole batch when it holds any built-in tool that writes: `create`, `update` or `delete` plus the slug (`updatePosts`, a global's update included), and any experimental tool that writes. Custom tools that run on their own request do not count.
+- Refuse it in `overrideAuth`, after the default key check, because hooks and access functions see one operation and never the batch. Read the body from `req.clone()`: the handler still needs the original stream.
+- With localization on, reads in a batch overwrite each other's `req.locale` and `req.fallbackLocale`, so one can return another's language. Batch reads only when they all pass the same `locale` and `fallbackLocale`.
+- Give each custom write tool its own request with `createLocalReq`, and set `payloadAPI` to `'MCP'` on it so the write rules still apply. Pass it the user, never the shared `req`: it changes and returns the `req` it is given.
 
 ## Upload tool
 
@@ -57,7 +60,7 @@ For an agent changing content in a CMS, production included:
 1. Read the latest draft (`draft: true`) and note its `updatedAt`. An earlier read in the same session may be stale.
 2. Show the full new text and get a yes for it.
 3. Read `updatedAt` again just before saving. If it moved, stop and merge the other edit first.
-4. Save exactly the approved text, with `draft: true` on a collection with drafts: the built-in create and update tools default to `draft: false`, a live write. A correction found while saving goes back to the user before the write.
+4. Save exactly the approved text, with `draft: true` on a collection with drafts: the built-in create and update tools default to `draft: false`, a live write. Send each create, update or delete as its own request, never in a JSON-RPC batch. A correction found while saving goes back to the user before the write.
 5. Send a rich text or array field whole, with its block and row ids kept. An update replaces the field, it does not merge it.
 6. Read back every field you wrote, with `draft: true` again, and compare it with the approved text. A success message is not proof.
 
