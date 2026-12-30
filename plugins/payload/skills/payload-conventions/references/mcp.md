@@ -1,6 +1,6 @@
 # MCP server
 
-Rules for exposing Payload to AI clients with `@payloadcms/plugin-mcp`. The plugin behaviour below was read in 3.95.0. Recheck it against the installed version.
+Rules for exposing Payload to AI clients with `@payloadcms/plugin-mcp`. The plugin behaviour below was read in 3.95.0, unless a section names another version. Recheck it against the installed version.
 
 ## Identity and permissions
 
@@ -24,9 +24,17 @@ Enforce these in a hook or access function for `req.payloadAPI === 'MCP'`, not i
 
 ## Batches
 
-- Every call in a JSON-RPC batch shares one `req`. Overlapping writes share the transaction the first one opened, so one failure can roll back a sibling, or leave it committing nothing without an error.
-- Refuse batches that contain a delete.
-- Give each custom write tool its own request with `createLocalReq`, and set `payloadAPI` to `'MCP'` on it so the write rules still apply.
+Read in 3.97.0.
+
+- Every call in a JSON-RPC batch gets the same `req`, custom tools included, unless the tool creates its own. The calls run concurrently.
+- Overlapping writes share the transaction the first one opened, so one failure can roll back a sibling that still reports success. A read beside a write, even one that succeeds, can also clear `req.transactionID`. Either way, a write can be lost or left half saved without an error.
+- Refuse the whole batch when it holds a tool that writes on the shared `req`:
+  - `create`, `update` or `delete` plus the slug in PascalCase, globals included (`updateBlogPosts` for `blog-posts`);
+  - the experimental `runJob`, `unlock` and `forgotPassword`;
+  - a custom write tool, until it creates its own request.
+- With localization on, refuse every batch, reads included: the calls overwrite each other's `req.locale` and `req.fallbackLocale`, so one can return another's language.
+- Refuse in `overrideAuth`, because hooks and access functions see one operation and never the batch. Run the default key check first. Then, on POST only, read the body from `req.clone()`, since the handler still needs the original stream. To refuse, throw `new APIError(message, 400)`.
+- Give each custom write tool its own request with `createLocalReq`, and set `payloadAPI` to `'MCP'` on that request so the write rules still apply. Pass `createLocalReq` the user, never the shared `req`: it changes and returns the `req` it is given.
 
 ## Upload tool
 
@@ -57,7 +65,7 @@ For an agent changing content in a CMS, production included:
 1. Read the latest draft (`draft: true`) and note its `updatedAt`. An earlier read in the same session may be stale.
 2. Show the full new text and get a yes for it.
 3. Read `updatedAt` again just before saving. If it moved, stop and merge the other edit first.
-4. Save exactly the approved text, with `draft: true` on a collection with drafts: the built-in create and update tools default to `draft: false`, a live write. A correction found while saving goes back to the user before the write.
+4. Save exactly the approved text, with `draft: true` on a collection with drafts: the built-in create and update tools default to `draft: false`, a live write. Send each write call as its own request, never in a JSON-RPC batch. A correction found while saving goes back to the user before the write.
 5. Send a rich text or array field whole, with its block and row ids kept. An update replaces the field, it does not merge it.
 6. Read back every field you wrote, with `draft: true` again, and compare it with the approved text. A success message is not proof.
 

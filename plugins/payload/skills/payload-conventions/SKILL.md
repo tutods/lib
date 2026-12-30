@@ -65,7 +65,8 @@ Detail: [references/uploads.md](references/uploads.md)
 
 - A key acts as its owner. Custom tools pass `overrideAccess: false` themselves.
 - New permissions default to off, custom tools included.
-- Writes to draft collections save drafts. No publishing, no bulk operations, no deletes in a JSON-RPC batch.
+- Writes to draft collections save drafts. No publishing, no bulk operations.
+- A JSON-RPC batch is refused whole when it holds a tool that writes on the shared `req`, and always when localization is on.
 - Linked user data is stripped from responses.
 
 Detail: [references/mcp.md](references/mcp.md)
