@@ -1,3 +1,18 @@
+## 0.3.12 (2026-12-30)
+
+### 🩹 Fixes
+
+- **core:** stop on a base change only when there is one ([e47af9f](https://github.com/tutods/lib/commit/e47af9f))
+- **core:** cover a retargeted base in the review loop ([cfda37f](https://github.com/tutods/lib/commit/cfda37f))
+
+### 💅 Refactors
+
+- **core:** sync the base once in the review loop ([46a180f](https://github.com/tutods/lib/commit/46a180f))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.3.11 (2026-12-29)
 
 ### 🚀 Features
