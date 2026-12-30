@@ -1,3 +1,13 @@
+## 0.3.13 (2026-12-30)
+
+### 📖 Documentation
+
+- **core:** state once which rounds run every sub-reviewer ([afd1555](https://github.com/tutods/lib/commit/afd1555))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.3.12 (2026-12-30)
 
 ### 🩹 Fixes
