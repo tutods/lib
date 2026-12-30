@@ -20,7 +20,7 @@ Read the `roster.md` path the dispatch gives, or else `${CLAUDE_PLUGIN_ROOT}/ski
 
 Run `git fetch origin <base>` and `git diff --stat origin/<base>...HEAD`, with the exclusions of the roster's Diff scope. Add one sub-reviewer per row of the table that matches a file of `git diff --name-only origin/<base>...HEAD` and has an installed skill, and `security` and `security-audit` when the diff reaches their triggers. In a later round, cut that list to the one under the roster's Later rounds. Then build the list of repo rules as the roster says, before any dispatch.
 
-Round 1, a round with a base merge since the last reviewed sha and any round after a fix for a `blocker` or `major` finding read the whole diff. Any other round reads the fix delta (`git diff <last reviewed sha>..HEAD`) with the surrounding code, so a fix is judged for what it changed and broke. Each sub-reviewer also gets the fix paths to read first, its earlier findings to confirm and the dismissed findings with their reasons. A nit first raised from fix round 4 on is reported under `follow-up`, not as a finding.
+Round 1, a round with a base merge or a new base since the last reviewed sha and any round after a fix for a `blocker` or `major` finding read the whole diff. Any other round reads the fix delta (`git diff <last reviewed sha>..HEAD`) with the surrounding code, so a fix is judged for what it changed and broke. Each sub-reviewer also gets the fix paths to read first, its earlier findings to confirm and the dismissed findings with their reasons. A nit first raised from fix round 4 on is reported under `follow-up`, not as a finding.
 
 ## The round
 

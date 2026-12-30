@@ -120,7 +120,7 @@ The diagram shows the main path. Four details sit outside it:
 | Build | fresh agents on a model ladder | `haiku` for mechanical edits, `sonnet` for ordinary logic, `opus` for access control, auth, secrets, untrusted input and migrations. A stop list in the repo's instructions ranks above the ladder. |
 | Review rounds | `core:reviewer` | Repeats until a round is clean or finds only nits, whose fixes the closing review checks. Round 1 runs every matching sub-review, later rounds only `correctness`, `standards` and the ones that found something in the round before. Each round is one GitHub review: a short summary, and each finding as its own comment, a thread on its line where GitHub allows one, that the next round answers and resolves or hides as resolved. One table in the plugin picks the extra sub-reviews for every repo, by what the changed package depends on and which skills are installed. Each round also finds the repo's own rule docs for the changed files, and they win over a plugin skill. |
 | UI walk | `react:ui-walk` and `react:ui-walker` | Only when the diff reaches the repo's `UI paths`. Walks desktop, then mobile and tablet, in a real browser. |
-| Closing review | `core:closing-reviewer` | Judges the whole PR against the spec, the base merge included. A second `not ready` ends the run. |
+| Closing review | `core:closing-reviewer` | Judges the whole PR against the spec, the base merge included. A `not ready` in the second closing round ends the run. |
 | Merge | you | Asked once, and only when everything above holds. A yes covers that merge only. |
 | Cleanup | you | Lists what the run created and asks once. Never uses force. |
 
