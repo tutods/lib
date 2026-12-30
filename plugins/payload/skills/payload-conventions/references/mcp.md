@@ -24,8 +24,8 @@ Enforce these in a hook or access function for `req.payloadAPI === 'MCP'`, not i
 
 ## Batches
 
-- Every call in a JSON-RPC batch shares one `req`. Overlapping writes share the transaction the first one opened, so one failure can roll back a sibling, or leave it committing nothing without an error.
-- Refuse batches that contain a delete.
+- Calls to the plugin's built-in tools in a JSON-RPC batch share one `req`. Overlapping writes share the transaction the first one opened, so one failure can roll back a sibling. A read beside a write can clear `req.transactionID`, and the write then commits nothing without an error.
+- Refuse the whole batch when it contains a built-in create, update or delete, a global's update included. Batches of reads are fine.
 - Give each custom write tool its own request with `createLocalReq`, and set `payloadAPI` to `'MCP'` on it so the write rules still apply.
 
 ## Upload tool
