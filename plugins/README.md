@@ -149,7 +149,7 @@ The repo's own instructions win over a plugin's conventions. A repo that disagre
 | `core` | `worktree-guard` | Where Orca or `wt` manages worktrees, blocks raw `git worktree add`, `remove` and `move`, and the built-in worktree tool |
 | `core` | `readonly-agent-guard` | Blocks the review agents (`reviewer`, `sub-reviewer`, `closing-reviewer`, `ui-walker`) from changing the repo or the pull request |
 | `core` | `session-digest` | Not a guard: prints the must-hold rules into the context at session start, after `/clear` and after compaction |
-| `payload` | `local-only-guard` | Payload CLI and database writes reach a local database only, and CMS writes over MCP reach a local CMS unless `PAYLOAD_MCP_LOCAL=1` is set on that machine |
+| `payload` | `local-only-guard` | Payload CLI and database writes reach a local database only, and CMS writes over MCP reach a local CMS unless `PAYLOAD_MCP_LOCAL=1` is set on that machine. A write behind a secrets wrapper asks first. With `PAYLOAD_DOPPLER_LOOKUP=1`, off by default, the hook looks up the address of a plain `doppler run -- payload ...` and asks only when it cannot confirm it |
 | `payload` | `new-migration-guard` | Denies a hand-written migration file unless `PAYLOAD_HAND_MIGRATIONS=1` is set |
 
 The hooks read their input with `jq`, so install it first.

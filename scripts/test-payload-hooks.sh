@@ -30,7 +30,7 @@ echo '{"mcpServers": {"shadow": {"url": "https://cms.example.invalid/api/mcp"}}}
 echo 'not json' >"$tmp/broken/.claude.json"
 
 export CLAUDE_CONFIG_DIR="$tmp" CLAUDE_PROJECT_DIR="$tmp/project"
-unset DATABASE_URI DATABASE_URL POSTGRES_URL PAYLOAD_LOCAL_HOSTS PAYLOAD_MCP_PREFIX PAYLOAD_MCP_LOCAL
+unset DATABASE_URI DATABASE_URL POSTGRES_URL PAYLOAD_LOCAL_HOSTS PAYLOAD_MCP_PREFIX PAYLOAD_MCP_LOCAL PAYLOAD_DOPPLER_LOOKUP
 
 run() {
   local tool=$1 cmd=$2 want=$3 out
@@ -116,6 +116,128 @@ run Bash 'sudo systemctl restart nginx' allow
 DATABASE_URI=postgres://db.example.invalid/app run Bash 'pnpm payload migrate' deny
 DATABASE_URI=postgres://localhost/app run Bash 'pnpm payload migrate' allow
 DATABASE_URI=postgres://db:5432/app PAYLOAD_LOCAL_HOSTS='localhost db' run Bash 'payload migrate' allow
+
+mkdir "$tmp/bin" "$tmp/scripted" "$tmp/wrapped"
+echo '{"scripts": {"payload": "cross-env NODE_OPTIONS=--no-deprecation payload"}}' >"$tmp/scripted/package.json"
+echo '{"scripts": {"payload": "doppler run -c prd -- payload"}}' >"$tmp/wrapped/package.json"
+cat >"$tmp/bin/doppler" <<'SH'
+#!/usr/bin/env bash
+printf '%s|%s\n' "$PWD" "$*" >>"$FAKE_LOG"
+echo "fake-stderr db.example.invalid" >&2
+case "$FAKE_MODE" in
+  fail) printf '%s' "$FAKE_JSON"; exit 1 ;;
+  hang) exec sleep 10 ;;
+esac
+printf '%s' "$FAKE_JSON"
+SH
+chmod +x "$tmp/bin/doppler"
+export FAKE_LOG="$tmp/doppler.log" FAKE_MODE=''
+local_json='{"DATABASE_URI": {"computed": "postgres://u:fakepass@localhost:5432/app"}}'
+remote_json='{"DATABASE_URI": {"computed": "postgres://u:fakepass@db.example.invalid/app"}}'
+
+# lookup <json> <command> <allow|ask|deny> <called|unused> [dir]
+lookup() {
+  local json=$1 cmd=$2 want=$3 calls=$4 dir=${5:-$tmp/project} out got=allow used=unused
+  : >"$FAKE_LOG"
+  out=$(jq -cn --arg c "$cmd" --arg d "$dir" '{tool_name: "Bash", cwd: $d, tool_input: {command: $c}}' |
+    FAKE_JSON=$json PATH="$tmp/bin:$PATH" "${BASH_UNDER_TEST:-bash}" "$hooks/local-only-guard.sh" 2>&1)
+  case "$out" in *example.invalid* | *fakepass*) echo "FAIL lookup '$cmd' leaked the address"; fail=1; return ;; esac
+  [ -z "$out" ] || got=$(printf '%s' "$out" | jq -r '.hookSpecificOutput.permissionDecision')
+  [ "$got" = "$want" ] || { echo "FAIL lookup '$cmd' expected $want, got $got"; fail=1; }
+  [ ! -s "$FAKE_LOG" ] || used=called
+  [ "$used" = "$calls" ] || { echo "FAIL lookup '$cmd' expected doppler $calls, got $used"; fail=1; }
+  if [ "$used" = called ] && [ "$(cat "$FAKE_LOG")" != "$dir|secrets get DATABASE_URI DATABASE_URL POSTGRES_URL --json --no-exit-on-missing-secret --no-check-version" ]; then
+    echo "FAIL lookup '$cmd' called doppler more than once, elsewhere or with other arguments"; fail=1
+  fi
+}
+
+lookup "$local_json" 'doppler run -- payload migrate' ask unused
+PAYLOAD_DOPPLER_LOOKUP=0 lookup "$local_json" 'doppler run -- payload migrate' ask unused
+lookup "$local_json" 'DATABASE_URI=postgres://localhost/app payload migrate && doppler run -- payload migrate' allow unused
+
+lookup_cases() {
+  local -x PAYLOAD_DOPPLER_LOOKUP=1
+  local cmd start
+  for cmd in \
+    'doppler run -- payload migrate' \
+    'doppler run -- npx payload migrate:fresh' \
+    'doppler run -- pnpm exec payload run seed.ts' \
+    'doppler run -- pnpm --filter cms exec payload jobs:run --limit 5' \
+    'doppler run -- payload migrate 2>&1 | tail -n 20' \
+    'doppler run -- payload migrate && doppler run -- payload run seed.ts' \
+    $'doppler run -- payload migrate;\ndoppler run -- payload run seed.ts\n'; do
+    lookup "$local_json" "$cmd" allow called
+    lookup "$remote_json" "$cmd" deny called
+  done
+  lookup "$local_json" 'doppler run -- pnpm payload migrate' allow called "$tmp/scripted"
+  lookup "$remote_json" 'doppler run -- pnpm payload migrate' deny called "$tmp/scripted"
+  lookup "$local_json" 'doppler run -- pnpm payload migrate' ask unused "$tmp/wrapped"
+  lookup "$local_json" 'doppler run -- pnpm payload migrate' ask unused
+  lookup "$local_json" 'doppler run -- pnpm build' allow unused
+
+  for cmd in \
+    'doppler run -c prd -- payload migrate' \
+    'doppler run --config=prd -- payload migrate' \
+    'doppler run -p app -- payload migrate' \
+    'doppler --scope /other run -- payload migrate' \
+    'doppler run --preserve-env=DATABASE_URI -- payload migrate' \
+    'doppler run --command "payload migrate"' \
+    'DOPPLER_CONFIG=prd doppler run -- payload migrate' \
+    'export DOPPLER_CONFIG=prd; doppler run -- payload migrate' \
+    'cd ../other && doppler run -- payload migrate' \
+    '(cd ../other; doppler run -- payload migrate)' \
+    'doppler setup -c prd --no-interactive; doppler run -- payload migrate' \
+    'DATABASE_URI=postgres://localhost/app doppler run -- payload migrate' \
+    'doppler run -- env DATABASE_URI=postgres://db.example.invalid/app payload migrate' \
+    'doppler run -- doppler run -c prd -- payload migrate' \
+    'doppler run -- pnpm migrate' \
+    'doppler run -- pnpm --filter cms payload migrate' \
+    'doppler run -- payload migrate $(date)' \
+    'doppler run -- payload migrate & payload migrate' \
+    'doppler run -- payload migrate || payload migrate' \
+    $'doppler run -- payload migrate \\\n  --help' \
+    'doppler run -- payload migrate && doppler run -c prd -- payload migrate' \
+    'doppler run -c prd -- payload migrate && doppler run -- payload migrate' \
+    'doppler run -- payload migrate && DATABASE_URI=postgres://db.example.invalid/app payload migrate' \
+    'DATABASE_URI=postgres://localhost/app payload migrate && doppler run -- payload migrate' \
+    'dotenv -- payload migrate' \
+    'infisical run -- payload migrate' \
+    'op run -- payload migrate'; do
+    lookup "$local_json" "$cmd" ask unused
+  done
+
+  cmd='doppler run -- payload migrate'
+  lookup '{}' "$cmd" ask called
+  lookup '' "$cmd" ask called
+  lookup 'not json' "$cmd" ask called
+  lookup '{"DATABASE_URI": {"computed": ""}}' "$cmd" ask called
+  lookup '{"DATABASE_URI": {"computed": null}}' "$cmd" ask called
+  lookup '{"DATABASE_URI": {"computed": "file:./dev.db"}, "POSTGRES_URL": {"computed": "postgres://db.example.invalid/app"}}' "$cmd" ask called
+  DATABASE_URI=postgres://db.example.invalid/app lookup "$local_json" "$cmd" allow called
+  DATABASE_URL=postgres://db.example.invalid/app lookup "$local_json" "$cmd" ask called
+  DATABASE_URI=postgres://localhost/app lookup '' "$cmd" ask called
+  DATABASE_URI=postgres://localhost/app lookup '{}' "$cmd" allow called
+  PAYLOAD_LOCAL_HOSTS=db lookup "$local_json" "$cmd" deny called
+  lookup "$local_json" "$cmd" ask unused "$tmp/missing"
+  lookup "$local_json" "$cmd" ask unused relative
+  FAKE_MODE=fail lookup "$local_json" "$cmd" ask called
+  start=$SECONDS
+  FAKE_MODE=hang lookup "$local_json" "$cmd" ask called
+  [ $((SECONDS - start)) -lt 5 ] || { echo "FAIL lookup took longer than the hook timeout"; fail=1; }
+
+  mv "$tmp/bin/doppler" "$tmp/doppler.off"
+  mkdir "$tmp/tools"
+  for cmd in bash jq timeout grep tr cat tail sed; do ln -s "$(command -v "$cmd")" "$tmp/tools/$cmd"; done
+  PATH="$tmp/tools" lookup "$local_json" 'doppler run -- payload migrate' ask unused
+  rm "$tmp/tools/timeout"
+  mv "$tmp/doppler.off" "$tmp/bin/doppler"
+  PATH="$tmp/tools" lookup "$local_json" 'doppler run -- payload migrate' ask unused
+  rm -r "$tmp/tools"
+}
+
+lookup_cases
+# macOS runs the hook with bash 3.2.
+[ ! -x /bin/bash ] || BASH_UNDER_TEST=/bin/bash lookup_cases
 
 mkdir "$tmp/project/migrations"
 touch "$tmp/project/migrations/20260101_000000_old.ts"

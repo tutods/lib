@@ -3,6 +3,9 @@
 # PAYLOAD_LOCAL_HOSTS: comma or space separated hosts treated as local (default "localhost 127.0.0.1 ::1").
 # PAYLOAD_MCP_PREFIX: only MCP tool names starting with this are checked, e.g. "mcp__cms__" (default "mcp__").
 # PAYLOAD_MCP_LOCAL=1: skips the MCP check only. For a launcher with local --mcp-config servers, or a machine that manages production content.
+# PAYLOAD_DOPPLER_LOOKUP=1: asks Doppler for the database address behind a plain `doppler run -- payload <write>`, so a local
+# one needs no prompt. Any other form, and any failed lookup, still asks. Needs `timeout` or `gtimeout`. Off by default.
+# ponytail: the lookup sees the environment of Claude Code, not a DOPPLER_* variable that only the shell profile sets.
 # ponytail: sees no remote CMS behind a path other than /api/mcp, no curl, no wrapper scripts or containers.
 # No `set -e`: an unreadable tool call exits 0 (allow); an unreadable MCP config denies the write.
 set -uo pipefail
@@ -40,8 +43,63 @@ is_local_url() {
   return 1
 }
 
+deny_remote() {
+  decide deny "This Payload command targets a database that is not local. Allowed hosts: $hosts (PAYLOAD_LOCAL_HOSTS)."
+}
+
+# Exits when every write in the command is confirmed local or not local. Returns when anything is uncertain.
+check_doppler() {
+  local cmd=$1 subcommand=$2 cwd limit json parts part name value
+  local ws='[[:blank:]]+' word='[A-Za-z0-9_./:@%+,-]+' plain local_seen='' remote_seen='' script=''
+  cwd=$(printf '%s' "$input" | jq -r '.cwd // ""' 2>/dev/null) || return
+  [[ "$cwd" == /* ]] || return
+
+  # The whole command must match, unquoted: no Doppler flag, assignment, `cd` or expansion can then change the address.
+  plain="^[[:blank:]]*doppler${ws}run${ws}--${ws}((npx|bunx|pnpm(${ws}(--filter|-F)${ws}${word})?${ws}exec)${ws}|(pnpm|yarn|bun)(${ws}run)?${ws})?"
+  plain+="payload${ws}${subcommand}(${ws}${word})*(${ws}2>&1)?([[:blank:]]*[|][[:blank:]]*(tail|head)(${ws}-(n[[:blank:]]*)?[0-9]+)?)?[[:blank:]]*\$"
+  parts=${cmd//&&/$'\n'}
+  parts=${parts//;/$'\n'}
+  while IFS= read -r part; do
+    [[ "$part" =~ ^[[:blank:]]*$ ]] && continue
+    [[ "$part" =~ $plain ]] || return
+    [ -z "${BASH_REMATCH[5]}" ] || script=1
+  done <<<"$parts"
+
+  # `pnpm payload` runs a package script of that name first, and a script can set its own address.
+  if [ -n "$script" ]; then
+    jq -e '(.scripts // {}) | (has("prepayload") or has("postpayload") | not)
+      and ((.payload // "payload") | test("^(cross-env )?(NODE_OPTIONS=--no-deprecation )?payload$"))' \
+      "$cwd/package.json" >/dev/null 2>&1 || return
+  fi
+
+  # The address stays out of arguments, here-strings (a temp file in older bash) and every message.
+  limit=$(command -v timeout || command -v gtimeout) || return
+  json=$(cd "$cwd" 2>/dev/null && "$limit" -s KILL 3 doppler secrets get DATABASE_URI DATABASE_URL POSTGRES_URL \
+    --json --no-exit-on-missing-secret --no-check-version </dev/null 2>/dev/null) || return
+  printf '%s' "$json" | jq -e 'type == "object"' >/dev/null 2>&1 || return
+
+  for name in DATABASE_URI DATABASE_URL POSTGRES_URL; do
+    value=$(printf '%s' "$json" |
+      jq -r --arg n "$name" 'if has($n) then "=" + (.[$n].computed // "") else "" end' 2>/dev/null) || return
+    if [ -n "$value" ]; then
+      value=${value#=}
+      [ -n "$value" ] || return
+    else
+      # `doppler run` passes on a variable that Doppler does not hold.
+      value=${!name:-}
+      [ -n "$value" ] || continue
+    fi
+    if is_local_url "$value"; then local_seen=1; else remote_seen=1; fi
+  done
+
+  # Which of the names the app reads is unknown, so they must agree.
+  case "$local_seen$remote_seen" in 1) ;; *) return ;; esac
+  [ -z "$remote_seen" ] || deny_remote
+  exit 0
+}
+
 check_cli() {
-  local cmd flat subcommand flags prefix script wrapped segment target var
+  local cmd flat subcommand flags prefix script wrapped segments segment target var
   cmd=$(printf '%s' "$input" | jq -r '.tool_input.command // ""' 2>/dev/null) || exit 0
   # A continued line is one command, and the body of `sh -c "..."` is read like any other.
   flat=${cmd//$'\\\n'/ }
@@ -53,15 +111,18 @@ check_cli() {
   script='migrate(:(down|fresh|refresh|reset))?'
   # A secrets wrapper takes any flags, so look for the write anywhere after it.
   wrapped="^[[:space:]]*([A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*(doppler|dotenv|infisical|op)[[:space:]](.*[[:space:]\"'/])?(payload[[:space:]]+(($flags)[[:space:]]+)*${subcommand}|(pnpm|yarn|bun|npm[[:space:]]+run)[[:space:]]+((run|$flags)[[:space:]]+)*${script})([[:space:]\"']|\$)"
-  segment=$(printf '%s\n' "$flat" | tr ';&|()' '\n\n\n\n\n' |
-    grep -E -m1 \
+  segments=$(printf '%s\n' "$flat" | tr ';&|()' '\n\n\n\n\n' |
+    grep -E \
       -e "$wrapped" \
       -e "${prefix}([^[:space:]]*/)?payload[[:space:]]+(($flags)[[:space:]]+)*${subcommand}([[:space:]]|\$)" \
       -e "^[[:space:]]*([A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*(pnpm|yarn|bun|npm[[:space:]]+run)[[:space:]]+((run|$flags)[[:space:]]+)*${script}([[:space:]]|\$)")
-  [ -n "$segment" ] || exit 0
+  [ -n "$segments" ] || exit 0
+  segment=${segments%%$'\n'*}
+  [ "${PAYLOAD_DOPPLER_LOOKUP:-}" = 1 ] && segment=$segments
 
   # A secrets wrapper overrides whatever this process can see.
   if printf '%s' "$segment" | grep -Eq '(^|[[:space:]])(doppler|dotenv|infisical|op)[[:space:]]'; then
+    [ "${PAYLOAD_DOPPLER_LOOKUP:-}" = 1 ] && check_doppler "$cmd" "$subcommand"
     decide ask "This Payload command writes to a database whose address comes from a secrets wrapper. Confirm it is local."
   fi
 
@@ -78,7 +139,7 @@ check_cli() {
   case "$target" in
     '' | *\$*) decide ask "This Payload command writes to a database and its address is not visible. Confirm it is local." ;;
   esac
-  is_local_url "$target" || decide deny "This Payload command targets a database that is not local. Allowed hosts: $hosts (PAYLOAD_LOCAL_HOSTS)."
+  is_local_url "$target" || deny_remote
   exit 0
 }
 
