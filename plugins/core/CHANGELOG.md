@@ -1,3 +1,18 @@
+## 0.3.15 (2026-12-31)
+
+### 🚀 Features
+
+- **core:** review a small diff with one Opus sub-reviewer ([c294e85](https://github.com/tutods/lib/commit/c294e85))
+
+### 🩹 Fixes
+
+- **core:** state when a small diff gets one reviewer ([eaa9d23](https://github.com/tutods/lib/commit/eaa9d23))
+- **core:** tell every review agent about the combined reviewer ([aefe7bd](https://github.com/tutods/lib/commit/aefe7bd))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.3.14 (2026-12-30)
 
 ### 🩹 Fixes
