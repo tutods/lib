@@ -12,6 +12,12 @@ Round 1 and a round with a base merge or a new base since the last reviewed sha 
 - each sub-reviewer that found something in the round before;
 - each one whose trigger or table row only the last fix reached, such as `security` when the fix adds an entry point.
 
+### Small diffs
+
+First work out which sub-reviewers run, as above. When the whole branch diff adds and removes 200 lines or fewer in total, counted with the exclusions of Diff scope, and the same diff without those exclusions does not reach the security triggers, one sub-reviewer named `combined` on model `opus` does the work of all of them. The size is that of the branch, never of a fix delta: a small fix on a large branch keeps its separate sub-reviewers.
+
+Its brief names every sub-reviewer it stands for and carries every section, row and rule file they would have had. `combined` reports under those names, as the Report section of [sub-reviewer.md](../../../agents/sub-reviewer.md) says. The round's report gives that name, not `combined`, as the one that found a problem, so Later rounds still knows which of them found something. The report's `roster:` line reads `combined (correctness, standards, ...)`. The independent check of each `blocker` and `major` stays a separate agent.
+
 ### correctness
 
 Read each changed function with its callers and hunt bugs the diff adds: wrong conditions, missed cases, broken callers, races, swallowed errors, data loss.
