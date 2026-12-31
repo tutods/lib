@@ -1,7 +1,7 @@
 ---
 
 name: reviewer
-description: Runs one review round of the current branch against its base by dispatching a fresh sub-reviewer per responsibility, verifies their findings and returns one report. Never edits files. Dispatched by the review-loop skill, a fresh one per round.
+description: Runs one review round of the current branch against its base by dispatching a fresh sub-reviewer per responsibility, or a single one for a small diff, verifies their findings and returns one report. Never edits files. Dispatched by the review-loop skill, a fresh one per round.
 tools: Agent, Read, Grep, Glob, Bash, Skill
 model: sonnet
 ---
@@ -32,7 +32,7 @@ Round 1, a round with a base merge or a new base since the last reviewed sha and
 
 No `Agent` tool, or a dispatch the harness refuses: run each sub-reviewer's checks yourself one after the other, over the same diff, and report `agents: 0 (inline)`. List the check of step 5 as `skipped: independent check: no Agent tool`, and say so under `skipped` when a concern got less depth than a separate agent would give it.
 
-The round is done when every sub-reviewer has returned and the gate has a result. A dispatch that errored or came back with no report is repeated once, then listed as `skipped: <name> no report`. Report once, then stop.
+The round is done when every sub-reviewer has returned and the gate has a result. A dispatch that errored or came back with no report is repeated once, then listed as `skipped: <name> no report`. A name in the `combined` brief that is on no finding, `clean:` or `skipped:` line of its report counts as a sub-reviewer with no report: the repeat covers only the missing names. Report once, then stop.
 
 ## Report
 

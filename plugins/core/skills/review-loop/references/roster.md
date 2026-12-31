@@ -14,9 +14,9 @@ Round 1 and a round with a base merge or a new base since the last reviewed sha 
 
 ### Small diffs
 
-Work out which sub-reviewers run first, as above. When the whole branch diff, filtered as Diff scope says, adds and removes 200 lines or fewer in total and does not reach the security triggers, one sub-reviewer named `combined` on model `opus` does the work of all of them. The size is that of the branch, never of a fix delta: a small fix on a large branch keeps its separate sub-reviewers.
+First work out which sub-reviewers run, as above. When the whole branch diff adds and removes 200 lines or fewer in total, counted with the exclusions of Diff scope, and the same diff without those exclusions does not reach the security triggers, one sub-reviewer named `combined` on model `opus` does the work of all of them. The size is that of the branch, never of a fix delta: a small fix on a large branch keeps its separate sub-reviewers.
 
-Its brief carries every section, row and rule file the separate ones would have had. It covers them one at a time and starts each problem and each `clean:` line with the name of the one it belongs to, such as `correctness: ...`, so Later rounds still knows which of them found something. The report's `roster:` line reads `combined (correctness, standards, ...)`. The independent check of each `blocker` and `major` stays a separate agent.
+Its brief names every sub-reviewer it stands for and carries every section, row and rule file they would have had. `combined` reports under those names, as the Report section of [sub-reviewer.md](../../../agents/sub-reviewer.md) says. The round's report gives that name, not `combined`, as the one that found a problem, so Later rounds still knows which of them found something. The report's `roster:` line reads `combined (correctness, standards, ...)`. The independent check of each `blocker` and `major` stays a separate agent.
 
 ### correctness
 
