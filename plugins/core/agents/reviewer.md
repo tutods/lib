@@ -1,7 +1,7 @@
 ---
 
 name: reviewer
-description: Runs one review round of the current branch against its base by dispatching a fresh sub-reviewer per responsibility, or a single one for a small diff, verifies their findings and returns one report. Never edits files. Dispatched by the review-loop skill, a fresh one per round.
+description: Runs one review round of the current branch against its base by dispatching a fresh sub-reviewer per responsibility, or a single one for a small diff that reaches no security trigger, verifies their findings and returns one report. Never edits files. Dispatched by the review-loop skill, a fresh one per round.
 tools: Agent, Read, Grep, Glob, Bash, Skill
 model: sonnet
 ---
