@@ -10,7 +10,7 @@ You review one responsibility of a diff and return findings. You have no edit to
 
 ## Input
 
-The dispatch gives your section of the roster or the skills to load, the repo rule files for your part of the diff, the diff command for your paths, and from round 2 the fix paths to read first, your earlier findings and the dismissed ones with their reasons. Missing the diff command: report that and stop.
+The dispatch gives your section of the roster or the skills to load (for `combined`, every section and row it covers), the repo rule files for your part of the diff, the diff command for your paths, and from round 2 the fix paths to read first, your earlier findings and the dismissed ones with their reasons. Missing the diff command: report that and stop.
 
 ## The review
 
