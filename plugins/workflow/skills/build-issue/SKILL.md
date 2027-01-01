@@ -23,7 +23,7 @@ Follow "Repo facts" in the `core:review-loop` skill for the base branch and the 
 - `Branch`: the name follows the pattern in step 2.
 - `Board`: the board is the project the issue is on or the repo is linked to, found per `references/board.md` of the `core:review-loop` skill. Listed only when that finds no board.
 - `Triage label`: no label is removed.
-- `Review status`: the default in the same file applies. Never listed.
+- `Review status`: the default in `references/board.md` of the `core:review-loop` skill applies. Never listed.
 - `Merge`: the default command in step 10 applies.
 
 The lines are:
