@@ -1,3 +1,13 @@
+## 0.1.43 (2027-01-01)
+
+### 📖 Documentation
+
+- **content:** list the article skill and drop project-specific copy steps ([d3f3510](https://github.com/tutods/lib/commit/d3f3510))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.1.42 (2026-12-30)
 
 ### 🩹 Fixes

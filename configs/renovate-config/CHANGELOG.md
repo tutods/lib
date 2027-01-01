@@ -1,3 +1,14 @@
+## 0.0.30 (2027-01-01)
+
+### 📖 Documentation
+
+- **renovate-config:** drop the Node.js line that contradicts the Renovate floor ([9f6e0d4](https://github.com/tutods/lib/commit/9f6e0d4))
+- **renovate-config:** state the Renovate version the preset needs ([2e31f63](https://github.com/tutods/lib/commit/2e31f63))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.0.29 (2026-12-27)
 
 This was a version bump only for @tutods/renovate-config to align it with other projects, there were no code changes.
