@@ -164,8 +164,7 @@ gh api --silent -X PATCH repos/{owner}/{repo}/issues/comments/<databaseId> -F bo
 - Every settlement, a thread reply or the last line of a PR comment, starts with `Fixed in`, `Dismissed:` or `Still open in round <n>:`, with nothing before it.
 - A finding settled by a revert gets ``Fixed in `<revert sha>`: <what was reverted>``, also when a user decision caused the revert.
 - Several findings settled by one commit: each gets its own ``Fixed in `<sha>`: <what changed for it>`` on its own comment.
-- A duplicate, of another finding or the same one posted twice, takes that finding's outcome and opening, and names it.
-- A duplicate gets `Fixed in` with the original's sha once the original is fixed, `Dismissed:` with the original's reason when it was dismissed, and until then `Still open in round <n>:`, left open.
+- A duplicate, of another finding or the same one posted twice, always names that finding. Once that finding is settled, the duplicate takes its settlement: `Fixed in` with its sha, or `Dismissed:` with its reason. Until then it gets `Still open in round <n>:` and stays open.
 - Being a duplicate is never a reason to dismiss.
 - Never resolve a thread a human opened, or one a human answered after the finding was posted: reply and leave it to them.
 
