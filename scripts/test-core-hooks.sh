@@ -305,7 +305,7 @@ for c in 'git tag v1' 'git tag -d v1' 'git tag -a v1 -m x' 'git tag --delete v1'
   'git tag -n --sort=`echo a|cat` -n-1 v1' 'git tag -n --sort=${x:-a|b} -n-1 v1' "bash -c \"git tag -n --sort='a|b' -n-1 v1\"" "git tag -n 'v*'" \
   'git tag >& /tmp/f v1' 'git tag --no-color >| /tmp/f -d v1' 'git branch >| /tmp/f foo' 'rm >| /tmp/f src/x' 'echo \>| git tag v1' 'echo \>& git tag v1' \
   'git tag -i`` -d v1' 'git tag -l`x` v1' '`true`git tag -i`true` v1' $'cat <<\'EOF\'\ngit tag v\nEOF' \
-  $'true # `\ngit tag `echo v1`' 'echo \` && git tag `echo v1`' '`true;true` git tag `echo v1`'; do
+  $'true # `\ngit tag `echo v1`' $'`true` # `\ngit tag `echo v1`' 'echo \` && git tag `echo v1`' '`true;true` git tag `echo v1`'; do
   guard reviewer "$c" deny
 done
 for c in 'git tag' "git tag -l 'v*'" 'git tag --list' 'git tag -l "x@*" --sort=-v:refname | head' 'git tag --points-at HEAD' 'git tag --contains abc' \
