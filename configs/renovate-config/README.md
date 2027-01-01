@@ -155,11 +155,10 @@ Any key you set in your local `renovate.json` overrides the inherited value. For
 | Pinned marketplace commit         | `git-refs` in `.claude/settings.json` | No, own PR, no release-age wait  |
 ## 📋 Compatibility
 
-- **Renovate** v38+
-- **Node.js** v20+
+- **Renovate** v44.232.0+
 - Works with npm, yarn, and pnpm projects
 - Recommended examples use GitHub-hosted preset paths
 
 ---
 
-_Last updated: Renovate v43+ — repository-hosted preset usage, digest pinning, config migration, rollback PRs_
+_Last updated: Renovate v44.232.0+ — repository-hosted preset usage, digest pinning, config migration, rollback PRs_
