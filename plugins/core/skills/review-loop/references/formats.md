@@ -157,7 +157,9 @@ gh api graphql --paginate -F o='{owner}' -F r='{repo}' -F n=<n> -f query='query(
 gh api --silent -X PATCH repos/{owner}/{repo}/issues/comments/<databaseId> -F body=@<file> && gh api graphql -F id=<id> -f query='mutation($id:ID!){minimizeComment(input:{subjectId:$id,classifier:RESOLVED}){minimizedComment{isMinimized}}}' --jq '.data.minimizeComment.minimizedComment.isMinimized'
 ```
 
-- Each resolve and hide command must print `true`. The unresolve and unhide commands print `false` on success, since `isResolved` and `isMinimized` are then off.
+- Each resolve and hide command must print `true`.
+- The unresolve and unhide commands print `false` on success. Read it with `--jq '.data.unresolveReviewThread.thread.isResolved'` and `--jq '.data.unminimizeComment.unminimizedComment.isMinimized'`.
+- `unminimizeComment` takes `subjectId` only, with no `classifier`.
 - Any other output is retried once, then reported as open.
 - Before every settle reply, on the first attempt and on a retry, read the thread's `latest`; run the query again before a retry. When it already records the settlement about to be posted (same outcome, same sha or round, whatever the wording), post nothing and run only the mutation still due, so a thread never gets the same settlement twice. For a PR comment, read its `body` the same way, listed again before a retry: when its last line already records it, skip the `PATCH` and run only the hide or unhide still due.
 - A dismissed finding gets `Dismissed: <the written reason>` and is resolved the same way; one a later review reopened keeps its `R<n>.<k>` id, gets `Still open in round <n>: <reason>` as a thread reply or as the last line of its PR comment, and stays open: a thread already resolved is unresolved with `unresolveReviewThread`, a hidden PR comment is unhidden with `unminimizeComment`.

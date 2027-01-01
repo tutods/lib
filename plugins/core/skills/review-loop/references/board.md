@@ -40,13 +40,15 @@ The field is `Status`, or the field the `Board` line names. Each move sets one o
 
 ## When to move
 
-The issue and its PR always move together.
+Once the PR exists, the issue and its PR move together.
 
+- `build-issue` claims the issue, before any PR exists: the claim status, on the issue alone.
 - The PR is opened, or found open at the start of a review loop: add it to the board, then the review status.
 - A fix round starts: the claim status.
 - The fix round's commit is pushed: the review status.
 - The run ends `stopped`: no move. Both keep the review status, or the claim status when the run stopped inside a fix round, before its push.
-- The PR is merged: the done status, set by whoever merges. `build-issue` does it after its merge. A review loop started on its own never merges, so the person or agent that merges the PR afterwards moves both.
+- The PR of a `build-issue` run shows `MERGED`: the done status, set by `build-issue`, whoever merged it.
+- The PR of a review loop started on its own is merged: the done status, set by whoever merges, since that run ends before the merge.
 
 ## Commands
 
