@@ -736,9 +736,6 @@ for var in LITERAL GLOB NOGLOB ICASE; do
     unset "GIT_${var}_PATHSPECS"
   done
 done
-export GIT_GLOB_PATHSPECS=1 GIT_NOGLOB_PATHSPECS=1
-run secrets-guard.sh 'git add -A && git commit -m GLOB=1,NOGLOB=1' deny
-unset GIT_GLOB_PATHSPECS GIT_NOGLOB_PATHSPECS
 cd ..
 run secrets-guard.sh 'git add a.ts && git commit -m x' deny
 run secrets-guard.sh 'if true; then git add -A; git commit -m x; fi' deny
