@@ -33,7 +33,7 @@ Before proposing a new article, check the publication's existing pages or suppli
 - **After the opening, answer the next question the reader still has.** Start each follow-up with its own direct answer and the evidence or condition that changes it. When the brief asks for an answer from supplied notes, end the section once it gives the answer and its limit. Include a check or next step only if the notes support it and the reader needs it for that question. When a preview helps the reader choose, say which option to preview, what to look for and when to switch. Cut a paragraph that only repeats the answer. In a short guide, use a paragraph when the reader can make the choice without a table. Give each distinct follow-up its own heading and keep any condition beside the answer. Never skip a heading level.
 - **Show what changes for the reader.** Name what the feature lets them do. For playback, write “Reproduz ficheiros MKV”. Keep the technical term where it identifies the format or feature. When two options look alike on paper, follow one concrete example through both. Name the detail that changes the choice and explain its consequence. Use the brief or label a hypothetical example clearly. Only describe a test or a reader's experience as real when the source documents it.
 - **End when the answer is complete.** No closing paragraph that repeats the text, and no question added only to invite comments.
-- **Second pass.** Once the draft is complete, run the `unslop` skill (the `core` plugin) over it when it is installed.
+- **Second pass.** A draft is complete only after the `unslop` skill (the `core` plugin) has gone over it, when it is installed. Load it for each article: having used it on an earlier one in the same session does not count.
 
 ## Lists, steps and tables
 
@@ -77,6 +77,7 @@ A notice, an error or an empty state says what happened and what the reader does
 - Change the visible date only for a change the reader would care about, and say what changed.
 - Correct an error openly, in the text, with the date of the correction.
 - After an update, check the title, the summary and the first paragraph still match the body.
+- A sentence or paragraph added to an existing text, draft or published, can break the links around it. Re-read the whole section it lands in, from its heading to the next, and fix the joins on both sides.
 
 ## Check before showing
 
@@ -86,3 +87,4 @@ A notice, an error or an empty state says what happened and what the reader does
 4. Does every link text and every alt text work when read alone?
 5. Is one form of address and one term per concept kept from start to end?
 6. Is every paid link, sponsored part or supplied sample disclosed where it appears?
+7. Does each sentence follow from the one before it, in every section? Name the relation at each full stop. For Portuguese, run the `pt-pt` scanner. When the draft goes to the author, say beside it, outside the text, which sentences the scanner listed and what you did with each. Skip that note when the brief asks for the copy only.

@@ -41,13 +41,13 @@ A project may keep its own copy of some skill files. A change to one of them is 
 
 `pt-pt` also covers text that will be spoken: `references/spoken.md` has the voice and locale to pick, how to write numbers and symbols for a voice, how European Portuguese sounds and a check for the person who listens. `references/verbs.md` has the irregular forms for `tu` and for the polite order.
 
-`pt-pt` ships a script that lists candidate Brazilian words and the Brazilian progressive (*estar*, *ficar*, *andar* or *continuar* plus a gerund), plus brochure and urgency phrases, guillemets, em dashes and en dashes, before the manual read:
+`pt-pt` ships a script that lists candidate Brazilian words and the Brazilian progressive (*estar*, *ficar*, *andar* or *continuar* plus a gerund), plus brochure and urgency phrases, guillemets, em dashes and en dashes, and sentences with no visible link to the one before, before the manual read:
 
 ```bash
 python3 -I plugins/content/skills/pt-pt/scripts/ptbr-scan.py <files>
 ```
 
-It always exits 0, so read the output. Hits are candidates only, because it also flags some valid pt-PT words.
+It always exits 0, so read the output. Hits are candidates only, because it also flags some valid pt-PT words and some sentences whose link is plain without a connector.
 
 ## Checking a change
 
