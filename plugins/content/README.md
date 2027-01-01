@@ -32,12 +32,10 @@ The skills hold what is true for every site. A project's own guide keeps only it
 
 ## Projects that copy the skills
 
-The tutods website vendors `pt-pt/SKILL.md`, `pt-pt/references/loanwords.md`, `pt-pt/references/verbs.md`, `article/SKILL.md` and `claims-check/SKILL.md` into `apps/cms/src/lib/writing-review/rules/vendor/` for its writing review. A change to one of these files is not done until the copy is updated:
+A project may keep its own copy of some skill files. A change to one of them is not done until the copy is updated:
 
 1. Merge or release the change here first, since the copy has to match a published version.
-2. Copy the changed files into `vendor/` (`content-pt-pt.md`, `content-loanwords.md`, `content-verbs.md`, `content-article.md`, `content-claims-check.md`).
-3. Run `pnpm --filter @tutods/cms sync:writing-rules` and commit the regenerated `rules.generated.ts` with them.
-4. Open the tutods pull request against `dev`. Its CI can fail once with exit code 137 in the CMS build, which is the runner running out of memory. Re-run the failed job before looking for a cause.
+2. Copy the changed files, references included, and regenerate anything the project builds from them.
 
 ## The pt-BR scanner
 
