@@ -41,8 +41,17 @@ function limitFor(file) {
 }
 
 const pathspecs = roots.flatMap(root => [`:(glob)${root}/**/*.ts`, `:(glob)${root}/**/*.tsx`]);
+// Any of these from the caller changes what the pathspecs match, or makes git refuse them.
+const gitEnv = {
+  ...process.env,
+  GIT_GLOB_PATHSPECS: '0',
+  GIT_ICASE_PATHSPECS: '0',
+  GIT_LITERAL_PATHSPECS: '0',
+  GIT_NOGLOB_PATHSPECS: '0',
+};
 const files = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', '--', ...pathspecs], {
   encoding: 'utf8',
+  env: gitEnv,
 })
   .split('\n')
   .filter(file => file !== '' && !exempt.test(file) && existsSync(file));
