@@ -41,6 +41,8 @@ Lay out a page so a reader finds one rule without reading the rest.
 - Steps whose order matters are numbered.
 - Restructuring a page never rewords it: every fact of the old text is in the new one.
 - A diagram shows only what rarely changes, and the page says under it whether the diagram or the text wins where they differ.
+  - A diagram is made the way the repo's own rules name, a generator script or a drawing skill, and its source is committed with it.
+  - Output that a generator owns is never edited by hand: change the source and run the generator again.
 - No stale counts ("12 skills") that the next change breaks.
 - Never hard-wrap prose. One paragraph is one line.
 - A decision doc is bullets under a page, not an essay.
