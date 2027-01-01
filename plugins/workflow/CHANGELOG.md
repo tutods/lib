@@ -1,3 +1,14 @@
+## 0.2.27 (2027-01-01)
+
+### 🩹 Fixes
+
+- **workflow:** name the file that holds the review status default ([a493bb2](https://github.com/tutods/lib/commit/a493bb2))
+- **workflow:** use one board lookup and show the Done move ([#1107](https://github.com/tutods/lib/issues/1107))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.2.26 (2026-12-27)
 
 This was a version bump only for @tutods/plugin-workflow to align it with other projects, there were no code changes.
