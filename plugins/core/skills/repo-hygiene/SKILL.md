@@ -27,6 +27,20 @@ No new name for what an existing name covers. Search the repo for the concept fi
 
 ## Docs
 
+Lay out a page so a reader finds one rule without reading the rest.
+
+- The answer comes first.
+  - An action or command comes before its background.
+  - A long list is split into groups, and no item is dropped to shorten it.
+- One rule per bullet, with its edge cases as sub-bullets under it.
+- A section opens with a summary of two lines at most.
+  - A section that is already that short needs none.
+  - A line that only repeats the heading is left out.
+- A bullet or paragraph holds 80 words at most.
+- Items that share the same attributes go in a table, and detail that does not fit a cell is a bullet under the table.
+- Steps whose order matters are numbered.
+- Restructuring a page never rewords it: every fact of the old text is in the new one.
+- A diagram shows only what rarely changes, and the page says under it whether the diagram or the text wins where they differ.
 - No stale counts ("12 skills") that the next change breaks.
 - Never hard-wrap prose. One paragraph is one line.
 - A decision doc is bullets under a page, not an essay.
