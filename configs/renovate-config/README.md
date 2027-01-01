@@ -156,7 +156,6 @@ Any key you set in your local `renovate.json` overrides the inherited value. For
 ## 📋 Compatibility
 
 - **Renovate** v44.232.0+
-- **Node.js** v20+
 - Works with npm, yarn, and pnpm projects
 - Recommended examples use GitHub-hosted preset paths
 
