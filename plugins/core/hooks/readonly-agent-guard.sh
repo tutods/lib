@@ -233,7 +233,8 @@ fi
 tagval="[^[:space:];&|(){}\`\"']+"
 tagshow="[[:space:]]+(-i|-n[0-9]*|--ignore-case|--omit-empty|--no-column|--no-color|--(column|color)(=${tagval})?|--points-at((=|[[:space:]]+)${tagval})?|--(sort|format)(=|[[:space:]]+)${tagval})"
 taglist='[[:space:]]+(-l(n[0-9]*)?|--list|-v|--verify|--contains|--no-contains|--merged|--no-merged)'
-tagged=$(printf '%s\n' "$gwords" | sed -E "s/(git[[:space:]]+)tag((${tagshow})*(${taglist}([[:space:]=;&|)\`]|\$)|[[:space:]]*(\$|[;&|)])|\`))/\\1ok\\2/g") || tagged=$gwords
+# Only a closing backtick ends a call, so each one gets a `;` in front: an opening one glued to an option can hide a name after it.
+tagged=$(printf '%s\n' "$gwords" | sed -E -e 's/`([^`]*)`/`\1;`/g' -e "s/(git[[:space:]]+)tag((${tagshow})*(${taglist}([[:space:]=;&|)]|\$)|[[:space:]]*(\$|[;&|)])))/\\1ok\\2/g") || tagged=$gwords
 if has "$tagged" "${lead}git[[:space:]]+tag([[:space:];&|()<>\`]|\$)"; then
   deny "This agent is read-only: \`git tag\` only to list or verify. List with \`git tag -l '<pattern>'\`, keep \`-l\` first (\`-n\` or \`--points-at\` alone does not make a later name safe), and report any tag the fix needs."
 fi
