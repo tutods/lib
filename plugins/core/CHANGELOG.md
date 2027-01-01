@@ -1,3 +1,27 @@
+## 0.3.16 (2027-01-01)
+
+### 🚀 Features
+
+- **core:** say how a diagram is made and kept in repo-hygiene ([4628b5c](https://github.com/tutods/lib/commit/4628b5c))
+- **core:** add docs page layout rules to repo-hygiene ([aca6c16](https://github.com/tutods/lib/commit/aca6c16))
+
+### 🩹 Fixes
+
+- **core:** settle a duplicate only with the finding it repeats ([9334c17](https://github.com/tutods/lib/commit/9334c17))
+- **core:** name the opening of every review-loop settlement ([34e9315](https://github.com/tutods/lib/commit/34e9315))
+
+### 📖 Documentation
+
+- **core:** name who sets each board status and where unhide reads its result ([2f9e5e4](https://github.com/tutods/lib/commit/2f9e5e4))
+- **core:** state the review loop's board moves and budget once ([de1f838](https://github.com/tutods/lib/commit/de1f838))
+- **core:** let a restructure reword and settle the incident warning in its eval ([ad659a3](https://github.com/tutods/lib/commit/ad659a3))
+- **core:** restore the issue's rule on restructuring a page ([5e8559e](https://github.com/tutods/lib/commit/5e8559e))
+- **core:** group the repo-hygiene docs rules and allow rewording ([46c342d](https://github.com/tutods/lib/commit/46c342d))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.3.15 (2026-12-31)
 
 ### 🚀 Features
