@@ -38,6 +38,16 @@ The field is `Status`, or the field the `Board` line names. Each move sets one o
 
 - A board without the option: report `no <option> status on <board title>` once and skip that move.
 
+## When to move
+
+The issue and its PR always move together.
+
+- The PR is opened, or found open at the start of a review loop: add it to the board, then the review status.
+- A fix round starts: the claim status.
+- The fix round's commit is pushed: the review status.
+- The run ends `stopped`: no move. Both keep the review status, or the claim status when the run stopped inside a fix round, before its push.
+- The PR is merged: the done status, set by whoever merges. `build-issue` does it after its merge. A review loop started on its own never merges, so the person or agent that merges the PR afterwards moves both.
+
 ## Commands
 
 `<login>` and `<project>` come from the query's `owner.login` and `number`, or from the `Board` line. The project id is the query's `id`; only a `Board` line needs `gh project view` for it. `<field>` is `Status` or the field the `Board` line names. gh fills `{owner}` and `{repo}` from the checkout.

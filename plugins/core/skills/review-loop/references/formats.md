@@ -97,7 +97,7 @@ CI <✅ pass (<GitHub | local | both>) | ❌ fail: step | ⏭️ not run: reason
 </details>
 ```
 
-- `<c> of <max>` counts closing rounds: `<c>` is this closing round, `<max>` the closing rounds allowed, two per run.
+- `<c> of <max>` counts closing rounds: `<c>` is this closing round, `<max>` the closing rounds that **Budget** in [SKILL.md](../SKILL.md) allows.
 - Every round, specialist or closing, takes the next number after the last round of any kind, so no two rounds share a number and no finding id `R<r>.<k>` is reused.
 - The status line drops a zero count, as a round's does. `settled` counts the findings settled since the last review.
 - The criteria marks are ✅ met, ❌ not met, ❔ unverified and 🤝 by decision. A 🤝 row's evidence is the user's reason. A ❌ or ❔ criterion also has its finding under its severity heading.
@@ -157,7 +157,8 @@ gh api graphql --paginate -F o='{owner}' -F r='{repo}' -F n=<n> -f query='query(
 gh api --silent -X PATCH repos/{owner}/{repo}/issues/comments/<databaseId> -F body=@<file> && gh api graphql -F id=<id> -f query='mutation($id:ID!){minimizeComment(input:{subjectId:$id,classifier:RESOLVED}){minimizedComment{isMinimized}}}' --jq '.data.minimizeComment.minimizedComment.isMinimized'
 ```
 
-- Each command must print `true`. Anything else is retried once, then reported as open.
+- Each resolve and hide command must print `true`. The unresolve and unhide commands print `false` on success, since `isResolved` and `isMinimized` are then off.
+- Any other output is retried once, then reported as open.
 - Before every settle reply, on the first attempt and on a retry, read the thread's `latest`; run the query again before a retry. When it already records the settlement about to be posted (same outcome, same sha or round, whatever the wording), post nothing and run only the mutation still due, so a thread never gets the same settlement twice. For a PR comment, read its `body` the same way, listed again before a retry: when its last line already records it, skip the `PATCH` and run only the hide or unhide still due.
 - A dismissed finding gets `Dismissed: <the written reason>` and is resolved the same way; one a later review reopened keeps its `R<n>.<k>` id, gets `Still open in round <n>: <reason>` as a thread reply or as the last line of its PR comment, and stays open: a thread already resolved is unresolved with `unresolveReviewThread`, a hidden PR comment is unhidden with `unminimizeComment`.
 - A finding the new round shows is not fixed gets `Still open in round <n>: <what the round saw>` and stays unresolved. It is not raised again under a new id.
