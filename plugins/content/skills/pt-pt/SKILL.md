@@ -98,9 +98,9 @@ Label an email address **Email**, and write *email* in sentences. *Correio eletr
 ## Punctuation and headings
 
 - Use bold for interface labels in formatted prose, as in “Escolhe **Ajustar**”. In plain text, keep the label unadorned. Use double quotation marks for quotations, and single quotation marks for a quote inside a quote. Avoid guillemets.
-- No em dash or en dash in running text: use a comma, colon or full stop. Hyphens stay where the language needs them (*verifica-se*, *pequeno-almoço*).
+- No em dash or en dash in running text: use a comma, a full stop or a connector. A colon only introduces a list, a table, an example or a quotation, never a cause or a contrast: "A diferença está na frequência, porque…", not "está na frequência: …". Hyphens stay where the language needs them (*verifica-se*, *pequeno-almoço*).
 - No comma before *e* in a list; no space before ? ! : ;
-- In body copy, every bullet ends with *;* and the last with a full stop, even when the bullets are full sentences. The second to last bullet ends with *;* alone, with no *e* or *ou* after it. Numbered steps that are sentences each end with a full stop. A list where every item is one to three words with no verb takes no punctuation at all: one longer item puts the whole list back on *;* and a full stop. An item that ends in a command or an address takes no punctuation, so nobody copies it by mistake. Menus, buttons and table cells take none.
+- In body copy, every bullet and numbered step ends with *;* and the last with a full stop, even when the items are full sentences. The second to last item ends with *;* alone, with no *e* or *ou* after it. Keep each item to one sentence, and move a second sentence to its own item or to the text after the list. A list where every item is one to three words with no verb takes no punctuation at all: one longer item puts the whole list back on *;* and a full stop. An item that ends in a command or an address takes no punctuation, so nobody copies it by mistake. Menus, buttons and table cells take none.
 - Sentence case for headings, buttons, menus and SEO titles: "Serviços ao munícipe", not "Serviços Ao Munícipe".
 
 ## Copy that reads as written in Portugal
@@ -130,7 +130,7 @@ Run it on your own draft before showing it, not only when asked to review. Item 
 2. No gerund progressive; clitics placed by the rules above; no sentence-initial pronoun.
 3. No pt-BR vocabulary or spelling; one spelling norm; English words match the register and the three lists.
 4. Numbers, dates, money and ordinals in pt-PT format.
-5. Bold interface labels in formatted prose, double quotation marks for quotations and no guillemets. No em or en dashes in prose; bullets end with *;* and the last with a full stop, with no *e* or *ou* before the last, unless every item is one to three words with no verb; sentence case headings.
+5. Bold interface labels in formatted prose, double quotation marks for quotations and no guillemets. No em or en dashes in prose; colons only before a list, a table, an example or a quotation; bullets and numbered steps end with *;* and the last with a full stop, with no *e* or *ou* before the last, unless every item is one to three words with no verb; sentence case headings.
 6. No filler, no calques, concrete facts; project terms used exactly.
 7. Each sentence read with the one before it: the link is clear and the connector means what it should. Stop at every sentence that opens with *se* or *quando* after another sentence: unless it is the other side of the same choice, rewrite it so that it says how it changes what came before. Run the scanner below and re-read every `JOIN` hit. No hit does not prove the links are right, so still read the rest.
 8. Read aloud: would someone at a Portuguese front desk say this?
