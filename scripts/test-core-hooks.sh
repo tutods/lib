@@ -308,7 +308,7 @@ for c in 'git tag v1' 'git tag -d v1' 'git tag -a v1 -m x' 'git tag --delete v1'
   $'true # `\ngit tag `echo v1`' $'`true` # `\ngit tag `echo v1`' 'echo \` && git tag `echo v1`' '`true;true` git tag `echo v1`'; do
   guard reviewer "$c" deny
 done
-for c in 'git tag' "git tag -l 'v*'" 'git tag --list' 'git tag -l "x@*" --sort=-v:refname | head' 'git tag --points-at HEAD' 'git tag --contains abc' \
+for c in 'git tag' "git tag -l 'v*'" "git tag -il 'v*'" "git tag -li 'v*'" 'git tag --list' 'git tag -l "x@*" --sort=-v:refname | head' 'git tag --points-at HEAD' 'git tag --contains abc' \
   'git tag -n' 'git tag 2>/dev/null' 'echo "$(git tag --points-at HEAD)"' "rg 'x|git tag v1' docs" "git log --grep='x; git tag v1'" 'git tag -ln' 'git tag --points-at HEAD; git show --no-patch' \
   'git tag -l | sort -nr' 'git tag -n | head -n-5' 'git tag --sort -version:refname' "git tag -n5 -l 'v*-n-1'" \
   'git tag -l --points-at $(git rev-parse HEAD)' 'git tag -l >& /tmp/f' 'git tag >| /tmp/f' '(git tag )' 'git tag 2>&1' 'echo `git tag -n`' 'echo `git tag`; echo `true`'; do
