@@ -34,7 +34,7 @@ ghopts='s/(^|[^[:alnum:]_-])gh([[:space:]]+[a-z][a-z-]*)?([[:space:]]+(-R[=[:spa
 ghcmd=$(printf '%s' "$cmd" | sed -E "$ghopts") || ghcmd=$cmd
 redirects='s/[0-9]*>&[0-9-]+//g;s/&?[0-9]*>>?[[:space:]]*[^[:space:];&|(`]*//g'
 
-if has "$gitcmd" "${segment_start}git[[:space:]]+(add|am|apply|branch[[:space:]]+(-[dDmMcCf]|--(delete|move|copy|force))|checkout|cherry-pick|clean|commit|merge|mv|pull|push|rebase|reset|restore|revert|rm|switch|tag[[:space:]]+[^-]|update-ref)([[:space:]]|$)"; then
+if has "$gitcmd" "${segment_start}git[[:space:]]+(add|am|apply|branch[[:space:]]+(-[dDmMcCf]|--(delete|move|copy|force))|checkout|cherry-pick|clean|commit|merge|mv|pull|push|rebase|reset|restore|revert|rm|switch|update-ref)([[:space:]]|$)"; then
   deny "This agent is read-only: no git command that changes the working tree, the index, a branch or a remote."
 fi
 
@@ -226,6 +226,17 @@ gwords=$(printf '%s' "$stripped" | tr '[:upper:]' '[:lower:]') || gwords=$words
 
 if has "$gwords" "${lead}git[[:space:]]+(branch(([[:space:]]+(-q|--quiet|-v|-vv|-t|--track(=[a-z]+)?|--no-track|--create-reflog))*[[:space:]]+[^-[:space:];&|<>()#\`]|[^;&|]*[[:space:]](-u|--set-upstream-to|--unset-upstream|--edit-description))|remote([[:space:]]+(-v|--verbose))*[[:space:]]+(add|remove|rm|rename|set-url|set-head|set-branches|prune)([[:space:];&|)]|$))"; then
   deny "This agent is read-only: no git branch or remote change. Pass the commit or ref straight to \`git log\`, \`git diff\` or \`git show\`, list with \`git branch -a\` or \`git remote -v\`, and report any change the fix needs."
+fi
+
+# `git tag` only lists or verifies: a listing call is renamed to `git ok`, and any `git tag` left is denied. `--sort`, `--format`, `--column`, `--color` and `-i` alone do not stop a name from creating a tag, `--no-points-at` undoes `--points-at`, and `-n-1` undoes `-n`.
+tagval='[^[:space:];&|()`]+'
+tagshow="[[:space:]]+(-i|--ignore-case|--omit-empty|--no-column|--no-color|--(column|color)(=${tagval})?|--(sort|format)(=|[[:space:]]+)${tagval})"
+taglist='[[:space:]]+(-l(n[0-9]*)?|--list|-v|--verify|-n[0-9]*|--contains|--no-contains|--merged|--no-merged|--points-at)'
+tagged=$(printf '%s\n' "$gwords" | sed -E "s/(git[[:space:]]+)tag((${tagshow})*(${taglist}([[:space:]=;&|)\`]|\$)|[[:space:]]*(\$|[;&|)])|\`))/\\1ok\\2/g") || tagged=$gwords
+if has "$tagged" "${lead}git[[:space:]]+tag([[:space:];&|()<>\`]|\$)" ||
+  has "$gwords" "${lead}git[[:space:]]+tag[[:space:]](\\$\\([^)]*\\)|[^;&|])*[[:space:]]-[adefilsv]*n[^0-9[:space:];&|()<>\`]" ||
+  has "$gwords" "${lead}git[[:space:]]+tag[[:space:]].*--no-p(o(i(n(t(s(-(a(t)?)?)?)?)?)?)?)?([[:space:]=;&|()<>\`]|\$)"; then
+  deny "This agent is read-only: \`git tag\` only to list or verify. List with \`git tag -l '<pattern>'\`, keep \`-l\` or the filter before any name, and report any tag the fix needs."
 fi
 
 if has "$gwords" "${lead}gh[[:space:]]+((workflow[[:space:]]+(run|enable|disable)|run[[:space:]]+(rerun|cancel|delete)|release[[:space:]]+(create|edit|delete|delete-asset|upload)|label[[:space:]]+(create|edit|delete|clone)|(secret|variable)[[:space:]]+(set|delete|remove)|cache[[:space:]]+delete|repo[[:space:]]+(create|delete|edit|rename|archive|unarchive|fork|sync))([[:space:];&|)]|$)|repo[[:space:]]+set-default([[:space:]]+(-u|--unset|[^-[:space:];&|][^[:space:];&|]*))*[[:space:]]*($|[;&|)]))"; then
