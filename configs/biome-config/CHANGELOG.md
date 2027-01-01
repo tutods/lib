@@ -1,3 +1,13 @@
+## 0.15.28 (2027-01-01)
+
+### 🩹 Fixes
+
+- **biome-config:** ignore the caller's pathspec variables in the file size check ([6165f93](https://github.com/tutods/lib/commit/6165f93))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.15.27 (2026-12-27)
 
 ### 🩹 Fixes
