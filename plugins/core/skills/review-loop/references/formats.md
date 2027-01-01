@@ -161,6 +161,12 @@ gh api --silent -X PATCH repos/{owner}/{repo}/issues/comments/<databaseId> -F bo
 - Before every settle reply, on the first attempt and on a retry, read the thread's `latest`; run the query again before a retry. When it already records the settlement about to be posted (same outcome, same sha or round, whatever the wording), post nothing and run only the mutation still due, so a thread never gets the same settlement twice. For a PR comment, read its `body` the same way, listed again before a retry: when its last line already records it, skip the `PATCH` and run only the hide or unhide still due.
 - A dismissed finding gets `Dismissed: <the written reason>` and is resolved the same way; one a later review reopened keeps its `R<n>.<k>` id, gets `Still open in round <n>: <reason>` as a thread reply or as the last line of its PR comment, and stays open: a thread already resolved is unresolved with `unresolveReviewThread`, a hidden PR comment is unhidden with `unminimizeComment`.
 - A finding the new round shows is not fixed gets `Still open in round <n>: <what the round saw>` and stays unresolved. It is not raised again under a new id.
+- Every settlement, a thread reply or the last line of a PR comment, starts with `Fixed in`, `Dismissed:` or `Still open in round <n>:`, with nothing before it.
+- A finding settled by a revert gets ``Fixed in `<revert sha>`: <what was reverted>``, also when a user decision caused the revert.
+- Several findings settled by one commit: each gets its own ``Fixed in `<sha>`: <what changed for it>`` on its own comment.
+- A duplicate, of another finding or the same one posted twice, takes that finding's outcome and opening, and names it.
+- A duplicate gets `Fixed in` with the original's sha once the original is fixed, `Dismissed:` with the original's reason when it was dismissed, and until then `Still open in round <n>:`, left open.
+- Being a duplicate is never a reason to dismiss.
 - Never resolve a thread a human opened, or one a human answered after the finding was posted: reply and leave it to them.
 
 ## UI walk comment
