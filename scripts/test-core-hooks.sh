@@ -301,12 +301,15 @@ guard reviewer 'git branch --set-upstream-to=origin/main' deny
 guard reviewer 'git branch --edit-description' deny
 for c in 'git tag v1' 'git tag -d v1' 'git tag -a v1 -m x' 'git tag --delete v1' 'git tag --sort=refname v1' 'git tag --column v1' 'git tag v1 -l' \
   'git tag --points-at HEAD --no-points-at v1' 'git tag --sort=$(echo x) v1' 'git tag `echo v1`' 'git tag -l; git tag v1' 'git -C x tag v1' 'bash -c "git tag v1"' \
-  'git tag --points-at $(echo a | cat) --no-points-at v1' 'git tag -n -n-1 v1' 'git tag -n5 -in-1 v1' 'git tag -n -fn-1 v1' 'git tag -n -dn-1 v1' 'git tag -n --sort=$(echo a | cat) -n-1 v1'; do
+  'git tag --points-at $(echo a | cat) --no-points-at v1' 'git tag -n -n-1 v1' 'git tag -n5 -in-1 v1' 'git tag -n -fn-1 v1' 'git tag -n -dn-1 v1' 'git tag -n --sort=$(echo a | cat) -n-1 v1' \
+  'git tag -n --sort=`echo a|cat` -n-1 v1' 'git tag -n --sort=${x:-a|b} -n-1 v1' "bash -c \"git tag -n --sort='a|b' -n-1 v1\"" "git tag -n 'v*'" \
+  'git tag >& /tmp/f v1' 'git tag --no-color >| /tmp/f -d v1' 'git branch >| /tmp/f foo' 'rm >| /tmp/f src/x' 'echo \>| git tag v1' $'cat <<\'EOF\'\ngit tag v\nEOF'; do
   guard reviewer "$c" deny
 done
 for c in 'git tag' "git tag -l 'v*'" 'git tag --list' 'git tag -l "x@*" --sort=-v:refname | head' 'git tag --points-at HEAD' 'git tag --contains abc' \
   'git tag -n' 'git tag 2>/dev/null' 'echo "$(git tag --points-at HEAD)"' "rg 'x|git tag v1' docs" "git log --grep='x; git tag v1'" 'git tag -ln' 'git tag --points-at HEAD; git show --no-patch' \
-  'git tag -l | sort -nr' 'git tag -n | head -n-5' 'git tag --sort -version:refname' "git tag -n5 -l 'v*-n-1'"; do
+  'git tag -l | sort -nr' 'git tag -n | head -n-5' 'git tag --sort -version:refname' "git tag -n5 -l 'v*-n-1'" \
+  'git tag -l --points-at $(git rev-parse HEAD)' 'git tag -l >& /tmp/f' 'git tag >| /tmp/f' '(git tag )'; do
   guard reviewer "$c" allow
 done
 guard reviewer 'tar -xf a.tar -C /tmp/x' allow

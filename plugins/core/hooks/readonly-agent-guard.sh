@@ -32,9 +32,9 @@ gitopts='s/(^|[^[:alnum:]_-])git([[:space:]]+(-[Cc][[:space:]]+[^[:space:]]+|--n
 gitcmd=$(printf '%s' "$cmd" | sed -E "$gitopts") || gitcmd=$cmd
 ghopts='s/(^|[^[:alnum:]_-])gh([[:space:]]+[a-z][a-z-]*)?([[:space:]]+(-R[=[:space:]]*|--repo(=|[[:space:]]+))[^[:space:];&|()`]+)+/\1gh\2/g'
 ghcmd=$(printf '%s' "$cmd" | sed -E "$ghopts") || ghcmd=$cmd
-redirects='s/[0-9]*>&[0-9-]+//g;s/&?[0-9]*>>?[[:space:]]*[^[:space:];&|(`]*//g'
+redirects='s/[0-9]*>&[0-9-]+//g;s/&?[0-9]*>>?[&|]?[[:space:]]*[^[:space:];&|(`]*//g'
 
-if has "$gitcmd" "${segment_start}git[[:space:]]+(add|am|apply|branch[[:space:]]+(-[dDmMcCf]|--(delete|move|copy|force))|checkout|cherry-pick|clean|commit|merge|mv|pull|push|rebase|reset|restore|revert|rm|switch|update-ref)([[:space:]]|$)"; then
+if has "$gitcmd" "${segment_start}git[[:space:]]+(add|am|apply|branch[[:space:]]+(-[dDmMcCf]|--(delete|move|copy|force))|checkout|cherry-pick|clean|commit|merge|mv|pull|push|rebase|reset|restore|revert|rm|switch|tag[[:space:]]+[^-[:space:];&|<>()\`\\\\]|update-ref)([[:space:]]|$)"; then
   deny "This agent is read-only: no git command that changes the working tree, the index, a branch or a remote."
 fi
 
@@ -221,22 +221,21 @@ nwords=$(printf '%s' "$njoined" | awk -v reread="$nreread" -v blank= "$unquote" 
 valued='(--filter|--dir|--prefix|(--)?workspace|--rcfile|--init-file|-[a-z]*o|-[fcwisk])[[:space:]]+[^[:space:];&|]+'
 wrap="[[:space:]({]*(((/[^[:space:]]*/)?(env|command|exec|sudo|nohup|time|nice|xargs|npx|bunx|bun|x|pnpm|yarn|npm|dlx|run|timeout|bash|sh|zsh|eval|if|elif|then|else|do|while|until|!)|[0-9]+[smhd]?|[a-z_]+=[^[:space:]]*|${valued}|-[^[:space:]]*)[[:space:]]+)*"
 lead="(^|[;&|({\`]|\\\$\\()${wrap}"
-stripped=$(printf '%s\n' "$cased" | sed -E -e "$redirects" -e "$gitopts" -e "$ghopts") || stripped=$cased
+# Read twice: `unquote` drops the backslash of `\>| git tag v1`, where the `|` is a pipe and `git` no redirect target.
+stripped=$({ printf '%s\n' "$cased" && printf '%s\n' "$cased" | sed -E 's/>+(\||&[^0-9-])/\1/g'; } | sed -E -e "$redirects" -e "$gitopts" -e "$ghopts") || stripped=$cased
 gwords=$(printf '%s' "$stripped" | tr '[:upper:]' '[:lower:]') || gwords=$words
 
 if has "$gwords" "${lead}git[[:space:]]+(branch(([[:space:]]+(-q|--quiet|-v|-vv|-t|--track(=[a-z]+)?|--no-track|--create-reflog))*[[:space:]]+[^-[:space:];&|<>()#\`]|[^;&|]*[[:space:]](-u|--set-upstream-to|--unset-upstream|--edit-description))|remote([[:space:]]+(-v|--verbose))*[[:space:]]+(add|remove|rm|rename|set-url|set-head|set-branches|prune)([[:space:];&|)]|$))"; then
   deny "This agent is read-only: no git branch or remote change. Pass the commit or ref straight to \`git log\`, \`git diff\` or \`git show\`, list with \`git branch -a\` or \`git remote -v\`, and report any change the fix needs."
 fi
 
-# `git tag` only lists or verifies: a listing call is renamed to `git ok`, and any `git tag` left is denied. `--sort`, `--format`, `--column`, `--color` and `-i` alone do not stop a name from creating a tag, `--no-points-at` undoes `--points-at`, and `-n-1` undoes `-n`.
-tagval='[^[:space:];&|()`]+'
-tagshow="[[:space:]]+(-i|--ignore-case|--omit-empty|--no-column|--no-color|--(column|color)(=${tagval})?|--(sort|format)(=|[[:space:]]+)${tagval})"
-taglist='[[:space:]]+(-l(n[0-9]*)?|--list|-v|--verify|-n[0-9]*|--contains|--no-contains|--merged|--no-merged|--points-at)'
+# `git tag` only lists or verifies: a listing call is renamed to `git ok`, and any `git tag` left is denied. The `tagshow` options do not stop a later name from creating a tag: `-n-1` undoes `-n`, and `--no-points-at` undoes `--points-at`.
+tagval="[^[:space:];&|(){}\`\"']+"
+tagshow="[[:space:]]+(-i|-n[0-9]*|--ignore-case|--omit-empty|--no-column|--no-color|--(column|color)(=${tagval})?|--points-at((=|[[:space:]]+)${tagval})?|--(sort|format)(=|[[:space:]]+)${tagval})"
+taglist='[[:space:]]+(-l(n[0-9]*)?|--list|-v|--verify|--contains|--no-contains|--merged|--no-merged)'
 tagged=$(printf '%s\n' "$gwords" | sed -E "s/(git[[:space:]]+)tag((${tagshow})*(${taglist}([[:space:]=;&|)\`]|\$)|[[:space:]]*(\$|[;&|)])|\`))/\\1ok\\2/g") || tagged=$gwords
-if has "$tagged" "${lead}git[[:space:]]+tag([[:space:];&|()<>\`]|\$)" ||
-  has "$gwords" "${lead}git[[:space:]]+tag[[:space:]](\\$\\([^)]*\\)|[^;&|])*[[:space:]]-[adefilsv]*n[^0-9[:space:];&|()<>\`]" ||
-  has "$gwords" "${lead}git[[:space:]]+tag[[:space:]].*--no-p(o(i(n(t(s(-(a(t)?)?)?)?)?)?)?)?([[:space:]=;&|()<>\`]|\$)"; then
-  deny "This agent is read-only: \`git tag\` only to list or verify. List with \`git tag -l '<pattern>'\`, keep \`-l\` or the filter before any name, and report any tag the fix needs."
+if has "$tagged" "${lead}git[[:space:]]+tag([[:space:];&|()<>\`]|\$)"; then
+  deny "This agent is read-only: \`git tag\` only to list or verify. List with \`git tag -l '<pattern>'\`, keep \`-l\` first (\`-n\` or \`--points-at\` alone does not make a later name safe), and report any tag the fix needs."
 fi
 
 if has "$gwords" "${lead}gh[[:space:]]+((workflow[[:space:]]+(run|enable|disable)|run[[:space:]]+(rerun|cancel|delete)|release[[:space:]]+(create|edit|delete|delete-asset|upload)|label[[:space:]]+(create|edit|delete|clone)|(secret|variable)[[:space:]]+(set|delete|remove)|cache[[:space:]]+delete|repo[[:space:]]+(create|delete|edit|rename|archive|unarchive|fork|sync))([[:space:];&|)]|$)|repo[[:space:]]+set-default([[:space:]]+(-u|--unset|[^-[:space:];&|][^[:space:];&|]*))*[[:space:]]*($|[;&|)]))"; then
