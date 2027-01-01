@@ -95,7 +95,7 @@ With `autoUpdate`, every session takes whatever this repo releases, guards inclu
 
 You start it with the `workflow:build-issue` skill and an issue number or a spec file. Every other step runs by itself, and every step that is yours to decide stops and asks.
 
-![build-issue checks the spec, branches, plans, claims the issue and builds part by part, then gates and commits, opens a draft PR, runs the review loop and the final checks, and asks you for the merge and the cleanup](../docs/diagrams/build-issue-flow.svg)
+![build-issue checks the spec, branches, plans, claims the issue and builds part by part, then gates and commits, opens a draft PR, runs the review loop and the final checks, asks you for the merge, moves the issue and PR to Done once merged, and asks you for the cleanup](../docs/diagrams/build-issue-flow.svg)
 
 The highlighted boxes are yours to decide, and the dashed box is where a run ends without a merge. A run also stops there when the spec is closed, blocked or already taken. An open design decision in the plan stops and asks you before the build starts.
 

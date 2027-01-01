@@ -1,6 +1,6 @@
 <svg width="960" height="384" viewBox="0 0 960 384" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="build-issue-flow-title build-issue-flow-desc">
   <title id="build-issue-flow-title">A build-issue run</title>
-  <desc id="build-issue-flow-desc">build-issue checks the spec, branches, plans, claims the issue and builds part by part. It then gates and commits, opens a draft pull request, runs the review loop and the final checks, and asks you for the merge and the cleanup. A failed review loop, final check or declined merge stops the run.</desc>
+  <desc id="build-issue-flow-desc">build-issue checks the spec, branches, plans, claims the issue and builds part by part. It then gates and commits, opens a draft pull request, runs the review loop and the final checks, and asks you for the merge. Once merged, it moves the issue and the pull request to Done, then asks you for the cleanup. A failed review loop, final check or declined merge stops the run.</desc>
   <style>
     .paper { fill: #f5f5f5; }
     .box { fill: #ffffff; stroke: #2d3142; stroke-width: 1; }
@@ -54,7 +54,8 @@
   <path class="line" d="M308 208 L332 208" marker-end="url(#arrow)"/>
   <path class="line" d="M468 208 L492 208" marker-end="url(#arrow)"/>
   <path class="line" d="M628 208 L652 208" marker-end="url(#arrow)"/>
-  <path class="line" d="M788 208 L812 208" marker-end="url(#arrow)"/>
+  <path class="line" d="M744 240 L744 320 Q744 328 752 328 L812 328" marker-end="url(#arrow)"/>
+  <path class="line" d="M880 296 L880 240" marker-end="url(#arrow)"/>
   <path class="line dashed" d="M400 240 L400 260 Q400 268 408 268 L492 268 Q500 268 500 276 L500 296" marker-end="url(#arrow)"/>
   <path class="line dashed" d="M560 240 L560 296" marker-end="url(#arrow)"/>
   <path class="line dashed" d="M720 240 L720 260 Q720 268 712 268 L628 268 Q620 268 620 276 L620 296" marker-end="url(#arrow)"/>
@@ -94,6 +95,9 @@
   <rect class="focal" x="812" y="176" width="136" height="64" rx="6"/>
   <text class="name" x="880" y="204" text-anchor="middle">Approve cleanup</text>
   <text class="sub" x="880" y="224" text-anchor="middle">branch, worktrees</text>
+  <rect class="box" x="812" y="296" width="136" height="64" rx="6"/>
+  <text class="name" x="880" y="324" text-anchor="middle">Move to Done</text>
+  <text class="sub" x="880" y="344" text-anchor="middle">issue and PR</text>
   <rect class="ghost" x="440" y="296" width="240" height="64" rx="6"/>
   <text class="name" x="560" y="324" text-anchor="middle">Run stops</text>
   <text class="sub" x="560" y="344" text-anchor="middle">reports why and what it leaves</text>
