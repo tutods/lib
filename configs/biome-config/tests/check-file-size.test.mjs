@@ -27,18 +27,20 @@ describe('# check-file-size', () => {
   });
 
   describe('## when the caller set pathspec variables', () => {
+    // GLOB and NOGLOB get a non-boolean: '1' alone changes nothing here, while git refuses a value it cannot parse.
     const cases = [
-      [],
-      ['GIT_LITERAL_PATHSPECS'],
-      ['GIT_GLOB_PATHSPECS'],
-      ['GIT_NOGLOB_PATHSPECS'],
-      ['GIT_ICASE_PATHSPECS'],
-      ['GIT_GLOB_PATHSPECS', 'GIT_NOGLOB_PATHSPECS'],
+      {},
+      { GIT_LITERAL_PATHSPECS: '1' },
+      { GIT_ICASE_PATHSPECS: '1' },
+      { GIT_GLOB_PATHSPECS: 'bogus' },
+      { GIT_NOGLOB_PATHSPECS: 'bogus' },
     ];
 
-    for (const names of cases) {
-      it(`should report the long file with ${names.join(' and ') || 'none of them'}`, () => {
-        const env = { ...cleanEnv, ...Object.fromEntries(names.map(name => [name, '1'])) };
+    for (const vars of cases) {
+      const title = Object.entries(vars).join().replace(',', '=') || 'none of them';
+
+      it(`should report the long file with ${title}`, () => {
+        const env = { ...cleanEnv, ...vars };
         const { status, stderr } = spawnSync(process.execPath, [script], { cwd: repo, env, encoding: 'utf8' });
 
         assert.equal(stderr, 'src/long.ts has 300 lines (limit 250). Split it by concern.\n');

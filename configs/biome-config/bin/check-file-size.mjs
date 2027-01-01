@@ -41,7 +41,7 @@ function limitFor(file) {
 }
 
 const pathspecs = roots.flatMap(root => [`:(glob)${root}/**/*.ts`, `:(glob)${root}/**/*.tsx`]);
-// Any of these from the caller changes what the pathspecs match, or makes git refuse them.
+// The caller's pathspec variables can change what these pathspecs match, or make git refuse them.
 const gitEnv = {
   ...process.env,
   GIT_GLOB_PATHSPECS: '0',
