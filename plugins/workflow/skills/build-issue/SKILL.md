@@ -18,13 +18,21 @@ Optionally the branch or PR number this work stacks on, for a spec that builds o
 
 ## Repo facts
 
-Follow "Repo facts" in the `core:review-loop` skill for the base branch and the gate command. Then read the repo's `## Planning` section, from `AGENTS.md` or else `CLAUDE.md`. Every line is optional, and without one that step is skipped, except `Branch`, which falls back to the pattern in step 2, `Board`, and `Review status`, which takes the default in `references/board.md` of the `core:review-loop` skill and is never listed in step 9. A line that is missing, says `none` or still holds a placeholder (`_to fill_`, `<...>`, `TODO`) counts as absent: skip its step and list it once in the report of step 9, never act on the placeholder. An absent `Board` line skips nothing: the board is the project the issue is on or the repo is linked to, found per `references/board.md` of the `core:review-loop` skill, and step 9 lists the line only when that finds no board. The lines are:
+Follow "Repo facts" in the `core:review-loop` skill for the base branch and the gate command. Then read the repo's `## Planning` section, from `AGENTS.md` or else `CLAUDE.md`. Every line is optional. A line that is missing, says `none` or still holds a placeholder (`_to fill_`, `<...>`, `TODO`) counts as absent: never act on the placeholder. The report of step 9 lists each absent line once, unless its bullet says otherwise. With a line absent:
+
+- `Branch`: the name follows the pattern in step 2.
+- `Board`: the board is the project the issue is on or the repo is linked to, found per `references/board.md` of the `core:review-loop` skill. Listed only when that finds no board.
+- `Triage label`: no label is removed.
+- `Review status`: the default in the same file applies. Never listed.
+- `Merge`: the default command in step 10 applies.
+
+The lines are:
 
 ```markdown
 ## Planning
 
 - Branch: `feature/<issue>-<kebab>`, `fix/<issue>-<kebab>` for bugs
-- Board: project 1 of `my-org`, field `Status`, set `In Progress` on claim
+- Board: project 1 of `my-org`, field `Status`, claim status `In Progress`, done status `Done`
 - Triage label: `ready-for-agent`, removed on claim
 - Review status: `In Review`, set when the PR opens and after each fix push
 - Merge: `gh pr merge <n> --merge --match-head-commit <head sha>`
@@ -37,9 +45,9 @@ The review loop's roster decides which sub-reviews run, and the repo's `## Revie
 An interrupted run is started again the same way: each step first checks whether its result is already there (the claim, the branch, a part's commit or worktree, the PR, the plan comment) and skips what is done.
 
 1. **Spec.** Read it (`gh issue view <n> --json state,title,body,assignees` for an issue). A closed issue, an open blocker, an assignee who is not the running user, or a spec that is only a list of other tickets stops the run with the reason.
-2. **Branch.** On the base or default branch, `git fetch origin <base>` and create a branch from `origin/<base>`, named per the `Branch` line. This is the one line with a default: without it, `feature/<issue>-<kebab>`, or `fix/<issue>-<kebab>` for a bug. Uncommitted changes: ask first.
+2. **Branch.** On the base or default branch, `git fetch origin <base>` and create a branch from `origin/<base>`, named per the `Branch` line, or without one `feature/<issue>-<kebab>`, `fix/<issue>-<kebab>` for a bug. Uncommitted changes: ask first.
 3. **Plan.** Dispatch one investigator on `sonnet` that leaves the repo untouched. It reads the spec, the repo rules, the domain glossary and decision records, and the code the spec reaches. It returns the design with `file:line`, the parts as vertical slices in dependency order with their files, the risks, and each acceptance criterion with the command or walk that proves it. For a bug it reproduces the root cause before any design. Notes the implementers will need go in a file outside the repo. A design decision the spec leaves open goes to the user, and the run waits.
-4. **Claim.** For an issue: `gh issue edit <n> --add-assignee @me`, then the triage label from `## Planning`, and the claim status on the project board per `references/board.md` of the `core:review-loop` skill, which finds the board even with no `Board` line. A claim step that fails is reported and does not stop the run.
+4. **Claim.** For an issue: `gh issue edit <n> --add-assignee @me`, then the triage label from `## Planning`, and the claim status on the project board per `references/board.md` of the `core:review-loop` skill. A claim step that fails is reported and does not stop the run.
 5. **Build.** A batch is the parts that wait on nothing unfinished and share no file, dispatched in one message. Each part goes to a fresh `general-purpose` agent on the lowest rung that fits:
    - `haiku`: mechanical edits, files copied from an existing pattern, docs.
    - `sonnet`: ordinary logic.

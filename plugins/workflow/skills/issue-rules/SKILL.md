@@ -19,4 +19,4 @@ license: MIT
 - **Adjacent problems** get their own issue while the current work carries on. A fix the current task cannot be correct without goes in, and the PR body says why.
 - **A confirmed vulnerability never goes in a public issue**, PR or comment. Tell the user and use the repo's private channel, such as a GitHub security advisory.
 
-Where the repo has a project board, a new issue goes on it with the fields the repo's `## Planning` section names.
+A new issue goes on the project board, when "Which board" in `references/board.md` of the `core:review-loop` skill finds one, with the fields the repo's `## Planning` section names.

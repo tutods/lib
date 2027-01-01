@@ -442,7 +442,7 @@ const diagrams = {
   'build-issue-flow': {
     h: 384,
     title: 'A build-issue run',
-    desc: 'build-issue checks the spec, branches, plans, claims the issue and builds part by part. It then gates and commits, opens a draft pull request, runs the review loop and the final checks, and asks you for the merge and the cleanup. A failed review loop, final check or declined merge stops the run.',
+    desc: 'build-issue checks the spec, branches, plans, claims the issue and builds part by part. It then gates and commits, opens a draft pull request, runs the review loop and the final checks, and asks you for the merge. Once merged, it moves the issue and the pull request to Done, then asks you for the cleanup. A failed review loop, final check or declined merge stops the run.',
     notes: [
       { x: 12, y: 36, text: 'RUNS BY ITSELF' },
       { x: 652, y: 164, text: 'YOU DECIDE', accent: true },
@@ -472,12 +472,15 @@ const diagrams = {
         ],
         { x0: 12, w: 136, gap: 24 },
       ),
+      done: { x: 812, y: 296, w: 136, h: 64, name: 'Move to Done', sub: 'issue and PR' },
       stop: { x: 440, y: 296, w: 240, h: 64, name: 'Run stops', sub: 'reports why and what it leaves', kind: 'ghost' },
     },
     edges: [
       ...chain(['start', 'check', 'branch', 'plan', 'claim', 'build']),
       { from: 'build', to: 'gate', fs: 'b', ts: 't', mid: 144 },
-      ...chain(['gate', 'pr', 'loop', 'ci', 'merge', 'clean']),
+      ...chain(['gate', 'pr', 'loop', 'ci', 'merge']),
+      { from: 'merge', to: 'done', fs: 'b', ts: 'l', fo: 24 },
+      { from: 'done', to: 'clean', fs: 't', ts: 'b' },
       { from: 'loop', to: 'stop', fs: 'b', ts: 't', tO: -60, mid: 268, dashed: true },
       { from: 'ci', to: 'stop', fs: 'b', ts: 't', dashed: true },
       { from: 'merge', to: 'stop', fs: 'b', ts: 't', tO: 60, mid: 268, dashed: true },
