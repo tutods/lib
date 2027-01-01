@@ -41,7 +41,7 @@ Lay out a page so a reader finds one rule without reading the rest.
 - A bullet or paragraph holds 80 words at most.
 - Items that share the same attributes go in a table, and detail that does not fit a cell is a bullet under the table.
 - Steps whose order matters are numbered.
-- Restructuring a page changes its layout, not its meaning: every fact and condition of the old text is in the new one, no stronger and no weaker, and none is added.
+- Restructuring a page never rewords it: every fact of the old text is in the new one.
 - A diagram shows only what rarely changes, and the page says under it whether the diagram or the text wins where they differ.
   - A diagram is made the way the repo's own rules name, such as with a generator script or a drawing skill, and its source is committed with it.
   - Output that a generator owns is never edited by hand: change the source and run the generator again.
