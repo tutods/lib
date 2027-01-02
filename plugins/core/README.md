@@ -45,7 +45,7 @@ None of these agents edits files. `review-loop` dispatches a fresh reviewer or c
 Its limits:
 
 - It reaches a loopback address or an exact origin the repo lists as a test target. A production origin is refused, also when you insist, and so is a local app whose config points at a production service or whose port is forwarded to another machine.
-- It asks before it uses a target, a request command or another of these facts that the branch added or changed. With nobody to answer, it leaves that one out and says so.
+- It asks before it accepts a change the branch made to a target, a request command or another of these facts, removals included. Without a yes it keeps the base branch's line, runs no changed script and says so, and with no such section on the base branch it does not walk.
 - The walker sends only `GET`, `HEAD` and `OPTIONS`, so a route that needs another method is judged by reading and listed as skipped.
 - You sign in and leave one cookie file per role. It never opens that file, asks for a password or signs in.
 - It sends no load, guesses no password and installs nothing.
