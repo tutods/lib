@@ -41,6 +41,11 @@ expect 0 "$repo" "cd . # it's here"$'\n'"$valid"
 expect 0 "$repo" "gh issue create --title T --attach ./a.png#h --label bug --body \$'### What happened?\n\nX'"
 expect 0 "$repo" "gh issue create --title T --attach ./a.png#h --label bug --body \"\$(cat body.md)\""
 expect 0 "$repo" $'gh issue create --title T --attach ./a.png#h --label bug --body "$(cat <<\'EOF\'\nThe "pay now" button\n\n### What happened?\nEOF\n)"'
+bad="gh issue create --title T --label bug --body '### Summary'"
+expect 2 "$repo" $'cat <<X\nsee issue#5, it isn\'t\nX\n'"$bad"
+expect 2 "$repo" $'cat <<X\nsee issue#5, it isn\'t\nX\n'"$bad"$'\n# that\'s it'
+expect 2 "$repo" "$bad"$'\necho x#y --body "### What happened?"'
+expect 2 "$repo" "gh issue create --title T --label bug --body \"\$(echo \"### Summary, it's a#b\")\""
 
 printf '%s\n' '### Summary' >"$repo/body.md"
 if python3 -I "$gate" --body-file "$repo/body.md" --repo-root "$repo" >/dev/null; then
