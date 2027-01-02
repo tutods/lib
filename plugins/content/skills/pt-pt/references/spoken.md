@@ -9,6 +9,8 @@ Read this before writing a script that a person or a synthetic voice will say: n
 - Generate one sentence first and have a person listen before generating the rest.
 - Transcribing the audio back to text catches a misread number, a skipped word or a Brazilian form such as *dezesseis*. It does not judge the accent, and a tool that returns only a transcript has not heard the audio.
 - A model that takes audio as input can help, with two conditions. Send the clip together with a reference clip of each variety and ask which one it matches, and never tell it which variety to expect. Asked about one clip alone, or told "this should be European Portuguese", such a model has agreed and described sounds that were not there. Its answer is a filter before the person listens, not a replacement.
+- A synthetic voice often reads a question or an exclamation as a flat statement. Generate that line on its own and have a person listen to the melody: a yes or no question rises at the end, and a short exclamation such as "Já não!" starts high and falls. When punctuation does not change it, reword the line or adjust its pitch before building the video on it.
+- When one word sounds wrong, print the phonemes the engine uses for it if the engine can, correct that word and generate the whole line again. A word pasted in from another take has a different pace.
 - State when the audio is unverified. Ask the producer to listen before publication using “Listening check” below, and name the detail that needs checking.
 
 ## Write for the ear
@@ -69,6 +71,7 @@ Give this list to the person who listens. One "yes" means the audio goes back.
 7. Was a number, price, unit, date or web address read wrongly?
 8. Was a brand name or an English word said in a way nobody in Portugal says it?
 9. Did a word from "Words the voice can get wrong" come out with the other vowel?
+10. Does a question sound like a statement, or an exclamation sound flat?
 
 ## Sources
 
