@@ -165,6 +165,10 @@ guard ui-walker "orca browser eval --page p --expression '1' > out.txt" deny
 guard ui-walker 'orca browser eval --page p --expression "$(echo x > out.txt)"' deny
 guard ui-walker 'orca browser eval --page p --expression "`echo x > out.txt`"' deny
 guard ui-walker "orca browser eval --page p --expression '1'; eval 'echo x > out.txt'" deny
+guard ui-walker "P=8bc21650-d374-4cf2-84cc-fcbf033b9e38; orca browser capture start --page \$P --json >/dev/null; orca browser viewport --page \$P --width 320 --height 700 --mobile --json >/dev/null; orca browser goto --page \$P --url http://localhost:3034/ --json | jq -c '.result|{url,title,effects}'; orca browser wait --page \$P --load load --json >/dev/null; sleep 2; orca browser eval --page \$P --expression 'JSON.stringify([...document.querySelectorAll(\"button\")].map(b=>b.getAttribute(\"aria-label\")))' --json | jq -r .result.result" allow
+guard ui-walker "orca() { shift; \"\$@\"; }; orca browser eval 'echo x > out.txt'" deny
+guard ui-walker "set -- orca browser eval 'echo x > out.txt'; shift 2; \"\$@\"" deny
+guard ui-walker 'orca browser eval --page p --expression "${ echo x > out.txt; }"' deny
 guard core:sub-reviewer 'git commit -m x' deny
 guard core:sub-reviewer 'git diff origin/main...HEAD -- src' allow
 guard reviewer 'git --no-pager commit -m x' deny

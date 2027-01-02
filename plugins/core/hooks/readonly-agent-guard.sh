@@ -365,10 +365,14 @@ scan=$cmd
 probe=$cmd
 # The first argument is no option, so an `x.sh` that is itself a shell gets no `-c`.
 script="^[[:alnum:]_./-]+\\.sh[ ]+${literal}${literals}[ ]*\$"
+# `walk`: a whole line of page commands with literal arguments, where `eval` runs JavaScript in the page.
+ref='\$[[:alpha:]_][[:alnum:]_]*'
+pagecmd='orca browser (back|capture|click|console|dblclick|eval|fill|find|focus|forward|get|goto|hover|is|keypress|network|reload|scroll|scrollintoview|select|set|snapshot|tab|type|viewport|wait)'
+walkpart="(([[:alpha:]][[:digit:]]*|page)=[[:alnum:]][[:alnum:]_.:-]*|(${pagecmd}|jq|sleep)([ ]+(2?>/dev/null|--[[:lower:]][[:lower:]-]*|-[[:alnum:]]+|${ref}|\"${ref}\"|${literal}))*)"
+walk="^${walkpart}([ ]*(;|\\||&&)[ ]*${walkpart})*[ ]*\$"
 if [ "$plain" = 1 ]; then probe=
-elif [[ $cmd != *$'\n'* && $cmd =~ $script ]]; then probe=${cmd#*.sh}; fi
-# `orca browser eval` runs JavaScript in a page, not a shell string. A substitution still runs, so it keeps the full scan.
-if [[ $cmd != *'$('* && $cmd != *'`'* ]]; then probe=${probe//orca browser eval /orca browser page }; fi
+elif [[ $cmd != *$'\n'* && $cmd =~ $script ]]; then probe=${cmd#*.sh}
+elif [[ $cmd != *$'\n'* && $cmd =~ $walk ]]; then probe=; fi
 if ! has "$probe" '(^|[^[:alnum:]_])(bash|sh|zsh|eval)[[:space:]]' && ! { [[ $cmd == *$'\n'* ]] && has "$probe" "#.*[\"']"; }; then
   scan=$(printf '%s\n' "$cmd" | awk '{
     out = ""
