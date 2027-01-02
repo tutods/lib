@@ -32,7 +32,7 @@ Skip the library sections the repo does not use.
 - Name the properties that move. No `transition-all`.
 - Never animate width, height, position offsets, margin or padding, which redo layout on each frame. Move with `transform`, and fade with `opacity`.
 - Durations are tokens on one short scale: press and hover 100 to 150ms, menus 200 to 300ms, dialogs 300 to 500ms. Define each once as a CSS variable and use it by name, `duration-(--duration-press)` in Tailwind CSS 4, never a literal such as `duration-150`.
-- Leaving is shorter than entering. The ranges are for entering, so a leaving time may fall under them.
+- Leaving the screen is shorter than entering it, for menus and dialogs alike. The ranges are for entering, so a leaving time may fall under them.
 
 ## Tailwind CSS
 
