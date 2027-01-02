@@ -74,7 +74,7 @@ Once per route, at 1440:
 - **URL state**: filters, tabs and the page number survive a reload, and opening an item and going Back (the `react-data-and-errors` skill's `references/url-state.md`).
 - **Delete**: an action that deletes asks first or can be undone. Press it in a disposable environment. Elsewhere read its handler, and list the check as skipped when the code does not settle it.
 - **Ended items**: an item that ended or sold out says so, and its action does not have the main action style an available item's has.
-- **Main action**: each view with actions, the page or an open dialog, has exactly one in the main action style. The same action repeated on cards counts as one. It may have none when its only item ended or sold out and no other main action is available.
+- **Main action**: each view with actions, the page or an open dialog, has exactly one in the main action style. The same action repeated on cards counts as one. It may have none when it offers items, all ended or sold out, and no other main action is available.
 - **Focus after use**: when using a control removes or disables it, `document.activeElement` is a named element, such as what it revealed, a heading or a status, never `body` or the disabled control (`references/accessibility.md`, Focus).
 
 ## Report
