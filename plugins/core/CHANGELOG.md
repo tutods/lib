@@ -1,3 +1,17 @@
+## 0.3.19 (2027-01-02)
+
+### 🩹 Fixes
+
+- **core:** allow git tag -il in the read-only guard ([86bd8578](https://github.com/tutods/lib/commit/86bd8578))
+- **core:** distrust backtick pairs that span commands in the tag rule ([b5a5a3c5](https://github.com/tutods/lib/commit/b5a5a3c5))
+- **core:** read backtick pairs in the tag guard rule ([79d03dd6](https://github.com/tutods/lib/commit/79d03dd6))
+- **core:** close the tag guard gaps from review round 1 ([af698330](https://github.com/tutods/lib/commit/af698330))
+- **core:** deny git tag writes in the read-only guard ([917440a5](https://github.com/tutods/lib/commit/917440a5))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.3.18 (2027-01-02)
 
 ### 🩹 Fixes
