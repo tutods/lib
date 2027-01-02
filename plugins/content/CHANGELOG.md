@@ -1,3 +1,16 @@
+## 0.1.46 (2027-01-02)
+
+### 🩹 Fixes
+
+- **content:** limit the sticker panel rule to stories that need one ([6ea377c4](https://github.com/tutods/lib/commit/6ea377c4))
+- **content:** ask for a sticker panel on finished story images too ([b40efb5e](https://github.com/tutods/lib/commit/b40efb5e))
+- **content:** settle the first review of the campaign rules ([3f52418a](https://github.com/tutods/lib/commit/3f52418a))
+- **content:** add voice, carousel and story rules from a real campaign ([e3eb8e80](https://github.com/tutods/lib/commit/e3eb8e80))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.1.45 (2027-01-02)
 
 ### 🩹 Fixes
