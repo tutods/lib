@@ -42,6 +42,10 @@ Detail: [references/admin-ui.md](references/admin-ui.md)
 - An array sets `admin.components.RowLabel`: text from the row, else its number (`useRowLabel().rowNumber` starts at 0).
 - A collection editors browse sets `admin.defaultColumns` and `admin.listSearchableFields`, and each searched field is indexed.
 - A field nobody needs as a column sets `admin.disableListColumn`, and one nobody filters by sets `admin.disableListFilter`.
+- A custom control has a name, works by keyboard, shows focus and returns it on close. State never rests on colour alone, and a status change is announced.
+- A custom component that loads data handles empty and error, and shows loading when it loads in the browser.
+- A custom component reads other fields through `useFormFields` with a narrow selector, so it re-renders only for them.
+- A new root view wraps itself in `DefaultTemplate`. Views under a collection or global already have it.
 
 Detail: [references/editor-experience.md](references/editor-experience.md)
 

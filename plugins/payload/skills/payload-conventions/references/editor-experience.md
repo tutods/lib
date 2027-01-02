@@ -59,3 +59,62 @@ export const PagesLinkRowLabel = () => {
 - `listSearchableFields` replaces what the search box looks in (otherwise `useAsTitle`, or the ID), so include the title field.
 - Index each searched field with `index: true` (`unique` fields are indexed already) and generate the migration.
 - `disableListColumn` removes the field from the column picker, `disableListFilter` from the filters, and `disableGroupBy` from grouping on a collection with `admin.groupBy`. They tidy the admin and are not access control.
+
+## Custom components
+
+- Reuse `FieldLabel`, `FieldDescription` and `FieldError` from `@payloadcms/ui`.
+- Create one id with `useId`, give it to `FieldLabel` as `htmlFor` and to the control as `id`. Without `htmlFor` the label points at an id Payload builds itself, which the control does not have.
+- A group of buttons or radios has no single control. `FieldLabel` takes no `id`, so render it with `as="span"` inside an element that has one, and point the group's `aria-labelledby` at that element.
+- `FieldError` and `FieldDescription` take no `id` either. Wrap each in an element that has one, list both in `aria-describedby`, and set `aria-invalid` from the `showError` of `useField`.
+- Payload renders a function `admin.description`, or a `Description` component, on the server. Show `customComponents.Description` from `useField` first, since `field.admin.description` is empty for a function.
+- Block input when the `readOnly` prop or `disabled` from `useField` is true. `useField` no longer returns `readOnly`.
+- Pass the `path` prop to `useField` as `potentiallyStalePath` and use the `path` it returns: the prop is out of date for a moment after an array row moves. Releases up to 3.34 lack that option: pass `path` there.
+- A selected or invalid state is set in ARIA or on the native control. It also shows by text, an icon or a shape, not only by colour.
+- Use `useField` for the field's own value and `useFormFields` for other fields, as in `useFormFields(([fields]) => fields.title?.value)`. A selector that builds a new object re-renders on every change, and so does `useAllFormFields`.
+- Text comes from `useTranslation` in `@payloadcms/ui`, with its keys in the config's `i18n.translations`.
+- The `react-ui-quality` skill of the `react` plugin has the wider accessibility rules, when that plugin is installed.
+
+```tsx
+'use client'
+
+import { FieldDescription, FieldError, FieldLabel, useField } from '@payloadcms/ui'
+import type { TextFieldClientComponent } from 'payload'
+import { useId } from 'react'
+
+export const ProductsSkuField: TextFieldClientComponent = ({ field, path: pathFromProps, readOnly }) => {
+  const id = useId()
+  const { customComponents, disabled, path, setValue, showError, value } = useField<string>({
+    potentiallyStalePath: pathFromProps,
+  })
+
+  return (
+    <div className={showError ? 'field-type text error' : 'field-type text'}>
+      <FieldLabel htmlFor={id} label={field.label} localized={field.localized} path={path} required={field.required} />
+      <div id={`${id}-error`}>
+        <FieldError path={path} showError={showError} />
+      </div>
+      <input
+        aria-describedby={`${id}-error ${id}-description`}
+        aria-invalid={showError}
+        aria-required={field.required}
+        disabled={readOnly || disabled}
+        id={id}
+        onChange={(event) => setValue(event.target.value)}
+        type="text"
+        value={value ?? ''}
+      />
+      <div id={`${id}-description`}>
+        {customComponents?.Description ?? <FieldDescription description={field.admin?.description} path={path} />}
+      </div>
+    </div>
+  )
+}
+```
+
+## Custom views
+
+- A new root view (a new key under the config's `admin.components.views`) renders without navigation. Wrap it in `DefaultTemplate` from `@payloadcms/next/templates`.
+- Pass the template `req`, `locale`, `permissions` and `visibleEntities` from `initPageResult`, `i18n` and `payload` from that `req`, and the view's own `params`, `searchParams` and `user`.
+- A view that replaces a built-in screen, or lives under a collection or global, is already inside a template. Wrapping it again doubles the navigation.
+- A new root view opens without a login, and the template checks nothing. Apply the custom view rule under Access control in `SKILL.md` before reading data.
+- Check access on `initPageResult.req.user`. The `user` prop has field read access applied, so it can miss the role, and it is the one to pass to client components.
