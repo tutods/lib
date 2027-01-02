@@ -48,13 +48,14 @@ The rest is lint: `@tutods/biome-config/react-strict` covers effects, arrow comp
 
 ## Credits
 
-The consistency, type, motion, theme and form rules of `react-ui-quality` draw ideas from these, rewritten:
+The consistency, type, motion, theme and form rules of `react-ui-quality` and the walk checks of `ui-walk` draw ideas from these, rewritten:
 
 - [ECC](https://github.com/affaan-m/ecc), MIT
 - [wshobson/agents](https://github.com/wshobson/agents), MIT
 - [wondelai/skills](https://github.com/wondelai/skills), MIT
 - [jakubkrehel/skills](https://github.com/jakubkrehel/skills), MIT
 - [web-design-guidelines](https://github.com/vercel-labs/agent-skills) by Vercel Labs, MIT by its README
+- [web-quality-skills](https://github.com/addyosmani/web-quality-skills) by Addy Osmani, MIT
 
 ## Checking a change
 
