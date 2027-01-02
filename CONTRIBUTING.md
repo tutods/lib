@@ -138,6 +138,8 @@ A plugin that declares `dependencies`, such as `core` and `workflow`, does not l
 scripts/eval-plugin.sh workflow --threshold 0.8 --model sonnet --judge-model haiku
 ```
 
+A case with a `fixture.sh` needs `--scaffold`, which runs that script as you on your machine, and a case that runs shell commands needs `--allow-tools Bash`. The plugin's README names the cases that need them.
+
 Two rules keep the plugins usable everywhere. A `SKILL.md` uses only the portable frontmatter fields (`name`, `description`, `license`, `metadata`, `compatibility`), so other agents can install it. And this repo is public: no client, project or brand detail goes into a plugin.
 
 ## Releases

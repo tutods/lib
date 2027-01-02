@@ -25,6 +25,7 @@ The plugin every repo installs. It carries the conventions that hold in any code
 | `web-seo` | Writing page metadata, a sitemap, an `llms.txt`, JSON-LD or a paginated listing on a server-rendered site |
 | `unslop` | Prose a human reads as writing needs a careful pass: content, docs, commit bodies, pull request descriptions |
 | `review-loop` | You ask for it. Takes a feature branch through review rounds, pushed fixes, an optional UI walk and a closing review, recorded as pull request comments |
+| `security-walk` | You ask for it. Tries the changed routes of the running app on a local or declared test URL, and loops the findings through a separate fixer |
 
 ## Agents
 
@@ -33,8 +34,26 @@ The plugin every repo installs. It carries the conventions that hold in any code
 | `reviewer` | Runs one review round of the branch against its base. Dispatches a fresh sub-reviewer per responsibility, or a single one on Opus for a small diff that reaches no security trigger, verifies the findings, has every `blocker` and `major` checked by an agent that did not find it and returns one report |
 | `sub-reviewer` | Reviews one responsibility of the diff for the reviewer, `security-audit` included, or all of them for a small diff that reaches no security trigger, or checks another reviewer's findings. No edit tools, and the read-only guard covers its Bash calls |
 | `closing-reviewer` | The final review before the pull request leaves draft. Reads the issue and the diff blind, audits the earlier rounds, gives a verdict per acceptance criterion and gets the full CI result: from GitHub's checks on the head, and from a local run for the steps they do not cover |
+| `security-walker` | One security walk: reads the code behind each route, sends it harmless requests signed out and as each role, and returns findings. No edit tools, and the read-only guard covers its Bash calls |
 
-None of the three edits files. `review-loop` dispatches a fresh one per round. The [plugins README](../README.md#the-flow) draws the whole loop.
+None of these agents edits files. `review-loop` dispatches a fresh reviewer or closing reviewer per round, and `security-walk` a fresh walker per walk. The [plugins README](../README.md#the-flow) draws the whole review loop.
+
+## Security walk
+
+`security-walk` does for security what the [UI walk](../react/README.md#the-ui-walk) does for the interface. It takes the routes you name, or the ones the branch changed. A walker reads the code behind each route, then tries the running app: access signed out and as each role, redirects, response headers, cookie flags, CORS, error pages and files that must not be served. A separate fixer edits, and a fresh walker checks the result, for a limited number of rounds. `report only` stops after the first walk. The report lists what was walked, each finding and what was skipped with the reason.
+
+Its limits:
+
+- It reaches a loopback address or an exact origin the repo lists as a test target. A production origin is refused, also when you insist, and so is a local app whose config points at a production service.
+- The walker sends only `GET`, `HEAD` and `OPTIONS`, so a route that needs another method is judged by reading and listed as skipped.
+- You sign in and leave one cookie file per role. It never opens that file, asks for a password or signs in.
+- It sends no load, guesses no password and installs nothing.
+- Findings go to you alone. It opens no issue or pull request, which in a public repo would disclose them.
+- It is not a full audit of the codebase. That is `security-audit`, which it names with its cost and never starts.
+
+A repo declares its facts in a `## Security walk` section of `AGENTS.md` or `CLAUDE.md`: base branch, server command and URLs, roles with how each signs in, and the access each route expects. Test targets, production origins, accepted risks, a report folder outside the repo, the command that sends requests when it is not `curl` and disposable targets are optional. The [skill](skills/security-walk/SKILL.md#repo-facts) has an example.
+
+The live checks take ideas from `web-perimeter-owasp-2025-audit` in [ECC](https://github.com/affaan-m/ecc) (MIT). The reading pass builds on [Cloudflare's security audit skill](https://github.com/cloudflare/security-audit-skill) (MIT).
 
 ## Hooks
 
@@ -44,7 +63,7 @@ None of the three edits files. `review-loop` dispatches a fresh one per round. T
 | `destructive-guard` | Bash | Asks before force push, `reset --hard`, recursive delete, `DROP`, `docker compose down -v`, and remote access such as `ssh` |
 | `secrets-guard` | Bash | Denies environment dumps and committing `.env` files |
 | `pnpm-only` | Bash | Denies `npm` and `yarn` dependency commands where `package.json` pins pnpm in `packageManager` |
-| `readonly-agent-guard` | Bash | Blocks the review agents from changing the repo or the pull request |
+| `readonly-agent-guard` | Bash | Blocks the review and walker agents from changing the repo or the pull request |
 | `worktree-guard` | Bash, worktree tool | Where Orca or `wt` manages worktrees, blocks raw `git worktree add`, `remove` and `move` |
 | `merge-gate` | Bash, merge tools | Off by default. With `CORE_MERGE_GATE_BRANCHES` set, an agent merges into those branches only after a `## Review loop: ready` comment on the head commit, with `--match-head-commit` naming that commit. Only Renovate and Dependabot PRs pass without one |
 
@@ -52,7 +71,7 @@ A hook that fails to read its input allows the call, so a missing `jq` means no 
 
 ## What your repo provides
 
-`review-loop` reads a `## Review` section in the repo's `AGENTS.md` or `CLAUDE.md`: the base branch, the gate and CI commands, the UI paths and the branches the loop refuses. The repo's own instructions win over anything in this plugin.
+`review-loop` reads a `## Review` section in the repo's `AGENTS.md` or `CLAUDE.md`: the base branch, the gate and CI commands, the UI paths and the branches the loop refuses. `security-walk` reads the `## Security walk` section described [above](#security-walk). The repo's own instructions win over a convention of this plugin, but not over the walk's ban on production.
 
 ## Checking a change
 
@@ -62,4 +81,10 @@ The eval sandbox installs no dependencies, so this plugin does not load there on
 claude plugin validate ./plugins/core --strict
 bash scripts/test-core-hooks.sh
 scripts/eval-plugin.sh core --threshold 0.8 --model sonnet --judge-model haiku
+```
+
+The `security-walk` cases build a small repo with a script and send requests from a shell, so they need two more flags. `--scaffold` runs each `fixture.sh` as you, on your machine, and `--allow-tools Bash` grants the shell. Without them the results mean nothing:
+
+```bash
+scripts/eval-plugin.sh core --case 'security-walk-*' --scaffold --allow-tools Bash --threshold 0.8 --model sonnet --judge-model haiku
 ```
