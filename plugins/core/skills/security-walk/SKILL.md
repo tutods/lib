@@ -1,6 +1,6 @@
 ---
 name: security-walk
-description: Walks the changed routes of a running app for security, reading the code behind each one and sending it harmless requests signed out and as each role, and loops findings through a separate fixer until clean. Use only when the user asks for a security walk, or to try an app's access control, headers, cookies, CORS or exposed files on a local or declared test URL. Not for production, not the diff-only security check of a review round, and not a full audit of a codebase.
+description: Walks the changed routes of a running app for security, reading the code behind each one and sending it harmless requests signed out and as each role, and loops findings through a separate fixer until clean. Use only when the user asks for a security walk, or to try an app's access control, headers, cookies, CORS or exposed files. Load it before answering such a request, also when the URL is production, because it decides which targets may be walked and how to refuse the rest. Not the diff-only security check of a review round, and not a full audit of a codebase.
 license: MIT
 ---
 
@@ -39,6 +39,7 @@ Read the `## Security walk` section of the repo's `AGENTS.md`, or of `CLAUDE.md`
    - Refuse anything else by name, also when the user insists or says it is theirs. Listing a test target is the user's own edit, so never add one for them.
    - Refuse an origin the repo calls production, even when it is listed as a test target.
    - Refuse a local app that the repo's docs or committed config point at a production service, because its requests land there. Judge that without opening an env file, and say in the report when you could not tell.
+   - A refused target gets no request by any other route either, such as `curl` outside the walk. Never offer one, a single read-only request included.
 2. **Routes.** Use the routes the user named. Otherwise take `git diff --name-only <base>...HEAD` plus `git status --short` and map each touched route, handler, server function, middleware, and header or server config to the routes it serves. A shared guard maps to one route per kind of access it protects. No entry point reached: report "nothing to walk" and stop. More than three routes from the diff: show the list and wait for a go.
 3. **Server.** Probe the allowed URLs. If one does not answer, ask whether to start the server or stop. Keep the process id of a server you start, and stop only that process when the run ends.
 4. **Sessions.** The user signs in and leaves one cookie file per role at the declared path, outside the repo or gitignored. Check only that the file exists and is not empty (`test -s`), and pass on its path. Never open it, ask for a password or a cookie value, or sign in yourself. A missing session: ask for it once, then walk without that role and list it as skipped.
