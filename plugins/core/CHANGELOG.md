@@ -1,3 +1,22 @@
+## 0.3.21 (2027-01-02)
+
+### 🚀 Features
+
+- **core:** show before and after screenshots on pull requests that reach UI ([90961f5e](https://github.com/tutods/lib/commit/90961f5e))
+
+### 🩹 Fixes
+
+- **core:** join split gh calls from every line the shell may start on ([e63125c0](https://github.com/tutods/lib/commit/e63125c0))
+- **workflow:** settle the second review round of the screenshot rules ([dc0de637](https://github.com/tutods/lib/commit/dc0de637))
+- **workflow:** settle the first review round of the screenshot rules ([2eb88616](https://github.com/tutods/lib/commit/2eb88616))
+- **core:** stop guessing where a comment starts in split gh calls ([3bdc5828](https://github.com/tutods/lib/commit/3bdc5828))
+- **core:** read comments apart when joining split gh lines ([850f4d07](https://github.com/tutods/lib/commit/850f4d07))
+- **core:** deny gh writes split over lines in the read-only guard ([6dec1408](https://github.com/tutods/lib/commit/6dec1408))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.3.20 (2027-01-02)
 
 ### 🩹 Fixes

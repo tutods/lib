@@ -1,3 +1,19 @@
+## 0.2.28 (2027-01-02)
+
+### 🚀 Features
+
+- **workflow:** put screenshots on visible bugs and before shots on UI work ([593988ba](https://github.com/tutods/lib/commit/593988ba))
+
+### 🩹 Fixes
+
+- **workflow:** settle the second review round of the screenshot rules ([dc0de637](https://github.com/tutods/lib/commit/dc0de637))
+- **workflow:** settle the first review round of the screenshot rules ([2eb88616](https://github.com/tutods/lib/commit/2eb88616))
+- **workflow:** read a # inside a word of a gh issue command as text ([34a2c52c](https://github.com/tutods/lib/commit/34a2c52c))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.2.27 (2027-01-01)
 
 ### 🩹 Fixes
