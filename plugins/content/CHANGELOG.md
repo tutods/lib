@@ -1,3 +1,22 @@
+## 0.1.44 (2027-01-02)
+
+### 🚀 Features
+
+- **content:** add a social-campaign skill and platform endings for short videos ([9bfa5c6f](https://github.com/tutods/lib/commit/9bfa5c6f))
+
+### 🩹 Fixes
+
+- **content:** settle the third review round of the writing rules ([990c652c](https://github.com/tutods/lib/commit/990c652c))
+- **content:** settle the second review round of the writing rules ([b5fd897f](https://github.com/tutods/lib/commit/b5fd897f))
+- **content:** settle the first review round of the writing rules ([604ad153](https://github.com/tutods/lib/commit/604ad153))
+- **content:** flag connector colons and list endings, and use lists in FAQ answers ([2095339d](https://github.com/tutods/lib/commit/2095339d))
+- **content:** end numbered steps with a semicolon and limit colons ([475a0e4e](https://github.com/tutods/lib/commit/475a0e4e))
+- **content:** catch sentences that only look linked ([34a7dd37](https://github.com/tutods/lib/commit/34a7dd37))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.1.43 (2027-01-01)
 
 ### 📖 Documentation
