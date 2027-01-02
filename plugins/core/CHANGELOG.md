@@ -1,3 +1,14 @@
+## 0.3.20 (2027-01-02)
+
+### 🩹 Fixes
+
+- **core:** exempt only whole orca browser commands in the read-only guard ([61d5e920](https://github.com/tutods/lib/commit/61d5e920))
+- **core:** let the read-only guard run orca browser eval ([6f9c9e1e](https://github.com/tutods/lib/commit/6f9c9e1e))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.3.19 (2027-01-02)
 
 ### 🩹 Fixes
