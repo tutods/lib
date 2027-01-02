@@ -46,6 +46,16 @@ Two commands from `@tutods/biome-config` enforce what a linter cannot. They ship
 
 The rest is lint: `@tutods/biome-config/react-strict` covers effects, arrow components, `interface`, React namespace imports and barrel files, and the base preset covers file names, default exports and `../../` imports.
 
+## Credits
+
+The consistency, type, motion, theme and form rules of `react-ui-quality` draw ideas from these, rewritten:
+
+- [ECC](https://github.com/affaan-m/ecc), MIT
+- [wshobson/agents](https://github.com/wshobson/agents), MIT
+- [wondelai/skills](https://github.com/wondelai/skills), MIT
+- [jakubkrehel/skills](https://github.com/jakubkrehel/skills), MIT
+- [web-design-guidelines](https://github.com/vercel-labs/agent-skills) by Vercel Labs, MIT by its README
+
 ## Checking a change
 
 ```bash
