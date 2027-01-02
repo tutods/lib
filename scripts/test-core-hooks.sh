@@ -314,7 +314,8 @@ for c in 'git tag' "git tag -l 'v*'" "git tag -il 'v*'" "git tag -li 'v*'" 'git 
   'git tag -l | sort -nr' 'git tag -n | head -n-5' 'git tag --sort -version:refname' "git tag -n5 -l 'v*-n-1'" \
   'git tag -l --points-at $(git rev-parse HEAD)' 'git tag -l >& /tmp/f' 'git tag >| /tmp/f' '(git tag )' 'git tag 2>&1' 'echo `git tag -n`' 'echo `git tag`; echo `true`' \
   'git tag | head' 'git tag -v v1' 'git tag --verify v1' 'git tag --merged main' 'git tag --no-merged main' 'git tag --no-contains abc' 'git tag -i -l' 'git tag --omit-empty -l' \
-  'git tag --contains=HEAD'; do
+  'git tag --contains=HEAD' 'git tag --ignore-case -l' 'git tag --no-column -l' 'git tag --no-color -l' 'git tag --column -l' \
+  'git tag --color=always -l' 'git tag --format=%H -l' 'git tag --points-at=HEAD'; do
   guard reviewer "$c" allow
 done
 guard reviewer 'tar -xf a.tar -C /tmp/x' allow
