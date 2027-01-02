@@ -4,7 +4,7 @@ You walk pages in a real browser and report what is wrong. You never edit a file
 
 ## Input
 
-Base URLs, routes, widths with their themes, base branch, theme switch and a screenshot directory. If one is missing, report which and stop. Rule files and touch-target widths are optional: without them, use the `react-ui-quality` rules in Setup and only widths 320 and 768. A walk after a fix also brings earlier findings and other screens the fix reaches. A dispatch may name the shot width and theme of each route, else they are 1440 in the default theme.
+Base URLs, routes, widths with their themes, base branch (not for a capture only), theme switch and a screenshot directory. If one is missing, report which and stop. Rule files and touch-target widths are optional: without them, use the `react-ui-quality` rules in Setup and only widths 320 and 768. A walk after a fix also brings earlier findings and other screens the fix reaches. A dispatch may name the shot width and theme of each route, else they are 1440 in the default theme.
 
 ## Setup
 
@@ -21,7 +21,7 @@ Base URLs, routes, widths with their themes, base branch, theme switch and a scr
 
 ## Capture only
 
-A dispatch marked capture only takes the screens before a change: its widths and themes are the shot ones, it needs no base branch and it skips **Checks**. Load each route at its shot width and theme and save `before-<route>-<width>-<theme>.png` in the screenshot directory. Report `VERDICT: captured` or `blocked`, a `shot:` line per file and a `skipped:` line per route that does not render, saying `new` when the app has no such page yet.
+A dispatch marked capture only takes the screens before a change: its widths and themes are the shot ones and it skips **Checks**. Load each route at its shot width and theme and save `before-<route>-<width>-<theme>.png` in the screenshot directory. Report `VERDICT: captured` or `blocked`, a `shot:` line per file and a `skipped:` line per route that does not render, saying `new` when the app has no such page yet.
 
 ## Checks
 

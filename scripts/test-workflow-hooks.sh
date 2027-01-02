@@ -32,9 +32,15 @@ expect 0 "$root/scripts" 'gh issue create --title T --body "### Summary"'
 expect 0 "$repo" "gh issue create --title T --label bug --body '### What happened?' --attach './a.png#Broken header'"
 expect 2 "$repo" "gh issue create --title T --label bug --body '### Summary' --attach './a.png#Broken header'"
 expect 0 "$repo" "gh issue create --title T --body '### What happened?' --attach ./a.png#h --label bug"
-expect 2 "$repo" "gh issue create --title T --attach ./a.png#h --label bug --body '### Summary'"
 expect 2 "$repo" 'gh issue create --title T --body "### What happened?" # --label bug'
 expect 0 "$repo" 'gh issue create --title "# T" --label bug --body "### What happened?"'
+expect 2 "$repo" "echo \$'it\\'s a#b'"$'\n'"gh issue create --title T --label bug --body '### Summary'"
+valid="gh issue create --title T --label bug --body '### What happened?'"
+expect 0 "$repo" "# we didn't fix this"$'\n'"$valid"
+expect 0 "$repo" "cd . # it's here"$'\n'"$valid"
+expect 0 "$repo" "gh issue create --title T --attach ./a.png#h --label bug --body \$'### What happened?\n\nX'"
+expect 0 "$repo" "gh issue create --title T --attach ./a.png#h --label bug --body \"\$(cat body.md)\""
+expect 0 "$repo" $'gh issue create --title T --attach ./a.png#h --label bug --body "$(cat <<\'EOF\'\nThe "pay now" button\n\n### What happened?\nEOF\n)"'
 
 printf '%s\n' '### Summary' >"$repo/body.md"
 if python3 -I "$gate" --body-file "$repo/body.md" --repo-root "$repo" >/dev/null; then

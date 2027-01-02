@@ -36,7 +36,7 @@ FILE_LINE = re.compile(
 HEADING = re.compile(r"^#{2,3} +(.+?)\s*$", re.M)
 FENCE = re.compile(r"^(```|~~~).*?^\1[ \t]*$", re.S | re.M)
 URL = re.compile(r"\b[a-z][a-z0-9+.-]*://\S+", re.I)
-QUOTED_OR_HASH = re.compile(r"""('[^']*'|"(?:\\.|[^"\\])*"|\\.)|(?<=[^\s;&|()<>])#""", re.S)
+QUOTED_OR_HASH = re.compile(r"""(\$'(?:\\.|[^'\\])*'|'[^']*'|"(?:\\.|[^"\\])*"|\\.|(?<![^\s;&|()<>])#[^\n]*)|#""", re.S)
 # The issue template of the `to-tickets` skill, which the plugin depends on.
 TICKET = {"name": "a to-tickets ticket", "labels": [], "required": ["What to build", "Acceptance criteria"]}
 ITEM = re.compile(r"^\s*-\s+type:\s*(\w+)")
@@ -112,10 +112,13 @@ def label_problems(best, forms, labels):
     return []
 
 
+def escape_hashes(command):
+    """The command with each unquoted `#` inside a word (`--attach a.png#alt`) escaped: shlex opens a comment there."""
+    return QUOTED_OR_HASH.sub(lambda match: match.group(1) or r"\#", command)
+
+
 def issue_call(command):
     """The words after `gh issue create` or `gh issue edit`, with which of the two it is. None for any other command."""
-    # shlex opens a comment at a `#` inside a word (`--attach a.png#alt`), the shell does not.
-    command = QUOTED_OR_HASH.sub(lambda match: match.group(1) or r"\#", command)
     lexer = shlex.shlex(command, posix=True, punctuation_chars=True)
     lexer.whitespace_split = True
     words = list(lexer)
@@ -166,7 +169,8 @@ def hook():
         event = json.load(sys.stdin)
         command = event.get("tool_input", {}).get("command", "")
         root = event.get("cwd") or os.getcwd()
-        found = check_command(command, root)
+        # Either reading can misread a valid command, so only a problem in both refuses it.
+        found = check_command(command, root) and check_command(escape_hashes(command), root)
     except Exception:  # noqa: BLE001 - a format check that cannot read its input lets the call through
         return 0
     if not found:
@@ -219,7 +223,7 @@ def check():
     action, words = issue_call('gh issue edit 5 --body="### What" --add-label bug && echo ok')
     assert action == "edit" and flag_values(words, BODY_FLAGS) == ["### What"]
     assert flag_values(["--label", "bug,needs-triage", "-l", "x"], LABEL_FLAGS) == ["bug,needs-triage", "x"]
-    _, words = issue_call("gh issue create --attach ./a.png#h --label bug # --label task")
+    _, words = issue_call(escape_hashes("gh issue create --attach ./a.png#h --label bug # --label task"))
     assert words == ["--attach", "./a.png#h", "--label", "bug"]
     print("issue-format-gate: ok")
     return 0

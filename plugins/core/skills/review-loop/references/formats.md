@@ -201,17 +201,17 @@ The section is the template's screenshots section, or else `## Screenshots`, wit
 ![<alt text>](./after-<route>-1440-light.png)
 ```
 
-- Before and after share route, width and theme: the ones the issue or spec names, else 1440 in the default theme.
-- Shots are `before-<route>-<width>-<theme>.png` and `after-<route>-<width>-<theme>.png` in `/tmp/shots/<repo>/<branch, with - for />/`. In a file name the route's slashes are `-` and `/` is `root`.
+- Before and after share route, width and theme: the first width and the first theme the issue or spec names, else 1440 and the default theme.
+- Shots are `before-<route>-<width>-<theme>.png` and `after-<route>-<width>-<theme>.png` in the shot directory. In a file name the route's slashes are `-` and `/` is `root`.
+- The shot directory is `/tmp/shots-<user>/<repo>/<branch, with - for />/`. Make `/tmp/shots-<user>` with `mkdir -m 700`. One that already exists is used only when it is a real directory, not a symlink, that the user owns with mode 700. Otherwise every shot is recorded as missing and `body.md` goes in a temporary directory.
 - `build-issue` adds the Before parts when it opens the PR.
 - New UI has no Before part. A screen that existed and has no before shot says `Missing: before, <why>`, the why being `the change was already made` when no capture was tried.
 - A PR the review loop opens has no blocks yet: its section holds the `Missing: before` line until the walk adds them.
 - Until the walk is clean the After part holds `_after the UI walk_`. A run that ends with no after shot for a route, or with no route walked, says `Missing: after, <why>` there instead.
-- The review loop adds the After parts from the `shot:` paths the walk reports, never from files it finds in the directory. A walked route with no block gets one.
-- To change the section, read the body from the PR (`gh pr view <n> --json body --jq .body`) into `body.md` in the shot directory, edit the After parts and run `gh pr edit <n> --body-file <dir>/body.md --attach '<dir>/<file>'`, one `--attach` per file.
+- The review loop adds the After parts from the `shot:` paths the walk reports, never from files it finds in the directory. It attaches a path only when it is a regular file, not a symlink, directly in the shot directory and named as above, else the After part says `Missing:`. A walked route with no block gets one.
+- To change the section, read the body from the PR (`gh pr view <n> --json body --jq .body`) into `body.md` in the shot directory, keep a copy, edit the After parts and run `gh pr edit <n> --body-file <dir>/body.md --attach '<dir>/<file>'`, one `--attach` per file.
 - Never pass `--attach` without `--body-file`: `gh` then appends the image, so a redo shows it twice.
-- An uploaded image stays through every rewrite of the body. Only a newer after shot replaces one, in its place.
-- When a redo gives no new after shot, a failed upload included, the older one stays, with the `Missing:` line under it.
+- An uploaded image stays through every rewrite of the body until a newer after shot is uploaded in its place. When a redo takes no new shot, the older one stays with the `Missing:` line under it. When the new one did not upload, its `./` reference goes back to the older image's reference from the copy, with the same line under it.
 
 ## UI walk comment
 

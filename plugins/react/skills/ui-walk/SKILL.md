@@ -1,7 +1,7 @@
 ---
 
 name: ui-walk
-description: Walks changed UI in a real browser, desktop first and then mobile and tablet, and loops findings through a separate fixer until clean. Use after a user interface change, before calling it done, or when asked to walk or visually check a page. Requires a browser automation tool that can set the viewport, take screenshots and read console and network activity.
+description: Walks changed UI in a real browser, desktop first and then mobile and tablet, and loops findings through a separate fixer until clean. Use after a user interface change, before calling it done, when asked to walk or visually check a page, or to capture its screens before a change. Requires a browser automation tool that can set the viewport, take screenshots and read console and network activity.
 license: MIT
 ---
 
@@ -40,7 +40,7 @@ Ask the user for a missing fact that is not marked optional. Without a suitable 
 
 ## Capture only
 
-A caller that wants the screens before a change asks for a capture only, on the routes it names. Run step 2, then one walker dispatch as in loop step 1, marked capture only, with no base branch, loop, checks or fixes. Report its `shot:` and `skipped:` lines.
+A caller that wants the screens before a change asks for a capture only, on the routes it names. Run step 2, then one walker dispatch as in loop step 1, marked capture only, with no base branch, loop, checks or fixes. Report its `blocked:`, `shot:` and `skipped:` lines.
 
 ## The loop
 
