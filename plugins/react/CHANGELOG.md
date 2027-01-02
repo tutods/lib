@@ -1,3 +1,17 @@
+## 0.1.36 (2027-01-02)
+
+### 🚀 Features
+
+- **react:** save one screenshot per route on a clean UI walk ([91226ab0](https://github.com/tutods/lib/commit/91226ab0))
+
+### 🩹 Fixes
+
+- **workflow:** settle the first review round of the screenshot rules ([2eb88616](https://github.com/tutods/lib/commit/2eb88616))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.1.35 (2027-01-02)
 
 ### 🚀 Features
