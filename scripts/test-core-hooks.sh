@@ -117,6 +117,21 @@ guard reviewer 'gh api x -f a=`# -X GET`' deny
 guard reviewer 'gh api x -f a=b # api graphql' deny
 guard reviewer $'# c \\\ngh api x --jq \\\ngh \\\n  -f a=b' deny
 guard reviewer $'# c \\\ngh api x#1 \\\n graphql \\\n  -f a=b' deny
+guard reviewer $'# c \\\ngh api x#1 --jq \\\ngh \\\n  -f a=b' deny
+guard reviewer $'# c \\\nsu\\\ndo gh api x#1 \\\n  -f a=b' deny
+guard reviewer $'# c \\\nen\\\nv gh pr \\\n  comment 7 --body "x #1"' deny
+for c in $'cat <<\'E\\\'\nE' $'cat <\\\n<\'E\\\'\nE' $'cat <<\'E\\\' # c \\\nE' $'cat <<$\'E\\x5c\'\nE'; do
+  guard reviewer "$c"$'\\\ngh api x \\\n  -f a=b' deny
+  guard reviewer "$c"$'\\\ngh api x --jq \\\ngh \\\n  -f a=b' deny
+done
+# A chain is read from 20 lines at most: its first and 19 that follow a `#` or a `<`.
+hashes=$(printf 'echo #a \\\n%.0s' $(seq 19))
+guard reviewer "$hashes"$'\ngh api x --paginate' allow
+guard reviewer "$hashes"$'\necho #a \\\ngh api x --paginate' deny
+guard reviewer "$hashes"$'\necho\n'"$hashes"$'\ngh api x --paginate' allow
+guard reviewer $'echo #a \\\n'"$(printf 'echo a \\\n%.0s' $(seq 30))"$'\ngh api x --paginate' allow
+guard reviewer "true <x"$'\n'"$(printf 'echo a \\\n%.0s' $(seq 20))"$'\necho a' deny
+guard reviewer "$(printf '# a \\\n%.0s' $(seq 30))"$'\ngh api x --paginate' allow
 guard reviewer 'gh api repos/o/r/issues -f body="$(gh api graphql -f query=q)"' deny
 guard reviewer 'gh api x -F a=b' deny
 guard reviewer 'gh api x --field a=b' deny
@@ -657,7 +672,7 @@ lines=$(printf 'echo aaaaaaaaaaaaaaaaaaa \\\n%.0s' $(seq 4000))
 slashes=$(printf '%0100000d' 0 | tr 0 '\\')
 calls=$(printf 'gh api x\n%.0s' $(seq 4000))
 splits=$(printf 'gh api x \\\n%.0s' $(seq 4000))
-for c in "$lines"$'\n\n' "echo $slashes"$'\n' "$calls"$'\n' "$splits"$'\n\n'; do
+for c in "$lines"$'\n\n' "echo $slashes"$'\n' "$calls"$'\n' "$splits"$'\n\n' "$hashes"$'\n'"$splits"$'\n'"$splits"$'\n\n'; do
   SECONDS=0
   guard reviewer "$c" allow
   guard reviewer "$c$split" deny
@@ -692,6 +707,7 @@ says 'curl -o "$d/f" https://x.io' 'no variable other than `$TMPDIR`'
 says 'gh repo set-default o/r' '`-R owner/repo`'
 says 'gh label create x' 'gh <group> list'
 says 'git branch new' 'git log'
+says "$hashes"$'\necho #a \\\necho a' 'Split the command'
 says 'git tag v1' 'git tag -l'
 says 'git diff --output=f' 'git diff --output'
 says 'prettier --write .' 'prettier --check .'

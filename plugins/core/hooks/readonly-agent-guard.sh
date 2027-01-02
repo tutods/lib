@@ -49,15 +49,20 @@ for call in $(printf '%s' "$gitcmd" | grep -Eo "${segment_start}git[[:space:]]+c
     deny "This agent is read-only: git config only with --get or --list right after config."
 done
 
-# Never decide whether a `#` opens a comment: the `gh` checks read `cmd` raw and joined three ways, fully, not before a line that starts `gh`, and not after a line with a `#`.
-# `#*)` drops the group with the `^` of `segment_start`: BSD awk never matches a `^` behind another one.
+# The `gh pr`, `issue` and `api` checks read `cmd` raw, then each chain of `\` lines joined from its first line and from every line the shell could start on: after a `#`, or after a `<`, as a heredoc can end on a line like `E\`.
 joins='
-  (cut == "gh" && /^'"${segment_start#*)}"'gh?(\\$|[[:space:]])/) || (cut == "#" && hash) { print "" }
+  { more = /(^|[^\\])(\\\\)*\\$/; part[++n] = $0 }
+  more { part[n] = substr($0, 1, length($0) - 1) }
+  n == 1 || ((hash || heredoc) && !/^[ \t]*#/) { if (++starts > 20) exit 1; from[starts] = n }
   { hash = /#/ }
-  /(^|[^\\])(\\\\)*\\$/ { printf "%s", substr($0, 1, length($0) - 1); next }
-  { print }'
-ghviews=$cmd
-for cut in '' gh '#'; do ghviews+=$'\n'$(printf '%s\n' "$cmd" | awk -v cut="$cut" "$joins"); done
+  /</ { heredoc = 1 }
+  !more {
+    for (i = 1; i <= starts; i++) { for (j = from[i]; j <= n; j++) printf "%s", part[j]; print "" }
+    n = starts = 0
+  }'
+# The extra newline ends a chain left open by a last `\`.
+ghviews=$cmd$'\n'$(printf '%s\n\n' "$cmd" | awk "$joins") ||
+  deny "This agent is read-only: too many lines ending in \`\\\` follow a \`#\` or a \`<\` to check. Split the command: run each part on its own, or put it on one line."
 ghviews+=$'\n'$(printf '%s' "$ghviews" | sed -E "$ghopts")
 
 if has "$ghviews" "${segment_start}gh[[:space:]]+(pr[[:space:]]+(checkout|comment|create|edit|lock|merge|ready|close|reopen|review|unlock|update-branch)|issue[[:space:]]+(comment|create|edit|close)|api[[:space:]]+[^;&|]*(-X|--method)[[:space:]=]*(POST|PUT|PATCH|DELETE))"; then
