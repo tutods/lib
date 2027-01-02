@@ -115,6 +115,13 @@ guard reviewer '(gh api x -f a=b)# -X GET' deny
 guard reviewer $'gh api x -f a=$(# -X GET\n)' deny
 guard reviewer 'gh api x -f a=`# -X GET`' deny
 guard reviewer 'gh api x -f a=b # api graphql' deny
+guard reviewer $'# c \\\ngh api x --jq \\\ngh \\\n  -f a=b' deny
+guard reviewer $'# c \\\ngh api x#1 \\\n graphql \\\n  -f a=b' deny
+guard reviewer 'gh api repos/o/r/issues -f body="$(gh api graphql -f query=q)"' deny
+guard reviewer 'gh api x -F a=b' deny
+guard reviewer 'gh api x --field a=b' deny
+guard reviewer 'gh api x --raw-field a=b' deny
+guard reviewer 'gh api graphqlx -f a=b' deny
 guard reviewer $'gh api repos/o/r/pulls/7/comments \\\n  --paginate' allow
 guard reviewer $'gh api -X GET search/issues \\\n  -f q=repo:o/r' allow
 guard reviewer $'gh api x#1 \\\n  -f q=a \\\n  -X GET' allow

@@ -49,7 +49,7 @@ for call in $(printf '%s' "$gitcmd" | grep -Eo "${segment_start}git[[:space:]]+c
     deny "This agent is read-only: git config only with --get or --list right after config."
 done
 
-# Whether a `#` opens a comment is never decided: `gh` reads the raw text, every continuation joined, and joined except before a line that starts `gh` or after one with a `#`.
+# Never decide whether a `#` opens a comment: the `gh` checks read `cmd` raw and joined three ways, fully, not before a line that starts `gh`, and not after a line with a `#`.
 # `#*)` drops the group with the `^` of `segment_start`: BSD awk never matches a `^` behind another one.
 joins='
   (cut == "gh" && /^'"${segment_start#*)}"'gh?(\\$|[[:space:]])/) || (cut == "#" && hash) { print "" }
@@ -66,7 +66,7 @@ fi
 
 # `gh api` posts as soon as it carries a field or an input file, with no `-X`. An explicit GET and a GraphQL query stay reads.
 for call in $(printf '%s' "$ghviews" | grep -Eo "${segment_start}gh[[:space:]]+api[[:space:]][^;&|]*" | grep -E '(^|[[:space:]])(-[fF]|--field|--raw-field|--input)' | LC_ALL=C sort -u); do
-  # Only before a `#` that could open a comment.
+  # An explicit GET counts only ahead of any `#` that could open a comment.
   has "$call" '^([^#]|[^[:space:]()`#]#)*(-X|--method)[[:space:]=]*GET' && continue
   if has "$call" "^${segment_start}gh[[:space:]]+api[[:space:]]+graphql([[:space:]]|\$)" && ! (set +o pipefail; printf '%s\n' "$call" | grep -iq mutation); then
     continue
