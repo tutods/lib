@@ -38,7 +38,8 @@ Before proposing a new article, check the publication's existing pages or suppli
 ## Lists, steps and tables
 
 - A list is for separate items of the same kind, introduced by a sentence. Cause and consequence stay in prose, where the connector carries the meaning.
-- Steps in order are a numbered list, one action per step, in the order the reader does them. The result of a step goes in the same item.
+- Steps in order are a numbered list, one action per step, in the order the reader does them. The result of a step goes in the same sentence.
+- An FAQ answer follows these rules too. Its first sentence answers the question. Steps then become a numbered list, and separate causes, options or cases become bullets. A paragraph that holds several steps or cases is split, and one that explains a single reason stays as prose.
 - A tutorial ends with how to check that it worked, when the sources or a test give a way to check. When it needs something (an account, a cable, a version), the sentence that introduces the steps says so.
 - A troubleshooting section gives the checks from the most likely and easiest to the least. Where the sources say what these checks cannot solve, the section ends with that.
 - Warn before the step that can lose data or money, never after it.
@@ -83,7 +84,7 @@ A notice, an error or an empty state says what happened and what the reader does
 
 1. Read the opening against the reader's question. Cut any background sentence whose removal leaves the answer, its evidence and its disclosures intact. In each version of a tutorial opening, check the hook by itself against the tutorial opening rule under Structure and replace it if it fails. Read the first instruction by itself too. Move any prerequisite that appears later to the start of that instruction. When the brief asks for copy or names the parts to deliver, end the draft after the final requested part. Add an author note, outside the draft, only when the author requests one, a signed review needs confirmation of a wider conclusion, or a fact-check requires the `claims-check` report. A limitation already explained in the copy needs no editorial note.
 2. Read only the headings: is the outline complete and in order?
-3. Is every expiring fact dated and every claim attributed? (`claims-check`)
+3. Is every expiring fact dated, and is a source named in the text only where `claims-check` asks for it?
 4. Does every link text and every alt text work when read alone?
 5. Is one form of address and one term per concept kept from start to end?
 6. Is every paid link, sponsored part or supplied sample disclosed where it appears?

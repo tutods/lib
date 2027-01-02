@@ -37,7 +37,7 @@ The table is for the author. The reader only sees the sentence, so the sentence 
 
 - **Date what expires.** A price, an offer, a deadline, a version or a patch state gets its date in the text, year included: "12,50 € a 3 de março de 2026", not "atualmente" or "por agora".
 - **A "consulted on" date is the day the source was opened.** Do not copy the date of the last edit or of the first check. After any later rewrite that touches a sourced claim, open the source again or keep the older date for that claim.
-- **Say whose claim it is, in the same sentence.** Your own test, the maker, another outlet and user reports each read differently: "medimos", "segundo o fabricante", "o site X noticiou", "há utilizadores a relatar". A maker's number is never written as a measured one.
+- **Say whose claim it is, in the same sentence.** Your own test, the maker, another outlet and user reports each read differently: "medimos", "segundo o fabricante", "o site X noticiou", "há utilizadores a relatar". A maker's number is never written as a measured one. This covers measurements, a maker's figures, disputed claims and app behaviour nobody tested. Ordinary steps do not need a credit to the guide you read them in: keep that source in the report, and tell the reader only what changes for them, such as "os menus podem ser diferentes no teu modelo".
 - **One result is not a rule.** Give the conditions of a test (device, version, settings, how many runs) and never turn a single observation into "always" or "every".
 - **A fact that changes by country is checked for the reader's country**: price, availability, warranty, plans and legal terms.
 
