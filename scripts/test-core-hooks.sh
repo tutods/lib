@@ -169,6 +169,8 @@ guard ui-walker "P=8bc21650-d374-4cf2-84cc-fcbf033b9e38; orca browser capture st
 guard ui-walker "orca() { shift; \"\$@\"; }; orca browser eval 'echo x > out.txt'" deny
 guard ui-walker "set -- orca browser eval 'echo x > out.txt'; shift 2; \"\$@\"" deny
 guard ui-walker 'orca browser eval --page p --expression "${ echo x > out.txt; }"' deny
+guard ui-walker "PATH=x; orca browser eval --page p --expression 'a > 1'" deny
+guard ui-walker "orca browser screenshot --page p; orca browser eval --page p --expression 'a > 1'" deny
 guard core:sub-reviewer 'git commit -m x' deny
 guard core:sub-reviewer 'git diff origin/main...HEAD -- src' allow
 guard reviewer 'git --no-pager commit -m x' deny
