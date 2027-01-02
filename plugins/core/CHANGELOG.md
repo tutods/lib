@@ -1,3 +1,25 @@
+## 0.3.22 (2027-01-02)
+
+### 🚀 Features
+
+- **core:** add a security walk that tries the running app ([5dfc5117](https://github.com/tutods/lib/commit/5dfc5117))
+
+### 🩹 Fixes
+
+- **core:** never suggest relabelling a refused production origin ([05f9bc1b](https://github.com/tutods/lib/commit/05f9bc1b))
+- **core:** count a removed line as a change to the security walk facts ([7db95388](https://github.com/tutods/lib/commit/7db95388))
+- **core:** ask about every security walk fact a branch changed ([d258f10a](https://github.com/tutods/lib/commit/d258f10a))
+- **core:** check what a branch changed before a security walk runs ([4795db87](https://github.com/tutods/lib/commit/4795db87))
+- **core:** refuse a production target by every route ([c501b879](https://github.com/tutods/lib/commit/c501b879))
+
+### 📖 Documentation
+
+- **core:** describe the security walk and credit its sources ([11963ccc](https://github.com/tutods/lib/commit/11963ccc))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.3.21 (2027-01-02)
 
 ### 🚀 Features
