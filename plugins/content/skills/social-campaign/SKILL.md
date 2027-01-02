@@ -43,7 +43,7 @@ Read these in the repo's guides, and ask once for any that is missing: the chann
 
 ## Limits
 
-- Never publish, delete, replace or repost without a yes for that action.
+- Never publish or repost, and never delete or replace a live post, without a yes for that action.
 - Never change a profile, such as the bio link, as part of a campaign.
 - When a live post has a fault, report it and propose the fix before touching it.
 

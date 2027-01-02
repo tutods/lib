@@ -28,7 +28,7 @@ Every fact a reader could act on gets a source or leaves the text. The repo's ow
 | narrower | The source says less | Rewrite it to what the source says |
 | contradicted | The source says something else | Correct it to the source, or cut it |
 | conflicting | Official pages disagree with each other | Say so and give both, or cut it |
-| unconfirmed | No official source found or opened | Cut it, or attribute it to whoever said it, except a menu path or a button press |
+| unconfirmed | No official source found or opened | Cut it, or attribute it to whoever said it. A menu path or a button press read in an unofficial source stays without credit, with that source in the report table. With no source at all, cut it |
 | tested | The author, or you in an approved run, completed the step first hand and saw the result | Keep it with the conditions of the test. If the observed result disagrees with the maker's documentation, write what was observed, with those conditions and any relevant version. Never mark your own assumption, or an app you only inspected, as tested |
 
 ## In the published text
