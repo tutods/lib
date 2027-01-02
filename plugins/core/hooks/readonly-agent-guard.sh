@@ -50,13 +50,16 @@ for call in $(printf '%s' "$gitcmd" | grep -Eo "${segment_start}git[[:space:]]+c
     deny "This agent is read-only: git config only with --get or --list right after config."
 done
 
-if has "$ghcmd"$'\n'"$cmd" "${segment_start}gh[[:space:]]+(pr[[:space:]]+(checkout|comment|create|edit|lock|merge|ready|close|reopen|review|unlock|update-branch)|issue[[:space:]]+(comment|create|edit|close)|api[[:space:]]+[^;&|]*(-X|--method)[[:space:]=]*(POST|PUT|PATCH|DELETE))"; then
+# Beside the raw text, never instead of it: a join can pull `-X GET` out of a comment and hide a write.
+whole=$(printf '%s\n' "$cmd" | awk '/(^|[^\\])(\\\\)*\\$/ { printf "%s", substr($0, 1, length($0) - 1); next } { print }') || whole=$cmd
+ghviews=$ghcmd$'\n'$cmd$'\n'$whole$'\n'$(printf '%s' "$whole" | sed -E "$ghopts")
+
+if has "$ghviews" "${segment_start}gh[[:space:]]+(pr[[:space:]]+(checkout|comment|create|edit|lock|merge|ready|close|reopen|review|unlock|update-branch)|issue[[:space:]]+(comment|create|edit|close)|api[[:space:]]+[^;&|]*(-X|--method)[[:space:]=]*(POST|PUT|PATCH|DELETE))"; then
   deny "This agent is read-only: the conductor posts to the pull request, never a reviewer or walker."
 fi
 
 # `gh api` posts as soon as it carries a field or an input file, with no `-X`. An explicit GET and a GraphQL query stay reads.
-for call in $(printf '%s' "$cmd" | grep -Eo "${segment_start}gh[[:space:]]+api[[:space:]][^;&|]*"); do
-  has "$call" '(^|[[:space:]])(-[fF]|--field|--raw-field|--input)' || continue
+for call in $(printf '%s' "$ghviews" | grep -Eo "${segment_start}gh[[:space:]]+api[[:space:]][^;&|]*" | grep -E '(^|[[:space:]])(-[fF]|--field|--raw-field|--input)' | LC_ALL=C sort -u); do
   has "$call" '(-X|--method)[[:space:]=]*GET' && continue
   if has "$call" 'api[[:space:]]+graphql([[:space:]]|$)' && ! (set +o pipefail; printf '%s\n' "$call" | grep -iq mutation); then
     continue

@@ -68,6 +68,24 @@ guard reviewer "gh api graphql -F id=T1 -f query='mutation(\$id:ID!){resolveRevi
 guard closing-reviewer "gh api graphql -F n=7 -f query='query(\$n:Int!){viewer{login}}'" allow
 guard closing-reviewer 'gh api repos/o/r/pulls/7/comments --paginate' allow
 guard closing-reviewer 'gh api -X GET search/issues -f q=repo:o/r' allow
+guard reviewer $'gh api repos/o/r \\\n  -f a=b' deny
+guard reviewer $'gh api x \\\n  --input f.json' deny
+guard reviewer $'gh api x \\\n -f a=b \\' deny
+guard reviewer $'gh api -X \\\nPOST x' deny
+guard reviewer $'gh api x \\\n  -X POST' deny
+guard reviewer $'gh \\\napi x -f a=b' deny
+guard reviewer $'gh api \\\n  x \\\n  -f a=b' deny
+guard reviewer $'gh pr \\\n  comment 7 --body x' deny
+guard reviewer $'gh \\\n  pr comment 7 --body x' deny
+guard reviewer $'gh -R o/r \\\n  pr comment 7 --body x' deny
+guard reviewer $'gh -R o/r \\\n  api x -f a=b' deny
+guard reviewer $'gh api graphql \\\n  -f query=\'mutation{x}\'' deny
+guard reviewer $'cat <<\'EOF\'\nit\'s\nEOF\ngh api x \\\n  -f a=b' deny
+guard reviewer $'gh api x -f a=b # \\\n-X GET' deny
+guard reviewer $'gh api repos/o/r/pulls/7/comments \\\n  --paginate' allow
+guard reviewer $'gh api -X GET search/issues \\\n  -f q=repo:o/r' allow
+guard reviewer $'gh api graphql \\\n  -F n=7 \\\n  -f query=\'query($n:Int!){\n  viewer{login}\n}\'' allow
+guard reviewer $'gh api x \\\\\necho -f' allow
 guard reviewer 'rm src/a.ts' deny
 guard reviewer "sed -i 's/a/b/' src/a.ts" deny
 guard reviewer 'echo x > src/a.ts' deny
@@ -561,6 +579,16 @@ SECONDS=0
 guard reviewer "echo \$((1<<n))$pad$pad" allow
 [ "$SECONDS" -lt 5 ] || { echo "FAIL readonly-agent-guard: ${SECONDS}s on a long command, the hook times out at 5s"; fail=1; }
 guard reviewer "echo \$((1<<n))$pad$pad$pad" deny
+split=$'gh api x \\\n  -f a=b'
+lines=$(printf 'echo aaaaaaaaaaaaaaaaaaa \\\n%.0s' $(seq 4000))
+slashes=$(printf '%0100000d' 0 | tr 0 '\\')
+calls=$(printf 'gh api x\n%.0s' $(seq 4000))
+for c in "$lines"$'\n\n' "echo $slashes"$'\n' "$calls"$'\n'; do
+  SECONDS=0
+  guard reviewer "$c" allow
+  guard reviewer "$c$split" deny
+  [ "$SECONDS" -lt 5 ] || { echo "FAIL readonly-agent-guard: ${SECONDS}s on ${#c} bytes starting '${c:0:20}', the hook times out at 5s"; fail=1; }
+done
 nowrite='(version 1)(allow default)(deny file-write*)(allow file-write* (subpath "/dev"))'
 nofd='(version 1)(allow default)(deny file-read* (subpath "/dev/fd"))'
 if command -v sandbox-exec >/dev/null && sandbox-exec -p "$nowrite" true 2>/dev/null; then
