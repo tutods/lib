@@ -24,11 +24,11 @@ Every fact a reader could act on gets a source or leaves the text. The repo's ow
 
 | Status | Meaning | In the text |
 |---|---|---|
-| confirmed | The source says it. For app behaviour, this confirms what the maker documents, not a test | Keep it. Link the source when the reader may want to check. Attribute app behaviour to the maker |
+| confirmed | The source says it. For app behaviour, this confirms what the maker documents, not a test | Keep it. Link the source when the reader may want to check. Attribute app behaviour to the maker, except a menu path or a button press |
 | narrower | The source says less | Rewrite it to what the source says |
 | contradicted | The source says something else | Correct it to the source, or cut it |
 | conflicting | Official pages disagree with each other | Say so and give both, or cut it |
-| unconfirmed | No official source found or opened | Cut it, or attribute it to whoever said it |
+| unconfirmed | No official source found or opened | Cut it, or attribute it to whoever said it. A menu path or a button press read in an unofficial source stays without credit, with that source in the report table. With no source at all, cut it |
 | tested | The author, or you in an approved run, completed the step first hand and saw the result | Keep it with the conditions of the test. If the observed result disagrees with the maker's documentation, write what was observed, with those conditions and any relevant version. Never mark your own assumption, or an app you only inspected, as tested |
 
 ## In the published text
@@ -37,7 +37,7 @@ The table is for the author. The reader only sees the sentence, so the sentence 
 
 - **Date what expires.** A price, an offer, a deadline, a version or a patch state gets its date in the text, year included: "12,50 € a 3 de março de 2026", not "atualmente" or "por agora".
 - **A "consulted on" date is the day the source was opened.** Do not copy the date of the last edit or of the first check. After any later rewrite that touches a sourced claim, open the source again or keep the older date for that claim.
-- **Say whose claim it is, in the same sentence.** Your own test, the maker, another outlet and user reports each read differently: "medimos", "segundo o fabricante", "o site X noticiou", "há utilizadores a relatar". A maker's number is never written as a measured one.
+- **Say whose claim it is, in the same sentence.** Your own test, the maker, another outlet and user reports each read differently: "medimos", "segundo o fabricante", "o site X noticiou", "há utilizadores a relatar". A maker's number is never written as a measured one. This covers measurements, results, a maker's figures, disputed claims, and app behaviour and defaults nobody tested. A menu path or a button press needs no credit in the text, tested or not: keep its source in the report table, and tell the reader only what changes for them, such as "os menus podem ser diferentes no teu modelo".
 - **One result is not a rule.** Give the conditions of a test (device, version, settings, how many runs) and never turn a single observation into "always" or "every".
 - **A fact that changes by country is checked for the reader's country**: price, availability, warranty, plans and legal terms.
 
@@ -58,7 +58,7 @@ In that environment:
 
 If any condition is missing, do not run the app.
 
-When an app claim has neither a test recorded by the author nor an approved test you completed, attribute the documented behaviour in the sentence, such as "segundo o projeto". Read what ships with the app when you can do it without executing anything: the installer's architecture, the bundled tools, the text inside the app. Report it as "inspected, untested", or as "untested" when there was nothing to inspect.
+When an app claim has neither a test recorded by the author nor an approved test you completed, attribute the documented behaviour in the sentence, such as "segundo o projeto". A menu path or a button press needs no such credit, only its source in the report table. Read what ships with the app when you can do it without executing anything: the installer's architecture, the bundled tools, the text inside the app. Report it as "inspected, untested", or as "untested" when there was nothing to inspect.
 
 Tested or not:
 
