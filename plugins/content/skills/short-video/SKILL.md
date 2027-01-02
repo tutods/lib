@@ -15,13 +15,13 @@ The renderer's own skill covers how to build. This one covers the order of work 
 3. **Copy.** Run `short-copy` and get the whole set approved, social posts included.
 4. **Look.** Show one still of the opening and one of a typical scene. Agree on the background, the logo position and the type before animating the rest.
 5. **Build**, then check, render and show.
-6. **Publish** only on an explicit yes. Read prices again that day. When realistic pictures or footage in it were generated, answer the platform's AI question with yes, and tell the person that a label will show. When the video is one piece of a set of posts, follow `social-campaign`.
+6. **Publish** only on an explicit yes. Read prices again that day. For generated pictures or footage, follow the AI question rule in `social-campaign`. When the video is one piece of a set of posts, follow that whole skill.
 
 Steps 3, 4 and 6 are stops. Building past them is where most rework comes from.
 
 ## Content
 
-- Open with the question the viewer already has, and name the thing on screen as well as in the voice. "Can this one fly?" leaves a muted viewer asking which one, so write "Can this power bank fly?".
+- Open with the question the viewer already has, and name the thing in the on-screen text of the first frame. A muted viewer does not hear the voice name it.
 - Give each option the same slots in the same place, so that scenes can be compared.
 - When a choice is irreversible, show every option the viewer can pick, not a selection. Small chips with the relevant one highlighted read faster than a table.
 - A price on screen belongs to the option highlighted beside it. When the highlight moves to a dearer option, the price moves with it.
@@ -37,8 +37,7 @@ Steps 3, 4 and 6 are stops. Building past them is where most rework comes from.
 - If the small logo becomes the full one at the end, move the same element there. Never hide one and show another elsewhere.
 - Music the brand already used is the first choice. Put the cuts on its beat, measured from the file. When its licence asks for a credit, the credit goes in the description of every post that uses it.
 - Ask about sound effects and voice before adding them. The video must work muted. Take the effects from the place the scene shows, such as a scanner beep at an airport, and alternate them with plain transitions. The same effect on every cut sounds like a fault.
-- A voice needs its own script, written for the ear, and a person who listens before it ships. For Portuguese, `pt-pt` has the rules in its spoken reference.
-- Keep one pace across the lines, and cut the silence between them before speeding up the voice.
+- A voice needs its own script, written for the ear, and a person who listens before it ships. For Portuguese, `pt-pt` has the rules in its spoken reference. Keep one pace across the spoken lines, and cut the silence between them before speeding up the voice.
 
 ## Check
 

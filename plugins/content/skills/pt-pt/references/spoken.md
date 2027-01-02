@@ -75,4 +75,4 @@ Give this list to the person who listens. One "yes" means the audio goes back.
 
 ## Sources
 
-Pronunciation rules were checked against european-portuguese.info (consonants, vowels, minimal pairs), the Practice Portuguese guides to European Portuguese consonants and vowels, and Portuguese Lab's European Portuguese pronunciation page. They are learner references, not a phonetics authority, and accents vary inside Portugal. A native listener decides.
+Pronunciation rules were checked against european-portuguese.info (consonants, vowels, minimal pairs), the Practice Portuguese guides to European Portuguese consonants and vowels, and Portuguese Lab's European Portuguese pronunciation page. They are learner references, not a phonetics authority, and accents vary inside Portugal. The notes on the melody of questions and exclamations come from listening to synthetic voices, not from those references. A native listener decides.
