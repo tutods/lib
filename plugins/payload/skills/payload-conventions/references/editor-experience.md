@@ -3,18 +3,18 @@
 ## Form
 
 - `admin.description` takes a string, a record keyed by language code, or a function given `t` and `i18n`. With more than one admin language, use the record or the function.
-- A description also becomes JSDoc in the generated types, so regenerate them after changing it.
+- A string description, or the `en` text of a record (the fallback language's when the admin has no `en`), becomes JSDoc in the generated types, so regenerate them after changing it. A function does not.
 - `row` and `tabs` take no `admin.description`. A single tab does (its top-level `description` is deprecated).
 - A `ui` field stores nothing and has no description, filter or group-by options.
-- `admin.condition` gets `data`, `siblingData` and `{ blockData, operation, path, user }`, and runs on the server too.
+- `admin.condition` gets `data`, `siblingData` and `{ blockData, operation, path, user }`, and runs on the server only.
 - A hidden field keeps its value, so code that reads it checks the controlling field first, or a hook clears it.
 - A condition on a required field drops the column's NOT NULL on SQL databases, so generate a migration.
 - The built-in validators are named exports of `payload/shared`, one per field type (`text`, `number`, `select`, `relationship` and so on). Pass them the value and the whole options object, and `await` them, since some are async.
 - An optional field reaches the custom check empty, so let empty through after the built-in passes.
 - With more than one admin language, translate the message with `req.t`.
-- A `validate` in the field config runs on the server: on save, and as the editor types once a save has been tried. One passed to `useField` runs in the browser, where `req` holds only `t`, `user` and `payload.config`.
+- A `validate` in the field config runs on the server: on save, and as the editor types once a save has been tried. A draft save skips it unless `versions.drafts.validate` is set. One passed to `useField` runs in the browser, where `req` holds only `t`, `user` and `payload.config`.
 - A database query or request in a validator goes after the cheap checks, behind `if (event === 'onChange') return true`.
-- Type the validator with the field's exported type, such as `TextFieldSingleValidation`: written inline on a `Field`, its arguments are `any`.
+- Type the validator with the field's exported type, such as `TextFieldSingleValidation`. Written inline on a `Field`, its arguments are `any` for `text`, `number`, `select`, `relationship` and `upload` unless `hasMany` is set.
 
 ```ts
 import type { Field, TextFieldSingleValidation } from 'payload'
@@ -30,18 +30,7 @@ const validateCampaignCode: TextFieldSingleValidation = async (value, options) =
 export const campaignCode: Field = { name: 'campaignCode', type: 'text', validate: validateCampaignCode }
 ```
 
-- A `RowLabel` is a client component registered by path on the array field. It reads `data` and `rowNumber` from `useRowLabel` in `@payloadcms/ui`, shows `rowNumber + 1`, and copes with an empty new row:
-
-```ts
-import type { Field } from 'payload'
-
-export const links: Field = {
-  name: 'links',
-  type: 'array',
-  admin: { components: { RowLabel: '@/collections/pages/components/link-row-label#PagesLinkRowLabel' } },
-  fields: [{ name: 'title', type: 'text' }],
-}
-```
+- A `RowLabel` is a client component registered on the array field by path, such as `@/collections/pages/components/link-row-label#PagesLinkRowLabel`. It reads `data` and `rowNumber` from `useRowLabel` in `@payloadcms/ui`, shows `rowNumber + 1`, and copes with an empty new row:
 
 ```tsx
 'use client'
@@ -68,7 +57,7 @@ export const PagesLinkRowLabel = () => {
 - `FieldError` and `FieldDescription` take no `id` either. Wrap each in an element that has one, list both in `aria-describedby`, and set `aria-invalid` from the `showError` of `useField`.
 - Payload renders a function `admin.description`, or a `Description` component, on the server. Show `customComponents.Description` from `useField` first, since `field.admin.description` is empty for a function.
 - Block input when the `readOnly` prop or `disabled` from `useField` is true. `useField` no longer returns `readOnly`.
-- Pass the `path` prop to `useField` as `potentiallyStalePath` and use the `path` it returns: the prop is out of date for a moment after an array row moves. Releases up to 3.34 lack that option: pass `path` there.
+- Pass the `path` prop to `useField` as `potentiallyStalePath` and use the `path` it returns: the prop is out of date for a moment after an array row moves. Releases up to 3.34 have neither: pass the prop as `path` there and keep using it.
 - A selected or invalid state is set in ARIA or on the native control. It also shows by text, an icon or a shape, not only by colour.
 - Use `useField` for the field's own value and `useFormFields` for other fields, as in `useFormFields(([fields]) => fields.title?.value)`. A selector that builds a new object re-renders on every change, and so does `useAllFormFields`.
 - Text comes from `useTranslation` in `@payloadcms/ui`, with its keys in the config's `i18n.translations`.
@@ -114,7 +103,7 @@ export const ProductsSkuField: TextFieldClientComponent = ({ field, path: pathFr
 ## Custom views
 
 - A new root view (a new key under the config's `admin.components.views`) renders without navigation. Wrap it in `DefaultTemplate` from `@payloadcms/next/templates`.
-- Pass the template `req`, `locale`, `permissions` and `visibleEntities` from `initPageResult`, `i18n` and `payload` from that `req`, and the view's own `params`, `searchParams` and `user`.
+- Pass the template `req`, `locale`, `permissions` and `visibleEntities` from `initPageResult`, `i18n` and `payload` from that `req`, and the view's own `params`, `searchParams` and `user`. Before 3.90 the view gets no `user` prop, so take it from that `req`. Before 3.39 the template has no `req` prop, so leave it out.
 - A view that replaces a built-in screen, or lives under a collection or global, is already inside a template. Wrapping it again doubles the navigation.
 - A new root view opens without a login, and the template checks nothing. Apply the custom view rule under Access control in `SKILL.md` before reading data.
-- Check access on `initPageResult.req.user`. The `user` prop has field read access applied, so it can miss the role, and it is the one to pass to client components.
+- Check access on `initPageResult.req.user`. The `user` prop, there from 3.90, has field read access applied, so it can miss the role, and it is the one to pass to client components. Before 3.90, pass them only the named fields they need, never the whole `req.user`.
