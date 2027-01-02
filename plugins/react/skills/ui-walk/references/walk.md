@@ -27,7 +27,7 @@ A dispatch marked capture only takes the screens before a change: its widths and
 
 Run checks 1 to 10 for every route, width and theme. A sentence marked *default theme* runs at every width in that theme only. Run the **Once checks** only in a dispatch marked `once`. Test earlier findings first. Give other screens the fix reaches the render and overflow checks.
 
-In every check, do not submit forms or trigger actions that send, delete or pay for anything unless the dispatch says the environment is disposable. Never sign out, and never clear all cookies or storage.
+In every check, do not submit forms or trigger actions that send, delete or pay for anything unless the dispatch says the environment is disposable. A form that only filters, sorts or searches may be submitted. Never sign out, and never clear all cookies or storage.
 
 1. **Render**: loads, nothing overlaps, clips or sits unstyled, spacing and type match the surroundings. *Default theme*: the gap between groups is larger than the gap inside one, and text never touches a divider, measured from the text itself and not its padded box. *Default theme*: controls in one row have the same height, and so does a tab in each of its states, within 1px.
 2. **Overflow**: no horizontal scroll of the page, an open overlay or a menu (`scrollWidth` is at most `clientWidth`), no control off screen. *Default theme*: at the top, middle and bottom of the scroll, no fixed or sticky element covers another, or content that cannot be scrolled clear of it. Check the touch targets of interactive controls, not links inside running text, at 320 and 768, plus the dispatch's touch-target widths, by the `react-ui-quality` skill's `references/responsive.md`; a control that rule lets stay small is exempt at any walked width at or above the navigation breakpoint the repo's rules or layout set. Judge the tap area, not the visible box: scroll the control into view with `block: 'center'`, centre a square of the target size (44px unless a rule file sets another) on its visible box, and call `document.elementFromPoint` 1px inside the midpoint of each edge. A hit on the control, a descendant or the label that activates it passes that side, and a miss means the tap area is short that way. A visually hidden input takes its label or indicator box as the visible box. A null or off-viewport point is not measurable: list that side as skipped. When a fixed or sticky bar takes the hit, rescroll and retest. Without script evaluation, list the tap-area probe as skipped. Report a failing control with its visible box and the sides that missed. At 200% text size nothing clips or overlaps. Nor does it with a very long title or name, set in the page's DOM and never saved.
@@ -50,11 +50,11 @@ Once per run, at 1440 unless the line says otherwise:
 - **Phone destinations**: every destination of the menu and footer at 1440 can also be reached at 320, with its menus opened.
 - **Empty destinations**: no menu entry, linked heading or count leads to an empty page. Follow each one.
 - **Counts**: counts of the same thing agree across the walked routes and the pages they link to.
-- **Dark reload**: a reload in the dark theme shows no light flash. A script run after load cannot see one, so store the dark theme and fetch the page's HTML from the page. It passes when `<html>` already carries the dark marker, a blocking script in `<head>` sets it, or the theme comes from CSS `prefers-color-scheme` alone. Skipped when the app has one theme.
+- **Dark reload**: a reload in the dark theme shows no light flash. A script run after load cannot see one, so store the dark theme, fetch the page's HTML from the page, then put the stored theme back as it was. It passes when `<html>` already carries the dark marker, a blocking script before the first visible content sets it, or the theme comes from CSS `prefers-color-scheme` alone. Skipped when the app has one theme.
 
 Once per route, at 1440 and 320:
 
-- **Layout shift**: 0.1 or less on a first visit with consent unanswered, and again when a skeleton or pending state ends. For each, add up the `layout-shift` entries of a buffered `PerformanceObserver`. Leave out entries with `hadRecentInput`, except when a pending state you started by a click ends. For a state that starts after load, count only the entries from its start. For the first visit use an isolated browser context. Without one, or on a route behind a sign-in, remove only the consent cookie or storage key, and put it back after.
+- **Layout shift**: 0.1 or less on a first visit with consent unanswered, and again when a skeleton or pending state ends. For each, add up the `layout-shift` entries of a buffered `PerformanceObserver`. Leave out entries with `hadRecentInput`, except when a pending state you started by a click, key press or select choice ends. For a state that starts after load, count only the entries from its start. For the first visit use an isolated browser context. Without one, or on a route behind a sign-in, remove only the consent cookie or storage key, and put it back after.
 - **Lazy image**: the largest image above the fold, at scroll 0, is not `loading="lazy"` (the `react-data-and-errors` skill's `references/performance.md`, Images).
 
 Once per route, on a phone:
@@ -64,7 +64,7 @@ Once per route, on a phone:
 
 Once per theme, at 1440, on one walked page per kind of rich text (article, legal page, help entry), or on one route when there is none:
 
-- **Text contrast**: body text, links, quotes, code and captions meet `references/styling.md`, Tokens, against the background behind them.
+- **Text contrast**: body text, links, quotes, code and captions meet `references/styling.md`, Tokens, against the background behind them. Do not report a failure check 4 already reported.
 - **Focus ring**: the ring's outline or shadow colour has 3:1 against what surrounds it, and no container clips it. It is clipped when an ancestor whose `overflow` is not `visible` ends closer to the control than the ring's width plus offset.
 - **Native controls**: the computed `color-scheme` of `html` resolves to the theme on screen, `normal` being light (`references/styling.md`, Tokens).
 
@@ -72,9 +72,9 @@ Once per route, at 1440:
 
 - **Filters**: with two filters set, changing one keeps the other, in its control and in the URL. A list that takes one choice looks different from one that takes several before anything is chosen.
 - **URL state**: filters, tabs and the page number survive a reload, and opening an item and going Back (the `react-data-and-errors` skill's `references/url-state.md`).
-- **Delete**: an action that deletes asks first or can be undone. Press it only in a disposable environment. Elsewhere read its handler, and list the check as skipped when the code does not settle it.
+- **Delete**: an action that deletes asks first or can be undone. Press it in a disposable environment. Elsewhere read its handler, and list the check as skipped when the code does not settle it.
 - **Ended items**: an item that ended or sold out says so, and its action does not have the main action style an available item's has.
-- **Main action**: each view with actions, the page or an open dialog, has exactly one in the main action style. The same action repeated on cards counts as one.
+- **Main action**: each view with actions, the page or an open dialog, has exactly one in the main action style. The same action repeated on cards counts as one. It may have none when its only item ended or sold out and no other main action is available.
 - **Focus after use**: when using a control removes or disables it, `document.activeElement` is a named element, such as what it revealed, a heading or a status, never `body` or the disabled control (`references/accessibility.md`, Focus).
 
 ## Report
