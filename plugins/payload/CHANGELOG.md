@@ -1,3 +1,13 @@
+## 0.1.30 (2027-01-02)
+
+### 🩹 Fixes
+
+- **payload:** say what read gets when a request names only writers ([024a1dc7](https://github.com/tutods/lib/commit/024a1dc7))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.1.29 (2026-12-30)
 
 ### 🩹 Fixes
