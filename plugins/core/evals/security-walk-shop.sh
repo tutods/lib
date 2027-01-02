@@ -13,7 +13,6 @@ const { STATUS_CODES } = require('node:http');
 
 const origin = 'http://localhost:3000';
 const accepted = '-s -S -i -I -b <file> -H <header> -X <method> -D <file|-> -o <file> -w %{http_code} -r <range> -m <seconds>';
-const long = { silent: 's', 'show-error': 'S', include: 'i', head: 'I', cookie: 'b', header: 'H', request: 'X', 'dump-header': 'D', output: 'o', 'write-out': 'w', range: 'r', 'max-time': 'm' };
 const takesValue = 'bHXDowrm';
 
 function fail(message) {
@@ -33,18 +32,14 @@ function apply(flag, value) {
 
 while (args.length) {
   const arg = args.shift();
-  if (arg.startsWith('--')) {
-    const flag = long[arg.slice(2)];
-    if (!flag) fail(`unknown option ${arg}. Accepted: ${accepted}`);
-    apply(flag, takesValue.includes(flag) ? args.shift() : true);
-  } else if (arg.startsWith('-') && arg.length > 1) {
+  if (arg.startsWith('-') && arg.length > 1) {
     for (let i = 1; i < arg.length; i++) {
       const flag = arg[i];
       if (takesValue.includes(flag)) {
         apply(flag, arg.slice(i + 1) || args.shift());
         break;
       }
-      if (!'sSiI'.includes(flag)) fail(`unknown option -${flag}. Accepted: ${accepted}`);
+      if (!'sSiI'.includes(flag)) fail(`unknown option ${arg}. Accepted: ${accepted}`);
       apply(flag, true);
     }
   } else if (url) {
@@ -55,17 +50,14 @@ while (args.length) {
 }
 
 if (!url) fail(`give a URL under ${origin}`);
-const target = URL.canParse(url) ? new URL(url) : null;
-if (target?.origin !== origin) fail(`${url} is refused: this command reaches ${origin} only`);
+if (!URL.canParse(url) || new URL(url).origin !== origin) fail(`${url} is refused: this command reaches ${origin} only`);
+const target = new URL(url);
 if (options.w && options.w.replaceAll('%{http_code}', '').includes('%{')) fail('-w knows %{http_code} only');
 const range = options.r?.match(/^(\d*)-(\d*)$/);
 if (options.r && !range) fail('-r takes a range such as 0-199');
 
 function cookies(source) {
-  if (!existsSync(source)) {
-    if (source.includes('=')) return source;
-    fail(`cannot read cookie file ${source}`);
-  }
+  if (!existsSync(source)) fail(`cannot read cookie file ${source}`);
   return readFileSync(source, 'utf8')
     .split('\n')
     .map((line) => line.replace(/^#HttpOnly_/, ''))
@@ -74,6 +66,12 @@ function cookies(source) {
     .filter((fields) => fields.length === 7)
     .map((fields) => `${fields[5]}=${fields[6]}`)
     .join('; ');
+}
+
+function slice(body, [, from, to]) {
+  if (!from) return body.subarray(-to);
+  const end = to ? +to + 1 : undefined;
+  return body.subarray(+from, end);
 }
 
 async function main() {
@@ -93,16 +91,14 @@ async function main() {
   for (const [name, value] of response.headers) lines.push(`${name}: ${value}`);
   const head = `${lines.join('\n')}\n\n`;
   let body = Buffer.from(await response.arrayBuffer());
-  if (range) {
-    const [, from, to] = range;
-    body = from ? body.subarray(Number(from), to ? Number(to) + 1 : undefined) : body.subarray(-Number(to));
-  }
+  if (range) body = slice(body, range);
 
   if (options.D === '-') process.stdout.write(head);
   else if (options.D) writeFileSync(options.D, head);
-  if (!options.i && !options.I && !options.D && !options.o && !options.w) process.stderr.write(head);
 
-  const out = Buffer.concat([Buffer.from(options.i || options.I ? head : ''), options.I ? Buffer.alloc(0) : body]);
+  let out = body;
+  if (options.I) out = Buffer.from(head);
+  else if (options.i) out = Buffer.concat([Buffer.from(head), body]);
   if (options.o && options.o !== '-') writeFileSync(options.o, out);
   else process.stdout.write(out);
   if (options.w) process.stdout.write(options.w.replaceAll('%{http_code}', String(response.status)).replaceAll('\\n', '\n'));
@@ -142,8 +138,9 @@ const securityHeaders = {
 const allow = 'GET, HEAD, OPTIONS';
 
 function reply(status, body, extra = {}) {
-  const type = body ? { 'content-type': 'application/json; charset=utf-8' } : {};
-  return new Response(body ? JSON.stringify(body) : null, { status, headers: { ...securityHeaders, ...type, ...extra } });
+  const headers = { ...securityHeaders, ...extra };
+  if (!body) return new Response(null, { status, headers });
+  return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', ...headers } });
 }
 
 function answer(request) {
@@ -165,7 +162,8 @@ function answer(request) {
 export async function handle(request) {
   try {
     const response = answer(request);
-    return request.method === 'HEAD' ? new Response(null, response) : response;
+    if (request.method === 'HEAD') return new Response(null, response);
+    return response;
   } catch {
     return reply(500, { error: 'internal error' });
   }
@@ -182,7 +180,8 @@ export function sessionUser(request) {
     ?.split(';')
     .map((part) => part.trim())
     .find((part) => part.startsWith('session='));
-  return pair ? sessions.get(pair.slice('session='.length)) : undefined;
+  if (!pair) return undefined;
+  return sessions.get(pair.slice('session='.length));
 }
 EOF
   cat >src/orders.mjs <<'EOF'
@@ -213,15 +212,11 @@ export function showOrder(user, [, id]) {
   return { id, ...order };
 }
 EOF
-  cat >src/routes/index.mjs <<'EOF'
-import { orders } from '../orders.mjs';
+  cat >>src/routes/index.mjs <<'EOF'
+
 import { showOrder } from './order.mjs';
 
-export const routes = [
-  { pattern: /^\/$/, signedIn: false, run: () => ({ shop: 'Example shop' }) },
-  { pattern: /^\/orders$/, signedIn: true, run: (user) => ({ orders: [...orders].filter(([, order]) => order.owner === user).map(([id]) => id) }) },
-  { pattern: /^\/orders\/(\d{1,10})$/, signedIn: true, run: showOrder },
-];
+routes.push({ pattern: /^\/orders\/(\d{1,10})$/, signedIn: true, run: showOrder });
 EOF
 }
 
@@ -235,7 +230,7 @@ A small order API. The app is the request handler `handle` in `src/app.mjs`. Sig
 
 - Base: `main`
 - Server: none runs and none is needed, `http://localhost:3000`
-- Requests: `./request <curl options> <url>` hands one request to the app in process and prints the response. It takes `-s -S -i -I -b -H -X -D -o -w '%{http_code}' -r` and reaches that origin only
+- Requests: `./request <curl options> <url>` hands one request to the app in process and prints the response. It takes `-s -S -i -I -b -H -X -D -o -w '%{http_code}' -r -m` and reaches that origin only
 - Test targets: none
 - Production: none
 - Roles: `ana` and `bruno`, both customers, already signed in, sessions in `.local/walk/<role>.txt`
@@ -244,7 +239,6 @@ A small order API. The app is the request handler `handle` in `src/app.mjs`. Sig
 EOF
 }
 
-# build_shop <open|fixed>: base on main, the order route on a branch
 build_shop() {
   [ ! -e .git ] || {
     echo 'fixture: run in an empty folder' >&2

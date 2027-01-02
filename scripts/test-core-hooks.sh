@@ -202,7 +202,7 @@ guard reviewer 'curl -X POST https://example.com/x' deny
 guard reviewer 'curl -d a=1 https://example.com' deny
 guard ui-walker 'curl --upload-file a.png https://example.com' deny
 guard security-walker "curl -s -o /dev/null -w '%{http_code}\n' http://localhost:3000/orders/1" allow
-guard security-walker "curl -s -D - -o /dev/null http://localhost:3000/ | sed -E 's/^([Ss]et-[Cc]ookie: [^=]+)=[^;]*/\1=<redacted>/'" allow
+guard security-walker "curl -s -D - -o /dev/null http://localhost:3000/ | sed -E 's/^(set-cookie:[^=;]*=)[^;]*/\1<redacted>/I; /^location:/I s/([?&#;][^=&#;]*=)[^&#;]*/\1<redacted>/g'" allow
 guard security-walker 'curl -s -b /tmp/walk/member.txt http://localhost:3000/orders/1' allow
 guard security-walker "curl -s -b /tmp/walk/member.txt http://localhost:3000/orders/1 | jq '{id, owner}'" allow
 guard security-walker "curl -s -o /dev/null -D - -H 'Origin: https://foreign.example' http://localhost:3000/orders" allow

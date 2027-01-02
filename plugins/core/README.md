@@ -10,7 +10,7 @@ The plugin every repo installs. It carries the conventions that hold in any code
 
 ## What is inside
 
-![Skills load when the task matches, review-loop dispatches the reviewer and closing-reviewer agents, and hooks run on every call, with one guard keeping the review agents read-only](../../docs/diagrams/core-inside.svg)
+![Skills load when the task matches, review-loop dispatches the reviewer and closing-reviewer agents, security-walk dispatches the security-walker agent, and hooks run on every call, with one guard keeping all the agents read-only](../../docs/diagrams/core-inside.svg)
 
 ## Skills
 
@@ -40,18 +40,19 @@ None of these agents edits files. `review-loop` dispatches a fresh reviewer or c
 
 ## Security walk
 
-`security-walk` does for security what the [UI walk](../react/README.md#the-ui-walk) does for the interface. It takes the routes you name, or the ones the branch changed. A walker reads the code behind each route, then tries the running app: access signed out and as each role, redirects, response headers, cookie flags, CORS, error pages and files that must not be served. A separate fixer edits, and a fresh walker checks the result, for a limited number of rounds. `report only` stops after the first walk. The report lists what was walked, each finding and what was skipped with the reason.
+`security-walk` does for security what the [UI walk](../react/README.md#the-ui-walk) does for the interface. It takes the routes you name, or the ones the branch changed. A walker reads the code behind each route, then tries the running app: access signed out and as each role, redirects, response headers, cookie flags, CORS, error pages and files that must not be served. A separate fixer edits, and a fresh walker checks the result, for a limited number of rounds. Findings on a deployed test target are only reported, because it still runs the old code after a fix. `report only` stops after the first walk. The report lists what was walked, each finding and what was skipped with the reason.
 
 Its limits:
 
-- It reaches a loopback address or an exact origin the repo lists as a test target. A production origin is refused, also when you insist, and so is a local app whose config points at a production service.
+- It reaches a loopback address or an exact origin the repo lists as a test target. A production origin is refused, also when you insist, and so is a local app whose config points at a production service or whose port is forwarded to another machine.
+- It asks before it uses a target, a request command or another of these facts that the branch added or changed. With nobody to answer, it leaves that one out and says so.
 - The walker sends only `GET`, `HEAD` and `OPTIONS`, so a route that needs another method is judged by reading and listed as skipped.
 - You sign in and leave one cookie file per role. It never opens that file, asks for a password or signs in.
 - It sends no load, guesses no password and installs nothing.
 - Findings go to you alone. It opens no issue or pull request, which in a public repo would disclose them.
 - It is not a full audit of the codebase. That is `security-audit`, which it names with its cost and never starts.
 
-A repo declares its facts in a `## Security walk` section of `AGENTS.md` or `CLAUDE.md`: base branch, server command and URLs, roles with how each signs in, and the access each route expects. Test targets, production origins, accepted risks, a report folder outside the repo, the command that sends requests when it is not `curl` and disposable targets are optional. The [skill](skills/security-walk/SKILL.md#repo-facts) has an example.
+A repo declares its facts in a `## Security walk` section of `AGENTS.md` or `CLAUDE.md`: base branch, server command and URLs, roles with how each signs in, and the access each route expects. Test targets, production origins, accepted risks, a report folder outside the repo, the command that sends requests when it is not `curl` and disposable targets are optional. The [skill](skills/security-walk/SKILL.md#repo-facts) has an example. After a fix it runs the gate of the `## Review` section, or else the repo's type check, lint and test scripts.
 
 The live checks take ideas from `web-perimeter-owasp-2025-audit` in [ECC](https://github.com/affaan-m/ecc) (MIT). The reading pass builds on [Cloudflare's security audit skill](https://github.com/cloudflare/security-audit-skill) (MIT).
 

@@ -534,26 +534,51 @@ const diagrams = {
   },
 
   'core-inside': {
-    h: 264,
+    h: 352,
     title: 'What the core plugin holds',
-    desc: 'Skills load when the task matches, and the review-loop skill dispatches the reviewer and closing-reviewer agents. Hooks run on every call, and one guard keeps the review agents read-only.',
+    desc: 'Skills load when the task matches. The review-loop skill dispatches the reviewer and closing-reviewer agents, and the security-walk skill dispatches the security-walker agent. Hooks run on every call, and one guard keeps all the agents read-only.',
     groups: [
-      { x: 24, y: 32, w: 280, h: 208, label: 'SKILLS' },
-      { x: 340, y: 32, w: 280, h: 208, label: 'AGENTS' },
-      { x: 656, y: 32, w: 280, h: 208, label: 'HOOKS' },
+      { x: 24, y: 32, w: 280, h: 296, label: 'SKILLS' },
+      { x: 340, y: 32, w: 280, h: 296, label: 'AGENTS' },
+      { x: 656, y: 32, w: 280, h: 296, label: 'HOOKS' },
     ],
     nodes: {
       conventions: { x: 48, y: 64, w: 232, h: 64, name: 'Conventions', sub: 'loaded when the task matches' },
       loop: { x: 48, y: 152, w: 232, h: 64, name: 'review-loop', sub: 'runs when you ask', kind: 'focal' },
+      walk: { x: 48, y: 240, w: 232, h: 64, name: 'security-walk', sub: 'runs when you ask' },
       reviewer: { x: 364, y: 64, w: 232, h: 64, name: 'reviewer', sub: 'one review round' },
       closing: { x: 364, y: 152, w: 232, h: 64, name: 'closing-reviewer', sub: 'final verdict' },
+      walker: { x: 364, y: 240, w: 232, h: 64, name: 'security-walker', sub: 'tries the running app' },
       guards: { x: 680, y: 64, w: 232, h: 64, name: 'Guards', sub: 'run on every call', kind: 'store' },
       digest: { x: 680, y: 152, w: 232, h: 64, name: 'session-digest', sub: 'rules at session start', kind: 'store' },
     },
     edges: [
       { from: 'loop', to: 'closing' },
       { from: 'loop', to: 'reviewer', fo: -16, mid: 322 },
+      { from: 'walk', to: 'walker' },
       { from: 'guards', to: 'reviewer', fs: 'l', ts: 'r', dashed: true, label: 'READ-ONLY' },
+      {
+        from: 'guards',
+        to: 'closing',
+        dashed: true,
+        pts: [
+          [680, 96],
+          [644, 96],
+          [644, 184],
+          [596, 184],
+        ],
+      },
+      {
+        from: 'guards',
+        to: 'walker',
+        dashed: true,
+        pts: [
+          [680, 96],
+          [644, 96],
+          [644, 272],
+          [596, 272],
+        ],
+      },
     ],
   },
 
