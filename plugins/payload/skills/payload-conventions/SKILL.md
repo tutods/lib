@@ -38,7 +38,7 @@ Detail: [references/admin-ui.md](references/admin-ui.md)
 - Access functions live in one module. Collections import them, no inline `access` callbacks.
 - Every draft-enabled collection sets `access.readVersions`. Undefined means any logged-in user reads every draft through the versions endpoints.
 - Local API calls for a user pass `overrideAccess: false`, `req`, and on updates `overrideLock: false` (it defaults to `true`).
-- Sensitive fields get field-level access that sets `read` as well as `update`. `update` alone still returns the value.
+- An internal, staff-only or otherwise sensitive field gets field-level access that sets `read` as well as `update`: `update` alone still returns the value to everyone who can read the document. When the request does not name who may read such a field, set `read` to the predicate that guards `update` and say so, rather than leaving it open with a comment.
 - A custom admin view, server action or endpoint authenticates itself (`payload.auth` with the request headers, or `req.user`) and checks the role it needs. A signed-in user is not enough, since every role reaches the admin, and the admin route guard does not cover it.
 - Input to a server action or endpoint is `unknown` until a schema parses it.
 - First-user registration is open while the users collection is empty. Bootstrap the admin before the CMS is public.

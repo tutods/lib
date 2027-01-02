@@ -330,6 +330,25 @@ guard reviewer 'npx jest --updateSnapshot' deny
 guard reviewer 'git branch -u origin/main' deny
 guard reviewer 'git branch --set-upstream-to=origin/main' deny
 guard reviewer 'git branch --edit-description' deny
+for c in 'git tag v1' 'git tag -d v1' 'git tag -a v1 -m x' 'git tag --delete v1' 'git tag --sort=refname v1' 'git tag --column v1' 'git tag v1 -l' \
+  'git tag --points-at HEAD --no-points-at v1' 'git tag --sort=$(echo x) v1' 'git tag `echo v1`' 'git tag -l; git tag v1' 'git -C x tag v1' 'bash -c "git tag v1"' \
+  'git tag --points-at $(echo a | cat) --no-points-at v1' 'git tag -n -n-1 v1' 'git tag -n5 -in-1 v1' 'git tag -n -fn-1 v1' 'git tag -n -dn-1 v1' 'git tag -n --sort=$(echo a | cat) -n-1 v1' \
+  'git tag -n --sort=`echo a|cat` -n-1 v1' 'git tag -n --sort=${x:-a|b} -n-1 v1' "bash -c \"git tag -n --sort='a|b' -n-1 v1\"" "git tag -n 'v*'" \
+  'git tag >& /tmp/f v1' 'git tag --no-color >| /tmp/f -d v1' 'git branch >| /tmp/f foo' 'rm >| /tmp/f src/x' 'echo \>| git tag v1' 'echo \>& git tag v1' \
+  'git tag -i`` -d v1' 'git tag -l`x` v1' '`true`git tag -i`true` v1' $'cat <<\'EOF\'\ngit tag v\nEOF' \
+  $'true # `\ngit tag `echo v1`' $'`true` # `\ngit tag `echo v1`' 'echo \` && git tag `echo v1`' '`true;true` git tag `echo v1`' \
+  'echo \` $(git tag `echo v1`)'; do
+  guard reviewer "$c" deny
+done
+for c in 'git tag' "git tag -l 'v*'" "git tag -il 'v*'" "git tag -li 'v*'" 'git tag --list' 'git tag -l "x@*" --sort=-v:refname | head' 'git tag --points-at HEAD' 'git tag --contains abc' \
+  'git tag -n' 'git tag 2>/dev/null' 'echo "$(git tag --points-at HEAD)"' "rg 'x|git tag v1' docs" "git log --grep='x; git tag v1'" 'git tag -ln' 'git tag --points-at HEAD; git show --no-patch' \
+  'git tag -l | sort -nr' 'git tag -n | head -n-5' 'git tag --sort -version:refname' "git tag -n5 -l 'v*-n-1'" \
+  'git tag -l --points-at $(git rev-parse HEAD)' 'git tag -l >& /tmp/f' 'git tag >| /tmp/f' '(git tag )' 'git tag 2>&1' 'echo `git tag -n`' 'echo `git tag`; echo `true`' \
+  'git tag | head' 'git tag -v v1' 'git tag --verify v1' 'git tag --merged main' 'git tag --no-merged main' 'git tag --no-contains abc' 'git tag -i -l' 'git tag --omit-empty -l' \
+  'git tag --contains=HEAD' 'git tag --ignore-case -l' 'git tag --no-column -l' 'git tag --no-color -l' 'git tag --column -l' \
+  'git tag --color=always -l' 'git tag --format=%H -l' 'git tag --points-at=HEAD'; do
+  guard reviewer "$c" allow
+done
 guard reviewer 'tar -xf a.tar -C /tmp/x' allow
 guard reviewer 'unzip a.zip -d /tmp/x' allow
 guard reviewer 'wget -O /tmp/f https://x.io' allow
@@ -631,6 +650,7 @@ says 'curl -o "$d/f" https://x.io' 'no variable other than `$TMPDIR`'
 says 'gh repo set-default o/r' '`-R owner/repo`'
 says 'gh label create x' 'gh <group> list'
 says 'git branch new' 'git log'
+says 'git tag v1' 'git tag -l'
 says 'git diff --output=f' 'git diff --output'
 says 'prettier --write .' 'prettier --check .'
 guard general-purpose 'git commit -m x' allow
@@ -769,6 +789,14 @@ mkdir "$repo/é" "$repo/src"
 export GIT_CONFIG_GLOBAL=/dev/null XDG_CONFIG_HOME="$repo/.none"
 pushd "$repo/src" >/dev/null
 run secrets-guard.sh 'git add -A && git commit -m x' deny
+# The caller's pathspec variables must not change the answer. The commit message names the setting in a FAIL line.
+for var in LITERAL GLOB NOGLOB ICASE; do
+  for val in 1 bogus; do
+    export "GIT_${var}_PATHSPECS=$val"
+    run secrets-guard.sh "git add -A && git commit -m $var=$val" deny
+    unset "GIT_${var}_PATHSPECS"
+  done
+done
 cd ..
 run secrets-guard.sh 'git add a.ts && git commit -m x' deny
 run secrets-guard.sh 'if true; then git add -A; git commit -m x; fi' deny

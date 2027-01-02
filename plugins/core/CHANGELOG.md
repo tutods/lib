@@ -1,3 +1,38 @@
+## 0.3.19 (2027-01-02)
+
+### 🩹 Fixes
+
+- **core:** allow git tag -il in the read-only guard ([86bd8578](https://github.com/tutods/lib/commit/86bd8578))
+- **core:** distrust backtick pairs that span commands in the tag rule ([b5a5a3c5](https://github.com/tutods/lib/commit/b5a5a3c5))
+- **core:** read backtick pairs in the tag guard rule ([79d03dd6](https://github.com/tutods/lib/commit/79d03dd6))
+- **core:** close the tag guard gaps from review round 1 ([af698330](https://github.com/tutods/lib/commit/af698330))
+- **core:** deny git tag writes in the read-only guard ([917440a5](https://github.com/tutods/lib/commit/917440a5))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
+## 0.3.18 (2027-01-02)
+
+### 🩹 Fixes
+
+- **content:** settle the first review round of the writing rules ([604ad153](https://github.com/tutods/lib/commit/604ad153))
+- **core:** cover repeated openings in the unslop flow rules ([424624b8](https://github.com/tutods/lib/commit/424624b8))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
+## 0.3.17 (2027-01-02)
+
+### 🩹 Fixes
+
+- **core:** ignore the caller's pathspec variables in the secrets guard ([9ca3f51](https://github.com/tutods/lib/commit/9ca3f51))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.3.16 (2027-01-01)
 
 ### 🚀 Features
