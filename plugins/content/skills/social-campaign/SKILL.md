@@ -29,7 +29,7 @@ Read these in the repo's guides, and ask once for any that is missing: the chann
    | YouTube | Short with cover, keywords and playlist |
 
    When an earlier topic is missing pieces, say so and offer to add them.
-2. **Prepare the files.** Match each file to its platform by its name and its last frame: a video that says "subscribe to the channel" never goes to Instagram. Follow `short-video` for the videos.
+2. **Prepare the files.** Match each file to its platform by its name and its last frame: a video that says "subscribe to the channel" never goes to Instagram. When no file has the ending a platform needs, its row says "to export", never another platform's file. Follow `short-video` for the videos.
 3. **Check the carousel.** Put the exported slides side by side in order, at full size:
    - no seam, band or cut object where two slides meet;
    - no text or face near an edge that an app crops in its grid or its desktop view;
