@@ -27,7 +27,7 @@ Steps 3, 4 and 6 are stops. Building past them is where most rework comes from.
 - A price on screen belongs to the option highlighted beside it. When the highlight moves to a dearer option, the price moves with it.
 - Every option shown gets its own line saying who it is for. An option with no line reads as a mistake.
 - The final recommendation matches what the scenes said, prices included.
-- End with one call to action and one place to go, on screen and in the voice when there is one. Use the words of the platform: subscribe to the channel on YouTube, follow the page on Instagram and Facebook.
+- End with one call to action and one place to go, on screen and in the voice when there is one. Use the words of the platform: subscribe to the channel on YouTube, follow the page on Instagram and Facebook, follow the account on X and any other channel.
 - When the ending differs by platform, export one file for each and put the platform in its name.
 - Never ask for an action nothing answers there. "Comment LIST and I'll send it" needs a working reply on that platform.
 

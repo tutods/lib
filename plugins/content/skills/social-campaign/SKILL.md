@@ -34,16 +34,16 @@ Read these in the repo's guides, and ask once for any that is missing: the chann
    - no seam, band or cut object where two slides meet;
    - no text or face near an edge that an app crops in its grid or its desktop view;
    - the last slide has a call to action and says where to go.
-4. **Write the texts.** Use `short-copy`, and `claims-check` for prices and limits. Each channel gets its own text with its own tracked link. Every image gets alt text. Paid links, samples and music credits are disclosed in every post they apply to.
-5. **Get approval.** Show the files and texts together and wait for a yes that covers publishing. Deleting or replacing a live post needs its own yes.
+4. **Write the texts.** Use `short-copy`, and `claims-check` for prices and limits. Each channel gets its own text with its own tracked link. Every image gets alt text. Paid links and samples are disclosed in every post they apply to. For a music credit, follow `short-video`.
+5. **Get approval.** Show the files and texts together and wait for a yes that covers publishing.
 6. **Publish.** Check the account, page or group you are posting as. Upload the media first, then write the text and read it back in full, because some composers drop words when media loads. Alt text goes in before publishing.
 7. **Hand over the stories that need a link sticker.** When the publishing tool cannot add the app's own sticker, give the person the image, the link and the spot for the sticker. Do not replace it with a different sticker.
 8. **Open every live post** and compare it with the table: right file, whole text, working link, every slide.
-9. **Archive.** Save the final files, sources, texts, alt text and the link of each live post where the repo keeps them. Replace old versions there, so that the folder holds only what went live.
+9. **Archive.** Save the final files, sources, texts, alt text and the link of each live post where the repo keeps them. Replace superseded versions of a published file, and keep the sources and the stories still waiting for the person.
 
 ## Limits
 
-- Never publish, delete or repost without a yes for that action.
+- Never publish, delete, replace or repost without a yes for that action.
 - Never change a profile, such as the bio link, as part of a campaign.
 - When a live post has a fault, report it and propose the fix before touching it.
 

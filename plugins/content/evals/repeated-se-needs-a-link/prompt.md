@@ -9,5 +9,5 @@ Factos a incluir:
 
 - em casa usa-se o modo normal;
 - na rua ou com pouca bateria usa-se o modo de poupança;
-- quando o botão do modo não aparece, é o telemóvel que o liga sozinho;
+- quando o botão do modo não aparece, é o telemóvel que liga o modo sozinho;
 - em muitos modelos isso muda-se nas definições.

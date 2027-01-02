@@ -42,7 +42,7 @@ A project may keep its own copy of some skill files. A change to one of them is 
 
 `pt-pt` also covers text that will be spoken: `references/spoken.md` has the voice and locale to pick, how to write numbers and symbols for a voice, how European Portuguese sounds and a check for the person who listens. `references/verbs.md` has the irregular forms for `tu` and for the polite order.
 
-`pt-pt` ships a script that lists candidate Brazilian words and the Brazilian progressive (*estar*, *ficar*, *andar* or *continuar* plus a gerund), plus brochure and urgency phrases, guillemets, em dashes and en dashes, sentences with no visible link to the one before, colons in the middle of a sentence and list items with the wrong ending, before the manual read:
+`pt-pt` ships a script that lists candidate Brazilian words and the Brazilian progressive (*estar*, *ficar*, *andar* or *continuar* plus a gerund), plus brochure and urgency phrases, guillemets, em dashes and en dashes, a repeated *se* opening or a run of sentences with no visible link, colons in the middle of a sentence and list items with the wrong ending, before the manual read:
 
 ```bash
 python3 -I plugins/content/skills/pt-pt/scripts/ptbr-scan.py <files>
