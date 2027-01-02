@@ -728,6 +728,14 @@ mkdir "$repo/é" "$repo/src"
 export GIT_CONFIG_GLOBAL=/dev/null XDG_CONFIG_HOME="$repo/.none"
 pushd "$repo/src" >/dev/null
 run secrets-guard.sh 'git add -A && git commit -m x' deny
+# The caller's pathspec variables must not change the answer. The commit message names the setting in a FAIL line.
+for var in LITERAL GLOB NOGLOB ICASE; do
+  for val in 1 bogus; do
+    export "GIT_${var}_PATHSPECS=$val"
+    run secrets-guard.sh "git add -A && git commit -m $var=$val" deny
+    unset "GIT_${var}_PATHSPECS"
+  done
+done
 cd ..
 run secrets-guard.sh 'git add a.ts && git commit -m x' deny
 run secrets-guard.sh 'if true; then git add -A; git commit -m x; fi' deny
