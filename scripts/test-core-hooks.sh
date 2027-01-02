@@ -288,6 +288,19 @@ guard reviewer 'git config --global --get user.name' allow
 guard reviewer 'curl -X POST https://example.com/x' deny
 guard reviewer 'curl -d a=1 https://example.com' deny
 guard ui-walker 'curl --upload-file a.png https://example.com' deny
+guard security-walker "curl -s -o /dev/null -w '%{http_code}\n' http://localhost:3000/orders/1" allow
+guard security-walker "curl -s -D - -o /dev/null http://localhost:3000/ | sed -E 's/^(set-cookie:[^=;]*=)[^;]*/\1<redacted>/I; /^location:/I s/([?&#;][^=&#;]*=)[^&#;]*/\1<redacted>/g'" allow
+guard security-walker 'curl -s -b /tmp/walk/member.txt http://localhost:3000/orders/1' allow
+guard security-walker "curl -s -b /tmp/walk/member.txt http://localhost:3000/orders/1 | jq '{id, owner}'" allow
+guard security-walker "curl -s -o /dev/null -D - -H 'Origin: https://foreign.example' http://localhost:3000/orders" allow
+guard security-walker "curl -s -o /dev/null -D - -X OPTIONS -H 'Origin: https://foreign.example' -H 'Access-Control-Request-Method: PUT' http://localhost:3000/orders" allow
+guard security-walker 'curl -s -D headers.txt http://localhost:3000/' deny
+guard security-walker 'curl -X DELETE http://localhost:3000/orders/1' deny
+guard security-walker 'curl -d a=1 http://localhost:3000/orders' deny
+guard security-walker 'git commit -m x' deny
+guard security-walker 'gh issue create --title x --body y' deny
+guard security-walker 'gh pr comment 5 --body x' deny
+guard core:security-walker 'git commit -m x' deny
 guard reviewer 'wget --post-data=a=1 https://example.com' deny
 guard reviewer 'curl -s https://example.com/health' allow
 guard core:sub-reviewer $'cat > /tmp/tmp.a1/review-output.txt <<\'EOF\'\n{"findings": [{"severity": "high", "title": "Route reads the session token from the query string", "fix": "Read it from the cookie and run bash checks"}]}\nEOF' allow

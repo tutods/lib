@@ -27,17 +27,17 @@ One monorepo ships two kinds of things. npm packages under the `@tutods` scope c
 
 ### Claude Code plugins
 
-| Plugin                                       | For                                                                                             |
-| -------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| [`core`](./plugins/core/README.md)           | Every repo: git, code style, definition of done, security, the review loop and the safety hooks |
-| [`workflow`](./plugins/workflow/README.md)   | Issue rules and `build-issue`, which takes one issue to a ready pull request                    |
-| [`react`](./plugins/react/README.md)         | React and TypeScript, TanStack Start, and a browser UI walk                                     |
-| [`payload`](./plugins/payload/README.md)     | Payload CMS conventions and guards that keep writes local                                       |
-| [`nestjs`](./plugins/nestjs/README.md)       | NestJS and Prisma backends                                                                      |
-| [`tooling`](./plugins/tooling/README.md)     | Adopting the `@tutods` presets and the nx release flow                                          |
-| [`content`](./plugins/content/README.md)     | Writing rules for public copy, including European Portuguese                                    |
-| [`decisions`](./plugins/decisions/README.md) | An advisor council for a hard decision                                                          |
-| [`wordpress`](./plugins/wordpress/README.md) | Operating a live WordPress site through wp-admin                                                |
+| Plugin                                       | For                                                                                                                |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| [`core`](./plugins/core/README.md)           | Every repo: git, code style, definition of done, security, the review loop, the security walk and the safety hooks |
+| [`workflow`](./plugins/workflow/README.md)   | Issue rules and `build-issue`, which takes one issue to a ready pull request                                       |
+| [`react`](./plugins/react/README.md)         | React and TypeScript, TanStack Start, and a browser UI walk                                                        |
+| [`payload`](./plugins/payload/README.md)     | Payload CMS conventions and guards that keep writes local                                                          |
+| [`nestjs`](./plugins/nestjs/README.md)       | NestJS and Prisma backends                                                                                         |
+| [`tooling`](./plugins/tooling/README.md)     | Adopting the `@tutods` presets and the nx release flow                                                             |
+| [`content`](./plugins/content/README.md)     | Writing rules for public copy, including European Portuguese                                                       |
+| [`decisions`](./plugins/decisions/README.md) | An advisor council for a hard decision                                                                             |
+| [`wordpress`](./plugins/wordpress/README.md) | Operating a live WordPress site through wp-admin                                                                   |
 
 [plugins/README.md](./plugins/README.md) has the install steps, the update policy and the full flow from a spec to a merged pull request.
 
