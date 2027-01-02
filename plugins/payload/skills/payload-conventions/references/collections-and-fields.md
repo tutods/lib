@@ -9,7 +9,7 @@
 
 ## Fields
 
-- Validate editor-facing rules with field `validate`. Request bodies and environment variables still need their own schema.
+- Validate editor-facing rules with field `validate` ([how](editor-experience.md#form)). Request bodies and environment variables still need their own schema.
 - Only top-level fields can use `admin.position: 'sidebar'`.
 - Server-computed fields deny field `create` and `update` access and are written by a hook. `admin.readOnly` only affects the admin UI: REST and Local API calls can still write the field.
 - Duplicate copies values. Reset publish dates, ownership links and other one-off values for the copy.
@@ -25,7 +25,7 @@
 
 ## Admin UI
 
-Admin components, styling, theme, nav and dashboard rules live in [admin-ui.md](admin-ui.md).
+Admin components, styling, theme, nav and dashboard rules live in [admin-ui.md](admin-ui.md). Form and list rules for editors live in [editor-experience.md](editor-experience.md).
 
 ## Endpoints
 

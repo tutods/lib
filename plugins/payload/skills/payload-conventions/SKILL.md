@@ -33,6 +33,18 @@ Detail: [references/collections-and-fields.md](references/collections-and-fields
 
 Detail: [references/admin-ui.md](references/admin-ui.md)
 
+## Editor experience
+
+- A field whose label does not say what it is for gets `admin.description`, in every admin language.
+- A field that does not apply is hidden with `admin.condition`, which also skips its validation but neither clears the stored value nor limits access.
+- A custom `validate` replaces the built-in one, so it calls the built-in first, and its message says how to fix the value.
+- A slow validator returns early on `event: 'onChange'` and does its work on save.
+- An array sets `admin.components.RowLabel`: text from the row, else its number (`useRowLabel().rowNumber` starts at 0).
+- A collection editors browse sets `admin.defaultColumns` and `admin.listSearchableFields`, and each searched field is indexed.
+- A field nobody needs as a column sets `admin.disableListColumn`, and one nobody filters by sets `admin.disableListFilter`.
+
+Detail: [references/editor-experience.md](references/editor-experience.md)
+
 ## Access control
 
 - Access functions live in one module. Collections import them, no inline `access` callbacks.
