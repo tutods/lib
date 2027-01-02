@@ -11,6 +11,9 @@ license: MIT
 - **Form.** Where the repo has `.github/ISSUE_TEMPLATE/*.yml`, read the form for the issue's type before writing the body. The body carries a `### <label>` heading for each of its fields, required ones always, and `gh issue create` passes the labels the form applies. A ticket from `to-tickets` keeps that skill's template (`## What to build`, `## Acceptance criteria`) and carries one of the labels the forms apply. `gh` does not apply a form on its own, and the `issue-format-gate` hook refuses a body that follows neither shape.
 - **Title** names the symptom or the outcome, not the fix, in about 70 characters: "Every feed item links to a 404", not "Fix feed links".
 - **Type**: a bug is code doing the wrong thing now, a feature is new behaviour a user sees, a task is other work (infrastructure, refactor, docs), and an epic is a parent with no implementation of its own.
+- **A bug a user can see** has numbered steps to reproduce with the URL, width and theme, and a screenshot of the wrong state, attached with `--attach './<file>'` and referenced in the body as `![<what it shows>](./<file>)`, under the form's screenshots field when it has one.
+- **Any other bug** has the failing command and its output in a fenced code block, and no screenshot, a picture of a terminal included.
+- **Screenshots** also follow **Screenshots** in `references/formats.md` of the `core:review-loop` skill: read it before attaching one.
 - **Acceptance criteria** are each a command or an observable behaviour with its expected result. "Works correctly", "no regressions" and "or equivalent" are not criteria. Not knowing the check yet means the issue needs more investigation first.
 - **Behaviour, not locations.** `file:line` belongs only in a dated comment that backs a claim about the code.
 - **Owner** is the assignee field. No Owner section in the body.

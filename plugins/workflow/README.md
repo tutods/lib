@@ -15,8 +15,8 @@ The plugin depends on `core` and on [`mattpocock-skills`](https://github.com/mat
 
 | Skill | Use it when |
 | --- | --- |
-| `build-issue` | You invoke it with an issue number or a spec file. It plans, builds part by part with fresh agents, opens a draft pull request, runs `core:review-loop` and then asks you for the merge. It never starts on its own initiative |
-| `issue-rules` | Writing, filing or editing a GitHub issue, spec or ticket, including while the `to-spec`, `to-tickets` or triage skills run |
+| `build-issue` | You invoke it with an issue number or a spec file. It plans, builds part by part with fresh agents, opens a draft pull request with before shots for UI changes, runs `core:review-loop` and then asks you for the merge. It never starts on its own initiative |
+| `issue-rules` | Writing, filing or editing a GitHub issue, spec or ticket, with the screenshot of a visible bug, including while the `to-spec`, `to-tickets` or triage skills run |
 
 ## How a run goes
 
