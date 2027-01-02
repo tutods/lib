@@ -31,7 +31,6 @@ segment_start='(^|[;&|(`]|\$\()[[:space:]]*((env|command|sudo|nohup|time)[[:spac
 gitopts='s/(^|[^[:alnum:]_-])git([[:space:]]+(-[Cc][[:space:]]+[^[:space:]]+|--no-pager|--(git-dir|work-tree)(=|[[:space:]]+)[^[:space:]]+))+/\1git/g'
 gitcmd=$(printf '%s' "$cmd" | sed -E "$gitopts") || gitcmd=$cmd
 ghopts='s/(^|[^[:alnum:]_-])gh([[:space:]]+[a-z][a-z-]*)?([[:space:]]+(-R[=[:space:]]*|--repo(=|[[:space:]]+))[^[:space:];&|()`]+)+/\1gh\2/g'
-ghcmd=$(printf '%s' "$cmd" | sed -E "$ghopts") || ghcmd=$cmd
 redirects='s/[0-9]*>&[0-9-]+//g;s/&?[0-9]*>>?[&|]?[[:space:]]*[^[:space:];&|(`]*//g'
 
 if has "$gitcmd" "${segment_start}git[[:space:]]+(add|am|apply|branch[[:space:]]+(-[dDmMcCf]|--(delete|move|copy|force))|checkout|cherry-pick|clean|commit|merge|mv|pull|push|rebase|reset|restore|revert|rm|switch|tag[[:space:]]+[^-[:space:];&|<>()\`\\\\]|update-ref)([[:space:]]|$)"; then
@@ -50,15 +49,31 @@ for call in $(printf '%s' "$gitcmd" | grep -Eo "${segment_start}git[[:space:]]+c
     deny "This agent is read-only: git config only with --get or --list right after config."
 done
 
-if has "$ghcmd"$'\n'"$cmd" "${segment_start}gh[[:space:]]+(pr[[:space:]]+(checkout|comment|create|edit|lock|merge|ready|close|reopen|review|unlock|update-branch)|issue[[:space:]]+(comment|create|edit|close)|api[[:space:]]+[^;&|]*(-X|--method)[[:space:]=]*(POST|PUT|PATCH|DELETE))"; then
+# The `gh pr`, `issue` and `api` checks read `cmd` raw, then each chain of `\` lines joined from its first line and from every line the shell could start on: after a `#`, or after a `<`, as a heredoc can end on a line like `E\`.
+joins='
+  { more = /(^|[^\\])(\\\\)*\\$/; part[++n] = $0 }
+  more { part[n] = substr($0, 1, length($0) - 1) }
+  n == 1 || ((hash || heredoc) && !/^[ \t]*#/) { if (++starts > 20) exit 1; from[starts] = n }
+  { hash = /#/ }
+  /</ { heredoc = 1 }
+  !more {
+    for (i = 1; i <= starts; i++) { for (j = from[i]; j <= n; j++) printf "%s", part[j]; print "" }
+    n = starts = 0
+  }'
+# The extra newline ends a chain left open by a last `\`.
+ghviews=$cmd$'\n'$(printf '%s\n\n' "$cmd" | awk "$joins") ||
+  deny "This agent is read-only: too many lines ending in \`\\\` follow a \`#\` or a \`<\` to check. Split the command: run each part on its own, or put it on one line."
+ghviews+=$'\n'$(printf '%s' "$ghviews" | sed -E "$ghopts")
+
+if has "$ghviews" "${segment_start}gh[[:space:]]+(pr[[:space:]]+(checkout|comment|create|edit|lock|merge|ready|close|reopen|review|unlock|update-branch)|issue[[:space:]]+(comment|create|edit|close)|api[[:space:]]+[^;&|]*(-X|--method)[[:space:]=]*(POST|PUT|PATCH|DELETE))"; then
   deny "This agent is read-only: the conductor posts to the pull request, never a reviewer or walker."
 fi
 
 # `gh api` posts as soon as it carries a field or an input file, with no `-X`. An explicit GET and a GraphQL query stay reads.
-for call in $(printf '%s' "$cmd" | grep -Eo "${segment_start}gh[[:space:]]+api[[:space:]][^;&|]*"); do
-  has "$call" '(^|[[:space:]])(-[fF]|--field|--raw-field|--input)' || continue
-  has "$call" '(-X|--method)[[:space:]=]*GET' && continue
-  if has "$call" 'api[[:space:]]+graphql([[:space:]]|$)' && ! (set +o pipefail; printf '%s\n' "$call" | grep -iq mutation); then
+for call in $(printf '%s' "$ghviews" | grep -Eo "${segment_start}gh[[:space:]]+api[[:space:]][^;&|]*" | grep -E '(^|[[:space:]])(-[fF]|--field|--raw-field|--input)' | LC_ALL=C sort -u); do
+  # An explicit GET counts only ahead of any `#` that could open a comment.
+  has "$call" '^([^#]|[^[:space:]()`#]#)*(-X|--method)[[:space:]=]*GET' && continue
+  if has "$call" "^${segment_start}gh[[:space:]]+api[[:space:]]+graphql([[:space:]]|\$)" && ! (set +o pipefail; printf '%s\n' "$call" | grep -iq mutation); then
     continue
   fi
   deny "This agent is read-only: the conductor posts to the pull request, never a reviewer or walker."
