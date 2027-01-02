@@ -31,10 +31,13 @@
 - Required fields set `aria-required="true"`. An asterisk only complements it.
 - A spam honeypot is off screen with `aria-hidden="true"`, `tabIndex={-1}` and `autoComplete="off"`.
 - Do not set `maxLength` on a long text field, which cuts a paste silently. Show a counter and validate.
+- An invalid field sets `aria-invalid`.
+- Input `type`, `autoComplete` and paste rules are in the `react-data-and-errors` skill.
 
 ## Announcements
 
 - Status messages use `role="status"`. Errors that must interrupt use `role="alert"`.
+- A live region is in the page, empty, before its message, so that adding the message is a change to announce.
 
 ## Motion
 
