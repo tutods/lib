@@ -1,6 +1,6 @@
 {
   "name": "content",
-  "version": "0.1.44",
+  "version": "0.1.45",
   "description": "Writing rules for public copy: pt-PT, articles, short copy, short video, social campaigns and claims check",
   "author": { "name": "TutoDS" },
   "repository": "https://github.com/tutods/lib",

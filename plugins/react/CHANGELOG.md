@@ -1,3 +1,18 @@
+## 0.1.35 (2027-01-02)
+
+### 🚀 Features
+
+- **react:** add consistency, type, motion, theme and form rules ([49eaad94](https://github.com/tutods/lib/commit/49eaad94))
+
+### 🩹 Fixes
+
+- **react:** say that leaving faster is about menus and dialogs ([7e81e407](https://github.com/tutods/lib/commit/7e81e407))
+- **react:** limit the design document and scope the radius and duration rules ([d012ec61](https://github.com/tutods/lib/commit/d012ec61))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.1.34 (2026-12-29)
 
 ### 🚀 Features
