@@ -14,11 +14,11 @@ Skip the library sections the repo does not use.
 
 ## Consistency
 
-- No arbitrary padding, gap, radius, type size or opacity where the scale has a step. Arbitrary values stay for grid templates, `calc()` and viewport units, never for colour.
+- No arbitrary padding, gap, radius, type size or opacity where the scale has a step. Arbitrary values stay where no scale applies, such as grid templates, `calc()`, viewport units and transition property lists, never for colour.
 - No hand-built copy of a primitive the repo has, such as a card or a chip.
 - A class at the call site that overrides a variant's radius, height or icon size becomes a variant.
 - Sibling cards and their skeletons share padding, gap and title size.
-- Where one rounded surface sits inside another, the outer radius is the inner one plus the padding, so the corners stay parallel. With a fixed outer radius, the inner one is the outer minus the padding, never below 0.
+- Where one rounded surface sits inside another, the outer radius is the inner one plus the padding, so the corners stay parallel. With a fixed outer radius, a surface that follows its corner, such as a thumbnail or inset panel, takes the outer radius minus the padding, never below 0.
 
 ## Type
 
@@ -32,7 +32,7 @@ Skip the library sections the repo does not use.
 - Name the properties that move. No `transition-all`.
 - Never animate width, height, position offsets, margin or padding, which redo layout on each frame. Move with `transform`, and fade with `opacity`.
 - Durations are tokens on one short scale: press and hover 100 to 150ms, menus 200 to 300ms, dialogs 300 to 500ms. Define each once as a CSS variable and use it by name, `duration-(--duration-press)` in Tailwind CSS 4, never a literal such as `duration-150`.
-- Leaving is shorter than entering.
+- Leaving is shorter than entering. The ranges are for entering, so a leaving time may fall under them.
 
 ## Tailwind CSS
 

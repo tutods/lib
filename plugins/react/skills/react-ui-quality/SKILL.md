@@ -1,13 +1,13 @@
 ---
 
 name: react-ui-quality
-description: Accessibility (WCAG 2.2 AA), responsive layout, styling and internationalization rules for React interfaces, with a labelled Tailwind CSS and shadcn section. Use when building or reviewing markup, forms, layouts, styles, user-facing text, or date, number and currency formatting.
+description: Accessibility (WCAG 2.2 AA), responsive layout, styling, typography, motion, theme and internationalization rules for React web interfaces, with a labelled Tailwind CSS and shadcn section. Use when building or reviewing markup, forms, layouts, styles, transitions, themes, user-facing text, or date, number and currency formatting.
 license: MIT
 ---
 
 # React UI quality
 
-The repo's own `AGENTS.md`, `CLAUDE.md` and linter config win over these rules. Its design document, such as `DESIGN.md`, also wins over the consistency, type, motion, theme and form rules.
+The repo's own `AGENTS.md`, `CLAUDE.md` and linter config win over these rules. Its design document, such as `DESIGN.md`, also wins over the consistency, type, motion, theme and form rules, but never over the WCAG 2.2 AA target, contrast, target size or text size.
 
 The target is WCAG 2.2 AA.
 
