@@ -1,5 +1,7 @@
 # Editor experience
 
+These rules were checked against Payload 3.97. An older release can differ, so confirm an option or argument in the installed `node_modules` before relying on it.
+
 ## Form
 
 - `admin.description` takes a string, a record keyed by language code, or a function given `t` and `i18n`. With more than one admin language, use the record or the function.
@@ -106,4 +108,4 @@ export const ProductsSkuField: TextFieldClientComponent = ({ field, path: pathFr
 - Pass the template `req`, `locale`, `permissions` and `visibleEntities` from `initPageResult`, `i18n` and `payload` from that `req`, and the view's own `params`, `searchParams` and `user`. Before 3.90 the view gets no `user` prop, so take it from that `req`. Before 3.39 the template has no `req` prop, so leave it out.
 - A view that replaces a built-in screen, or lives under a collection or global, is already inside a template. Wrapping it again doubles the navigation.
 - A new root view opens without a login, and the template checks nothing. Apply the custom view rule under Access control in `SKILL.md` before reading data.
-- Check access on `initPageResult.req.user`. The `user` prop, there from 3.90, has field read access applied, so it can miss the role, and it is the one to pass to client components. Before 3.90, pass them only the named fields they need, never the whole `req.user`.
+- Check access on `initPageResult.req.user`. From 3.90 the `user` prop is read-filtered, so it can miss the role, and it is the one to pass to client components. Before 3.90 a root view gets none and other views get the full user, so pass client components only the named fields they need.

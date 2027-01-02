@@ -25,7 +25,7 @@
 
 ## Admin UI
 
-Admin styling, theme, nav and dashboard rules live in [admin-ui.md](admin-ui.md). Form, list, custom component and custom view rules live in [editor-experience.md](editor-experience.md).
+Admin styling, theme, nav, dashboard and auth screen rules live in [admin-ui.md](admin-ui.md). Form, list, custom component and custom view rules live in [editor-experience.md](editor-experience.md).
 
 ## Endpoints
 
