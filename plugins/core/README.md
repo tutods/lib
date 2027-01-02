@@ -24,7 +24,7 @@ The plugin every repo installs. It carries the conventions that hold in any code
 | `web-security` | Writing or reviewing an endpoint, a public form, a server-side fetch of a URL, response headers or a feature that calls a model |
 | `web-seo` | Writing page metadata, a sitemap, an `llms.txt`, JSON-LD or a paginated listing on a server-rendered site |
 | `unslop` | Prose a human reads as writing needs a careful pass: content, docs, commit bodies, pull request descriptions |
-| `review-loop` | You ask for it. Takes a feature branch through review rounds, pushed fixes, an optional UI walk and a closing review, recorded as pull request comments |
+| `review-loop` | You ask for it. Takes a feature branch through review rounds, pushed fixes, an optional UI walk and a closing review, recorded as pull request comments. On a pull request that reaches UI, the walk adds after screenshots, next to any before shots `build-issue` took |
 
 ## Agents
 

@@ -30,7 +30,7 @@ license: MIT
 
 - Title follows Conventional Commits and matches the main commit.
 - Body says what changed and why, then how it was verified. Name the checks that ran.
-- When the repo has a pull request template (`.github/pull_request_template.md`), the body keeps its headings in order and fills every one. A section that does not apply is deleted when the template says so, and says "none" otherwise. A body written from scratch is not a substitute.
+- When the repo has a pull request template (`.github/pull_request_template.md`), the body keeps its headings in order and fills every one. A section that does not apply is deleted when the template says so, and says "none" otherwise. The exception is the screenshots section of a PR that reaches no `UI paths`: it is deleted, per **Screenshots** in [formats.md](../review-loop/references/formats.md). A body written from scratch is not a substitute.
 - Link the issue it closes. GitHub closes it only on a merge into the default branch, so a PR into another branch leaves it open until that work reaches the default branch.
 - A review of the user's own open PR, whichever skill ran it, ends as one GitHub review on it, a clean one included: each verified finding as its own comment, a thread on its line where GitHub allows one, per the `review-loop` skill's `references/formats.md`. On a PR the user did not author, show the review and ask before posting.
 - A vulnerability found in a public repo goes to the user, never into a PR, an issue or a comment.
