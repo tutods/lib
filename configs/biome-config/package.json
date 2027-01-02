@@ -1,6 +1,6 @@
 {
   "name": "@tutods/biome-config",
-  "version": "0.15.27",
+  "version": "0.15.28",
   "private": false,
   "type": "module",
   "license": "MIT",
@@ -52,6 +52,9 @@
     "./react-strict": "./react-strict.json",
     "./components": "./components.json",
     "./payload": "./payload.json"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.12"
