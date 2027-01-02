@@ -14,7 +14,7 @@ Plugins are never published to npm. Each plugin's private `package.json` only ho
 | [`payload`](./payload/README.md) | Payload CMS conventions and the guards below |
 | [`nestjs`](./nestjs/README.md) | NestJS and Prisma backends |
 | [`tooling`](./tooling/README.md) | Adopting the `@tutods` Biome, TypeScript and Renovate presets, and the nx release flow |
-| [`content`](./content/README.md) | Writing rules for public copy: `pt-pt` with a pt-BR scanner script, `article`, `short-copy`, `short-video` and `claims-check` |
+| [`content`](./content/README.md) | Writing rules for public copy: `pt-pt` with a pt-BR scanner script, `article`, `short-copy`, `short-video`, `social-campaign` and `claims-check` |
 | [`decisions`](./decisions/README.md) | The `llm-council` skill and workflow: isolated advisors, a blind peer review and a chairman's recommendation |
 | [`wordpress`](./wordpress/README.md) | Operating a live WordPress site through wp-admin (Elementor, Crocoblock, snippets, SEO, cache, content, social) and the `wp-site` agent. Needs the Orca browser CLI |
 

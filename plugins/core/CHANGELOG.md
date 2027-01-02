@@ -1,3 +1,14 @@
+## 0.3.18 (2027-01-02)
+
+### 🩹 Fixes
+
+- **content:** settle the first review round of the writing rules ([604ad153](https://github.com/tutods/lib/commit/604ad153))
+- **core:** cover repeated openings in the unslop flow rules ([424624b8](https://github.com/tutods/lib/commit/424624b8))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.3.17 (2027-01-02)
 
 ### 🩹 Fixes
