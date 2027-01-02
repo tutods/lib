@@ -159,6 +159,12 @@ guard reviewer 'ls > /dev/null 2>&1' allow
 guard ui-walker 'mkdir -p /tmp/walk && cp shot.png /tmp/walk/a.png' allow
 guard ui-walker 'echo x > /tmp/walk/log.txt' allow
 guard ui-walker 'git commit -m x' deny
+guard ui-walker "orca browser eval --page p --expression '[1].map(b=>b)'" allow
+guard ui-walker "P=x; orca browser eval --page \$P --expression 'a.b > 1' --json | jq -r .result" allow
+guard ui-walker "orca browser eval --page p --expression '1' > out.txt" deny
+guard ui-walker 'orca browser eval --page p --expression "$(echo x > out.txt)"' deny
+guard ui-walker 'orca browser eval --page p --expression "`echo x > out.txt`"' deny
+guard ui-walker "orca browser eval --page p --expression '1'; eval 'echo x > out.txt'" deny
 guard core:sub-reviewer 'git commit -m x' deny
 guard core:sub-reviewer 'git diff origin/main...HEAD -- src' allow
 guard reviewer 'git --no-pager commit -m x' deny

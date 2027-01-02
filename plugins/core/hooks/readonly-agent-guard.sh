@@ -367,6 +367,8 @@ probe=$cmd
 script="^[[:alnum:]_./-]+\\.sh[ ]+${literal}${literals}[ ]*\$"
 if [ "$plain" = 1 ]; then probe=
 elif [[ $cmd != *$'\n'* && $cmd =~ $script ]]; then probe=${cmd#*.sh}; fi
+# `orca browser eval` runs JavaScript in a page, not a shell string. A substitution still runs, so it keeps the full scan.
+if [[ $cmd != *'$('* && $cmd != *'`'* ]]; then probe=${probe//orca browser eval /orca browser page }; fi
 if ! has "$probe" '(^|[^[:alnum:]_])(bash|sh|zsh|eval)[[:space:]]' && ! { [[ $cmd == *$'\n'* ]] && has "$probe" "#.*[\"']"; }; then
   scan=$(printf '%s\n' "$cmd" | awk '{
     out = ""
