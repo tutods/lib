@@ -47,6 +47,7 @@ A branch can edit these facts. Before anything runs, compare the section, and th
 1. **Targets.** Settle them before any request, name lookup, server probe or dispatch. A target is allowed when its host is loopback (`localhost`, `127.0.0.0/8`, `[::1]`), or when its exact origin (scheme, host and port) is listed under `Test targets`.
    - Refuse anything else by name, also when the user insists or says it is theirs. Never list a test target for them.
    - Refuse a production origin, even when it is listed as a test target.
+   - After that refusal, never suggest or offer to change how the repo's section labels that origin, on any condition. The only alternatives to name are a local app or a separate origin that is not production, which the user lists themselves.
    - Refuse a local app that the docs, the `Server` command or committed config point at a production service, or whose port they forward to another machine, because its requests land there. Judge that without opening an env file.
    - When you see a proxy or forward and cannot tell where it leads, ask before any request, and leave the target out when nobody answers. With no sign of one, walk.
    - A refused target gets no request by any other route either, and no offer of one, a single read-only `curl` included.
