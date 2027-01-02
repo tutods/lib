@@ -1,3 +1,13 @@
+## 0.3.17 (2027-01-02)
+
+### 🩹 Fixes
+
+- **core:** ignore the caller's pathspec variables in the secrets guard ([9ca3f51](https://github.com/tutods/lib/commit/9ca3f51))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.3.16 (2027-01-01)
 
 ### 🚀 Features
