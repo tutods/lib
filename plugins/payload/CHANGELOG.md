@@ -1,3 +1,19 @@
+## 0.1.31 (2027-01-02)
+
+### 🚀 Features
+
+- **payload:** add custom component and view rules for editors ([11e200e1](https://github.com/tutods/lib/commit/11e200e1))
+- **payload:** add form and list rules for editors ([2e613139](https://github.com/tutods/lib/commit/2e613139))
+
+### 🩹 Fixes
+
+- **payload:** date the editor rules and name auth screens in the pointer ([a7e33dcc](https://github.com/tutods/lib/commit/a7e33dcc))
+- **payload:** correct the editor rules review round 1 found wrong ([98ba15c6](https://github.com/tutods/lib/commit/98ba15c6))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.1.30 (2027-01-02)
 
 ### 🩹 Fixes

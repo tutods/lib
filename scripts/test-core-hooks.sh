@@ -68,6 +68,80 @@ guard reviewer "gh api graphql -F id=T1 -f query='mutation(\$id:ID!){resolveRevi
 guard closing-reviewer "gh api graphql -F n=7 -f query='query(\$n:Int!){viewer{login}}'" allow
 guard closing-reviewer 'gh api repos/o/r/pulls/7/comments --paginate' allow
 guard closing-reviewer 'gh api -X GET search/issues -f q=repo:o/r' allow
+guard reviewer $'gh api repos/o/r \\\n  -f a=b' deny
+guard reviewer $'gh api x \\\n  --input f.json' deny
+guard reviewer $'gh api x \\\n -f a=b \\' deny
+guard reviewer $'gh api -X \\\nPOST x' deny
+guard reviewer $'gh api x \\\n  -X POST' deny
+guard reviewer $'gh \\\napi x -f a=b' deny
+guard reviewer $'gh api \\\n  x \\\n  -f a=b' deny
+guard reviewer $'gh pr \\\n  comment 7 --body x' deny
+guard reviewer $'gh \\\n  pr comment 7 --body x' deny
+guard reviewer $'gh -R o/r \\\n  pr comment 7 --body x' deny
+guard reviewer $'gh -R o/r \\\n  api x -f a=b' deny
+guard reviewer $'gh api graphql \\\n  -f query=\'mutation{x}\'' deny
+guard reviewer $'cat <<\'EOF\'\nit\'s\nEOF\ngh api x \\\n  -f a=b' deny
+guard reviewer $'gh api x -f a=b # \\\n-X GET' deny
+guard reviewer $'gh api x \\\n  -f a=b # \\\n-X GET' deny
+guard reviewer $'# note \\\ngh api x \\\n  -f a=b' deny
+guard reviewer $'# don\'t \\\ngh api x \\\n  -f a=b' deny
+guard reviewer $'# note \\\ngh pr \\\n  comment 7 --body x' deny
+guard reviewer $'true # x \\\ngh api x \\\n  -f a=b' deny
+guard reviewer $'# note \\\ngh api x --jq \'.a # b\' \\\n  -f a=b' deny
+guard reviewer $'gh api x --jq \'.a # b\' \\\n  -f a=b' deny
+guard reviewer $'gh api "x #y" \\\n  -f a=b' deny
+guard reviewer $'gh api x\\ #y \\\n  -f a=b' deny
+guard reviewer $'gh api x\\\n#y \\\n  -f a=b' deny
+guard reviewer $'echo \'a\nb # c\'; gh api x \\\n  -f a=b' deny
+guard reviewer $'cat <<\'EOF\'\nit\'s\nEOF\ngh api x --jq \'.a # b\' \\\n  -f a=b' deny
+for c in "# don't" '# (see)' $'echo \'a\nb\' # it\'s' "echo \$'a\\'b' # c'd" 'echo "say \"hi\"" # the "x' 'gh api y -X GET # c'; do
+  guard reviewer "$c "$'\\\ngh api x --jq ".a \\" # b" \\\n  -f a=b' deny
+  guard reviewer "$c "$'\\\n  env gh api repos/${o/ #/} \\\n  -f a=b' deny
+  guard reviewer "$c "$'\\\ngh pr \\\n  comment 7 --body x' deny
+done
+guard reviewer $'# c \\\ng\\\nh api x --jq \'.a # b\' \\\n  -f a=b' deny
+guard reviewer $'# c \\\ngh\\\n api x --jq \'.a # b\' \\\n  -f a=b' deny
+guard reviewer $'# c \\\ngh api x#1 \\\n  --jq \'a gh b\' \\\n  -f a=b' deny
+guard reviewer $'# c \\\nsu\\\ndo gh pr comment 7 --body x' deny
+guard reviewer $'gh api x#1 --jq \\\ngh \\\n  -f a=b' deny
+guard reviewer $'gh api x -f a=\'b \\\n-X GET\'' deny
+guard reviewer $'gh api x \\\n\\\n  -f a=b' deny
+guard reviewer $'gh api x \\\\\\\n  -f a=b' deny
+guard reviewer $'gh api x -\\\nf a=b' deny
+guard reviewer 'gh api -R -f a=b' deny
+guard reviewer $'gh api x#1 \\\n  -f a=b # \\\n-X GET' deny
+guard reviewer 'gh api x -f a=b ## -X GET' deny
+guard reviewer '(gh api x -f a=b)# -X GET' deny
+guard reviewer $'gh api x -f a=$(# -X GET\n)' deny
+guard reviewer 'gh api x -f a=`# -X GET`' deny
+guard reviewer 'gh api x -f a=b # api graphql' deny
+guard reviewer $'# c \\\ngh api x --jq \\\ngh \\\n  -f a=b' deny
+guard reviewer $'# c \\\ngh api x#1 \\\n graphql \\\n  -f a=b' deny
+guard reviewer $'# c \\\ngh api x#1 --jq \\\ngh \\\n  -f a=b' deny
+guard reviewer $'# c \\\nsu\\\ndo gh api x#1 \\\n  -f a=b' deny
+guard reviewer $'# c \\\nen\\\nv gh pr \\\n  comment 7 --body "x #1"' deny
+for c in $'cat <<\'E\\\'\nE' $'cat <\\\n<\'E\\\'\nE' $'cat <<\'E\\\' # c \\\nE' $'cat <<$\'E\\x5c\'\nE'; do
+  guard reviewer "$c"$'\\\ngh api x \\\n  -f a=b' deny
+  guard reviewer "$c"$'\\\ngh api x --jq \\\ngh \\\n  -f a=b' deny
+done
+# A chain is read from 20 lines at most: its first and 19 that follow a `#` or a `<`.
+hashes=$(printf 'echo #a \\\n%.0s' $(seq 19))
+guard reviewer "$hashes"$'\ngh api x --paginate' allow
+guard reviewer "$hashes"$'\necho #a \\\ngh api x --paginate' deny
+guard reviewer "$hashes"$'\necho\n'"$hashes"$'\ngh api x --paginate' allow
+guard reviewer $'echo #a \\\n'"$(printf 'echo a \\\n%.0s' $(seq 30))"$'\ngh api x --paginate' allow
+guard reviewer "true <x"$'\n'"$(printf 'echo a \\\n%.0s' $(seq 20))"$'\necho a' deny
+guard reviewer "$(printf '# a \\\n%.0s' $(seq 30))"$'\ngh api x --paginate' allow
+guard reviewer 'gh api repos/o/r/issues -f body="$(gh api graphql -f query=q)"' deny
+guard reviewer 'gh api x -F a=b' deny
+guard reviewer 'gh api x --field a=b' deny
+guard reviewer 'gh api x --raw-field a=b' deny
+guard reviewer 'gh api graphqlx -f a=b' deny
+guard reviewer $'gh api repos/o/r/pulls/7/comments \\\n  --paginate' allow
+guard reviewer $'gh api -X GET search/issues \\\n  -f q=repo:o/r' allow
+guard reviewer $'gh api x#1 \\\n  -f q=a \\\n  -X GET' allow
+guard reviewer $'gh api graphql \\\n  -F n=7 \\\n  -f query=\'query($n:Int!){\n  viewer{login}\n}\'' allow
+guard reviewer $'gh api x \\\\\necho -f' allow
 guard reviewer 'rm src/a.ts' deny
 guard reviewer "sed -i 's/a/b/' src/a.ts" deny
 guard reviewer 'echo x > src/a.ts' deny
@@ -606,6 +680,17 @@ SECONDS=0
 guard reviewer "echo \$((1<<n))$pad$pad" allow
 [ "$SECONDS" -lt 5 ] || { echo "FAIL readonly-agent-guard: ${SECONDS}s on a long command, the hook times out at 5s"; fail=1; }
 guard reviewer "echo \$((1<<n))$pad$pad$pad" deny
+split=$'gh api x \\\n  -f a=b'
+lines=$(printf 'echo aaaaaaaaaaaaaaaaaaa \\\n%.0s' $(seq 4000))
+slashes=$(printf '%0100000d' 0 | tr 0 '\\')
+calls=$(printf 'gh api x\n%.0s' $(seq 4000))
+splits=$(printf 'gh api x \\\n%.0s' $(seq 4000))
+for c in "$lines"$'\n\n' "echo $slashes"$'\n' "$calls"$'\n' "$splits"$'\n\n' "$hashes"$'\n'"$splits"$'\n'"$splits"$'\n\n'; do
+  SECONDS=0
+  guard reviewer "$c" allow
+  guard reviewer "$c$split" deny
+  [ "$SECONDS" -lt 5 ] || { echo "FAIL readonly-agent-guard: ${SECONDS}s for two runs on ${#c} bytes or more starting '${c:0:20}', each run times out at 5s"; fail=1; }
+done
 nowrite='(version 1)(allow default)(deny file-write*)(allow file-write* (subpath "/dev"))'
 nofd='(version 1)(allow default)(deny file-read* (subpath "/dev/fd"))'
 if command -v sandbox-exec >/dev/null && sandbox-exec -p "$nowrite" true 2>/dev/null; then
@@ -635,6 +720,7 @@ says 'curl -o "$d/f" https://x.io' 'no variable other than `$TMPDIR`'
 says 'gh repo set-default o/r' '`-R owner/repo`'
 says 'gh label create x' 'gh <group> list'
 says 'git branch new' 'git log'
+says "$hashes"$'\necho #a \\\necho a' 'Split the command'
 says 'git tag v1' 'git tag -l'
 says 'git diff --output=f' 'git diff --output'
 says 'prettier --write .' 'prettier --check .'

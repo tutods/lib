@@ -23,6 +23,7 @@ CLI, for a workflow that checks issues filed any other way. Prints one problem p
 Check: `python3 -I issue-format-gate.py --check`
 """
 
+import contextlib
 import glob
 import json
 import os
@@ -36,6 +37,7 @@ FILE_LINE = re.compile(
 HEADING = re.compile(r"^#{2,3} +(.+?)\s*$", re.M)
 FENCE = re.compile(r"^(```|~~~).*?^\1[ \t]*$", re.S | re.M)
 URL = re.compile(r"\b[a-z][a-z0-9+.-]*://\S+", re.I)
+QUOTED_OR_HASH = re.compile(r"""(\$'(?:\\.|[^'\\])*'|'[^']*'|"(?:\\.|[^"\\])*"|\\.|(?<![^\s;&|()<>])#[^\n]*|[\n;&|()<>].*)|#""", re.S)
 # The issue template of the `to-tickets` skill, which the plugin depends on.
 TICKET = {"name": "a to-tickets ticket", "labels": [], "required": ["What to build", "Acceptance criteria"]}
 ITEM = re.compile(r"^\s*-\s+type:\s*(\w+)")
@@ -111,11 +113,26 @@ def label_problems(best, forms, labels):
     return []
 
 
-def issue_call(command):
-    """The words after `gh issue create` or `gh issue edit`, with which of the two it is. None for any other command."""
+def shell_lexer(command):
     lexer = shlex.shlex(command, posix=True, punctuation_chars=True)
     lexer.whitespace_split = True
-    words = list(lexer)
+    return lexer
+
+
+def escape_hashes(command):
+    """The command with each unquoted `#` inside a word of its `gh issue` call escaped: shlex opens a comment there."""
+    lexer, words = shell_lexer(command), []
+    for word in lexer:
+        words.append(word)
+        if words[-3:] in (["gh", "issue", "create"], ["gh", "issue", "edit"]):
+            start = lexer.instream.tell() - 1
+            return command[:start] + QUOTED_OR_HASH.sub(lambda match: match.group(1) or r"\#", command[start:])
+    return command
+
+
+def issue_call(command):
+    """The words after `gh issue create` or `gh issue edit`, with which of the two it is. None for any other command."""
+    words = list(shell_lexer(command))
     for index in range(len(words) - 2):
         if words[index] == "gh" and words[index + 1] == "issue" and words[index + 2] in ("create", "edit"):
             rest = []
@@ -164,6 +181,10 @@ def hook():
         command = event.get("tool_input", {}).get("command", "")
         root = event.get("cwd") or os.getcwd()
         found = check_command(command, root)
+        if found:
+            # The escaped reading can only clear a problem, and one that cannot be lexed clears nothing.
+            with contextlib.suppress(ValueError):
+                found = check_command(escape_hashes(command), root)
     except Exception:  # noqa: BLE001 - a format check that cannot read its input lets the call through
         return 0
     if not found:
@@ -216,6 +237,8 @@ def check():
     action, words = issue_call('gh issue edit 5 --body="### What" --add-label bug && echo ok')
     assert action == "edit" and flag_values(words, BODY_FLAGS) == ["### What"]
     assert flag_values(["--label", "bug,needs-triage", "-l", "x"], LABEL_FLAGS) == ["bug,needs-triage", "x"]
+    _, words = issue_call(escape_hashes("gh issue create --attach ./a.png#h --label bug # --label task"))
+    assert words == ["--attach", "./a.png#h", "--label", "bug"]
     print("issue-format-gate: ok")
     return 0
 

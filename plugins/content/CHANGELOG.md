@@ -1,3 +1,13 @@
+## 0.1.45 (2027-01-02)
+
+### 🩹 Fixes
+
+- **content:** keep the verb singular when a number stands for a limit ([dd083a29](https://github.com/tutods/lib/commit/dd083a29))
+
+### ❤️ Thank You
+
+- Daniel Sousa @TutoDS
+
 ## 0.1.44 (2027-01-02)
 
 ### 🚀 Features

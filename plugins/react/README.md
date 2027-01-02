@@ -23,7 +23,7 @@ Conventions for React 19 and TypeScript code, extra rules for TanStack Start, an
 
 ![ui-walk dispatches the ui-walker agent on desktop, then on mobile and tablet. Findings go to a separate fixer and the walk repeats until it is clean](../../docs/diagrams/ui-walk.svg)
 
-`ui-walk` dispatches the `ui-walker` agent, a fresh one per walk. The agent walks named routes of the running app at given widths and themes and returns findings. It never edits files: a separate agent fixes, then the walk repeats until it is clean.
+`ui-walk` dispatches the `ui-walker` agent, a fresh one per walk. The agent walks named routes of the running app at given widths and themes and returns findings. It never edits files: a separate agent fixes, then the walk repeats until it is clean. A clean walk saves one screenshot per route, and a caller can ask for a capture only before a change.
 
 The walk needs a browser automation tool that can set the viewport, take screenshots and read console and network activity. `core:review-loop` runs it by itself when a diff reaches the repo's UI paths.
 

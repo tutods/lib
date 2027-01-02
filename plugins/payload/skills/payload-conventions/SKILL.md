@@ -33,6 +33,22 @@ Detail: [references/collections-and-fields.md](references/collections-and-fields
 
 Detail: [references/admin-ui.md](references/admin-ui.md)
 
+## Editor experience
+
+- A field whose label does not say what it is for gets `admin.description`, in every admin language.
+- A field that does not apply is hidden with `admin.condition`, which also skips its validation but neither clears the stored value nor limits access.
+- A custom `validate` replaces the built-in one, so it calls the built-in first, and its message says how to fix the value.
+- A slow validator returns early on `event: 'onChange'` and does its work on save. A draft save skips validation unless `versions.drafts.validate` is set.
+- An array sets `admin.components.RowLabel`: text from the row, else its number (`useRowLabel().rowNumber` starts at 0).
+- A collection editors browse sets `admin.defaultColumns` and `admin.listSearchableFields`, and each searched field is indexed.
+- A field of no use as a column sets `admin.disableListColumn`, and one of no use as a filter sets `admin.disableListFilter`. Rich text, JSON and internal bookkeeping fields usually set both.
+- A custom control has an accessible name, works by keyboard and shows focus. One that opens a popover or drawer returns focus on close. State never rests on colour alone, and a status change is announced.
+- A custom component that loads data handles empty and error, and shows loading when it loads in the browser.
+- A client field component that needs another field's live value reads it through `useFormFields` with a narrow selector, so it re-renders only for that value.
+- A new root view wraps itself in `DefaultTemplate`. A view that replaces a built-in screen, or sits under a collection or global, already has a template.
+
+Detail: [references/editor-experience.md](references/editor-experience.md)
+
 ## Access control
 
 - Access functions live in one module. Collections import them, no inline `access` callbacks.

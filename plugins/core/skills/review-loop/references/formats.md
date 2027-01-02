@@ -171,6 +171,49 @@ gh api --silent -X PATCH repos/{owner}/{repo}/issues/comments/<databaseId> -F bo
 - Being a duplicate is never a reason to dismiss.
 - Never resolve a thread a human opened, or one a human answered after the finding was posted: reply and leave it to them.
 
+## Screenshots
+
+### Every image, in a PR or an issue
+
+- It is attached with `--attach '<path>'` and referenced in the body as `![<alt text>](./<file>)`, which `gh` rewrites to the upload. `gh` resolves the reference against the directory of `--body-file` first, then the working directory.
+- The alt text says what the image shows.
+- No secret, credential or personal data is in a capture or in pasted output: in a public repo anyone can open it.
+- An image is never committed to the repo to show it.
+- A screenshot that could not be taken or uploaded is a `Missing: <which>, <why>` line where it would be, and the report to the user lists it. The run goes on.
+- A command with `--attach` that fails and prints no URL created and changed nothing: send it again without `--attach`, with a `Missing:` line in place of each `./` reference.
+- One that prints a URL and exits non-zero left some images out: never create again, read the body back and replace each `./` reference left with a `Missing:` line.
+
+### In the pull request body
+
+Only a PR whose diff reaches the repo's `UI paths` has screenshots. Any other PR gets no screenshots section, the template's one included.
+
+The section is the template's screenshots section, or else `## Screenshots`, with one block per route:
+
+```markdown
+### `<route>` · 1440 · light
+
+**Before**
+
+![<alt text>](./before-<route>-1440-light.png)
+
+**After**
+
+![<alt text>](./after-<route>-1440-light.png)
+```
+
+- Before and after share route, width and theme: the first width and the first theme the issue or spec names, else 1440 and the default theme.
+- Shots are `before-<route>-<width>-<theme>.png` and `after-<route>-<width>-<theme>.png` in the shot directory. In a file name the route's slashes are `-` and `/` is `root`.
+- The shot directory is `/tmp/shots-<user>/<repo>/<branch, with - for />/`. Make `/tmp/shots-<user>` with `mkdir -m 700`. One that already exists is used only when it is a real directory, not a symlink, that the user owns with mode 700. Otherwise every shot is recorded as missing, and `body.md` and the notes file of `build-issue` go in a temporary directory.
+- A shot, before or after, is attached only when its path is a regular file, not a symlink, directly in the shot directory and named as above. Otherwise its part says `Missing:`.
+- `build-issue` adds the Before parts when it opens the PR.
+- New UI has no Before part. A screen that existed and has no before shot says `Missing: before, <why>`, the why being `the change was already made` when no capture was tried.
+- A PR the review loop opens has no blocks yet: its section holds the `Missing: before` line until the walk adds them.
+- Until the walk is clean the After part holds `_after the UI walk_`. A run that ends with no after shot for a route, or with no route walked, says `Missing: after, <why>` there instead.
+- The review loop adds the After parts from the `shot:` paths the walk reports, never from files it finds in the directory. A walked route with no block gets one.
+- To change the section, read the body from the PR (`gh pr view <n> --json body --jq .body`) into `body.md` in the shot directory, keep a copy, edit the After parts and run `gh pr edit <n> --body-file <dir>/body.md --attach '<dir>/<file>'`, one `--attach` per file.
+- Never pass `--attach` without `--body-file`: `gh` then appends the image, so a redo shows it twice.
+- An uploaded image stays through every rewrite of the body until a newer after shot is uploaded in its place. When a redo takes no new shot, the older one stays with the `Missing:` line under it. When the new one did not upload, its `./` reference goes back to the older image's reference from the copy, with the same line under it.
+
 ## UI walk comment
 
 One comment for the whole walk, created before the first fixer runs and rewritten after every walk round:
@@ -268,5 +311,6 @@ Posted with `gh pr comment <n> --body-file <file>`. The first line, the `Head` l
 - A finding counts once, in the round that first raised it. Agents are the reviewers' `agents:` lines plus every dispatch of your own.
 - A bullet that needs two sentences is two findings or one finding with too much in it.
 - Leave out `Open`, `Left for you`, `Follow-up` or `Never ran` when it has nothing. A `ready` run always has `Left for you`, since the merge is the user's.
+- Each `Missing:` screenshot in the PR body is also a `Left for you` bullet.
 - The closing result is `ready`, `not ready` or `not reached`; the walk result is `ran`, `not needed`, `skipped`, `not run` or `open`. `<c> of <max>` is as in the closing title, and reads `0 of <max>` when the closing result is `not reached`.
 - A zero count in the table stays, so the row always reads the same way.
