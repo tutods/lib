@@ -25,6 +25,10 @@ It complements the upstream `payload` skill, which documents the APIs. This one 
 | `local-only-guard` | Bash and MCP create, update, delete and upload tools | Payload CLI and database writes reach a local database only. CMS writes over MCP reach a local CMS unless `PAYLOAD_MCP_LOCAL=1` is set on that machine |
 | `new-migration-guard` | Write | Denies a hand-written migration file unless `PAYLOAD_HAND_MIGRATIONS=1` is set. Editing a generated one stays allowed |
 
+## Credits
+
+The editor experience rules were checked against the [Payload docs and source](https://github.com/payloadcms/payload/tree/3.x) (MIT). Their accessibility topics draw on Payload's [`payload-accessibility` skill](https://github.com/payloadcms/payload/blob/main/.agents/skills/payload-accessibility/SKILL.md) (MIT). The wording is our own.
+
 ## Checking a change
 
 ```bash
