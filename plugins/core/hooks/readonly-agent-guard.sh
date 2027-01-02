@@ -49,20 +49,15 @@ for call in $(printf '%s' "$gitcmd" | grep -Eo "${segment_start}git[[:space:]]+c
     deny "This agent is read-only: git config only with --get or --list right after config."
 done
 
-# Three views, since a quote left open on an earlier line can make a `#` ambiguous: raw, joined unless a `#` is surely a comment, and joined unless it may be one (`loose`).
+# Whether a `#` opens a comment is never decided: `gh` reads the raw text, every continuation joined, and joined except before a line that starts `gh` or after one with a `#`.
+# `#*)` drops the group with the `^` of `segment_start`: BSD awk never matches a `^` behind another one.
 joins='
-  !/(^|[^\\])(\\\\)*\\$/ { print; prev = quoted = ""; next }
-  {
-    s = substr($0, 1, length($0) - 1)
-    t = prev s
-    if (!loose && s ~ /["\x27`$(\\]/) quoted = 1
-    if (loose && t ~ /#/) gsub(/\\.|"[^"]*"|\x27[^\x27]*\x27/, "_", t)
-    if (!quoted && t ~ /(^|[ \t;&|()<>])#/) { print; prev = quoted = ""; next }
-    printf "%s", s
-    if (s != "") prev = s ~ /[ \t;&|()<>]$/ ? " " : "_"
-  }
-  END { print "" }'
-ghviews=$cmd$'\n'$(printf '%s\n' "$cmd" | awk "$joins")$'\n'$(printf '%s\n' "$cmd" | awk -v loose=1 "$joins")
+  (cut == "gh" && /^'"${segment_start#*)}"'gh?(\\$|[[:space:]])/) || (cut == "#" && hash) { print "" }
+  { hash = /#/ }
+  /(^|[^\\])(\\\\)*\\$/ { printf "%s", substr($0, 1, length($0) - 1); next }
+  { print }'
+ghviews=$cmd
+for cut in '' gh '#'; do ghviews+=$'\n'$(printf '%s\n' "$cmd" | awk -v cut="$cut" "$joins"); done
 ghviews+=$'\n'$(printf '%s' "$ghviews" | sed -E "$ghopts")
 
 if has "$ghviews" "${segment_start}gh[[:space:]]+(pr[[:space:]]+(checkout|comment|create|edit|lock|merge|ready|close|reopen|review|unlock|update-branch)|issue[[:space:]]+(comment|create|edit|close)|api[[:space:]]+[^;&|]*(-X|--method)[[:space:]=]*(POST|PUT|PATCH|DELETE))"; then
@@ -71,8 +66,9 @@ fi
 
 # `gh api` posts as soon as it carries a field or an input file, with no `-X`. An explicit GET and a GraphQL query stay reads.
 for call in $(printf '%s' "$ghviews" | grep -Eo "${segment_start}gh[[:space:]]+api[[:space:]][^;&|]*" | grep -E '(^|[[:space:]])(-[fF]|--field|--raw-field|--input)' | LC_ALL=C sort -u); do
-  has "$call" '(-X|--method)[[:space:]=]*GET' && continue
-  if has "$call" 'api[[:space:]]+graphql([[:space:]]|$)' && ! (set +o pipefail; printf '%s\n' "$call" | grep -iq mutation); then
+  # Only before a `#` that could open a comment.
+  has "$call" '^([^#]|[^[:space:]()`#]#)*(-X|--method)[[:space:]=]*GET' && continue
+  if has "$call" "^${segment_start}gh[[:space:]]+api[[:space:]]+graphql([[:space:]]|\$)" && ! (set +o pipefail; printf '%s\n' "$call" | grep -iq mutation); then
     continue
   fi
   deny "This agent is read-only: the conductor posts to the pull request, never a reviewer or walker."

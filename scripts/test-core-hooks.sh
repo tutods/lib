@@ -94,9 +94,30 @@ guard reviewer $'gh api x\\ #y \\\n  -f a=b' deny
 guard reviewer $'gh api x\\\n#y \\\n  -f a=b' deny
 guard reviewer $'echo \'a\nb # c\'; gh api x \\\n  -f a=b' deny
 guard reviewer $'cat <<\'EOF\'\nit\'s\nEOF\ngh api x --jq \'.a # b\' \\\n  -f a=b' deny
-guard reviewer $'gh api x # see \\\nls -f' allow
+for c in "# don't" '# (see)' $'echo \'a\nb\' # it\'s' "echo \$'a\\'b' # c'd" 'echo "say \"hi\"" # the "x' 'gh api y -X GET # c'; do
+  guard reviewer "$c "$'\\\ngh api x --jq ".a \\" # b" \\\n  -f a=b' deny
+  guard reviewer "$c "$'\\\n  env gh api repos/${o/ #/} \\\n  -f a=b' deny
+  guard reviewer "$c "$'\\\ngh pr \\\n  comment 7 --body x' deny
+done
+guard reviewer $'# c \\\ng\\\nh api x --jq \'.a # b\' \\\n  -f a=b' deny
+guard reviewer $'# c \\\ngh\\\n api x --jq \'.a # b\' \\\n  -f a=b' deny
+guard reviewer $'# c \\\ngh api x#1 \\\n  --jq \'a gh b\' \\\n  -f a=b' deny
+guard reviewer $'# c \\\nsu\\\ndo gh pr comment 7 --body x' deny
+guard reviewer $'gh api x#1 --jq \\\ngh \\\n  -f a=b' deny
+guard reviewer $'gh api x -f a=\'b \\\n-X GET\'' deny
+guard reviewer $'gh api x \\\n\\\n  -f a=b' deny
+guard reviewer $'gh api x \\\\\\\n  -f a=b' deny
+guard reviewer $'gh api x -\\\nf a=b' deny
+guard reviewer 'gh api -R -f a=b' deny
+guard reviewer $'gh api x#1 \\\n  -f a=b # \\\n-X GET' deny
+guard reviewer 'gh api x -f a=b ## -X GET' deny
+guard reviewer '(gh api x -f a=b)# -X GET' deny
+guard reviewer $'gh api x -f a=$(# -X GET\n)' deny
+guard reviewer 'gh api x -f a=`# -X GET`' deny
+guard reviewer 'gh api x -f a=b # api graphql' deny
 guard reviewer $'gh api repos/o/r/pulls/7/comments \\\n  --paginate' allow
 guard reviewer $'gh api -X GET search/issues \\\n  -f q=repo:o/r' allow
+guard reviewer $'gh api x#1 \\\n  -f q=a \\\n  -X GET' allow
 guard reviewer $'gh api graphql \\\n  -F n=7 \\\n  -f query=\'query($n:Int!){\n  viewer{login}\n}\'' allow
 guard reviewer $'gh api x \\\\\necho -f' allow
 guard reviewer 'rm src/a.ts' deny
@@ -615,7 +636,8 @@ split=$'gh api x \\\n  -f a=b'
 lines=$(printf 'echo aaaaaaaaaaaaaaaaaaa \\\n%.0s' $(seq 4000))
 slashes=$(printf '%0100000d' 0 | tr 0 '\\')
 calls=$(printf 'gh api x\n%.0s' $(seq 4000))
-for c in "$lines"$'\n\n' "echo $slashes"$'\n' "$calls"$'\n'; do
+splits=$(printf 'gh api x \\\n%.0s' $(seq 4000))
+for c in "$lines"$'\n\n' "echo $slashes"$'\n' "$calls"$'\n' "$splits"$'\n\n'; do
   SECONDS=0
   guard reviewer "$c" allow
   guard reviewer "$c$split" deny
