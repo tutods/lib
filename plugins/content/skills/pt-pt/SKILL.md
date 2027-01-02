@@ -93,6 +93,7 @@ Label an email address **Email**, and write *email* in sentences. *Correio eletr
 - Ordinals with a dot: *1.º, 2.ª, n.º*. Phones *+351 912 345 678*, postcodes *1100-148 Lisboa*.
 - Percent: *15 %* or *15%*, one style per site.
 - A space between a number and its unit symbol: *10 MB, 200 ms, 45 W, 20 °C*. Angles are joined (*45°*). A symbol takes no plural (*5 kg*).
+- When a number with a unit stands for a limit, a price or a rule, name that noun and make the verb agree with it: "o limite de 100 Wh da IATA, que é a regra mais recente", not "os 100 Wh da IATA, que são a regra mais recente".
 - A range in prose is written out: "de 10 a 20 segundos", not "10-20 segundos". Tables, benchmark output and code literals stay as they are.
 
 ## Punctuation and headings
