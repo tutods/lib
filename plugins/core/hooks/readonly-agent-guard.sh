@@ -31,7 +31,6 @@ segment_start='(^|[;&|(`]|\$\()[[:space:]]*((env|command|sudo|nohup|time)[[:spac
 gitopts='s/(^|[^[:alnum:]_-])git([[:space:]]+(-[Cc][[:space:]]+[^[:space:]]+|--no-pager|--(git-dir|work-tree)(=|[[:space:]]+)[^[:space:]]+))+/\1git/g'
 gitcmd=$(printf '%s' "$cmd" | sed -E "$gitopts") || gitcmd=$cmd
 ghopts='s/(^|[^[:alnum:]_-])gh([[:space:]]+[a-z][a-z-]*)?([[:space:]]+(-R[=[:space:]]*|--repo(=|[[:space:]]+))[^[:space:];&|()`]+)+/\1gh\2/g'
-ghcmd=$(printf '%s' "$cmd" | sed -E "$ghopts") || ghcmd=$cmd
 redirects='s/[0-9]*>&[0-9-]+//g;s/&?[0-9]*>>?[[:space:]]*[^[:space:];&|(`]*//g'
 
 if has "$gitcmd" "${segment_start}git[[:space:]]+(add|am|apply|branch[[:space:]]+(-[dDmMcCf]|--(delete|move|copy|force))|checkout|cherry-pick|clean|commit|merge|mv|pull|push|rebase|reset|restore|revert|rm|switch|tag[[:space:]]+[^-]|update-ref)([[:space:]]|$)"; then
@@ -50,9 +49,21 @@ for call in $(printf '%s' "$gitcmd" | grep -Eo "${segment_start}git[[:space:]]+c
     deny "This agent is read-only: git config only with --get or --list right after config."
 done
 
-# Beside the raw text, never instead of it: a join can pull `-X GET` out of a comment and hide a write.
-whole=$(printf '%s\n' "$cmd" | awk '/(^|[^\\])(\\\\)*\\$/ { printf "%s", substr($0, 1, length($0) - 1); next } { print }') || whole=$cmd
-ghviews=$ghcmd$'\n'$cmd$'\n'$whole$'\n'$(printf '%s' "$whole" | sed -E "$ghopts")
+# Three views, since a quote left open on an earlier line can make a `#` ambiguous: raw, joined unless a `#` is surely a comment, and joined unless it may be one (`loose`).
+joins='
+  !/(^|[^\\])(\\\\)*\\$/ { print; prev = quoted = ""; next }
+  {
+    s = substr($0, 1, length($0) - 1)
+    t = prev s
+    if (!loose && s ~ /["\x27`$(\\]/) quoted = 1
+    if (loose && t ~ /#/) gsub(/\\.|"[^"]*"|\x27[^\x27]*\x27/, "_", t)
+    if (!quoted && t ~ /(^|[ \t;&|()<>])#/) { print; prev = quoted = ""; next }
+    printf "%s", s
+    if (s != "") prev = s ~ /[ \t;&|()<>]$/ ? " " : "_"
+  }
+  END { print "" }'
+ghviews=$cmd$'\n'$(printf '%s\n' "$cmd" | awk "$joins")$'\n'$(printf '%s\n' "$cmd" | awk -v loose=1 "$joins")
+ghviews+=$'\n'$(printf '%s' "$ghviews" | sed -E "$ghopts")
 
 if has "$ghviews" "${segment_start}gh[[:space:]]+(pr[[:space:]]+(checkout|comment|create|edit|lock|merge|ready|close|reopen|review|unlock|update-branch)|issue[[:space:]]+(comment|create|edit|close)|api[[:space:]]+[^;&|]*(-X|--method)[[:space:]=]*(POST|PUT|PATCH|DELETE))"; then
   deny "This agent is read-only: the conductor posts to the pull request, never a reviewer or walker."

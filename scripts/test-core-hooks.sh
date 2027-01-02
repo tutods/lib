@@ -82,6 +82,19 @@ guard reviewer $'gh -R o/r \\\n  api x -f a=b' deny
 guard reviewer $'gh api graphql \\\n  -f query=\'mutation{x}\'' deny
 guard reviewer $'cat <<\'EOF\'\nit\'s\nEOF\ngh api x \\\n  -f a=b' deny
 guard reviewer $'gh api x -f a=b # \\\n-X GET' deny
+guard reviewer $'gh api x \\\n  -f a=b # \\\n-X GET' deny
+guard reviewer $'# note \\\ngh api x \\\n  -f a=b' deny
+guard reviewer $'# don\'t \\\ngh api x \\\n  -f a=b' deny
+guard reviewer $'# note \\\ngh pr \\\n  comment 7 --body x' deny
+guard reviewer $'true # x \\\ngh api x \\\n  -f a=b' deny
+guard reviewer $'# note \\\ngh api x --jq \'.a # b\' \\\n  -f a=b' deny
+guard reviewer $'gh api x --jq \'.a # b\' \\\n  -f a=b' deny
+guard reviewer $'gh api "x #y" \\\n  -f a=b' deny
+guard reviewer $'gh api x\\ #y \\\n  -f a=b' deny
+guard reviewer $'gh api x\\\n#y \\\n  -f a=b' deny
+guard reviewer $'echo \'a\nb # c\'; gh api x \\\n  -f a=b' deny
+guard reviewer $'cat <<\'EOF\'\nit\'s\nEOF\ngh api x --jq \'.a # b\' \\\n  -f a=b' deny
+guard reviewer $'gh api x # see \\\nls -f' allow
 guard reviewer $'gh api repos/o/r/pulls/7/comments \\\n  --paginate' allow
 guard reviewer $'gh api -X GET search/issues \\\n  -f q=repo:o/r' allow
 guard reviewer $'gh api graphql \\\n  -F n=7 \\\n  -f query=\'query($n:Int!){\n  viewer{login}\n}\'' allow
@@ -587,7 +600,7 @@ for c in "$lines"$'\n\n' "echo $slashes"$'\n' "$calls"$'\n'; do
   SECONDS=0
   guard reviewer "$c" allow
   guard reviewer "$c$split" deny
-  [ "$SECONDS" -lt 5 ] || { echo "FAIL readonly-agent-guard: ${SECONDS}s on ${#c} bytes starting '${c:0:20}', the hook times out at 5s"; fail=1; }
+  [ "$SECONDS" -lt 5 ] || { echo "FAIL readonly-agent-guard: ${SECONDS}s for two runs on ${#c} bytes or more starting '${c:0:20}', each run times out at 5s"; fail=1; }
 done
 nowrite='(version 1)(allow default)(deny file-write*)(allow file-write* (subpath "/dev"))'
 nofd='(version 1)(allow default)(deny file-read* (subpath "/dev/fd"))'
