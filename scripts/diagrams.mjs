@@ -557,28 +557,8 @@ const diagrams = {
       { from: 'loop', to: 'reviewer', fo: -16, mid: 322 },
       { from: 'walk', to: 'walker' },
       { from: 'guards', to: 'reviewer', fs: 'l', ts: 'r', dashed: true, label: 'READ-ONLY' },
-      {
-        from: 'guards',
-        to: 'closing',
-        dashed: true,
-        pts: [
-          [680, 96],
-          [644, 96],
-          [644, 184],
-          [596, 184],
-        ],
-      },
-      {
-        from: 'guards',
-        to: 'walker',
-        dashed: true,
-        pts: [
-          [680, 96],
-          [644, 96],
-          [644, 272],
-          [596, 272],
-        ],
-      },
+      { from: 'guards', to: 'closing', fs: 'l', ts: 'r', dashed: true, mid: 644 },
+      { from: 'guards', to: 'walker', fs: 'l', ts: 'r', dashed: true, mid: 644 },
     ],
   },
 

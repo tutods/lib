@@ -133,7 +133,7 @@ The plugins carry no repo detail. A repo tells them how it works in its `AGENTS.
 | Section | Read by | Holds |
 | --- | --- | --- |
 | `## Planning` | `build-issue` | Branch naming, board and status, triage label, review status, merge command |
-| `## Review` | `review-loop` | Base branch, gate and CI commands, UI paths, branches the loop refuses |
+| `## Review` | `review-loop`, `security-walk` | Base branch, gate and CI commands, UI paths, branches the loop refuses |
 | `## UI walk` | `ui-walk` | Browser tool, dev server and base URLs, theme switch, sign-in, and optionally rule files, fixer instructions, touch-target widths and where to save walk rounds with no PR |
 | `## Security walk` | `security-walk` | Base branch, server and URLs, test targets, production origins, roles and their sessions, routes with expected access, accepted risks, report folder, request command, disposable targets |
 
